@@ -20,6 +20,13 @@ interface SectionErrorBoundaryState {
   retryCount: number;
 }
 
+const MODULE_LOAD_ERROR_RE =
+  /dynamically imported module|module script failed|ChunkLoadError|Loading chunk/i;
+
+function isModuleLoadError(error: Error): boolean {
+  return MODULE_LOAD_ERROR_RE.test(error.message) || MODULE_LOAD_ERROR_RE.test(error.name);
+}
+
 function messageFor(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
@@ -97,6 +104,15 @@ export default class SectionErrorBoundary extends Component<
             >
               Try again
             </button>
+            {isModuleLoadError(error) && (
+              <button
+                type="button"
+                className="btn-pill secondary"
+                onClick={() => window.location.reload()}
+              >
+                Reload page
+              </button>
+            )}
             {onDismiss && (
               <button
                 type="button"

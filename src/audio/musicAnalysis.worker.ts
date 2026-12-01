@@ -25,6 +25,7 @@ import { descriptionScores, type DescriptionPrompt } from './profileDescriptions
 import type { MusicExcerpts } from './decodeMusic';
 import type { AutoModelForAudioClassification, AutoProcessor } from '@huggingface/transformers';
 import { gpuModelBlockedReason, type GpuModelNavigator } from './gpuModelPolicy';
+import { disposeModel } from './disposeModel';
 
 declare const self: DedicatedWorkerGlobalScope;
 const ready = new Promise<void>(resolve => {
@@ -42,11 +43,6 @@ async function loadModel<T>(load: (progress_callback?: (p: { status?: string; fi
     if (p.status === 'done' && p.file?.endsWith('.onnx')) { clearTimeout(timer); timer = setTimeout(() => stall(new Error(THREADED_RUNTIME_STALLED)), THREADED_START_LIMIT_MS); }
   };
   try { return await Promise.race([load(progress_callback), stalled]); } finally { clearTimeout(timer); }
-}
-async function disposeModel(model: unknown): Promise<void> {
-  if (model && typeof model === 'object' && 'dispose' in model && typeof (model as { dispose?: unknown }).dispose === 'function') {
-    try { await (model as { dispose: () => Promise<void> | void }).dispose(); } catch { /* Best-effort session cleanup. */ }
-  }
 }
 let classifier: Promise<{ model: Awaited<ReturnType<typeof AutoModelForAudioClassification.from_pretrained>>; processor: Awaited<ReturnType<typeof AutoProcessor.from_pretrained>> }> | null = null;
 function getClassifier() {

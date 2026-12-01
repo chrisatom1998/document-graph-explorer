@@ -6,14 +6,18 @@ import type { DspWorkerResponse } from './dsp.worker';
 
 let worker: Worker | undefined;
 let workerFailed = false;
+let workerGeneration = 0;
 let nextId = 0;
 let nextSessionId = 0;
 let idleTimer: ReturnType<typeof setTimeout> | undefined;
 const pending = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }>();
+const openStructureSessions = new Set<number>();
 
 function releaseDspWorker(error?: Error) {
   clearTimeout(idleTimer);
   idleTimer = undefined;
+  if (worker || openStructureSessions.size > 0) workerGeneration++;
+  openStructureSessions.clear();
   if (worker) {
     worker.onmessage = null;
     worker.onerror = null;
@@ -28,8 +32,11 @@ function releaseDspWorker(error?: Error) {
 
 function parkDspWorker() {
   clearTimeout(idleTimer);
-  if (pending.size === 0 && worker) {
-    idleTimer = setTimeout(() => releaseDspWorker(), 60_000);
+  idleTimer = undefined;
+  if (pending.size === 0 && openStructureSessions.size === 0 && worker) {
+    idleTimer = setTimeout(() => {
+      if (pending.size === 0 && openStructureSessions.size === 0) releaseDspWorker();
+    }, 60_000);
   }
 }
 
@@ -110,20 +117,50 @@ export function createDspStructureSession(): DspStructureSession {
     };
   }
   const sessionId = ++nextSessionId;
+  const sessionGeneration = workerGeneration;
+  openStructureSessions.add(sessionId);
+  clearTimeout(idleTimer);
+  idleTimer = undefined;
   let closed = false;
+  const ensureSessionAlive = () => {
+    if (closed) throw new Error('DSP structure session is already closed.');
+    if (sessionGeneration !== workerGeneration) throw new Error('DSP structure session was reset after worker termination.');
+  };
   return {
     async add(samples, signal) {
+      ensureSessionAlive();
       const owned = samples.buffer.byteLength === samples.byteLength && samples.byteOffset === 0 ? samples : samples.slice();
       await sendDsp<true>({ kind: 'structure-add', sessionId, samples: owned }, [owned.buffer], signal);
     },
     async finish(signal) {
+      ensureSessionAlive();
       closed = true;
-      return sendDsp<TrackStructure | undefined>({ kind: 'structure-finish', sessionId }, [], signal);
+      openStructureSessions.delete(sessionId);
+      if (signal?.aborted) {
+        if (worker && sessionGeneration === workerGeneration) {
+          void sendDsp<true>({ kind: 'structure-abort', sessionId }, []).catch(() => {});
+        } else {
+          parkDspWorker();
+        }
+        signal.throwIfAborted();
+      }
+      try {
+        return await sendDsp<TrackStructure | undefined>({ kind: 'structure-finish', sessionId }, [], signal);
+      } catch (error) {
+        if (signal?.aborted && worker && sessionGeneration === workerGeneration) {
+          void sendDsp<true>({ kind: 'structure-abort', sessionId }, []).catch(() => {});
+        }
+        throw error;
+      } finally {
+        parkDspWorker();
+      }
     },
     abort() {
       if (closed) return;
       closed = true;
-      if (worker) void sendDsp<true>({ kind: 'structure-abort', sessionId }, []).catch(() => {});
+      openStructureSessions.delete(sessionId);
+      if (worker && sessionGeneration === workerGeneration) void sendDsp<true>({ kind: 'structure-abort', sessionId }, []).catch(() => {});
+      else parkDspWorker();
     },
   };
 }

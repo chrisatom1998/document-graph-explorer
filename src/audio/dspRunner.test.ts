@@ -6,6 +6,7 @@ import { TimbreFeatures } from './timbre';
 
 describe('dspRunner', () => {
   afterEach(async () => {
+    vi.useRealTimers();
     const mod = await import('./dspRunner');
     mod.disposeDspWorker();
     vi.unstubAllGlobals();
@@ -68,5 +69,114 @@ describe('dspRunner', () => {
     expect(vp).toBeInstanceOf(Uint8Array);
     expect(Array.isArray(onsets)).toBe(true);
     expect(timbre).toBeDefined();
+  });
+
+  function installTrackedWorker() {
+    let created = 0;
+    let terminated = 0;
+    const sessions = new Map<number, number[]>();
+    const finishedLengths: number[] = [];
+
+    class TrackedDspWorker {
+      onmessage: ((event: MessageEvent) => void) | null = null;
+      onerror: ((event: ErrorEvent) => void) | null = null;
+      constructor() { created++; }
+      postMessage(data: Record<string, unknown>) {
+        queueMicrotask(() => {
+          const id = data.id as number;
+          const sid = data.sessionId as number;
+          if (data.kind === 'structure-add') {
+            const list = sessions.get(sid) ?? [];
+            list.push((data.samples as Float32Array).length);
+            sessions.set(sid, list);
+            this.onmessage?.({ data: { id, result: true } } as MessageEvent);
+          } else if (data.kind === 'structure-finish') {
+            const list = sessions.get(sid) ?? [];
+            sessions.delete(sid);
+            const totalSamples = list.reduce((sum, len) => sum + len, 0);
+            finishedLengths.push(totalSamples);
+            this.onmessage?.({ data: { id, result: { durationSeconds: totalSamples / 16000, sections: [] } } } as MessageEvent);
+          } else if (data.kind === 'structure-abort') {
+            sessions.delete(sid);
+            this.onmessage?.({ data: { id, result: true } } as MessageEvent);
+          }
+        });
+      }
+      terminate() {
+        terminated++;
+        sessions.clear();
+      }
+    }
+
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('Worker', TrackedDspWorker);
+    return {
+      get created() { return created; },
+      get terminated() { return terminated; },
+      finishedLengths,
+    };
+  }
+
+  it('keeps the DSP worker alive across >60s decode gaps while a structure session is open', async () => {
+    vi.useFakeTimers();
+    const stats = installTrackedWorker();
+    vi.resetModules();
+    const runner = await import('./dspRunner');
+
+    const chunk = new Float32Array(16000);
+    const session = runner.createDspStructureSession();
+    await session.add(chunk.slice());
+    await vi.advanceTimersByTimeAsync(90_000);
+    expect(stats.terminated).toBe(0);
+
+    await session.add(chunk.slice());
+    const structure = await session.finish();
+    expect(stats.created).toBe(1);
+    expect(stats.terminated).toBe(0);
+    expect(stats.finishedLengths).toEqual([32000]);
+    expect(structure).toBeDefined();
+
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(stats.terminated).toBe(1);
+  });
+
+  it('defers idle teardown until all concurrent structure sessions finish or abort', async () => {
+    vi.useFakeTimers();
+    const stats = installTrackedWorker();
+    vi.resetModules();
+    const runner = await import('./dspRunner');
+
+    const chunk = new Float32Array(16000);
+    const first = runner.createDspStructureSession();
+    const second = runner.createDspStructureSession();
+    await first.add(chunk.slice());
+    await second.add(chunk.slice());
+    await first.finish();
+
+    await vi.advanceTimersByTimeAsync(90_000);
+    expect(stats.terminated).toBe(0);
+
+    second.abort();
+    await Promise.resolve();
+    expect(stats.terminated).toBe(0);
+
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(stats.terminated).toBe(1);
+  });
+
+  it('rejects subsequent session calls after disposeDspWorker terminates an open session', async () => {
+    const stats = installTrackedWorker();
+    vi.resetModules();
+    const runner = await import('./dspRunner');
+
+    const chunk = new Float32Array(16000);
+    const session = runner.createDspStructureSession();
+    await session.add(chunk.slice());
+    runner.disposeDspWorker();
+    expect(stats.terminated).toBe(1);
+
+    await expect(session.add(chunk.slice())).rejects.toThrow('DSP structure session was reset after worker termination.');
+    await expect(session.finish()).rejects.toThrow('DSP structure session was reset after worker termination.');
+    expect(stats.created).toBe(1);
   });
 });

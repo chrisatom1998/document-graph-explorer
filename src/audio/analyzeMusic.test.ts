@@ -546,3 +546,159 @@ it('keeps a warmup that audio claimed when a document ingest starts', async () =
   stopSpeculativeAudioPreload();
   expect(state.terminated - terminated).toBe(0);
 });
+
+it('keeps single-thread retry copies when WebGPU instruments and warmups succeed before a CLAP WASM stall', async () => {
+  vi.stubGlobal('crossOriginIsolated', true);
+  vi.stubGlobal('SharedArrayBuffer', class {});
+  vi.stubGlobal('navigator', { deviceMemory: 16, hardwareConcurrency: 18 });
+  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} });
+  const { THREADED_RUNTIME_STALLED } = await import('./musicRuntime');
+  const sent: { kind: string; singleThread?: boolean }[] = [];
+  class GpuThenClapStallWorker {
+    onmessage: ((event: { data: unknown }) => void) | null = null;
+    onerror: ((event: { message: string }) => void) | null = null;
+    private listeners = new Set<(event: { data: unknown }) => void>();
+    private terminated = false;
+    constructor() { state.created++; }
+    terminate() { this.terminated = true; state.terminated++; }
+    addEventListener(type: string, listener: (event: { data: unknown }) => void) {
+      if (type === 'message') this.listeners.add(listener);
+    }
+    removeEventListener(type: string, listener: (event: { data: unknown }) => void) {
+      if (type === 'message') this.listeners.delete(listener);
+    }
+    private deliver(data: unknown) {
+      if (this.terminated) return;
+      const event = { data };
+      for (const listener of [...this.listeners]) listener(event);
+      this.onmessage?.(event);
+    }
+    postMessage(message: { id: number; kind: string; singleThread?: boolean; samples?: Float32Array }) {
+      sent.push({ kind: message.kind, singleThread: message.singleThread });
+      queueMicrotask(() => {
+        if (this.terminated) return;
+        if (message.kind === 'warm') {
+          this.deliver({ id: message.id, warmed: true });
+          return;
+        }
+        if (message.kind === 'profile' && !message.singleThread) {
+          this.deliver({ id: message.id, error: THREADED_RUNTIME_STALLED });
+          return;
+        }
+        expect(message.samples === undefined || message.samples.length > 0).toBe(true);
+        const result = message.kind === 'jamendo' ? { piano: .7 }
+          : message.kind === 'rhythm' ? { version: 2, durationSeconds: 3, analyzedSeconds: 2, instruments: [], notes: [] }
+          : message.kind === 'instruments' ? { scores: { piano: .95 }, musicScore: .9 }
+          : [{ group: 'source', label: 'piano', score: .6 }];
+        const runtime = message.kind === 'instruments' && !message.singleThread
+          ? { backend: 'webgpu', configuredInferenceThreads: 4, inferenceExecuted: true }
+          : { backend: 'wasm', configuredInferenceThreads: message.singleThread ? 1 : 4, effectiveInferenceThreads: message.singleThread ? 1 : 4, inferenceExecuted: true };
+        this.deliver({ id: message.id, runtime, result });
+      });
+    }
+  }
+  vi.stubGlobal('Worker', GpuThenClapStallWorker);
+  vi.resetModules();
+  const isolated = await import('./analyzeMusic');
+  await isolated.preloadMusicModels('full');
+  const result = await isolated.analyzeMusic(new Blob(['gpu-warm-clap-stall']), 'gpu-warm.wav', { mode: 'full' });
+  expect(result.instrumentScan?.complete).toBe(true);
+  expect(result.notes).not.toContain('Sound character recognition was unavailable. Reanalyze to retry.');
+  expect(sent.filter(m => m.kind === 'profile').map(m => !!m.singleThread)).toEqual([false, true]);
+});
+
+it('retains retry copies for an unverified WebGPU-to-WASM instruments fallback even after profile WASM succeeds', async () => {
+  vi.stubGlobal('crossOriginIsolated', true);
+  vi.stubGlobal('SharedArrayBuffer', class {});
+  vi.stubGlobal('navigator', { deviceMemory: 16, hardwareConcurrency: 18 });
+  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} });
+  const { THREADED_RUNTIME_STALLED } = await import('./musicRuntime');
+  const sent: { kind: string; singleThread?: boolean }[] = [];
+  let instrumentCalls = 0;
+  class FallbackStallWorker extends FakeWorker {
+    override postMessage(message: { id: number; kind: string; singleThread?: boolean; samples?: Float32Array }) {
+      sent.push({ kind: message.kind, singleThread: message.singleThread });
+      if (message.kind === 'instruments' && !message.singleThread) {
+        instrumentCalls++;
+        if (instrumentCalls === 1) {
+          setTimeout(() => this.onmessage?.({
+            data: {
+              id: message.id,
+              runtime: { backend: 'webgpu', configuredInferenceThreads: 4, inferenceExecuted: true },
+              result: { scores: { piano: .95 }, musicScore: .9 },
+            },
+          }), 0);
+          return;
+        }
+        // Second track: GPU falls back to WASM and stalls on threaded startup while profile is also in flight.
+        setTimeout(() => this.onmessage?.({ data: { id: message.id, error: THREADED_RUNTIME_STALLED } }), 5);
+        return;
+      }
+      if (message.kind === 'profile' && !message.singleThread && instrumentCalls >= 2) {
+        // Leave the second track's profile request in flight so singleThreadEverywhere() retires it with WORKER_REPLACED.
+        return;
+      }
+      expect(message.samples === undefined || message.samples.length > 0).toBe(true);
+      setTimeout(() => {
+        const result = message.kind === 'jamendo' ? { piano: .7 }
+          : message.kind === 'rhythm' ? { version: 2, durationSeconds: 3, analyzedSeconds: 2, instruments: [], notes: [] }
+          : message.kind === 'instruments' ? { scores: { piano: .95 }, musicScore: .9 }
+          : [{ group: 'source', label: 'piano', score: .6 }];
+        const runtime = {
+          backend: 'wasm',
+          configuredInferenceThreads: message.singleThread ? 1 : 4,
+          effectiveInferenceThreads: message.singleThread ? 1 : 4,
+          inferenceExecuted: true,
+        };
+        this.onmessage?.({ data: { id: message.id, runtime, result } });
+      }, 0);
+    }
+  }
+  vi.stubGlobal('Worker', FallbackStallWorker);
+  vi.resetModules();
+  const isolated = await import('./analyzeMusic');
+  await isolated.analyzeMusic(new Blob(['track-1']), 'one.wav', { mode: 'full' });
+  const second = await isolated.analyzeMusic(new Blob(['track-2']), 'two.wav', { mode: 'full' });
+  expect(second.instrumentScan?.complete).toBe(true);
+  expect(second.notes).not.toContain('Instrument recognition was unavailable. Reanalyze to retry.');
+  expect(second.notes).not.toContain('Sound character recognition was unavailable. Reanalyze to retry.');
+  expect(sent.filter(m => m.kind === 'instruments').map(m => !!m.singleThread)).toEqual([false, false, true]);
+  expect(sent.filter(m => m.kind === 'profile').map(m => !!m.singleThread)).toEqual([false, false, true]);
+});
+
+it('skips structuredClone once retained threaded WASM workers have executed multi-threaded inference', async () => {
+  vi.stubGlobal('crossOriginIsolated', true);
+  vi.stubGlobal('SharedArrayBuffer', class {});
+  vi.stubGlobal('navigator', { deviceMemory: 16, hardwareConcurrency: 18 });
+  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} });
+  class VerifiedWasmWorker extends FakeWorker {
+    override postMessage(message: { id: number; kind: string }) {
+      setTimeout(() => {
+        const result = message.kind === 'jamendo' ? { piano: .7 }
+          : message.kind === 'rhythm' ? { version: 2, durationSeconds: 3, analyzedSeconds: 2, instruments: [], notes: [] }
+          : message.kind === 'instruments' ? { scores: { piano: .95 }, musicScore: .9 }
+          : [{ group: 'source', label: 'piano', score: .6 }];
+        const runtime = message.kind === 'instruments' || message.kind === 'profile'
+          ? { backend: 'wasm', configuredInferenceThreads: 4, effectiveInferenceThreads: 4, inferenceExecuted: true }
+          : { backend: 'wasm', configuredInferenceThreads: 1, effectiveInferenceThreads: 1, inferenceExecuted: true };
+        this.onmessage?.({ data: { id: message.id, runtime, result } });
+      }, 0);
+    }
+  }
+  vi.stubGlobal('Worker', VerifiedWasmWorker);
+  vi.resetModules();
+  const cloneSpy = vi.spyOn(globalThis, 'structuredClone');
+  const clonedKinds = () => cloneSpy.mock.calls
+    .map(([arg]) => (arg && typeof arg === 'object' && 'kind' in arg ? String((arg as { kind: unknown }).kind) : null))
+    .filter((kind): kind is string => kind !== null);
+  try {
+    const isolated = await import('./analyzeMusic');
+    await isolated.analyzeMusic(new Blob(['verified-1']), 'verified-1.wav', { mode: 'full' });
+    expect(clonedKinds().length).toBeGreaterThan(0);
+    cloneSpy.mockClear();
+    await isolated.analyzeMusic(new Blob(['verified-2']), 'verified-2.wav', { mode: 'full' });
+    expect(clonedKinds()).toEqual([]);
+  } finally {
+    cloneSpy.mockRestore();
+  }
+});
