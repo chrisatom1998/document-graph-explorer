@@ -88,11 +88,13 @@ import { truncateToBytes } from '../util/bytes';
 import { getNodePosition } from '../scene/positionBuffer';
 import { useGraphStore } from '../store/graphStore';
 import {
+  captureDirtyDocs,
   chunkStore,
   clearRuntimeStores,
   dirtyDocIds,
   docLinksStore,
   docVectorStore,
+  markDocsClean,
   markDocsDirty,
   mdLinkTargetsStore,
   textStore,
@@ -296,8 +298,18 @@ function aggRequest<T extends AggResponse>(
       timer,
       onProgress: options?.onProgress,
     });
-    if (transfer && transfer.length > 0) worker.postMessage(payload, transfer);
-    else worker.postMessage(payload);
+    try {
+      if (transfer && transfer.length > 0) worker.postMessage(payload, transfer);
+      else worker.postMessage(payload);
+    } catch (error) {
+      const entry = aggPending.get(requestId);
+      aggPending.delete(requestId);
+      clearTimeout(timer);
+      if (signal && onAbort) signal.removeEventListener('abort', onAbort);
+      const err = error instanceof Error ? error : new Error(String(error));
+      if (entry) entry.reject(err);
+      else reject(err);
+    }
   });
 }
 
@@ -339,6 +351,41 @@ let ingestReuse = { reused: 0, total: 0 };
  */
 let corpusEpoch = 0;
 const audioAnalysisOwners = new Map<string, symbol>();
+
+/**
+ * In-flight step (f2) eager IndexedDB flush. Tracked so `saveSession()`,
+ * `removeDocuments()`, `resetCorpus()`, or a subsequent flush can abort
+ * remaining pre-clustering chunks and await any committing transaction before
+ * finalized metadata writes or deletions touch IndexedDB.
+ */
+let eagerFlushAbort: AbortController | null = null;
+let eagerFlushPromise: Promise<void> | null = null;
+let eagerFlushUnchangedCleanup: (() => void) | null = null;
+
+function abortEagerFlush(): void {
+  const controller = eagerFlushAbort;
+  eagerFlushAbort = null;
+  eagerFlushUnchangedCleanup = null;
+  controller?.abort();
+}
+
+async function cancelAndAwaitEagerFlush(preserveCleanup = false): Promise<void> {
+  const controller = eagerFlushAbort;
+  eagerFlushAbort = null;
+  if (!preserveCleanup) eagerFlushUnchangedCleanup = null;
+  controller?.abort();
+  while (eagerFlushPromise) {
+    const inflight = eagerFlushPromise;
+    await inflight.catch(() => undefined);
+    if (eagerFlushPromise === inflight) break;
+  }
+}
+
+function cleanUnchangedEagerFlushedDocs(): void {
+  const cleanup = eagerFlushUnchangedCleanup;
+  eagerFlushUnchangedCleanup = null;
+  cleanup?.();
+}
 
 function ownsAudioAnalysis(id: string, owner: symbol, epoch: number): boolean {
   return corpusEpoch === epoch && audioAnalysisOwners.get(id) === owner;
@@ -433,6 +480,7 @@ export function scheduleVersionCatchUp(): void {
     current.setEdges(updated); layoutSetLinks(toLinkInput(updated)); layoutReheat(.5);
     if (musicVersionWorkPending) return;
     await clusterAudioGraph();
+    await cancelAndAwaitEagerFlush();
     await saveSession();
   }).catch(error => console.error('Version link update failed', error)), 300);
 }
@@ -516,10 +564,10 @@ async function runIngestBody(
     }
     throw error;
   } finally {
-    // Release the corpus-wide passes' transient full-text working set on
-    // EVERY exit — a cancelled or failed run has already paid runLexicalPass's
-    // full-corpus rehydration and would otherwise keep it resident (dirty and
-    // unconfirmed docs are always kept — see store/textHydration).
+    // Ensure any in-flight step (f2) eager flush is aborted and settled before
+    // exiting (e.g. on cancel/error during semantic pass), then release the
+    // corpus-wide passes' transient full-text working set on EVERY exit.
+    await cancelAndAwaitEagerFlush();
     evictDocTexts();
   }
 }
@@ -913,10 +961,12 @@ async function runIngestBodyInner(
   // (f2) eager KB flush: the parse + embed work of THIS drop reaches
   // IndexedDB now, not 1.5s after 'ready' — a tab closed mid-run re-drops as
   // cache hits instead of re-parsing. Node snapshots here predate clustering
-  // (cluster -1) and enrichment; that's fine: these records are only consumed
-  // by lookupDocCache on a future drop, which re-runs the corpus-wide passes,
-  // and the post-ready session save overwrites them with final nodes.
+  // (cluster -1) and enrichment; tracked via eagerFlushAbort/eagerFlushPromise
+  // so saveSession(), removeDocuments(), resetCorpus(), or a new flush always
+  // cancels remaining chunks and awaits any committing transaction first.
   if (misses.length > 0) {
+    await cancelAndAwaitEagerFlush();
+    throwIfAborted(signal);
     const flushDocs = misses
       .map((p) => store().nodes[store().nodeIndex[p.id]])
       // parse failures / node-limit drops never entered the store
@@ -930,11 +980,50 @@ async function runIngestBodyInner(
         mdLinkTargets: mdLinkTargetsStore.get(node.id) ?? [],
         docLinks: docLinksStore.get(node.id) ?? [],
       }));
-    // fire-and-forget; quota failures degrade via the cache's one-time warning
-    void saveDocsToCache(flushDocs).then((saved) => {
-      // Only a confirmed commit makes these texts safe to evict later.
-      if (saved) markDocsPersisted(flushDocs.map((d) => d.node.id));
-    });
+    if (flushDocs.length > 0) {
+      const flushEpoch = corpusEpoch;
+      const flushController = new AbortController();
+      const flushedDirty = captureDirtyDocs();
+      const flushedNodeById = new Map(flushDocs.map((d) => [d.node.id, d.node]));
+      const flushCommittedIds = new Set<string>();
+      const recordCommittedIds = (ids: string[]) => {
+        if (corpusEpoch !== flushEpoch) return;
+        markDocsPersisted(ids);
+        for (const id of ids) flushCommittedIds.add(id);
+      };
+      eagerFlushAbort = flushController;
+      eagerFlushUnchangedCleanup = () => {
+        if (corpusEpoch !== flushEpoch || flushCommittedIds.size === 0) return;
+        const unchanged = new Map<string, number>();
+        const state = store();
+        for (const id of flushCommittedIds) {
+          const gen = flushedDirty.get(id);
+          if (gen === undefined) continue;
+          const currentNode = state.nodes[state.nodeIndex[id]];
+          if (currentNode && currentNode === flushedNodeById.get(id)) {
+            unchanged.set(id, gen);
+          }
+        }
+        if (unchanged.size > 0) markDocsClean(unchanged);
+      };
+      // quota failures degrade via the cache's one-time warning
+      const flushPromise = saveDocsToCache(flushDocs, {
+        signal: flushController.signal,
+        onChunkSaved: recordCommittedIds,
+      })
+        .then((saved) => {
+          // Only a confirmed commit makes these texts safe to evict later.
+          if (saved && !flushController.signal.aborted && corpusEpoch === flushEpoch) {
+            recordCommittedIds(flushDocs.map((d) => d.node.id));
+          }
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (eagerFlushAbort === flushController) eagerFlushAbort = null;
+          if (eagerFlushPromise === flushPromise) eagerFlushPromise = null;
+        });
+      eagerFlushPromise = flushPromise;
+    }
   }
 
   // (g) semantic edges + Louvain clustering over the full edge set
@@ -944,6 +1033,12 @@ async function runIngestBodyInner(
 
   // (h) synthesize topic concept nodes (spec §5.4)
   synthesizeTopicNodes();
+
+  // Stop any remaining pre-clustering eager-flush chunks and wait for any
+  // committing transaction BEFORE publishing 'ready' or calling saveSession(),
+  // so stale pre-clustering snapshots can never race with finalized nodes.
+  await cancelAndAwaitEagerFlush(true);
+  cleanUnchangedEagerFlushedDocs();
 
   store().setCorpusHash(await computeCorpusHash());
   store().setPhase('ready');
@@ -1452,6 +1547,9 @@ async function runRemove(ids: string[]): Promise<void> {
 }
 
 async function runRemoveInner(ids: string[]): Promise<void> {
+  // Abort and await any in-flight eager flush before removing docs or purging
+  // IndexedDB cache records, so stale chunks cannot resurrect deleted docs.
+  await cancelAndAwaitEagerFlush();
   const store = useGraphStore.getState;
   const present = new Set(documentNodes().map((n) => n.id));
   const removing = [...new Set(ids)].filter((id) => present.has(id));
@@ -1538,8 +1636,8 @@ async function runRemoveInner(ids: string[]): Promise<void> {
   await clusterAudioGraph();
   synthesizeTopicNodes();
 
-  store().setPhase('ready');
   store().setCorpusHash(await computeCorpusHash());
+  store().setPhase('ready');
 
   // Persist in a crash-safe order: write the new session first, THEN purge
   // the removed doc's text/vectors and the stale graph snapshot. If the tab
@@ -1873,6 +1971,7 @@ async function runEmbeddingRebuild(): Promise<void> {
     const insightsAreCurrent = await runSemanticPass(lexEdges);
     await clusterAudioGraph();
     synthesizeTopicNodes();
+    await cancelAndAwaitEagerFlush();
     graph().setCorpusHash(await computeCorpusHash());
     graph().setPhase('ready');
     await saveSession();
@@ -1933,13 +2032,17 @@ export async function loadDemoAudio(): Promise<void> {
 }
 
 /** Embeds a search query to a unit vector (used by the search subsystem). */
-export async function embedQuery(text: string): Promise<Float32Array> {
+export async function embedQuery(text: string, signal?: AbortSignal): Promise<Float32Array> {
   wireModelProgress();
-  const done = await getPool().request<EmbedQueryDone>({
-    requestId: 0,
-    type: 'embedQuery',
-    text: embeddingQueryText(text, useSettingsStore.getState().embeddingQueryStyle),
-  });
+  const done = await getPool().request<EmbedQueryDone>(
+    {
+      requestId: 0,
+      type: 'embedQuery',
+      text: embeddingQueryText(text, useSettingsStore.getState().embeddingQueryStyle),
+    },
+    undefined,
+    signal ? { signal } : undefined,
+  );
   return done.vector;
 }
 
@@ -1948,6 +2051,7 @@ export function resetCorpus(): void {
   // Invalidate callbacks before aborting them. A cancelled analyzer may still
   // publish its final partial synchronously as it observes the abort.
   corpusEpoch += 1;
+  abortEagerFlush();
   clearTimeout(versionCatchUp); versionCatchUp = undefined;
   musicVersionWorkPending = false;
   audioAnalysisOwners.clear();
@@ -2273,8 +2377,15 @@ export function analyzeAudioCorpus(forceIds: string[] = [], signal?: AbortSignal
       await clusterAudioGraph(analysisSignal);
       synthesizeTopicNodes();
     } finally {
-      useGraphStore.getState().setPhase(documentNodes().length ? 'ready' : 'idle');
-      await saveSession();
+      try {
+        useGraphStore.getState().setPhase(documentNodes().length ? 'ready' : 'idle');
+        if (!analysisSignal.aborted) {
+          await cancelAndAwaitEagerFlush();
+          await saveSession();
+        }
+      } finally {
+        evictDocTexts();
+      }
     }
   }, { signal: analysisSignal }).finally(() => {
     signal?.removeEventListener('abort', abort);

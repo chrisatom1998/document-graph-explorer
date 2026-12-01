@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { escapeHtml, hrefFor, linkifyLine } from './openDocumentViewer';
+import { escapeHtml, formatContent, hrefFor, linkifyLine } from './openDocumentViewer';
 
 describe('escapeHtml', () => {
   it('escapes the standard HTML-sensitive characters', () => {
@@ -84,5 +84,24 @@ describe('linkifyLine', () => {
     const out = linkifyLine('a: https://a.example b: https://b.example');
     expect(out).toContain('href="https://a.example"');
     expect(out).toContain('href="https://b.example"');
+  });
+});
+
+describe('formatContent', () => {
+  it('renders horizontal rules including spaced and CRLF variants', () => {
+    expect(formatContent('---', 'md')).toBe('<hr class="divider" />');
+    expect(formatContent('  * * *  ', 'md')).toBe('<hr class="divider" />');
+    expect(formatContent('___\r', 'md')).toBe('<hr class="divider" />');
+  });
+
+  it('rejects crafted ReDoS horizontal-rule lines in linear time', () => {
+    const hostile = `${'-  '.repeat(30)}x\n${'*   '.repeat(200)}x`;
+    const t0 = performance.now();
+    const out = formatContent(hostile, 'md');
+    const elapsed = performance.now() - t0;
+
+    expect(out).not.toContain('<hr');
+    expect(out).toContain('<p class="doc-line">');
+    expect(elapsed).toBeLessThan(100);
   });
 });

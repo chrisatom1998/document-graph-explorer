@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { existsSync, linkSync, symlinkSync, unlinkSync } from 'node:fs';
+import { existsSync, linkSync, mkdirSync, mkdtempSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   isSensitiveRepoPath,
@@ -11,6 +12,9 @@ import {
 } from './subagentCore.mjs';
 
 const REPO_ROOT = normalizeRepoPath('.');
+// In a normal checkout `.git` is a directory (`.git/config` is a file); in a git
+// worktree `.git` itself is a regular file pointing at the shared gitdir.
+const GIT_SENSITIVE_FILE = statSync(join(REPO_ROOT, '.git')).isDirectory() ? '.git/config' : '.git';
 
 describe('standalone subagent', () => {
   afterEach(() => {
@@ -31,8 +35,8 @@ describe('standalone subagent', () => {
 
     expect(() => readFileTool({ path: '.git/config' })).toThrow(/sensitive repository path is blocked/i);
 
-    const approved = readFileTool({ path: '.git' }, new Set(['.git']));
-    expect(approved.path).toBe('.git');
+    const approved = readFileTool({ path: GIT_SENSITIVE_FILE }, new Set([GIT_SENSITIVE_FILE]));
+    expect(approved.path).toBe(GIT_SENSITIVE_FILE);
     expect(approved.content.length).toBeGreaterThan(0);
   });
 
@@ -46,14 +50,14 @@ describe('standalone subagent', () => {
 
     let hasHardlink = false;
     try {
-      linkSync(join(REPO_ROOT, '.git'), hardlinkAlias);
+      linkSync(join(REPO_ROOT, GIT_SENSITIVE_FILE), hardlinkAlias);
       hasHardlink = true;
     } catch (err) {
       if (err?.code !== 'EPERM' && err?.code !== 'ENOTSUP') {
         throw err;
       }
     }
-    symlinkSync('.git', symlinkAlias);
+    symlinkSync(GIT_SENSITIVE_FILE, symlinkAlias);
     resetSensitiveInodeCache();
 
     try {
@@ -67,8 +71,8 @@ describe('standalone subagent', () => {
       );
 
       const configSnippet = readFileTool(
-        { path: '.git', maxLines: 5 },
-        new Set(['.git']),
+        { path: GIT_SENSITIVE_FILE, maxLines: 5 },
+        new Set([GIT_SENSITIVE_FILE]),
       ).content.split('\n')[0];
       expect(configSnippet.length).toBeGreaterThan(0);
 
@@ -82,6 +86,53 @@ describe('standalone subagent', () => {
       resetSensitiveInodeCache();
     }
   }, 15_000);
+
+  it('rejects directory reads so a nested config symlink outside REPO_ROOT or hardlink to a sensitive file cannot bypass the sandbox', () => {
+    const outsideDir = mkdtempSync(join(tmpdir(), 'dge-subagent-outside-'));
+    const outsideSecret = join(outsideDir, 'outside-secret.txt');
+    writeFileSync(outsideSecret, 'TOP_SECRET_OUTSIDE_REPO\n', 'utf8');
+
+    const symlinkFixtureRel = '.codex-test-dir-symlink-bypass';
+    const hardlinkFixtureRel = '.codex-test-dir-hardlink-bypass';
+    const symlinkFixtureDir = join(REPO_ROOT, symlinkFixtureRel);
+    const hardlinkFixtureDir = join(REPO_ROOT, hardlinkFixtureRel);
+
+    for (const dir of [symlinkFixtureDir, hardlinkFixtureDir]) {
+      rmSync(dir, { recursive: true, force: true });
+    }
+
+    mkdirSync(symlinkFixtureDir, { recursive: true });
+    symlinkSync(outsideSecret, join(symlinkFixtureDir, 'config'));
+
+    mkdirSync(hardlinkFixtureDir, { recursive: true });
+    let hasHardlink = false;
+    try {
+      linkSync(join(REPO_ROOT, GIT_SENSITIVE_FILE), join(hardlinkFixtureDir, 'config'));
+      hasHardlink = true;
+    } catch (err) {
+      if (err?.code !== 'EPERM' && err?.code !== 'ENOTSUP') {
+        throw err;
+      }
+    }
+    resetSensitiveInodeCache();
+
+    try {
+      expect(() => readFileTool({ path: symlinkFixtureRel })).toThrow(/directory/i);
+      expect(() => readFileTool({ path: `${symlinkFixtureRel}/config` })).toThrow(/escapes repository root/i);
+
+      expect(() => readFileTool({ path: hardlinkFixtureRel })).toThrow(/directory/i);
+      if (hasHardlink) {
+        expect(() => readFileTool({ path: `${hardlinkFixtureRel}/config` })).toThrow(
+          /sensitive repository path is blocked/i,
+        );
+      }
+    } finally {
+      rmSync(symlinkFixtureDir, { recursive: true, force: true });
+      rmSync(hardlinkFixtureDir, { recursive: true, force: true });
+      rmSync(outsideDir, { recursive: true, force: true });
+      resetSensitiveInodeCache();
+    }
+  });
 
   it('continues to allow ordinary repository reads', () => {
     expect(readFileTool({ path: 'package.json', maxLines: 1 })).toMatchObject({

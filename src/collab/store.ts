@@ -74,6 +74,14 @@ function randomCollabToken(byteLength: number): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+export const MAX_PEER_DISPLAY_NAME_LENGTH = 80;
+
+function sanitizeDisplayName(value: unknown, fallback: string): string {
+  if (typeof value !== 'string') return fallback;
+  const trimmed = value.trim();
+  return trimmed ? trimmed.slice(0, MAX_PEER_DISPLAY_NAME_LENGTH) : fallback;
+}
+
 export function collectPeers(session: CollabSession): Record<string, CollabPeer> {
   const next: Record<string, CollabPeer> = {};
   const awareness = session.provider?.awareness;
@@ -84,7 +92,7 @@ export function collectPeers(session: CollabSession): Record<string, CollabPeer>
     const peer = state as Partial<CollabPeer> & { displayName?: string };
     next[String(clientId)] = {
       id: String(clientId),
-      displayName: typeof peer.displayName === 'string' ? peer.displayName : 'Peer',
+      displayName: sanitizeDisplayName(peer.displayName, 'Peer'),
       cursor: peer.cursor && typeof peer.cursor === 'object' ? peer.cursor : null,
       selectedId: typeof peer.selectedId === 'string' ? peer.selectedId : null,
       camera: peer.camera && typeof peer.camera === 'object' ? peer.camera : null,
@@ -756,6 +764,15 @@ async function bindAnnotationSync(session: CollabSession, token: number): Promis
     return annotationKey(hit);
   };
 
+  const annotationsIdentical = (a: DocAnnotationRecord, b: DocAnnotationRecord): boolean => {
+    if (a.note !== b.note || a.pinned !== b.pinned || a.updatedAt !== b.updatedAt) return false;
+    if (!Array.isArray(a.tags) || !Array.isArray(b.tags) || a.tags.length !== b.tags.length) return false;
+    for (let i = 0; i < a.tags.length; i += 1) {
+      if (a.tags[i] !== b.tags[i]) return false;
+    }
+    return true;
+  };
+
   const applyMapChange = (key: string): void => {
     if (!canSync()) return;
     const remote = map.get(key);
@@ -765,7 +782,7 @@ async function bindAnnotationSync(session: CollabSession, token: number): Promis
     if (remote && local && annotationTimestamp(local) > (validPeerAnnotationVersion(remote.updatedAt) ? remote.updatedAt : 0)) {
       // A local logical increment may use the reserved clock headroom.
       // Its own Yjs event must not repeatedly republish the identical value.
-      if (JSON.stringify(remote) !== JSON.stringify(local)) map.set(key, local);
+      if (!annotationsIdentical(remote, local)) map.set(key, local);
       return;
     }
     applyingRemote = true;
@@ -998,7 +1015,7 @@ export const useCollabStore = create<CollaborationState>((set, get) => ({
     const next = { ...current, ...patch };
     session.provider.awareness.setLocalState({
       ...next,
-      displayName: typeof next.displayName === 'string' ? next.displayName : 'You',
+      displayName: sanitizeDisplayName(next.displayName, 'You'),
       selectedId: typeof next.selectedId === 'string' ? next.selectedId : null,
       camera: next.camera && typeof next.camera === 'object' ? next.camera : null,
       cursor: next.cursor && typeof next.cursor === 'object' ? next.cursor : null,

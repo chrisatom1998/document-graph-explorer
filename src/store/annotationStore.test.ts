@@ -14,6 +14,9 @@ import {
   annotationKey,
   ensureAnnotationsLoaded,
   flushAnnotationSave,
+  MAX_ANNOTATION_NOTE_LENGTH,
+  MAX_ANNOTATION_TAG_LENGTH,
+  MAX_ANNOTATION_TAGS,
   useAnnotationStore,
 } from './annotationStore';
 
@@ -250,5 +253,53 @@ describe('annotationStore', () => {
   it('edits without a hydrated scope are ignored rather than persisted nowhere', () => {
     useAnnotationStore.getState().update('doc', { note: 'orphan' });
     expect(useAnnotationStore.getState().annotations['doc']).toBeUndefined();
+  });
+
+  it('caps oversized remote peer notes, tag counts, and tag lengths before persisting', async () => {
+    const storageMap = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      get length() { return storageMap.size; },
+      key: (i: number) => [...storageMap.keys()][i] ?? null,
+      getItem: (k: string) => storageMap.get(k) ?? null,
+      setItem: (k: string, v: string) => { storageMap.set(k, v); },
+      removeItem: (k: string) => { storageMap.delete(k); },
+      clear: () => { storageMap.clear(); },
+    });
+    try {
+      await ensureAnnotationsLoaded('corpus-1');
+      const hugeNote = 'N'.repeat(MAX_ANNOTATION_NOTE_LENGTH + 5_000);
+      const hugeTags = Array.from(
+        { length: MAX_ANNOTATION_TAGS + 30 },
+        (_, i) => `tag-${i}-${'T'.repeat(MAX_ANNOTATION_TAG_LENGTH + 40)}`,
+      );
+
+      useAnnotationStore.getState().applyRemote('doc', {
+        note: hugeNote,
+        tags: hugeTags,
+        pinned: true,
+        updatedAt: 99,
+      });
+
+      const stored = useAnnotationStore.getState().annotations.doc;
+      expect(stored).toBeDefined();
+      expect(stored!.note.length).toBe(MAX_ANNOTATION_NOTE_LENGTH);
+      expect(stored!.tags.length).toBe(MAX_ANNOTATION_TAGS);
+      expect(stored!.tags.every((tag) => tag.length === MAX_ANNOTATION_TAG_LENGTH)).toBe(true);
+
+      // Verify localStorage recovery journal also received the capped record
+      expect(storageMap.size).toBe(1);
+      const journaled = JSON.parse([...storageMap.values()][0]) as { value: { note: string; tags: string[] } };
+      expect(journaled.value.note.length).toBe(MAX_ANNOTATION_NOTE_LENGTH);
+      expect(journaled.value.tags.length).toBe(MAX_ANNOTATION_TAGS);
+      expect(journaled.value.tags.every((tag) => tag.length === MAX_ANNOTATION_TAG_LENGTH)).toBe(true);
+
+      await vi.advanceTimersByTimeAsync(400);
+      const [, patch] = updateCorpusAnnotationsMock.mock.calls.at(-1)!;
+      expect(patch.doc?.note.length).toBe(MAX_ANNOTATION_NOTE_LENGTH);
+      expect(patch.doc?.tags.length).toBe(MAX_ANNOTATION_TAGS);
+      expect(patch.doc?.tags.every((tag: string) => tag.length === MAX_ANNOTATION_TAG_LENGTH)).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

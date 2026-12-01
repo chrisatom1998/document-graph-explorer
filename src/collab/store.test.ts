@@ -38,6 +38,7 @@ import {
   clearDeferredRemoteCameras,
   collectPeers,
   FOLLOW_SETTLE_WAIT_MS,
+  MAX_PEER_DISPLAY_NAME_LENGTH,
   noteLocalCameraActivity,
   sanitizeSharedFilter,
   useCollabStore,
@@ -473,5 +474,26 @@ describe('collectPeers', () => {
     expect(collectPeers(session as never)).toEqual({
       '9': { id: '9', displayName: 'Peer', cursor: null, selectedId: null, camera: null },
     });
+  });
+
+  it('caps oversized remote peer displayName and falls back on blank names', () => {
+    const states = new Map<number, { displayName?: unknown }>([
+      [1, { displayName: 'You' }],
+      [2, { displayName: 'A'.repeat(500) }],
+      [3, { displayName: '   ' }],
+      [4, { displayName: 12345 }],
+    ]);
+    const session = {
+      provider: {
+        awareness: {
+          clientID: 1,
+          getStates: () => states,
+        },
+      },
+    };
+    const peers = collectPeers(session as never);
+    expect(peers['2'].displayName).toBe('A'.repeat(MAX_PEER_DISPLAY_NAME_LENGTH));
+    expect(peers['3'].displayName).toBe('Peer');
+    expect(peers['4'].displayName).toBe('Peer');
   });
 });

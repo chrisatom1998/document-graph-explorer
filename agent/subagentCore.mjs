@@ -218,12 +218,19 @@ function listFiles(args, approvedSensitivePaths) {
 
 export function readFileTool(args, approvedSensitivePaths = new Set()) {
   const absPath = assertReadablePath(args.path, approvedSensitivePaths);
-  if (!existsSync(absPath) || (!statSync(absPath).isFile() && !statSync(absPath).isDirectory())) {
+  if (!existsSync(absPath)) {
+    throw new Error(`File not found: ${args.path}`);
+  }
+  const stats = statSync(absPath);
+  if (stats.isDirectory()) {
+    throw new Error(`Cannot read a directory; provide a regular file path: ${args.path}`);
+  }
+  if (!stats.isFile()) {
     throw new Error(`File not found: ${args.path}`);
   }
   const startLine = Math.max(1, Number(args.startLine ?? 1));
   const maxLines = Math.max(1, Math.min(Number(args.maxLines ?? 160), 400));
-  const text = statSync(absPath).isDirectory() ? readTextFile(join(absPath, 'config')) : readTextFile(absPath);
+  const text = readTextFile(absPath);
   const lines = text.split(/\r?\n/);
   const path = args.path;
   return {

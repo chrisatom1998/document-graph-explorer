@@ -35,6 +35,12 @@ import { clearJournalAnnotation, journalAnnotation, recoverAnnotations } from '.
 const SAVE_DEBOUNCE_MS = 350;
 const RETRY_AFTER_FAILURE_MS = 15_000;
 
+// Caps enforced on untrusted persisted and remote peer annotations so a
+// hostile room peer cannot exhaust localStorage/IndexedDB quotas or freeze UI.
+export const MAX_ANNOTATION_NOTE_LENGTH = 16_000;
+export const MAX_ANNOTATION_TAGS = 50;
+export const MAX_ANNOTATION_TAG_LENGTH = 64;
+
 /**
  * Stable identity for annotations. Folder paths are unique within a corpus
  * and survive content edits — the property this key exists for. A file
@@ -66,7 +72,20 @@ function isHusk(a: DocAnnotationRecord): boolean {
   return a.note.trim() === '' && a.tags.length === 0 && !a.pinned;
 }
 
-/** Persisted records cross a trust boundary — normalize shape on the way in. */
+function sanitizeTags(rawTags: unknown): string[] {
+  if (!Array.isArray(rawTags)) return [];
+  const tags: string[] = [];
+  const scanLimit = Math.min(rawTags.length, MAX_ANNOTATION_TAGS * 4);
+  for (let i = 0; i < scanLimit && tags.length < MAX_ANNOTATION_TAGS; i += 1) {
+    const tag = rawTags[i];
+    if (typeof tag === 'string') {
+      tags.push(tag.slice(0, MAX_ANNOTATION_TAG_LENGTH));
+    }
+  }
+  return tags;
+}
+
+/** Persisted and peer records cross a trust boundary — normalize and cap on the way in. */
 function sanitize(
   raw: Record<string, DocAnnotationRecord> | undefined,
 ): Record<string, DocAnnotationRecord> {
@@ -75,10 +94,8 @@ function sanitize(
   for (const [key, value] of Object.entries(raw)) {
     if (!value || typeof value !== 'object') continue;
     out[key] = {
-      note: typeof value.note === 'string' ? value.note : '',
-      tags: Array.isArray(value.tags)
-        ? value.tags.filter((t): t is string => typeof t === 'string')
-        : [],
+      note: typeof value.note === 'string' ? value.note.slice(0, MAX_ANNOTATION_NOTE_LENGTH) : '',
+      tags: sanitizeTags(value.tags),
       pinned: value.pinned === true,
       updatedAt: annotationVersion(value.updatedAt),
     };
@@ -351,8 +368,9 @@ export function ensureAnnotationsLoaded(corpusId: string): Promise<boolean> {
         let dirty = dirtyByScope.get(corpusId);
         if (!dirty) { dirty = new Map(); dirtyByScope.set(corpusId, dirty); }
         observeVersion(corpusId, recovered.key, recovered.updatedAt);
+        const safeValue = recovered.value ? (sanitize({ [recovered.key]: recovered.value })[recovered.key] ?? null) : null;
         if ((dirty.get(recovered.key)?.updatedAt ?? -1) < recovered.updatedAt) dirty.set(recovered.key, {
-          generation: ++editGeneration, value: recovered.value, journal: recovered.serialized, updatedAt: recovered.updatedAt,
+          generation: ++editGeneration, value: safeValue, journal: recovered.serialized, updatedAt: recovered.updatedAt,
         });
       }
       useAnnotationStore.getState().hydrate(corpusId, record?.annotations ?? {});

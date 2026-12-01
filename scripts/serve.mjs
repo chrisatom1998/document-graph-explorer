@@ -29,13 +29,16 @@ const MAX_PORT_ATTEMPTS = 10; // try basePort .. basePort + 10 before giving up
 
 // Mirrors SECURITY_HEADERS in vite.config.ts (anti-clickjacking + misc
 // hardening) so the same protections apply whether the app is served by Vite
-// or by this script. The CSP itself already ships as a <meta> tag in the
-// built index.html (see injectCsp() in vite.config.ts) — not duplicated here
-// as a header, to keep this script's scope minimal.
+// or by this script. `createRequestHandler` also emits the full
+// `Content-Security-Policy` HTTP response header (matching `buildCsp({ airgap })`
+// + `frame-ancestors 'none'`) on every response so HTTP-loaded Web Workers
+// enforce `connect-src` under CSP3.
 const SECURITY_HEADERS = {
   'X-Frame-Options': 'DENY',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
+  'Permissions-Policy':
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=()',
 };
 
 function logLine(req, status) {
@@ -48,7 +51,11 @@ function logLine(req, status) {
 // desktop/main.cjs).
 export { contentTypeFor, resolveSafe };
 
-const handleRequest = createRequestHandler(ROOT, { headers: SECURITY_HEADERS, log: logLine });
+const handleRequest = createRequestHandler(ROOT, {
+  airgap: AIRGAP_MODE,
+  headers: SECURITY_HEADERS,
+  log: logLine,
+});
 
 function openBrowser(url) {
   try {

@@ -74,9 +74,11 @@ vi.mock('../pipeline/coordinatorLazy', () => ({
   },
 }));
 
-import { importGraphExportData } from './exportImport';
+import { importGraphExportData, importGraphJSONFile } from './exportImport';
 import { getCorpusRecord } from './corpusRepository';
 import { getSetting } from './cache';
+import { loadChatHistory } from './chatHistory';
+import { _resetChatHistorySyncForTests, initChatHistorySync } from './chatHistorySync';
 import { startShareNavigation } from './shareNavigation';
 
 const stopNavigations: Array<() => void> = [];
@@ -360,6 +362,38 @@ describe('share import lifecycle', () => {
     expect(await getSetting('lastCorpusId')).toBe('private');
     await importGraphExportData(graph('Another share'), 'shared');
     expect((await getCorpusRecord('private'))?.exportData?.nodes.map(n => n.title)).toEqual(['Edited private document']);
+  });
+
+  it('flushes outgoing local edits and pending chat transcript on JSON file import before resetCorpus', async () => {
+    privateWorkspace();
+    useChatStore.setState({ messages: [], isStreaming: false });
+    initChatHistorySync();
+    try {
+      // Wait for initChatHistorySync's initial load for 'private' to settle.
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      // Queue a chat message within the 350ms debounce window (not yet persisted).
+      useChatStore.getState().addMessage({ role: 'user', text: 'Unsaved local chat turn' });
+      expect(await loadChatHistory('private')).toEqual([]);
+
+      const file = new File(
+        [JSON.stringify(graph('Imported JSON document'))],
+        'import.json',
+        { type: 'application/json' },
+      );
+      await importGraphJSONFile(file);
+
+      expect(useGraphStore.getState().nodes.map(n => n.title)).toEqual(['Imported JSON document']);
+      expect(useCorpusStore.getState()).toMatchObject({ mode: 'imported', activeCorpusId: null });
+      expect(useChatStore.getState().messages).toEqual([]);
+      // Both unsaved graph edits and the debounced chat message survived resetCorpus.
+      expect((await getCorpusRecord('private'))?.exportData?.nodes.map(n => n.title)).toEqual(['Edited private document']);
+      expect(await loadChatHistory('private')).toEqual([
+        expect.objectContaining({ role: 'user', text: 'Unsaved local chat turn' }),
+      ]);
+    } finally {
+      _resetChatHistorySyncForTests();
+      useChatStore.setState({ messages: [], isStreaming: false });
+    }
   });
 
   it('skips an obsolete share that was waiting behind an ingest', async () => {

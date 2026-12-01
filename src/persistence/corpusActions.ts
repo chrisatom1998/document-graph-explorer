@@ -4,7 +4,7 @@ import { useCorpusStore } from '../store/corpusStore';
 import { useGraphStore } from '../store/graphStore';
 import { deleteDocsFromCache, deleteGraphFromCache } from './cache';
 import { deleteChatHistory } from './chatHistory';
-import { flushPendingChatSave } from './chatHistorySync';
+import { cancelPendingChatSave, flushPendingChatSave } from './chatHistorySync';
 import {
   activateCorpus,
   createCorpus,
@@ -77,35 +77,47 @@ export async function deleteCorpusById(id: string): Promise<boolean> {
   if (useCorpusStore.getState().activeCorpusId === id) await suspendFolderWatcher();
   return enqueueRun(async () => {
     const activeId = useCorpusStore.getState().activeCorpusId;
-    const removed = await deleteCorpusRecord(id);
-    if (!removed) return false;
+    const isActive = activeId === id;
+    // Cancel any debounced chat write targeting the deleted corpus before
+    // awaiting IndexedDB so a late timer cannot fire while deletion runs.
+    cancelPendingChatSave(id);
+    if (isActive) useCorpusStore.getState().setSwitching(true);
+    try {
+      const removed = await deleteCorpusRecord(id);
+      if (!removed) return false;
 
-    if (removed.corpusHash) await deleteGraphFromCache(removed.corpusHash);
-    const purge = await unreferencedDocumentIds(removed.docHashes);
-    await Promise.all([
-      deleteDocsFromCache(purge),
-      deleteOriginals(purge),
-      deleteChatHistory(removed.id),
-    ]);
+      if (removed.corpusHash) await deleteGraphFromCache(removed.corpusHash);
+      const purge = await unreferencedDocumentIds(removed.docHashes);
+      cancelPendingChatSave(removed.id);
+      await Promise.all([
+        deleteDocsFromCache(purge),
+        deleteOriginals(purge),
+        deleteChatHistory(removed.id),
+      ]);
 
-    if (activeId !== id) {
+      if (!isActive) {
+        return true;
+      }
+
+      const { resetCorpus } = await import('../pipeline/coordinatorLazy');
+      resetCorpus();
+
+      const nextId = useCorpusStore.getState().corpora[0]?.id;
+      let next = nextId ? await getCorpusRecord(nextId) : undefined;
+      if (!next) {
+        next = await createCorpus('My corpus');
+      } else {
+        await activateCorpus(next.id);
+      }
+
+      if (next.exportData) {
+        await hydrateFromRecord(next.exportData, next.positions ?? {}, next.corpusHash);
+      }
+      useGraphStore.getState().setIngestReport(next.ingestReport ?? null);
+      await bindFolderWatcherToActiveCorpus();
       return true;
+    } finally {
+      if (isActive) useCorpusStore.getState().setSwitching(false);
     }
-    const nextId = useCorpusStore.getState().corpora[0]?.id;
-    let next = nextId ? await getCorpusRecord(nextId) : undefined;
-    if (!next) {
-      next = await createCorpus('My corpus');
-    } else {
-      await activateCorpus(next.id);
-    }
-
-    const { resetCorpus } = await import('../pipeline/coordinatorLazy');
-    resetCorpus();
-    if (next.exportData) {
-      await hydrateFromRecord(next.exportData, next.positions ?? {}, next.corpusHash);
-    }
-    useGraphStore.getState().setIngestReport(next.ingestReport ?? null);
-    await bindFolderWatcherToActiveCorpus();
-    return true;
   });
 }

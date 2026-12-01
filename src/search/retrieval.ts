@@ -40,6 +40,8 @@ export interface RetrievalOptions {
   semantic?: boolean;
   /** Include local notes, tags, and cluster labels as search-only evidence. */
   includeSearchMetadata?: boolean;
+  /** Cancel async hydration / query embedding when the caller aborts. */
+  signal?: AbortSignal;
 }
 
 export interface RetrievalDependencies {
@@ -47,7 +49,7 @@ export interface RetrievalDependencies {
   chunks: ReadonlyMap<string, ChunkData>;
   docVectors: ReadonlyMap<string, Float32Array>;
   texts: ReadonlyMap<string, string>;
-  embedQuery: (query: string) => Promise<Float32Array>;
+  embedQuery: (query: string, signal?: AbortSignal) => Promise<Float32Array>;
   /** Notes/tags keyed by document id (not annotationKey) — search overlay. */
   annotations?: ReadonlyMap<string, { note: string; tags: string[] }>;
   /** Resolved cluster label per document id (AI name ?? local name). */
@@ -198,13 +200,39 @@ function dotProduct(a: Float32Array, b: Float32Array, offset = 0, dims = b.lengt
   return dot;
 }
 
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  if (ms <= 0) return promise;
+function abortError(signal: AbortSignal): Error {
+  const reason: unknown = signal.reason;
+  return reason instanceof Error
+    ? reason
+    : new DOMException('The operation was aborted.', 'AbortError');
+}
+
+function throwIfAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) throw abortError(signal);
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number, signal?: AbortSignal): Promise<T> {
+  if (signal?.aborted) return Promise.reject(abortError(signal));
+  if (ms <= 0 && !signal) return promise;
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`query embedding timed out after ${ms}ms`)), ms);
+    let settled = false;
+    const finish = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      if (timer !== undefined) clearTimeout(timer);
+      if (signal && onAbort) signal.removeEventListener('abort', onAbort);
+      fn();
+    };
+    const timer = ms > 0
+      ? setTimeout(() => finish(() => reject(new Error(`query embedding timed out after ${ms}ms`))), ms)
+      : undefined;
+    const onAbort = signal
+      ? () => finish(() => reject(abortError(signal)))
+      : null;
+    if (signal && onAbort) signal.addEventListener('abort', onAbort, { once: true });
     promise.then(
-      (value) => { clearTimeout(timer); resolve(value); },
-      (error: unknown) => { clearTimeout(timer); reject(error); },
+      (value) => finish(() => resolve(value)),
+      (error: unknown) => finish(() => reject(error)),
     );
   });
 }
@@ -328,6 +356,7 @@ export async function retrieveCorpus(
   options: RetrievalOptions = {},
   dependencies?: RetrievalDependencies,
 ): Promise<RetrievalHit[]> {
+  throwIfAborted(options.signal);
   const q = query.trim();
   if (!q) return [];
 
@@ -359,7 +388,10 @@ export async function retrieveCorpus(
           hasDocTextSync(node.id),
       )
       .map((node) => node.id);
-    if (evictedFallbackIds.length > 0) await getDocTexts(evictedFallbackIds);
+    if (evictedFallbackIds.length > 0) {
+      await getDocTexts(evictedFallbackIds);
+      throwIfAborted(options.signal);
+    }
   }
 
   // Lexical pass always runs, including when embeddings are unavailable.
@@ -426,7 +458,10 @@ export async function retrieveCorpus(
   // can skip it for the immediate lexical pass shown while the model loads,
   // and imported graphs without vectors should not load the model pointlessly.
   if (options.semantic !== false && hasSemanticIndex) try {
-    const queryVector = await withTimeout(deps.embedQuery(q), timeoutMs);
+    throwIfAborted(options.signal);
+    const embedPromise = options.signal ? deps.embedQuery(q, options.signal) : deps.embedQuery(q);
+    const queryVector = await withTimeout(embedPromise, timeoutMs, options.signal);
+    throwIfAborted(options.signal);
     const titleById = new Map(documentNodes.map((node) => [node.id, node.title]));
     const coveredByChunks = new Set<string>();
 
@@ -471,6 +506,7 @@ export async function retrieveCorpus(
       candidate.identifierHits ??= identifierHits(identifiers, `${candidate.docTitle}\n${text}`);
     }
   } catch (error) {
+    if (options.signal?.aborted) throw abortError(options.signal);
     console.warn('[knowledge-nebula] semantic retrieval unavailable - lexical results only', error);
   }
 

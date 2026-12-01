@@ -80,7 +80,7 @@ describe('collaboration across graph replacements', () => {
   it.each(['imported', 'shared'] as const)('disconnects before replacing a %s graph with the same mode', async (mode) => {
     await importGraphExportData(graph('A'), mode);
     useUiStore.getState().setSelected('A');
-    await useCollabStore.getState().startSession('room-A', 'key-A');
+    await useCollabStore.getState().startSession('room-A', 'key-A-0123456789');
     const session = useCollabStore.getState().session!;
     const identityBefore = useCorpusStore.getState();
     expect(session.view.get('selectedTitle')).toBe('Document A');
