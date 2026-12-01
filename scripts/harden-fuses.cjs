@@ -26,11 +26,9 @@ function resolveBinaryPath({ appOutDir, packager, electronPlatformName }) {
   return path.join(appOutDir, appName);
 }
 
-exports.default = async function hardenFuses(context) {
-  const { electronPlatformName } = context;
-  const binary = resolveBinaryPath(context);
-
-  await flipFuses(binary, {
+/** Build the @electron/fuses option map for a target Electron platform. */
+function buildFuseOptions(electronPlatformName) {
+  return {
     version: FuseVersion.V1,
     resetAdHocDarwinSignature: electronPlatformName === 'darwin',
     [FuseV1Options.RunAsNode]: false,
@@ -39,8 +37,16 @@ exports.default = async function hardenFuses(context) {
     [FuseV1Options.EnableCookieEncryption]: true,
     [FuseV1Options.OnlyLoadAppFromAsar]: true,
     [FuseV1Options.EnableEmbeddedAsarIntegrityValidation]:
-      electronPlatformName === 'darwin',
-  });
+      electronPlatformName === 'darwin' || electronPlatformName === 'win32',
+  };
+}
+
+exports.default = async function hardenFuses(context) {
+  const { electronPlatformName } = context;
+  const binary = resolveBinaryPath(context);
+
+  await flipFuses(binary, buildFuseOptions(electronPlatformName));
   console.log(`harden-fuses: locked down ${path.basename(binary)}`);
 };
 exports.resolveBinaryPath = resolveBinaryPath;
+exports.buildFuseOptions = buildFuseOptions;

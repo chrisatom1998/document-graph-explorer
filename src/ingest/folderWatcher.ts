@@ -21,7 +21,16 @@ let interval: ReturnType<typeof setInterval> | null = null;
 let boundCorpusId: string | null = null;
 let activeSync: Promise<number> | null = null;
 let rerunRequested = false;
+let syncGeneration = 0;
 const ignoredAudioPackPaths = new Set<string>();
+
+function isSyncCurrent(gen: number, corpusId: string): boolean {
+  return (
+    gen === syncGeneration &&
+    boundCorpusId === corpusId &&
+    useCorpusStore.getState().activeCorpusId === corpusId
+  );
+}
 
 function manifestsEqual(
   left: Record<string, WatchedFileRecord>,
@@ -72,6 +81,7 @@ function handleVisibilityChange(): void {
 }
 
 function beginMonitoring(corpusId: string, folderName: string): void {
+  syncGeneration += 1;
   clearTimer();
   boundCorpusId = corpusId;
   setWatchState({ status: 'watching', folderName, error: null });
@@ -85,15 +95,18 @@ function beginMonitoring(corpusId: string, folderName: string): void {
 }
 
 async function syncBoundFolder(): Promise<number> {
+  const gen = syncGeneration;
   const corpusId = boundCorpusId;
-  if (!corpusId || useCorpusStore.getState().activeCorpusId !== corpusId) return 0;
+  if (!corpusId || !isSyncCurrent(gen, corpusId)) return 0;
   const record = await getCorpusRecord(corpusId);
+  if (!isSyncCurrent(gen, corpusId)) return 0;
   const watch = record?.watch;
   if (!watch || watch.paused) return 0;
 
   const permission = watch.handle.queryPermission
     ? await watch.handle.queryPermission({ mode: 'read' })
     : 'granted';
+  if (!isSyncCurrent(gen, corpusId)) return 0;
   if (permission !== 'granted') {
     clearTimer();
     setWatchState({ status: 'reconnect', folderName: watch.rootName, error: null });
@@ -104,6 +117,7 @@ async function syncBoundFolder(): Promise<number> {
   const previousReadFailures = [...watchedReadFailurePaths(watch.rootName)];
   const failures: ReadFailure[] = [];
   const scanned = await scanFolder(watch.handle, (failure) => failures.push(failure));
+  if (!isSyncCurrent(gen, corpusId)) return 0;
   // Desktop shell only (no-op in browsers): arm a native fs watch on this
   // folder so the NEXT change triggers an immediate sync instead of waiting
   // for the poll. Uses this scan's files to learn the folder's absolute path;
@@ -122,6 +136,7 @@ async function syncBoundFolder(): Promise<number> {
     deferredWillRetry: true, // the next poll picks up whatever didn't fit
     onReadError: (failure) => failures.push(failure),
   });
+  if (!isSyncCurrent(gen, corpusId)) return 0;
   const preparedByPath = new Map(prepared.map((file) => [file.path!, file]));
   const nextFiles: Record<string, WatchedFileRecord> = {};
   const removeIds = new Set<string>();
@@ -150,6 +165,7 @@ async function syncBoundFolder(): Promise<number> {
       continue;
     }
     const docId = await documentContentId(path, ingestFile.bytes);
+    if (!isSyncCurrent(gen, corpusId)) return 0;
     nextFiles[path] = {
       size: entry.file.size,
       lastModified: entry.file.lastModified,
@@ -172,7 +188,9 @@ async function syncBoundFolder(): Promise<number> {
   const audioFiles = files.filter((file) => file.fileType === 'audio');
   if (audioFiles.length > 0 && typeof document !== 'undefined') {
     const { audioModelPackInstalled } = await import('../audio/modelPack');
-    if (!(await audioModelPackInstalled())) {
+    const audioInstalled = await audioModelPackInstalled();
+    if (!isSyncCurrent(gen, corpusId)) return 0;
+    if (!audioInstalled) {
       const skippedIds = new Set<string>();
       for (const file of audioFiles) {
         const path = file.path!;
@@ -196,16 +214,19 @@ async function syncBoundFolder(): Promise<number> {
       ignoredAudioPackPaths.clear();
     }
   }
+  if (!isSyncCurrent(gen, corpusId)) return 0;
   const expectedIds = files.map((file) => nextFiles[file.path!]!.docId);
   let acceptedIds = expectedIds;
   if (files.length > 0 || removeIds.size > 0) {
     const { reconcileWatchedFiles } = await import('../pipeline/coordinatorLazy');
+    if (!isSyncCurrent(gen, corpusId)) return 0;
     acceptedIds = await reconcileWatchedFiles(
       files,
       [...removeIds],
       replacements,
       expectedIds,
     );
+    if (!isSyncCurrent(gen, corpusId)) return 0;
   }
 
   // Parse/node-limit failures are reported by the ingestion pipeline without
@@ -222,9 +243,11 @@ async function syncBoundFolder(): Promise<number> {
     else delete nextFiles[path];
   }
 
+  if (!isSyncCurrent(gen, corpusId)) return 0;
   const nextWatch: WatchedFolderRecord = { ...watch, files: nextFiles, paused: false };
   if (watch.paused || !manifestsEqual(watch.files, nextFiles)) {
     await updateCorpusWatch(corpusId, nextWatch);
+    if (!isSyncCurrent(gen, corpusId)) return 0;
   }
   const replacedCount = replacements.filter(({ newId }) => accepted.has(newId)).length;
   const changeCount = accepted.size + removeIds.size + replacedCount;
@@ -234,7 +257,9 @@ async function syncBoundFolder(): Promise<number> {
     !failures.some((failure) => failure.path === path || failure.path.startsWith(`${path}/`) ||
       (failure.directory && path.startsWith(`${failure.path}/`)))));
   await clearReadFailures(recovered);
+  if (!isSyncCurrent(gen, corpusId)) return 0;
   await reportReadFailures(failures);
+  if (!isSyncCurrent(gen, corpusId)) return 0;
   setWatchState({
     status: 'watching',
     folderName: watch.rootName,
@@ -258,23 +283,30 @@ export function requestFolderSync(): Promise<number> {
     rerunRequested = true;
     return activeSync;
   }
+  const gen = syncGeneration;
+  const corpusId = boundCorpusId;
   activeSync = syncBoundFolder()
     .catch((error: unknown) => {
-      const message = error instanceof Error ? error.message : String(error);
-      setWatchState({ status: 'error', error: message });
+      if (corpusId && isSyncCurrent(gen, corpusId)) {
+        const message = error instanceof Error ? error.message : String(error);
+        setWatchState({ status: 'error', error: message });
+      }
       throw error;
     })
     .finally(() => {
       activeSync = null;
       if (rerunRequested) {
         rerunRequested = false;
-        void requestFolderSync().catch(() => undefined);
+        if (corpusId && isSyncCurrent(gen, corpusId)) {
+          void requestFolderSync().catch(() => undefined);
+        }
       }
     });
   return activeSync;
 }
 
 export async function suspendFolderWatcher(): Promise<void> {
+  syncGeneration += 1;
   clearTimer();
   boundCorpusId = null;
   rerunRequested = false;

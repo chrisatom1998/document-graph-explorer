@@ -10,6 +10,7 @@ vi.mock('./chatHistory', () => history);
 
 import {
   _resetChatHistorySyncForTests,
+  cancelPendingChatSave,
   flushPendingChatSave,
   initChatHistorySync,
 } from './chatHistorySync';
@@ -94,6 +95,30 @@ describe('saving the transcript', () => {
       CORPUS_A,
       expect.arrayContaining([expect.objectContaining({ text: 'sent just now' })]),
     );
+  });
+
+  it('cancels a pending debounced save when corpusId matches or is omitted, but keeps other scopes', async () => {
+    useChatStore.getState().addMessage({ role: 'user', text: 'pending for A' });
+
+    // Non-matching corpusId must leave A's pending save intact.
+    cancelPendingChatSave(CORPUS_B);
+    await vi.advanceTimersByTimeAsync(400);
+    expect(history.saveChatHistory).toHaveBeenCalledTimes(1);
+    expect(history.saveChatHistory.mock.calls[0][0]).toBe(CORPUS_A);
+
+    history.saveChatHistory.mockClear();
+
+    // Matching corpusId cancels the timer so it never writes.
+    useChatStore.getState().addMessage({ role: 'user', text: 'deleted corpus msg' });
+    cancelPendingChatSave(CORPUS_A);
+    await vi.advanceTimersByTimeAsync(400);
+    expect(history.saveChatHistory).not.toHaveBeenCalled();
+
+    // Omitting corpusId cancels unconditionally.
+    useChatStore.getState().addMessage({ role: 'user', text: 'cancelled unconditionally' });
+    cancelPendingChatSave();
+    await vi.advanceTimersByTimeAsync(400);
+    expect(history.saveChatHistory).not.toHaveBeenCalled();
   });
 });
 

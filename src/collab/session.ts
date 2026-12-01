@@ -15,6 +15,7 @@ import type { DocAnnotationRecord } from '../persistence/db';
 
 export const COLLAB_FRAGMENT_PREFIX = '#collab=v1.';
 export const DEFAULT_COLLAB_SIGNALING = ['wss://signaling.yjs.dev'];
+export const MIN_SESSION_KEY_LENGTH = 16;
 export const COLLAB_OFFLINE_MESSAGE =
   'Offline mode is on — collaboration is disabled (no external network).';
 
@@ -56,12 +57,15 @@ export function sanitizeCollabToken(value: string): string {
 }
 
 export function buildCollabInvite(roomId: string, sessionKey: string): string {
+  requireCollabEnabled();
   const safeRoom = sanitizeCollabToken(roomId);
   const safeKey = sanitizeCollabToken(sessionKey);
   if (!safeRoom || !safeKey) {
     throw new Error('Both roomId and sessionKey are required to build a collaboration invite.');
   }
-  requireCollabEnabled();
+  if (safeKey.length < MIN_SESSION_KEY_LENGTH) {
+    throw new Error(`Collaboration sessionKey must be at least ${MIN_SESSION_KEY_LENGTH} characters.`);
+  }
   return `${COLLAB_FRAGMENT_PREFIX}${encodeURIComponent(safeRoom)}.${encodeURIComponent(safeKey)}`;
 }
 
@@ -80,7 +84,7 @@ export function parseCollabInvite(value: string): CollabSessionConfig | null {
   try {
     const roomId = sanitizeCollabToken(decodeURIComponent(raw.slice(0, sep)));
     const sessionKey = sanitizeCollabToken(decodeURIComponent(raw.slice(sep + 1)));
-    if (!roomId || !sessionKey) return null;
+    if (!roomId || !sessionKey || sessionKey.length < MIN_SESSION_KEY_LENGTH) return null;
     return { roomId, sessionKey };
   } catch {
     return null;
@@ -96,6 +100,9 @@ export function createCollabSession(config: CollabSessionConfig): CollabSession 
   const sessionKey = sanitizeCollabToken(config.sessionKey);
   if (!roomId || !sessionKey) {
     throw new Error('A collaboration room needs both a roomId and sessionKey.');
+  }
+  if (sessionKey.length < MIN_SESSION_KEY_LENGTH) {
+    throw new Error(`Collaboration sessionKey must be at least ${MIN_SESSION_KEY_LENGTH} characters.`);
   }
 
   const doc = new Y.Doc();

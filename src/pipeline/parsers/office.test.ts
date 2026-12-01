@@ -281,4 +281,75 @@ describe('parseOffice', () => {
     expect(parsed.headings).toEqual(['Shape Title']);
     expect(parsed.text).toContain('Page1: Shape Title\nShape Text');
   });
+
+  it('deduplicates repeated pptx slide references pointing to the same ZIP part', async () => {
+    const slide = '<p:sld><p:cSld><a:p><a:r><a:t>Repeated Slide</a:t></a:r></a:p></p:cSld></p:sld>';
+    const sldIds = Array.from({ length: 40 }, (_, i) => `<p:sldId id="${256 + i}" r:id="rId1"/>`).join('');
+    const bytes = await zipBuffer({
+      'ppt/presentation.xml': `<p:presentation><p:sldIdLst>${sldIds}</p:sldIdLst></p:presentation>`,
+      'ppt/_rels/presentation.xml.rels': '<Relationships><Relationship Id="rId1" Target="slides/slide1.xml"/></Relationships>',
+      'ppt/slides/slide1.xml': slide,
+    });
+    const parsed = await parseOffice(bytes, 'dup.pptx', 'pptx');
+    expect(parsed.status).toBe('ok');
+    expect(parsed.headings).toEqual(['Repeated Slide']);
+    expect(parsed.text).toBe('Slide 1: Repeated Slide');
+  });
+
+  it('deduplicates repeated xlsx sheet references pointing to the same ZIP part', async () => {
+    const sheets = Array.from({ length: 40 }, (_, i) => `<sheet name="Dup${i}" r:id="rId1"/>`).join('');
+    const bytes = await zipBuffer({
+      'xl/workbook.xml': `<workbook xmlns:r="r"><sheets>${sheets}</sheets></workbook>`,
+      'xl/_rels/workbook.xml.rels': '<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>',
+      'xl/worksheets/sheet1.xml': '<worksheet><sheetData><row><c t="inlineStr"><is><t>OnlyOnce</t></is></c></row></sheetData></worksheet>',
+    });
+    const parsed = await parseOffice(bytes, 'dup.xlsx', 'xlsx');
+    expect(parsed.status).toBe('ok');
+    expect(parsed.headings).toEqual(['Dup0']);
+    expect(parsed.text).toBe('Sheet: Dup0\nOnlyOnce');
+  });
+
+  it('enforces a cumulative decompressed byte cap across pptx slides', async () => {
+    const pad = 'Z'.repeat(2000);
+    const bytes = await zipBuffer({
+      'ppt/presentation.xml': '<p:presentation><p:sldIdLst><p:sldId id="256" r:id="rId1"/><p:sldId id="257" r:id="rId2"/></p:sldIdLst></p:presentation>',
+      'ppt/_rels/presentation.xml.rels': '<Relationships><Relationship Id="rId1" Target="slides/slide1.xml"/><Relationship Id="rId2" Target="slides/slide2.xml"/></Relationships>',
+      'ppt/slides/slide1.xml': `<p:sld><p:cSld><a:p><a:r><a:t>Slide One ${pad}</a:t></a:r></a:p></p:cSld></p:sld>`,
+      'ppt/slides/slide2.xml': `<p:sld><p:cSld><a:p><a:r><a:t>Slide Two ${pad}</a:t></a:r></a:p></p:cSld></p:sld>`,
+    });
+    const parsed = await parseOffice(bytes, 'cap.pptx', 'pptx', {
+      maxEntryBytes: 3000,
+      maxTotalBytes: 3500,
+    });
+    expect(parsed.status).toBe('partial');
+    expect(parsed.warning).toMatch(/decompressed size limit/i);
+    expect(parsed.text).toContain('Slide One');
+    expect(parsed.text).not.toContain('Slide Two');
+  });
+
+  it('aborts streaming inflation on a spoofed-size DEFLATE docx zip bomb', async () => {
+    const zip = new JSZip();
+    const bigDoc = `<w:document xmlns:w="w"><w:body><w:p><w:r><w:t>${'A'.repeat(200_000)}</w:t></w:r></w:p></w:body></w:document>`;
+    zip.file('word/document.xml', bigDoc, { compression: 'DEFLATE' });
+    const bytes = await zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' });
+
+    const originalLoad = JSZip.loadAsync.bind(JSZip);
+    const loadSpy = vi.spyOn(JSZip, 'loadAsync').mockImplementation(async (data, opts) => {
+      const loaded = await originalLoad(data, opts);
+      const entry = loaded.file('word/document.xml') as unknown as { _data?: { uncompressedSize?: number } } | null;
+      if (entry?._data) entry._data.uncompressedSize = 64;
+      return loaded;
+    });
+
+    try {
+      const parsed = await parseOffice(bytes, 'bomb.docx', 'docx', {
+        maxEntryBytes: 32_768,
+        maxTotalBytes: 64_000,
+      });
+      expect(parsed.status).toBe('unreadable');
+      expect(parsed.text).toBe('');
+    } finally {
+      loadSpy.mockRestore();
+    }
+  });
 });

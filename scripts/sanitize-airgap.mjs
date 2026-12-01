@@ -22,8 +22,11 @@
 // SECURITY.md's "Scope of the guarantee" explicitly carves out. A string scan
 // of dist-airgap will therefore still list those four hostnames.
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { extname, join, relative, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const ASSETS = new URL('../dist-airgap/assets/', import.meta.url);
+const DIST_AIRGAP = fileURLToPath(new URL('../dist-airgap', import.meta.url));
+export const SCANNED_EXTENSIONS = new Set(['.js', '.mjs', '.html', '.json']);
 
 // Third-party service/vendor references that read as "this app uses an external
 // service". Longest first, so a shorter host can't be matched inside a longer one.
@@ -33,54 +36,98 @@ const ASSETS = new URL('../dist-airgap/assets/', import.meta.url);
 // signaling.yjs.dev is the collaboration signaling server; createCollabSession
 // refuses to start under AIRGAP and the CSP has no connect-src for it, so the
 // string is inert — but it is still an external service hostname, so it gets
-// the same treatment.
-const HOSTS = [
+// the same treatment. Local AI endpoints (127.0.0.1:11434, localhost:11434) and
+// api.openai.com are likewise neutralized across all built JS/MJS/HTML/JSON files.
+export const HOSTS = [
   'github.com/huggingface/transformers.js',
   'signaling.yjs.dev',
-  'openrouter.ai',
   'cdn.jsdelivr.net',
+  '127.0.0.1:11434',
+  'localhost:11434',
+  'api.openai.com',
   'huggingface.co',
+  'openrouter.ai',
   'hf.co',
 ];
-const PLACEHOLDER = 'disabled.invalid';
+export const PLACEHOLDER = 'disabled.invalid';
 
-let files;
-try {
-  files = readdirSync(ASSETS).filter((f) => f.endsWith('.js'));
-} catch {
-  console.error('sanitize-airgap: dist-airgap/assets not found — run the airgap build first.');
-  process.exit(1);
-}
-
-let total = 0;
-for (const f of files) {
-  const url = new URL(f, ASSETS);
-  let text = readFileSync(url, 'utf8');
-  let replaced = 0;
-  for (const host of HOSTS) {
-    const parts = text.split(host); // literal split — dots are not regex here
-    replaced += parts.length - 1;
-    text = parts.join(PLACEHOLDER);
+export function collectSanitizeTargets(rootDir) {
+  const targets = [];
+  const stack = [rootDir];
+  while (stack.length > 0) {
+    const dir = stack.pop();
+    const entries = readdirSync(dir, { withFileTypes: true });
+    for (const entry of entries) {
+      const fullPath = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        stack.push(fullPath);
+        continue;
+      }
+      if (!entry.isFile()) continue;
+      if (SCANNED_EXTENSIONS.has(extname(entry.name).toLowerCase())) {
+        targets.push(fullPath);
+      }
+    }
   }
-  if (replaced > 0) {
-    writeFileSync(url, text);
-    console.log(`sanitize-airgap: ${f} — ${replaced} replacement(s)`);
-    total += replaced;
+  return targets.sort();
+}
+
+export function sanitizeDirectory(rootDir = DIST_AIRGAP) {
+  const files = collectSanitizeTargets(rootDir);
+  let total = 0;
+  const modified = [];
+
+  for (const filePath of files) {
+    let text = readFileSync(filePath, 'utf8');
+    let replaced = 0;
+    for (const host of HOSTS) {
+      const parts = text.split(host); // literal split — dots are not regex here
+      replaced += parts.length - 1;
+      text = parts.join(PLACEHOLDER);
+    }
+    if (replaced > 0) {
+      writeFileSync(filePath, text);
+      modified.push({ file: relative(rootDir, filePath).replaceAll('\\', '/'), replaced });
+      total += replaced;
+    }
   }
+
+  // Prove none survived — fail closed if any did.
+  let remaining = 0;
+  for (const filePath of files) {
+    const text = readFileSync(filePath, 'utf8');
+    for (const host of HOSTS) if (text.includes(host)) remaining += 1;
+  }
+
+  return { filesCount: files.length, total, modified, remaining };
 }
 
-// Prove none survived — fail closed if any did.
-let remaining = 0;
-for (const f of files) {
-  const text = readFileSync(new URL(f, ASSETS), 'utf8');
-  for (const host of HOSTS) if (text.includes(host)) remaining += 1;
-}
-if (remaining > 0) {
-  console.error(`sanitize-airgap: FAIL — ${remaining} target host(s) still present after sanitize.`);
-  process.exit(1);
+function run() {
+  let result;
+  try {
+    result = sanitizeDirectory(DIST_AIRGAP);
+  } catch {
+    console.error('sanitize-airgap: dist-airgap not found — run the airgap build first.');
+    process.exit(1);
+  }
+
+  for (const { file, replaced } of result.modified) {
+    console.log(`sanitize-airgap: ${file} — ${replaced} replacement(s)`);
+  }
+
+  if (result.remaining > 0) {
+    console.error(
+      `sanitize-airgap: FAIL — ${result.remaining} target host(s) still present after sanitize.`,
+    );
+    process.exit(1);
+  }
+
+  console.log(
+    `sanitize-airgap: OK — ${result.total} replacement(s) across ${result.filesCount} file(s); ` +
+      'zero external service hosts remain in dist-airgap.',
+  );
 }
 
-console.log(
-  `sanitize-airgap: OK — ${total} replacement(s) across ${files.length} JS file(s); ` +
-    'zero external service hosts remain in dist-airgap/assets.',
-);
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  run();
+}

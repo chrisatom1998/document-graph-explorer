@@ -213,8 +213,11 @@ async function doImportGraphExportData(
       }
       signal?.throwIfAborted();
     }
-    // A link can now arrive while a local workspace is open. Preserve edits
-    // and its debounced transcript before reset clears their in-memory state.
+  }
+  if (useCorpusStore.getState().mode === 'local') {
+    // Both shared links and JSON file imports can arrive while a local
+    // workspace is open. Preserve unsaved edits and any debounced transcript
+    // before resetCorpus clears their in-memory state.
     const [{ saveSession }, { flushPendingChatSave }] = await Promise.all([
       import('./sessionSave'), import('./chatHistorySync'),
     ]);

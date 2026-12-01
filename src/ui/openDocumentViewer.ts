@@ -74,8 +74,9 @@ export function linkifyLine(raw: string): string {
 /**
  * Lightly format text for display: detect markdown headings, fenced code
  * blocks, horizontal rules, and blank lines. Returns HTML string.
+ * Exported for unit tests.
  */
-function formatContent(text: string, fileType: string, langLabel?: string): string {
+export function formatContent(text: string, fileType: string, langLabel?: string): string {
   // For structured data files, wrap the entire content in a code block
   if (['json', 'yaml', 'csv', 'code'].includes(fileType)) {
     const langAttr = langLabel ? ` data-lang="${escapeHtml(langLabel)}"` : '';
@@ -112,8 +113,8 @@ function formatContent(text: string, fileType: string, langLabel?: string): stri
       continue;
     }
 
-    // Horizontal rules
-    if (/^(\s*[-*_]\s*){3,}$/.test(line)) {
+    // Horizontal rules (linear-time: disjoint leading whitespace and separator tokens)
+    if (/^[ \t\r\f\v]*(?:[-*_][ \t\r\f\v]*){3,}$/.test(line)) {
       out.push('<hr class="divider" />');
       continue;
     }

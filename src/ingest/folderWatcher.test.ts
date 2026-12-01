@@ -305,6 +305,8 @@ describe('partial folder read failures', () => {
       failedPaths: new Set(kind === 'failed' ? [path] : []),
     });
     await bindFolderWatcherToActiveCorpus();
+    await vi.waitFor(() => expect(localFiles.prepareIngestFiles).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(useFolderWatchStore.getState().status).toBe('watching'));
     await suspendFolderWatcher();
     expect(useGraphStore.getState().ingestReport?.entries[0].name).toBe('vault/blocked');
     expect(repository.updateCorpusWatch).not.toHaveBeenCalled();
@@ -315,6 +317,7 @@ describe('partial folder read failures', () => {
     });
     coordinator.reconcileWatchedFiles.mockResolvedValue([`doc:${path}`]);
     await bindFolderWatcherToActiveCorpus();
+    await vi.waitFor(() => expect(useGraphStore.getState().ingestReport).toBeNull());
     await suspendFolderWatcher();
     expect(localFiles.prepareIngestFiles.mock.calls.at(-1)?.[0]).toEqual([scannedFile(path)]);
     expect(coordinator.reconcileWatchedFiles).toHaveBeenCalledOnce();
@@ -469,5 +472,72 @@ describe('partial folder read failures', () => {
     expect(repository.updateCorpusWatch.mock.calls.at(-1)?.[1].files[retainedPath]).toEqual({
       size: 20, lastModified: 2, docId: `doc:${retainedPath}`,
     });
+  });
+});
+
+describe('post-await ownership checks when suspended mid-sync', () => {
+  it('does not reconcile, write watch metadata, or publish watching when suspended mid-scan', async () => {
+    let releaseScan!: () => void;
+    const scanGate = new Promise<void>((resolve) => { releaseScan = resolve; });
+    scanner.scanFolder.mockImplementation(async () => {
+      await scanGate;
+      return [scannedFile('notes.md')];
+    });
+    coordinator.reconcileWatchedFiles.mockResolvedValue(['doc:notes.md']);
+
+    await bindFolderWatcherToActiveCorpus();
+    await vi.waitFor(() => expect(scanner.scanFolder).toHaveBeenCalledOnce());
+
+    const suspending = suspendFolderWatcher();
+    useFolderWatchStore.getState().setState({ status: 'paused', folderName: 'vault' });
+    releaseScan();
+    await suspending;
+
+    expect(localFiles.prepareIngestFiles).not.toHaveBeenCalled();
+    expect(coordinator.reconcileWatchedFiles).not.toHaveBeenCalled();
+    expect(repository.updateCorpusWatch).not.toHaveBeenCalled();
+    expect(useFolderWatchStore.getState().status).toBe('paused');
+  });
+
+  it('does not updateCorpusWatch or set watching when suspended mid-reconcile', async () => {
+    let releaseReconcile!: () => void;
+    const reconcileGate = new Promise<void>((resolve) => { releaseReconcile = resolve; });
+    coordinator.reconcileWatchedFiles.mockImplementation(async () => {
+      await reconcileGate;
+      return ['doc:notes.md'];
+    });
+
+    await bindFolderWatcherToActiveCorpus();
+    await vi.waitFor(() => expect(coordinator.reconcileWatchedFiles).toHaveBeenCalledOnce());
+
+    const suspending = suspendFolderWatcher();
+    useFolderWatchStore.getState().setState({ status: 'idle', folderName: null });
+    releaseReconcile();
+    await suspending;
+
+    expect(repository.updateCorpusWatch).not.toHaveBeenCalled();
+    expect(useFolderWatchStore.getState().status).toBe('idle');
+  });
+
+  it('aborts stale sync mutations if activeCorpusId switches mid-scan', async () => {
+    let releaseScan!: () => void;
+    const scanGate = new Promise<void>((resolve) => { releaseScan = resolve; });
+    scanner.scanFolder.mockImplementation(async () => {
+      await scanGate;
+      return [scannedFile('notes.md')];
+    });
+    coordinator.reconcileWatchedFiles.mockResolvedValue(['doc:notes.md']);
+
+    await bindFolderWatcherToActiveCorpus();
+    await vi.waitFor(() => expect(scanner.scanFolder).toHaveBeenCalledOnce());
+
+    useCorpusStore.setState({ activeCorpusId: 'corpus-2', mode: 'local' });
+    useFolderWatchStore.getState().setState({ status: 'idle', folderName: null });
+    releaseScan();
+    await suspendFolderWatcher();
+
+    expect(coordinator.reconcileWatchedFiles).not.toHaveBeenCalled();
+    expect(repository.updateCorpusWatch).not.toHaveBeenCalled();
+    expect(useFolderWatchStore.getState().status).toBe('idle');
   });
 });

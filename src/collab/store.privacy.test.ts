@@ -133,7 +133,7 @@ describe('collab privacy: notes default-off and no disk paths', () => {
     });
 
     expect(useCollabStore.getState().shareNotes).toBe(false);
-    await useCollabStore.getState().startSession('room-priv', 'key-priv');
+    await useCollabStore.getState().startSession('room-priv', 'key-priv-012345678');
     const session = useCollabStore.getState().session;
     expect(session).not.toBeNull();
     expect(session?.annotations.size).toBe(0);
@@ -149,7 +149,7 @@ describe('collab privacy: notes default-off and no disk paths', () => {
     );
     useAnnotationStore.getState().hydrate('c1', {});
 
-    await useCollabStore.getState().startSession('room-optin', 'key-optin');
+    await useCollabStore.getState().startSession('room-optin', 'key-optin-01234567');
     const session = useCollabStore.getState().session;
     expect(session).not.toBeNull();
     session!.annotations.set('doc-peer', {
@@ -177,7 +177,7 @@ describe('collab privacy: notes default-off and no disk paths', () => {
     });
 
     useCollabStore.getState().setShareNotes(true);
-    await useCollabStore.getState().startSession('room-notes', 'key-notes');
+    await useCollabStore.getState().startSession('room-notes', 'key-notes-01234567');
     await vi.waitFor(() => {
       expect(useCollabStore.getState().session?.annotations.get('doc-1')?.note).toBe('secret note');
     });
@@ -191,7 +191,7 @@ describe('collab privacy: notes default-off and no disk paths', () => {
     vi.mocked(getCorpusRecord).mockReturnValueOnce(new Promise((resolve) => { finishLoad = resolve; }));
     const uiHydration = ensureAnnotationsLoaded('c1');
     await vi.waitFor(() => expect(getCorpusRecord).toHaveBeenCalledOnce());
-    await useCollabStore.getState().startSession('room-ui-loading', 'key-ui-loading');
+    await useCollabStore.getState().startSession('room-ui-loading', 'key-ui-loading-012');
     const session = useCollabStore.getState().session!;
     useCollabStore.getState().setShareNotes(true);
     await Promise.resolve();
@@ -246,7 +246,7 @@ describe('collab privacy: notes default-off and no disk paths', () => {
     );
     await ensureAnnotationsLoaded('c1');
     useCollabStore.getState().setShareNotes(true);
-    await useCollabStore.getState().startSession('room-offline', 'key-offline');
+    await useCollabStore.getState().startSession('room-offline', 'key-offline-012345');
     const session = useCollabStore.getState().session!;
     const updates = vi.fn();
     session.doc.on('update', updates);
@@ -269,7 +269,7 @@ describe('collab privacy: notes default-off and no disk paths', () => {
   });
 
   it.each(['startSession', 'joinSession'] as const)('invalidates %s before its session module resolves', async (method) => {
-    const joining = useCollabStore.getState()[method]('room-pending', 'key-pending');
+    const joining = useCollabStore.getState()[method]('room-pending', 'key-pending-012345');
     useSettingsStore.getState().setOfflineMode(true);
     useSettingsStore.getState().setOfflineMode(false);
     await expect(joining).resolves.toBeNull();
@@ -278,7 +278,7 @@ describe('collab privacy: notes default-off and no disk paths', () => {
   });
 
   it('does not revive an invite when offline mode changes during invite parsing', async () => {
-    const joining = useCollabStore.getState().joinInvite('#collab=v1.room-invite.key-invite');
+    const joining = useCollabStore.getState().joinInvite('#collab=v1.room-invite.key-invite-0123456');
     useSettingsStore.getState().setOfflineMode(true);
     useSettingsStore.getState().setOfflineMode(false);
     await expect(joining).resolves.toBeNull();
@@ -286,7 +286,7 @@ describe('collab privacy: notes default-off and no disk paths', () => {
   });
 
   it('invalidates a pending join when the workspace changes', async () => {
-    const joining = useCollabStore.getState().joinSession('room-outgoing', 'key-outgoing');
+    const joining = useCollabStore.getState().joinSession('room-outgoing', 'key-outgoing-01234');
     useCorpusStore.getState().setLocalState(
       [{ id: 'c2', name: 'C2', updatedAt: 1, documentCount: 1, watching: false }], 'c2',
     );
@@ -302,7 +302,7 @@ describe('collab privacy: notes default-off and no disk paths', () => {
     let finishLoad!: (record: CorpusRecord) => void;
     vi.mocked(getCorpusRecord).mockReturnValueOnce(new Promise((resolve) => { finishLoad = resolve; }));
     useCollabStore.getState().setShareNotes(true);
-    const joining = useCollabStore.getState()[method]('room-loading', 'key-loading');
+    const joining = useCollabStore.getState()[method]('room-loading', 'key-loading-012345');
     await vi.waitFor(() => expect(getCorpusRecord).toHaveBeenCalledOnce());
     const session = vi.mocked(createCollabSession).mock.results[0].value;
 
@@ -324,7 +324,7 @@ describe('collab privacy: notes default-off and no disk paths', () => {
     let finishLoad!: (record: CorpusRecord) => void;
     vi.mocked(getCorpusRecord).mockReturnValueOnce(new Promise((resolve) => { finishLoad = resolve; }));
     useCollabStore.getState().setShareNotes(true);
-    const joining = useCollabStore.getState()[method]('room-retoggle', 'key-retoggle');
+    const joining = useCollabStore.getState()[method]('room-retoggle', 'key-retoggle-01234');
     await vi.waitFor(() => expect(getCorpusRecord).toHaveBeenCalledOnce());
     expect(useCollabStore.getState()).toMatchObject({ session: null, status: 'connecting' });
     useCollabStore.getState().setShareNotes(false);
@@ -333,7 +333,7 @@ describe('collab privacy: notes default-off and no disk paths', () => {
       'doc-1': { note: 'loaded note', tags: [], pinned: false, updatedAt: 10 },
     }));
 
-    await expect(joining).resolves.toBe('#collab=v1.room-retoggle.key-retoggle');
+    await expect(joining).resolves.toBe('#collab=v1.room-retoggle.key-retoggle-01234');
     const session = useCollabStore.getState().session!;
     await vi.waitFor(() => expect(session.annotations.get('doc-1')?.note).toBe('loaded note'));
     expect(useCollabStore.getState().shareNotes).toBe(true);
@@ -347,7 +347,7 @@ describe('collab privacy: notes default-off and no disk paths', () => {
     useCorpusStore.getState().setLocalState(corpora, 'c1');
     await ensureAnnotationsLoaded('c1');
     useCollabStore.getState().setShareNotes(true);
-    await useCollabStore.getState().startSession('room-c1', 'key-c1');
+    await useCollabStore.getState().startSession('room-c1', 'key-c1-01234567890');
     const session = useCollabStore.getState().session!;
 
     useCorpusStore.getState().setSwitching(true);
@@ -373,7 +373,7 @@ describe('collab privacy: notes default-off and no disk paths', () => {
     );
     await ensureAnnotationsLoaded('c1');
     useCollabStore.getState().setShareNotes(true);
-    await useCollabStore.getState().startSession('room-scoped', 'key-scoped');
+    await useCollabStore.getState().startSession('room-scoped', 'key-scoped-0123456');
     const session = useCollabStore.getState().session!;
     useAnnotationStore.getState().hydrate('c2', {
       'doc-1': { note: 'other workspace note', tags: [], pinned: false, updatedAt: 20 },
@@ -393,7 +393,7 @@ describe('collab privacy: notes default-off and no disk paths', () => {
       'doc-1': { note: 'visible note', tags: [], pinned: false, updatedAt: 10 },
     });
     useCollabStore.getState().setShareNotes(true);
-    await useCollabStore.getState().startSession('room-orphans', 'key-orphans');
+    await useCollabStore.getState().startSession('room-orphans', 'key-orphans-012345');
     const session = useCollabStore.getState().session!;
     expect([...session.annotations.keys()]).toEqual(['doc-1']);
     useAnnotationStore.getState().update(removedPath, { note: 'still private' });
@@ -404,7 +404,7 @@ describe('collab privacy: notes default-off and no disk paths', () => {
     useCorpusStore.getState().setLocalState([{ id: 'c1', name: 'C', updatedAt: 1, documentCount: 1, watching: false }], 'c1');
     useAnnotationStore.getState().hydrate('c1', { 'doc-1': { note: 'newer', tags: [], pinned: false, updatedAt: 102 } });
     useCollabStore.getState().setShareNotes(true);
-    await useCollabStore.getState().startSession('room-delete', 'key-delete');
+    await useCollabStore.getState().startSession('room-delete', 'key-delete-0123456');
     const session = useCollabStore.getState().session!;
     session.annotations.delete('doc-1'); // an old client gives no edit clock
     expect(useAnnotationStore.getState().annotations['doc-1'].note).toBe('newer');
@@ -432,7 +432,7 @@ describe('collab privacy: notes default-off and no disk paths', () => {
     useCorpusStore.getState().setLocalState([{ id: 'c1', name: 'C', updatedAt: 1, documentCount: 1, watching: false }], 'c1');
     await ensureAnnotationsLoaded('c1');
     useCollabStore.getState().setShareNotes(true);
-    await useCollabStore.getState().startSession('room-retract', 'key-retract');
+    await useCollabStore.getState().startSession('room-retract', 'key-retract-012345');
     const session = useCollabStore.getState().session!;
     session.annotations.set('peer-only', { note: 'other document', tags: [], pinned: false, updatedAt: 10 });
     useAnnotationStore.getState().update('doc-1', { note: '' });
@@ -446,7 +446,7 @@ describe('collab privacy: notes default-off and no disk paths', () => {
 
   it('replaces an extreme remote clock with healthy local content when sharing binds', async () => {
     useCorpusStore.getState().setLocalState([{ id: 'c1', name: 'C', updatedAt: 1, documentCount: 1, watching: false }], 'c1');
-    await useCollabStore.getState().startSession('room-poison', 'key-poison');
+    await useCollabStore.getState().startSession('room-poison', 'key-poison-0123456');
     const session = useCollabStore.getState().session!;
     session.annotations.set('doc-1', { note: 'poison', tags: [], pinned: false, updatedAt: Number.MAX_SAFE_INTEGER });
     useCollabStore.getState().setShareNotes(true);
@@ -461,7 +461,7 @@ describe('collab privacy: notes default-off and no disk paths', () => {
       useCorpusStore.getState().setLocalState([{ id: 'c1', name: 'C', updatedAt: 1, documentCount: 1, watching: false }], 'c1');
       useAnnotationStore.getState().hydrate('c1', { 'doc-1': { note: 'peer', tags: [], pinned: false, updatedAt: version } });
       useCollabStore.getState().setShareNotes(true);
-      await useCollabStore.getState().startSession('room-headroom', 'key-headroom');
+      await useCollabStore.getState().startSession('room-headroom', 'key-headroom-01234');
       const session = useCollabStore.getState().session!;
       const publish = vi.spyOn(session.annotations, 'set');
       useAnnotationStore.getState().update('doc-1', { note: 'local edit' });

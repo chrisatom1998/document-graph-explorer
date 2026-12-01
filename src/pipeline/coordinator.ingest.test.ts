@@ -20,7 +20,7 @@ import type {
 import { documentContentId } from './documentId';
 import { cancelIngest, hasCancellableIngest } from './ingestCancellation';
 import { enqueueRun } from './runQueue';
-import { chunkStore, clearRuntimeStores, docVectorStore, textStore } from '../store/runtimeStores';
+import { chunkStore, clearRuntimeStores, dirtyDocIds, docVectorStore, textStore } from '../store/runtimeStores';
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { useUiStore } from '../store/uiStore';
@@ -134,6 +134,8 @@ const aggState = {
   requests: [] as AggRequest[],
   hangType: null as AggRequest['type'] | null,
   failType: null as AggRequest['type'] | null,
+  throwType: null as AggRequest['type'] | null,
+  lastWorker: null as FakeAggWorker | null,
 };
 
 class FakeAggWorker {
@@ -142,9 +144,16 @@ class FakeAggWorker {
   onmessageerror: ((ev: MessageEvent) => void) | null = null;
   terminated = false;
 
+  constructor() {
+    aggState.lastWorker = this;
+  }
+
   postMessage(message: unknown): void {
     const req = message as AggRequest;
     aggState.requests.push(req);
+    if (req.type === aggState.throwType) {
+      throw new DOMException('cannot clone payload', 'DataCloneError');
+    }
     if (req.type === aggState.hangType) return;
     queueMicrotask(() => {
       if (this.terminated || !this.onmessage) return;
@@ -350,6 +359,9 @@ beforeEach(() => {
   aggState.requests = [];
   aggState.hangType = null;
   aggState.failType = null;
+  aggState.throwType = null;
+  persistence.saveDocsToCache.mockReset().mockResolvedValue(true);
+  persistence.saveSession.mockReset().mockResolvedValue(undefined);
   useSettingsStore.getState().setMusicAnalysisMode('full');
   music.analyzeMusic.mockReset().mockResolvedValue({
     version: 2, tempoRevision: TEMPO_ANALYSIS_REVISION, keyRevision: KEY_ANALYSIS_REVISION, analyzedSeconds: 10, durationSeconds: 10,
@@ -1733,5 +1745,229 @@ describe('remembered library', () => {
     expect(id).not.toBe('stale-id');
     expect(id).toBe(await documentContentId('Crate/gone.wav', wavBytes()));
     expect(library.rememberLibraryFiles).toHaveBeenCalledWith([expect.objectContaining({ docId: id, path: 'Crate/gone.wav' })]);
+  });
+});
+
+describe('coordinator persistence & lifecycle invariants', () => {
+  it('aborts and awaits the step (f2) eager flush before saveSession so stale snapshots cannot overwrite finalized nodes', async () => {
+    const events: string[] = [];
+    let releaseFlush!: () => void;
+    let flushSignal: AbortSignal | undefined;
+
+    persistence.saveDocsToCache.mockImplementationOnce(
+      async (
+        _docs: unknown[],
+        options?: { signal?: AbortSignal; onChunkSaved?: (ids: string[]) => void },
+      ) => {
+        flushSignal = options?.signal;
+        events.push('eager-start');
+        await new Promise<void>((resolve) => {
+          releaseFlush = resolve;
+          options?.signal?.addEventListener('abort', () => {
+            events.push('eager-aborted');
+            // Simulate an in-flight chunk transaction finishing slightly after abort.
+            setTimeout(() => {
+              events.push('eager-settled');
+              resolve();
+            }, 10);
+          }, { once: true });
+        });
+        return false;
+      },
+    );
+    persistence.saveSession.mockImplementationOnce(async () => {
+      events.push('saveSession');
+    });
+
+    await ingestFiles([
+      textFile('alpha.txt', 'Kafka consumer retry policy and circuit breaker.'),
+      textFile('beta.txt', 'Kafka consumer lag runbook and rate limiting.'),
+    ]);
+    releaseFlush?.();
+
+    expect(flushSignal?.aborted).toBe(true);
+    expect(events).toEqual(['eager-start', 'eager-aborted', 'eager-settled', 'saveSession']);
+    // Docs changed during clustering stay dirty for saveSession to write finalized metadata.
+    expect(dirtyDocIds.size).toBe(2);
+  });
+
+  it('cleans committed eager-flushed docs whose node snapshot did not change before saveSession', async () => {
+    // Force semantic pass to fail so doc nodes stay at their exact pre-semantic references.
+    aggState.failType = 'semantic';
+    persistence.saveDocsToCache.mockImplementationOnce(
+      async (
+        docs: { node: { id: string } }[],
+        options?: { signal?: AbortSignal; onChunkSaved?: (ids: string[]) => void },
+      ) => {
+        options?.onChunkSaved?.(docs.map((d) => d.node.id));
+        return true;
+      },
+    );
+    let dirtyAtSave: number | null = null;
+    persistence.saveSession.mockImplementationOnce(async () => {
+      dirtyAtSave = dirtyDocIds.size;
+    });
+
+    await ingestFiles([textFile('solo.txt', 'Standalone document body.')]);
+
+    expect(dirtyAtSave).toBe(0);
+    const soloId = documentIds()[0];
+    textStore.delete(soloId);
+    expect(textHydration.hasDocTextSync(soloId)).toBe(true);
+  });
+
+  it('aborts an in-flight eager flush on resetCorpus and ignores late chunk callbacks', async () => {
+    let flushSignal: AbortSignal | undefined;
+    let triggerChunkSaved: ((ids: string[]) => void) | undefined;
+    let resolveFlush!: (value: boolean) => void;
+
+    persistence.saveDocsToCache.mockImplementationOnce(
+      (
+        _docs: unknown[],
+        options?: { signal?: AbortSignal; onChunkSaved?: (ids: string[]) => void },
+      ) => {
+        flushSignal = options?.signal;
+        triggerChunkSaved = options?.onChunkSaved;
+        return new Promise<boolean>((resolve) => { resolveFlush = resolve; });
+      },
+    );
+
+    // Hang semantic pass right after step (f2) starts the eager flush.
+    aggState.hangType = 'semantic';
+    const ingestPromise = ingestFiles([textFile('alpha.txt', 'Kafka consumer retry policy.')]);
+    await vi.waitFor(() => expect(persistence.saveDocsToCache).toHaveBeenCalledOnce());
+    const id = documentIds()[0];
+    expect(flushSignal?.aborted).toBe(false);
+
+    // Resetting the corpus aborts the eager flush and bumps corpusEpoch.
+    resetCorpus();
+    expect(flushSignal?.aborted).toBe(true);
+
+    // Even if a late callback fires from the previous corpus, it must not mark the id persisted.
+    triggerChunkSaved?.([id]);
+    expect(textHydration.hasDocTextSync(id)).toBe(false);
+
+    // Unblock the hung ingest via cancelIngest + resolving the flush.
+    cancelIngest();
+    resolveFlush(false);
+    await ingestPromise;
+  });
+
+  it('aborts and awaits any in-flight eager flush before removeDocuments purges IndexedDB cache', async () => {
+    const events: string[] = [];
+    let resolveFlush!: () => void;
+
+    persistence.saveDocsToCache.mockImplementationOnce(
+      async (_docs: unknown[], options?: { signal?: AbortSignal }) => {
+        events.push('eager-start');
+        await new Promise<void>((resolve) => {
+          resolveFlush = resolve;
+          options?.signal?.addEventListener('abort', () => {
+            events.push('eager-aborted');
+            setTimeout(() => {
+              events.push('eager-settled');
+              resolve();
+            }, 10);
+          }, { once: true });
+        });
+        return false;
+      },
+    );
+    persistence.deleteDocsFromCache.mockImplementationOnce(async () => {
+      events.push('deleteDocsFromCache');
+    });
+
+    // Hang semantic pass right after step (f2) starts the eager flush, then cancel ingest and queue removeDocuments.
+    aggState.hangType = 'semantic';
+    const ingestPromise = ingestFiles([textFile('to-remove.txt', 'Kafka consumer retry policy.')]);
+    await vi.waitFor(() => expect(persistence.saveDocsToCache).toHaveBeenCalledOnce());
+    const id = documentIds()[0];
+
+    cancelIngest();
+    const removePromise = removeDocuments([id]);
+    await ingestPromise;
+    await removePromise;
+    resolveFlush?.();
+
+    expect(events).toEqual(['eager-start', 'eager-aborted', 'eager-settled', 'deleteDocsFromCache']);
+  });
+
+  it('publishes updated corpusHash before transitioning phase to ready in removeDocuments', async () => {
+    await ingestFiles([
+      textFile('alpha.txt', 'Kafka consumer retry policy and circuit breaker.'),
+      textFile('beta.txt', 'Kafka consumer lag runbook and rate limiting.'),
+    ]);
+    const initialHash = useGraphStore.getState().corpusHash;
+    const [firstId] = documentIds();
+
+    let hashWhenReady: string | null = null;
+    const unsubscribe = useGraphStore.subscribe((state, prev) => {
+      if (state.phase === 'ready' && prev.phase !== 'ready') {
+        hashWhenReady = state.corpusHash;
+      }
+    });
+    try {
+      await removeDocuments([firstId]);
+    } finally {
+      unsubscribe();
+    }
+
+    expect(hashWhenReady).not.toBeNull();
+    expect(hashWhenReady).not.toBe(initialHash);
+    expect(hashWhenReady).toBe(useGraphStore.getState().corpusHash);
+  });
+
+  it('cleans up pending request and timeout immediately when aggregator postMessage throws', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      aggState.throwType = 'lexical';
+      await ingestFiles([textFile('alpha.txt', 'Kafka consumer retry policy.')]);
+
+      expect(useUiStore.getState().toasts.some((t) => t.kind === 'warning')).toBe(true);
+      const worker = aggState.lastWorker!;
+      expect(worker.terminated).toBe(false);
+
+      // Advancing past the max aggregator timeout must not trigger a leaked timer that kills the worker.
+      await vi.advanceTimersByTimeAsync(310_000);
+      expect(worker.terminated).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('evicts doc texts and skips saveSession when analyzeAudioCorpus is aborted', async () => {
+    const wav = (name: string) => ({ ...textFile(name, 'RIFF test audio bytes'), fileType: 'audio' as const });
+    await ingestFiles([wav('abort-audio.wav')]);
+    const node = useGraphStore.getState().nodes.find((n) => n.fileType === 'audio')!;
+    persistence.getOriginal.mockResolvedValue({ blob: new Blob(['RIFF']), name: 'abort-audio.wav' });
+
+    const evictSpy = vi.spyOn(textHydration, 'evictDocTexts');
+    persistence.saveSession.mockClear();
+
+    const controller = new AbortController();
+    music.analyzeMusic.mockImplementationOnce(async () => {
+      controller.abort();
+      throw new DOMException('cancelled', 'AbortError');
+    });
+
+    await expect(analyzeAudioCorpus([node.id], controller.signal)).rejects.toMatchObject({ name: 'AbortError' });
+    expect(persistence.saveSession).not.toHaveBeenCalled();
+    expect(evictSpy).toHaveBeenCalled();
+    evictSpy.mockRestore();
+  });
+
+  it('evicts doc texts and saves session when analyzeAudioCorpus completes normally', async () => {
+    const wav = (name: string) => ({ ...textFile(name, 'RIFF test audio bytes'), fileType: 'audio' as const });
+    await ingestFiles([wav('ok-audio.wav')]);
+    const node = useGraphStore.getState().nodes.find((n) => n.fileType === 'audio')!;
+    persistence.getOriginal.mockResolvedValue({ blob: new Blob(['RIFF']), name: 'ok-audio.wav' });
+
+    const evictSpy = vi.spyOn(textHydration, 'evictDocTexts');
+    persistence.saveSession.mockClear();
+
+    await analyzeAudioCorpus([node.id]);
+    expect(persistence.saveSession).toHaveBeenCalledOnce();
+    expect(evictSpy).toHaveBeenCalled();
+    evictSpy.mockRestore();
   });
 });

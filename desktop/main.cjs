@@ -2,7 +2,8 @@ const { app, BrowserWindow, ipcMain, session, shell } = require('electron');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { createRequestHandler, hasIndexHtml } = require('../scripts/staticServer.cjs');
+const staticServer = require('../scripts/staticServer.cjs');
+const { createRequestHandler, hasIndexHtml } = staticServer;
 
 // Fixed port: the renderer's origin (http://127.0.0.1:<port>) is what
 // Chromium partitions IndexedDB/localStorage by. A random port per launch
@@ -12,7 +13,48 @@ const { createRequestHandler, hasIndexHtml } = require('../scripts/staticServer.
 // closing and reopening the app.
 const LOCAL_SERVER_PORT = 47182;
 
+const DESKTOP_SECURITY_HEADERS = {
+  'X-Frame-Options': 'DENY',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'Permissions-Policy':
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=()',
+};
+
 let server;
+let appOrigin = null;
+
+function isTrustedOrigin(urlOrOrigin) {
+  if (!appOrigin || typeof urlOrOrigin !== 'string' || !urlOrOrigin) return false;
+  try {
+    return new URL(urlOrOrigin).origin === appOrigin;
+  } catch {
+    return false;
+  }
+}
+
+function isAllowedDesktopPermission(permission, origin, details) {
+  if (!isTrustedOrigin(origin)) return false;
+  if (permission === 'clipboard-sanitized-write') return true;
+  // Read-only File System Access API is required for watched-folder scans/reconnects.
+  // Do not gate on details.isMainFrame (Chromium sets it to false for 'fileSystem' checks).
+  if (permission === 'fileSystem') return details?.fileAccessType !== 'writable';
+  return false;
+}
+
+// Deny all Chromium permission requests/checks by default (camera, microphone,
+// geolocation, notifications, USB, HID, serial, clipboard-read, etc.) while
+// allowing trusted same-origin clipboard writes and read-only folder access.
+function configureSessionPermissions(targetSession = session.defaultSession) {
+  targetSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
+    const origin = details?.requestingUrl || webContents?.getURL?.();
+    callback(isAllowedDesktopPermission(permission, origin, details));
+  });
+  targetSession.setPermissionCheckHandler((webContents, permission, requestingOrigin, details) => {
+    const origin = requestingOrigin || webContents?.getURL?.();
+    return isAllowedDesktopPermission(permission, origin, details);
+  });
+}
 
 // ---------------------------------------------------------------------------
 // Native folder watching. One watch at a time (the renderer watches at most
@@ -25,6 +67,120 @@ const FOLDER_CHANGE_DEBOUNCE_MS = 500;
 let folderWatcher = null;
 let folderChangeTimer = null;
 
+const BLOCKED_POSIX_TREES = [
+  '/bin',
+  '/boot',
+  '/dev',
+  '/etc',
+  '/lib',
+  '/lib64',
+  '/library',
+  '/private/etc',
+  '/private/var/db',
+  '/private/var/root',
+  '/proc',
+  '/root',
+  '/run',
+  '/sbin',
+  '/sys',
+  '/system',
+  '/usr',
+  '/var/db',
+  '/var/log',
+  '/var/root',
+  '/var/run',
+];
+
+const BLOCKED_POSIX_EXACT = new Set([
+  '/',
+  '/applications',
+  '/home',
+  '/media',
+  '/mnt',
+  '/opt',
+  '/private',
+  '/private/tmp',
+  '/private/var',
+  '/srv',
+  '/tmp',
+  '/users',
+  '/var',
+  '/volumes',
+]);
+
+const BLOCKED_WIN_TREES = [
+  '/windows',
+  '/program files',
+  '/program files (x86)',
+  '/programdata',
+  '/system volume information',
+  '/$recycle.bin',
+];
+
+const BLOCKED_WIN_EXACT = new Set(['/', '/users']);
+
+function isTrustedIpcSender(event) {
+  if (!appOrigin) return false;
+  const frameUrl = event?.senderFrame?.url;
+  if (typeof frameUrl !== 'string' || !frameUrl) return false;
+  try {
+    return new URL(frameUrl).origin === appOrigin;
+  } catch {
+    return false;
+  }
+}
+
+/** Reject filesystem roots and OS/system trees that should never be watched. */
+function isForbiddenWatchPath(rawPath) {
+  if (typeof rawPath !== 'string' || !rawPath || rawPath.includes('\0')) return true;
+
+  // Strip Windows extended-length / device prefixes (\\?\, \\.\, \\?\UNC\ and slash variants)
+  let candidate = rawPath;
+  if (/^[\\/]{2}[?.][\\/]unc[\\/]/i.test(candidate)) {
+    candidate = `//${candidate.replace(/^[\\/]{2}[?.][\\/]unc[\\/]/i, '')}`;
+  } else if (/^[\\/]{2}[?.][\\/]/.test(candidate)) {
+    candidate = candidate.replace(/^[\\/]{2}[?.][\\/]/, '');
+  }
+
+  // Windows drive-letter path (e.g. C:\, C:\Windows\System32, \\?\C:\Windows\System32)
+  if (/^[a-zA-Z]:(?:[\\/]|$)/.test(candidate)) {
+    const rest = candidate.slice(2).replace(/\\/g, '/');
+    const normalized = path.posix.normalize(rest.startsWith('/') ? rest : `/${rest}`);
+    const trimmed = normalized.length > 1 ? normalized.replace(/\/+$/, '') : normalized;
+    const lower = trimmed.toLowerCase();
+    if (BLOCKED_WIN_EXACT.has(lower)) return true;
+    return BLOCKED_WIN_TREES.some((tree) => lower === tree || lower.startsWith(`${tree}/`));
+  }
+
+  // Windows UNC root (e.g. \\server\share, //server/share, \\?\UNC\server\share)
+  if (/^[\\/]{2}[^\\/]+[\\/][^\\/]+[\\/]?$/.test(candidate)) return true;
+
+  // POSIX path
+  const normalized = path.posix.normalize(candidate.replace(/\\/g, '/'));
+  const trimmed = normalized.length > 1 ? normalized.replace(/\/+$/, '') : normalized;
+  const lower = trimmed.toLowerCase();
+  if (BLOCKED_POSIX_EXACT.has(lower)) return true;
+  return BLOCKED_POSIX_TREES.some((tree) => lower === tree || lower.startsWith(`${tree}/`));
+}
+
+function resolveWatchableFolder(absolutePath) {
+  if (typeof absolutePath !== 'string' || !absolutePath || absolutePath.includes('\0')) return null;
+  if (!path.isAbsolute(absolutePath)) return null;
+  if (isForbiddenWatchPath(absolutePath)) return null;
+
+  let realPath;
+  let stat;
+  try {
+    realPath = fs.realpathSync(absolutePath);
+    if (isForbiddenWatchPath(realPath)) return null;
+    stat = fs.statSync(realPath);
+  } catch {
+    return null;
+  }
+  if (!stat.isDirectory()) return null;
+  return realPath;
+}
+
 function stopFolderWatch() {
   if (folderChangeTimer) clearTimeout(folderChangeTimer);
   folderChangeTimer = null;
@@ -34,19 +190,14 @@ function stopFolderWatch() {
 
 function registerFolderWatchIpc() {
   ipcMain.handle('folder-watch:start', (event, absolutePath) => {
+    if (!isTrustedIpcSender(event)) return false;
     stopFolderWatch();
-    if (typeof absolutePath !== 'string' || !path.isAbsolute(absolutePath)) return false;
-    let stat;
-    try {
-      stat = fs.statSync(absolutePath);
-    } catch {
-      return false;
-    }
-    if (!stat.isDirectory()) return false;
+    const watchPath = resolveWatchableFolder(absolutePath);
+    if (!watchPath) return false;
     try {
       // recursive: supported natively on macOS and Windows. If the platform
       // refuses, the renderer's polling loop still covers the folder.
-      folderWatcher = fs.watch(absolutePath, { recursive: true }, () => {
+      folderWatcher = fs.watch(watchPath, { recursive: true }, () => {
         if (folderChangeTimer) clearTimeout(folderChangeTimer);
         folderChangeTimer = setTimeout(() => {
           folderChangeTimer = null;
@@ -63,7 +214,8 @@ function registerFolderWatchIpc() {
     return true;
   });
 
-  ipcMain.handle('folder-watch:stop', () => {
+  ipcMain.handle('folder-watch:stop', (event) => {
+    if (!isTrustedIpcSender(event)) return false;
     stopFolderWatch();
     return true;
   });
@@ -112,8 +264,17 @@ function startStaticServer() {
       return;
     }
 
+    const securityHeaders = {
+      ...DESKTOP_SECURITY_HEADERS,
+      ...(typeof staticServer.buildCspHeader === 'function'
+        ? { 'Content-Security-Policy': staticServer.buildCspHeader({ airgap: false }) }
+        : {}),
+    };
+
     const handleRequest = createRequestHandler(distPath, {
+      airgap: false,
       spaFallback: true,
+      headers: securityHeaders,
       getResponseHeaders: (target) => ({
         // Only Vite's content-addressed assets remain valid across upgrades.
         'Cache-Control': target.startsWith(path.join(distPath, 'assets') + path.sep)
@@ -131,7 +292,9 @@ function startStaticServer() {
         reject(new Error('Unable to determine local desktop server port.'));
         return;
       }
-      resolve(`http://127.0.0.1:${address.port}`);
+      const url = `http://127.0.0.1:${address.port}`;
+      appOrigin = new URL(url).origin;
+      resolve(url);
     });
   });
 }
@@ -139,7 +302,8 @@ function startStaticServer() {
 async function createWindow() {
   await refreshCacheForVersion();
   const startUrl = await startStaticServer();
-  const appOrigin = new URL(startUrl).origin;
+  const windowOrigin = new URL(startUrl).origin;
+  appOrigin = windowOrigin;
   const mainWindow = new BrowserWindow({
     width: 1440,
     height: 960,
@@ -173,7 +337,7 @@ async function createWindow() {
       event.preventDefault();
       return;
     }
-    if (navOrigin !== appOrigin) {
+    if (navOrigin !== windowOrigin) {
       event.preventDefault();
     }
   });
@@ -197,6 +361,7 @@ if (!gotSingleInstanceLock) {
   });
 
   app.whenReady().then(() => {
+    configureSessionPermissions();
     registerFolderWatchIpc();
     void createWindow();
 

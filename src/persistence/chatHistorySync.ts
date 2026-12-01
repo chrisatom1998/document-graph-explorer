@@ -130,6 +130,17 @@ function maybeLoad(): void {
 }
 
 /**
+ * Cancels a debounced chat save timer without writing. Pass a corpusId to
+ * cancel only if the pending write targets that corpus (e.g. before deleting
+ * it), or omit it to cancel unconditionally.
+ */
+export function cancelPendingChatSave(corpusId?: string): void {
+  if (!pending) return;
+  if (corpusId !== undefined && pending.scope !== corpusId) return;
+  clearPending();
+}
+
+/**
  * Persists any debounced transcript immediately. Call before tearing down a
  * workspace so a message sent moments earlier isn't lost with the timer.
  */

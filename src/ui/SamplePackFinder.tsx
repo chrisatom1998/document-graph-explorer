@@ -100,7 +100,7 @@ export default function SamplePackFinder() {
         : <button onClick={() => chooseSource(pack.name, pack.url, pack.licenseUrl)}>Import downloaded archive</button>)}</div>
     </article>)}</div>
     <aside className="dj-crate"><h3>Need vocals, synth textures, or more variety?</h3><p>Search Freesound with a CC0 filter. Check every file’s license; a pack can mix licenses. For generative training, also check each uploader’s AI preferences. Use their Data Packs portal for bulk training downloads.</p>
-      {!AIRGAP && <a href={`https://freesound.org/search/?q=${encodeURIComponent(query || 'vocal chops')}&f=${encodeURIComponent('license:"Creative Commons 0"')}`} target="_blank" rel="noopener noreferrer">Search Freesound CC0 ↗</a>}{' · '}<a href="https://freesound.org/help/faq/" target="_blank" rel="noopener noreferrer">Training and download guidance ↗</a>
+      {!AIRGAP && <><a href={`https://freesound.org/search/?q=${encodeURIComponent(query || 'vocal chops')}&f=${encodeURIComponent('license:"Creative Commons 0"')}`} target="_blank" rel="noopener noreferrer">Search Freesound CC0 ↗</a>{' · '}<a href="https://freesound.org/help/faq/" target="_blank" rel="noopener noreferrer">Training and download guidance ↗</a></>}
     </aside>
     <p className="dj-note">In the reviewer, listen and confirm the new sounds. Saving a source alone does not download files. Importing a pack does not confirm labels or train a model.</p>
   </section>;

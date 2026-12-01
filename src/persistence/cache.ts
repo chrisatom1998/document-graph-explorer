@@ -36,7 +36,9 @@ function isNewerVersion(err: unknown): boolean {
 }
 
 let warnedOnce = false;
+let persistenceHealthy = true;
 function cacheUnavailable(err: unknown): void {
+  persistenceHealthy = false;
   if (warnedOnce) return;
   warnedOnce = true;
   console.warn(
@@ -61,12 +63,18 @@ export function reportPersistenceUnavailable(err: unknown): void {
 }
 
 /**
- * False once any IndexedDB operation has failed this visit (private mode,
- * quota, blocked upgrade). Full-text eviction (store/textHydration.ts) keys
- * off this: while degraded, memory may be the only copy of a document.
+ * False while IndexedDB persistence is degraded (private mode, quota,
+ * blocked upgrade). Full-text eviction (store/textHydration.ts) keys off this:
+ * while degraded, memory may be the only copy of a document. Restored once a
+ * cache clear or document write succeeds.
  */
 export function isPersistenceHealthy(): boolean {
-  return !warnedOnce;
+  return persistenceHealthy;
+}
+
+export function _resetPersistenceHealthForTests(): void {
+  warnedOnce = false;
+  persistenceHealthy = true;
 }
 
 function nonEmpty(a: Float32Array | null | undefined): Float32Array | null {
@@ -142,28 +150,42 @@ export async function lookupGraphCache(
   }
 }
 
-const DOC_CACHE_WRITE_CHUNK_SIZE = 100;
-
-function waitForIdleBudget(timeout = 100): Promise<void> {
-  if (typeof globalThis.requestIdleCallback === 'function') {
-    return new Promise((resolve) => {
-      globalThis.requestIdleCallback(() => resolve(), { timeout });
-    });
-  }
-  return new Promise((resolve) => setTimeout(resolve, 0));
+export interface SaveDocsOptions {
+  signal?: AbortSignal;
+  onChunkSaved?: (ids: string[]) => void;
 }
 
-async function saveDocsChunk(
-  docs: {
-    node: DocNode;
-    text: string;
-    chunkTexts: string[];
-    chunkVectors: Float32Array | null;
-    docVector: Float32Array | null;
-    mdLinkTargets: string[];
-    docLinks: LinkRef[];
-  }[],
-): Promise<void> {
+const DOC_CACHE_WRITE_CHUNK_SIZE = 100;
+
+function waitForIdleBudget(timeout = 100, signal?: AbortSignal): Promise<void> {
+  if (signal?.aborted) return Promise.resolve();
+  return new Promise((resolve) => {
+    let done = false;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+    let idleId: number | undefined;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    };
+    const onAbort = () => {
+      if (idleId !== undefined) globalThis.cancelIdleCallback?.(idleId);
+      if (timerId !== undefined) clearTimeout(timerId);
+      finish();
+    };
+    if (typeof globalThis.requestIdleCallback === 'function') {
+      idleId = globalThis.requestIdleCallback(finish, { timeout });
+    } else {
+      timerId = setTimeout(finish, 0);
+    }
+    if (!done) {
+      signal?.addEventListener('abort', onAbort, { once: true });
+    }
+  });
+}
+
+async function saveDocsChunk(docs: CachedDoc[]): Promise<void> {
   const db = await getDb();
   const tx = db.transaction(['documents', 'embeddings'], 'readwrite', {
     durability: 'relaxed',
@@ -216,38 +238,34 @@ async function saveDocsChunk(
 }
 
 export async function saveDocsToCache(
-  docs: {
-    node: DocNode;
-    text: string;
-    chunkTexts: string[];
-    chunkVectors: Float32Array | null;
-    docVector: Float32Array | null;
-    mdLinkTargets: string[];
-    docLinks: LinkRef[];
-  }[],
+  docs: CachedDoc[],
+  options?: SaveDocsOptions,
   // Reports whether the write actually committed, so callers tracking unsaved
-  // work (see dirtyDocIds) can keep it queued when the cache is unavailable or
-  // over quota instead of dropping it.
+  // work (see dirtyDocIds) can keep it queued when the cache is unavailable,
+  // over quota, or aborted instead of dropping it.
 ): Promise<boolean> {
+  const signal = options?.signal;
+  if (signal?.aborted) return false;
   if (docs.length === 0) return true;
-  try {
-    const chunks: typeof docs[] = [];
-    for (let i = 0; i < docs.length; i += DOC_CACHE_WRITE_CHUNK_SIZE) {
-      chunks.push(docs.slice(i, i + DOC_CACHE_WRITE_CHUNK_SIZE));
-    }
-    if (chunks.length > 1) {
-      for (const chunk of chunks) {
-        await waitForIdleBudget();
-        await saveDocsChunk(chunk);
-      }
-      return true;
-    }
-    await saveDocsChunk(docs);
-    return true;
-  } catch (err) {
-    cacheUnavailable(err);
-    return false;
+  const chunks: CachedDoc[][] = [];
+  for (let i = 0; i < docs.length; i += DOC_CACHE_WRITE_CHUNK_SIZE) {
+    chunks.push(docs.slice(i, i + DOC_CACHE_WRITE_CHUNK_SIZE));
   }
+  for (const chunk of chunks) {
+    if (chunks.length > 1) {
+      await waitForIdleBudget(100, signal);
+    }
+    if (signal?.aborted) return false;
+    try {
+      await saveDocsChunk(chunk);
+    } catch (err) {
+      cacheUnavailable(err);
+      return false;
+    }
+    persistenceHealthy = true;
+    options?.onChunkSaved?.(chunk.map((d) => d.node.id));
+  }
+  return true;
 }
 
 /** Drops persisted vectors only — document text and originals stay. */
@@ -255,6 +273,7 @@ export async function clearEmbeddingsCache(): Promise<boolean> {
   try {
     const db = await getDb();
     await db.clear('embeddings');
+    persistenceHealthy = true;
     return true;
   } catch (err) {
     cacheUnavailable(err);
@@ -267,6 +286,7 @@ export async function clearOriginalsCache(): Promise<boolean> {
   try {
     const db = await getDb();
     await db.clear('originals');
+    persistenceHealthy = true;
     return true;
   } catch (err) {
     cacheUnavailable(err);
@@ -357,6 +377,7 @@ export async function clearAllCaches(): Promise<boolean> {
       tx.objectStore('library').clear(),
       tx.done,
     ]);
+    persistenceHealthy = true;
     return true;
   } catch (err) {
     cacheUnavailable(err);

@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { Writable } from 'node:stream';
 import { once } from 'node:events';
 // @ts-expect-error - shared launcher implementation is plain CJS.
-import { createRequestHandler } from '../../scripts/staticServer.cjs';
+import { buildCspHeader, createRequestHandler } from '../../scripts/staticServer.cjs';
+import { buildCsp } from '../security/csp';
 
 const roots: string[] = [];
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, {recursive:true,force:true}); });
@@ -52,4 +53,28 @@ it('allows explicit host isolation overrides while keeping traversal protection'
   handler({url:'/../secret.txt'}, response); await finished;
   expect(response.status).toBe(403);
   expect(response.headers['cross-origin-embedder-policy']).toBe('unsafe-none');
+});
+
+it('keeps staticServer HTTP CSP headers in sync with src/security/csp.ts in normal and airgap modes', () => {
+  expect(buildCspHeader({ airgap: false })).toBe(`${buildCsp({ airgap: false })}; frame-ancestors 'none'`);
+  expect(buildCspHeader({ airgap: true })).toBe(`${buildCsp({ airgap: true })}; frame-ancestors 'none'`);
+});
+
+it('emits full CSP and security headers on HTTP-loaded worker scripts in airgap mode', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'dge-airgap-headers-')); roots.push(root);
+  writeFileSync(join(root, 'index.html'), '<html>app</html>');
+  writeFileSync(join(root, 'pipeline.worker.js'), 'self.onmessage = () => {};');
+  const handler = createRequestHandler(root, { airgap: true });
+  for (const url of ['/', '/pipeline.worker.js']) {
+    const response = new ResponseCapture(); const finished = once(response, 'finish');
+    handler({ url }, response); await finished;
+    expect(response.status).toBe(200);
+    expect(response.headers['content-security-policy']).toBe(`${buildCsp({ airgap: true })}; frame-ancestors 'none'`);
+    expect(response.headers['x-frame-options']).toBe('DENY');
+    expect(response.headers['x-content-type-options']).toBe('nosniff');
+    expect(response.headers['referrer-policy']).toBe('no-referrer');
+    expect(response.headers['permissions-policy']).toContain('camera=()');
+    expect(response.headers['cross-origin-opener-policy']).toBe('same-origin');
+    expect(response.headers['cross-origin-embedder-policy']).toBe('require-corp');
+  }
 });

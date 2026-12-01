@@ -1,10 +1,16 @@
 // Post-build gate for `npm run build:airgap`: fails the build if the shipped
-// CSP allows any external host. The airgap guarantee is enforced here, not
-// trusted. No dependencies — plain Node ESM.
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+// CSP allows any external host — both in index.html's <meta> tag AND on HTTP
+// responses from the local static server (including Web Worker scripts, which
+// do not inherit document <meta> CSP under CSP3). The airgap guarantee is
+// enforced here, not trusted. No dependencies — plain Node ESM.
+import { once } from 'node:events';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import { Writable } from 'node:stream';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { buildCspHeader, createRequestHandler } from './staticServer.cjs';
 
+const distAirgapDir = fileURLToPath(new URL('../dist-airgap', import.meta.url));
 const htmlUrl = new URL('../dist-airgap/index.html', import.meta.url);
 
 // Validate every directive, including default-src fallbacks. A URL regex alone
@@ -58,7 +64,96 @@ export function getAirgapCspFailure(csp) {
   return null;
 }
 
-function run() {
+function collectWorkerUrls(rootDir) {
+  const urls = [];
+  const stack = [rootDir];
+  while (stack.length > 0) {
+    const dir = stack.pop();
+    let entries;
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      const fullPath = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        stack.push(fullPath);
+        continue;
+      }
+      if (!entry.isFile()) continue;
+      if (/worker.*\.(?:m?js)$/i.test(entry.name)) {
+        const rel = relative(rootDir, fullPath).replaceAll('\\', '/');
+        urls.push(`/${rel}`);
+      }
+    }
+  }
+  return urls.sort();
+}
+
+async function captureStaticResponse(handler, url) {
+  const headers = {};
+  let status = 0;
+  const res = new Writable({
+    write(_chunk, _encoding, callback) {
+      callback();
+    },
+  });
+  res.headersSent = false;
+  res.setHeader = (name, value) => {
+    headers[name.toLowerCase()] = String(value);
+  };
+  res.writeHead = (code, extra = {}) => {
+    status = code;
+    res.headersSent = true;
+    for (const [name, value] of Object.entries(extra)) {
+      headers[name.toLowerCase()] = String(value);
+    }
+  };
+  const finished = once(res, 'finish');
+  handler({ method: 'GET', url }, res);
+  await finished;
+  return { status, headers };
+}
+
+export function getAirgapHttpHeaderFailure(headers, url) {
+  const csp = headers['content-security-policy'];
+  if (!csp) return `missing Content-Security-Policy HTTP header on ${url}`;
+  const cspFailure = getAirgapCspFailure(csp);
+  if (cspFailure) return `unsafe Content-Security-Policy HTTP header on ${url}: ${cspFailure}`;
+  if (headers['cross-origin-opener-policy'] !== 'same-origin') {
+    return `missing or unexpected Cross-Origin-Opener-Policy on ${url}`;
+  }
+  if (headers['cross-origin-embedder-policy'] !== 'require-corp') {
+    return `missing or unexpected Cross-Origin-Embedder-Policy on ${url}`;
+  }
+  return null;
+}
+
+export async function verifyAirgapStaticHeaders(rootDir = distAirgapDir) {
+  const headerCspFailure = getAirgapCspFailure(buildCspHeader({ airgap: true }));
+  if (headerCspFailure) {
+    return { checkedUrls: [], failure: `staticServer airgap CSP header failed: ${headerCspFailure}` };
+  }
+
+  const workerUrls = collectWorkerUrls(rootDir);
+  const urlsToCheck = ['/', ...workerUrls];
+  const handler = createRequestHandler(rootDir, { airgap: true });
+
+  for (const url of urlsToCheck) {
+    const { status, headers } = await captureStaticResponse(handler, url);
+    if (status !== 200) {
+      return { checkedUrls: urlsToCheck, failure: `expected HTTP 200 for ${url}, got ${status}` };
+    }
+    const failure = getAirgapHttpHeaderFailure(headers, url);
+    if (failure) {
+      return { checkedUrls: urlsToCheck, failure };
+    }
+  }
+  return { checkedUrls: urlsToCheck, failure: null };
+}
+
+async function run() {
   let html;
   try {
     html = readFileSync(htmlUrl, 'utf8');
@@ -79,9 +174,17 @@ function run() {
     process.exit(1);
   }
 
-  console.log('verify-airgap: OK — airgap CSP has no external host.\n  ' + csp);
+  const staticCheck = await verifyAirgapStaticHeaders(distAirgapDir);
+  if (staticCheck.failure) {
+    console.error('verify-airgap: FAIL — ' + staticCheck.failure);
+    process.exit(1);
+  }
+
+  console.log(
+    `verify-airgap: OK — airgap CSP has no external host (verified index.html + ${staticCheck.checkedUrls.length} static/worker HTTP response(s)).\n  ${csp}`,
+  );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  run();
+  await run();
 }

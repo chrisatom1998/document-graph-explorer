@@ -30,7 +30,11 @@ import { chatContextWindowTokens } from './chatContextWindow';
 import { formatExtractiveAnswer } from './extractiveAnswer';
 import { streamOpenRouterChat } from './openRouterClient';
 import { streamOllamaChat } from './ollamaClient';
-import { clearActiveChatAbort, setActiveChatAbort } from './chatCancellation';
+import {
+  clearActiveChatAbort,
+  isActiveChatAbort,
+  setActiveChatAbort,
+} from './chatCancellation';
 import {
   CHUNK_CONTEXT_CHARS,
   EXTRACT_ALL_DOCS_MAX_PASSAGES,
@@ -46,6 +50,13 @@ export { cancelChat } from './chatCancellation';
 // ---------------------------------------------------------------------------
 // Cancellation: one in-flight chat request at a time
 // ---------------------------------------------------------------------------
+
+function abortError(signal: AbortSignal): Error {
+  const reason: unknown = signal.reason;
+  return reason instanceof Error
+    ? reason
+    : new DOMException('The operation was aborted.', 'AbortError');
+}
 
 function isAbortLike(err: unknown): boolean {
   // A user-triggered cancelChat() (AbortError) and the request timeout
@@ -122,14 +133,23 @@ export function retrievalOptionsForChat(
   };
 }
 
-async function retrieveChunks(query: string, scope: ChatScope): Promise<{
+async function retrieveChunks(
+  query: string,
+  scope: ChatScope,
+  signal?: AbortSignal,
+): Promise<{
   chunks: RetrievedChunk[];
   included: number;
   total: number;
   truncated: boolean;
 }> {
+  if (signal?.aborted) throw abortError(signal);
   const documents = useGraphStore.getState().nodes.filter((node) => node.kind === 'document');
-  const hits = await retrieveCorpus(query, retrievalOptionsForChat(scope, documents.length));
+  const hits = await retrieveCorpus(query, {
+    ...retrievalOptionsForChat(scope, documents.length),
+    signal,
+  });
+  if (signal?.aborted) throw abortError(signal);
   const retrieved: RetrievedChunk[] = hits.map((hit) => ({
     docId: hit.docId,
     docTitle: hit.docTitle,
@@ -156,7 +176,10 @@ async function retrieveChunks(query: string, scope: ChatScope): Promise<{
         hasDocTextSync(node.id),
     )
     .map((node) => node.id);
-  if (evictedFallbackIds.length > 0) await getDocTexts(evictedFallbackIds);
+  if (evictedFallbackIds.length > 0) {
+    await getDocTexts(evictedFallbackIds);
+    if (signal?.aborted) throw abortError(signal);
+  }
   const { chatProvider, openRouterChatModel, ollamaChatModel } = useSettingsStore.getState();
   const model = chatProvider === 'ollama' ? ollamaChatModel : openRouterChatModel;
   return assembleAllDocumentChunks(
@@ -281,7 +304,11 @@ export async function sendChatMessage(question: string, music?: { selectedId: st
     const musicResult = music ? musicCopilotAnswer(q, graph.nodes, graph.edges, music.selectedId) : null;
     const { chunks, included, total, truncated } = musicResult
       ? { chunks: musicResult.chunks, included: musicResult.chunks.length, total: graph.nodes.filter(n => n.fileType === 'audio').length, truncated: false }
-      : await retrieveChunks(q, chatScope);
+      : await retrieveChunks(q, chatScope, controller.signal);
+
+    if (controller.signal.aborted) {
+      throw abortError(controller.signal);
+    }
 
     if (musicResult && (useLocal || !musicResult.chunks.length)) {
       chat.updateMessage(assistantId, { text: musicResult.text, sources: musicResult.sources });
@@ -335,10 +362,12 @@ export async function sendChatMessage(question: string, music?: { selectedId: st
         history: priorMessages,
         signal: controller.signal,
         onText: (text) => {
+          if (controller.signal.aborted) return;
           accumulated = text;
           useChatStore.getState().updateMessage(assistantId, { text });
         },
       });
+      if (controller.signal.aborted) throw abortError(controller.signal);
       accumulated = answer;
       useChatStore.getState().updateMessage(assistantId, { text: answer, sources });
       return;
@@ -352,15 +381,18 @@ export async function sendChatMessage(question: string, music?: { selectedId: st
       history: priorMessages,
       signal: controller.signal,
       onText: (text) => {
+        if (controller.signal.aborted) return;
         accumulated = text;
         useChatStore.getState().updateMessage(assistantId, { text });
       },
       onRetry: (status) => {
+        if (controller.signal.aborted) return;
         useChatStore.getState().updateMessage(assistantId, {
           text: `OpenRouter is busy (${status}) - retrying...`,
         });
       },
     });
+    if (controller.signal.aborted) throw abortError(controller.signal);
     accumulated = answer;
     useChatStore.getState().updateMessage(assistantId, { text: answer, sources });
   } catch (err) {
@@ -391,7 +423,9 @@ export async function sendChatMessage(question: string, music?: { selectedId: st
     }
   } finally {
     if (timeoutTimer !== undefined) clearTimeout(timeoutTimer);
-    useChatStore.getState().setIsStreaming(false);
+    if (isActiveChatAbort(controller)) {
+      useChatStore.getState().setIsStreaming(false);
+    }
     clearActiveChatAbort(controller);
   }
 }

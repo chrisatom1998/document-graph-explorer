@@ -66,6 +66,45 @@ function resolveSafe(root, urlPath) {
   return target;
 }
 
+const DEFAULT_SECURITY_HEADERS = {
+  // Apply to pages and nested workers: ONNX shares WASM memory only on
+  // isolated hosts. Explicit host overrides can retain one-thread operation.
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Embedder-Policy': 'require-corp',
+  'X-Frame-Options': 'DENY',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'Permissions-Policy':
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=()',
+};
+
+/**
+ * Full HTTP Content-Security-Policy header matching `src/security/csp.ts`'s
+ * `buildCsp({ airgap })` plus `frame-ancestors 'none'`. Emitted on EVERY HTTP
+ * response (not just index.html's <meta> tag) because HTTP-loaded Web Workers
+ * do not inherit document <meta> CSP under CSP3 and only enforce the CSP
+ * response header on the worker script itself.
+ */
+function buildCspHeader({ airgap = false } = {}) {
+  const connectSrc = airgap
+    ? "connect-src 'self' blob:"
+    : "connect-src 'self' blob: https://openrouter.ai http://127.0.0.1:11434 http://localhost:11434 wss://signaling.yjs.dev";
+  return [
+    "default-src 'self'",
+    "script-src 'self' 'wasm-unsafe-eval' blob:",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "media-src 'self' blob:",
+    connectSrc,
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'none'",
+    "frame-ancestors 'none'",
+  ].join('; ');
+}
+
 function defaultLog() {
   // No-op by default (e.g. a desktop app has no console to log request lines to).
 }
@@ -75,7 +114,10 @@ function defaultLog() {
  * `root`, safely.
  *
  * Options:
- * - headers: static response headers set on every response (e.g. security headers).
+ * - airgap: when true, emit the air-gapped CSP header (`connect-src 'self' blob:`,
+ *   no external hosts). Defaults to false.
+ * - headers: static response headers set on every response (e.g. security headers),
+ *   merged over DEFAULT_SECURITY_HEADERS and the computed Content-Security-Policy.
  * - spaFallback: when the resolved path is missing/a directory, serve
  *   `index.html` instead of 404ing (single-page-app rewrite). Off by default.
  * - getResponseHeaders(target, ext): per-response extra headers (e.g. Cache-Control),
@@ -83,12 +125,10 @@ function defaultLog() {
  * - log(req, status): called once per handled request.
  */
 function createRequestHandler(root, options = {}) {
-  const { spaFallback = false, getResponseHeaders, log = defaultLog } = options;
-  // Apply to pages and nested workers: ONNX shares WASM memory only on
-  // isolated hosts. Explicit host overrides can retain one-thread operation.
+  const { airgap = false, spaFallback = false, getResponseHeaders, log = defaultLog } = options;
   const headers = {
-    'Cross-Origin-Opener-Policy': 'same-origin',
-    'Cross-Origin-Embedder-Policy': 'require-corp',
+    ...DEFAULT_SECURITY_HEADERS,
+    'Content-Security-Policy': buildCspHeader({ airgap }),
     ...options.headers,
   };
   const rootAbs = path.resolve(root);
@@ -163,6 +203,8 @@ function hasIndexHtml(root) {
 
 module.exports = {
   MIME_TYPES,
+  DEFAULT_SECURITY_HEADERS,
+  buildCspHeader,
   contentTypeFor,
   resolveSafe,
   createRequestHandler,

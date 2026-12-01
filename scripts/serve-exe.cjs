@@ -27,13 +27,19 @@ const SECURITY_HEADERS = {
   'X-Frame-Options': 'DENY',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
+  'Permissions-Policy':
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=()',
 };
 
 function logLine(req, status) {
   console.log(`${status} ${req.method} ${req.url}`);
 }
 
-const handleRequest = createRequestHandler(ROOT, { headers: SECURITY_HEADERS, log: logLine });
+const handleRequest = createRequestHandler(ROOT, {
+  airgap: AIRGAP_MODE,
+  headers: SECURITY_HEADERS,
+  log: logLine,
+});
 
 function openBrowser(url) {
   try {

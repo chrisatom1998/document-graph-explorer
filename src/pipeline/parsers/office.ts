@@ -12,18 +12,42 @@ import { cleanFilename, type ParserResult } from './txt';
 type XmlNode = Record<string, unknown>;
 
 // Zip-bomb hardening: a crafted .docx/.pptx/.xlsx can declare a tiny
-// compressed part that inflates to gigabytes, exhausting tab memory long
-// before the caller sees any output. 40 MB is generous for any legitimate
-// Office XML part (even a huge spreadsheet's sharedStrings.xml) while still
-// bounding the worst case.
-const MAX_ZIP_ENTRY_BYTES = 40 * 1024 * 1024;
+// compressed part (or falsify its central-directory uncompressedSize) that
+// inflates to gigabytes, exhausting tab memory long before the caller sees any
+// output. Streaming bounded inflation aborts as soon as either the per-entry
+// cap or the cumulative per-document cap is exceeded.
+export const MAX_ZIP_ENTRY_BYTES = 40 * 1024 * 1024;
+export const MAX_TOTAL_DECOMPRESSED_BYTES = 64 * 1024 * 1024;
 // Slide count cap for pptx — mirrors the per-part cap's intent for decks
 // with an implausible number of slides (each slide is its own zip entry, so
 // the per-entry cap alone doesn't bound the total slide count).
-const MAX_PPTX_SLIDES = 300;
+export const MAX_PPTX_SLIDES = 300;
 // Same idea for xlsx worksheets — each sheet is a separate inflated XML
 // part, so the per-entry cap alone doesn't bound total sheet count.
-const MAX_XLSX_SHEETS = 200;
+export const MAX_XLSX_SHEETS = 200;
+
+export interface OfficeParseLimits {
+  maxEntryBytes?: number;
+  maxTotalBytes?: number;
+}
+
+interface ZipReadBudget {
+  totalBytes: number;
+  exhausted: boolean;
+  maxEntryBytes: number;
+  maxTotalBytes: number;
+}
+
+type InternalStreamEntry = JSZip.JSZipObject & {
+  internalStream?: (type: 'uint8array') => JSZip.JSZipStreamHelper<Uint8Array>;
+};
+
+function createZipReadBudget(
+  maxEntryBytes = MAX_ZIP_ENTRY_BYTES,
+  maxTotalBytes = MAX_TOTAL_DECOMPRESSED_BYTES,
+): ZipReadBudget {
+  return { totalBytes: 0, exhausted: false, maxEntryBytes, maxTotalBytes };
+}
 
 const xmlParser = new XMLParser({
   ignoreAttributes: false,
@@ -129,29 +153,84 @@ function numericSort(a: string, b: string): number {
 function declaredUncompressedSize(entry: JSZip.JSZipObject): number | undefined {
   const size = (entry as unknown as { _data?: { uncompressedSize?: unknown } })._data
     ?.uncompressedSize;
-  return typeof size === 'number' && Number.isFinite(size) ? size : undefined;
+  return typeof size === 'number' && Number.isFinite(size) && size >= 0 ? size : undefined;
 }
 
-async function zipText(zip: JSZip, path: string): Promise<string | null> {
-  const entry = zip.file(path);
-  if (!entry) return null;
+async function zipText(zip: JSZip, path: string, budget: ZipReadBudget): Promise<string | null> {
+  if (budget.exhausted) return null;
+  const entry = zip.file(path) as InternalStreamEntry | null;
+  if (!entry || entry.dir) return null;
+
   const declared = declaredUncompressedSize(entry);
-  if (declared !== undefined && declared > MAX_ZIP_ENTRY_BYTES) {
-    // Oversized part — treat like a missing one; callers already handle a
-    // missing part by falling back to "unreadable"/empty text.
+  if (declared !== undefined) {
+    if (declared > budget.maxEntryBytes) {
+      // Oversized part — treat like a missing one; callers already handle a
+      // missing part by falling back to "unreadable"/empty text.
+      return null;
+    }
+    if (budget.totalBytes + declared > budget.maxTotalBytes) {
+      budget.exhausted = true;
+      return null;
+    }
+  }
+
+  if (typeof entry.internalStream === 'function') {
+    return new Promise<string | null>((resolve) => {
+      const stream = entry.internalStream!('uint8array');
+      const decoder = new TextDecoder('utf-8', { fatal: false });
+      const parts: string[] = [];
+      let entryBytes = 0;
+      let settled = false;
+
+      const abort = (exhausted: boolean): void => {
+        if (settled) return;
+        settled = true;
+        if (exhausted) budget.exhausted = true;
+        parts.length = 0;
+        stream.pause();
+        resolve(null);
+      };
+
+      stream
+        .on('data', (chunk: Uint8Array) => {
+          if (settled) return;
+          const len = chunk.byteLength;
+          entryBytes += len;
+          budget.totalBytes += len;
+          if (entryBytes > budget.maxEntryBytes || budget.totalBytes > budget.maxTotalBytes) {
+            abort(budget.totalBytes > budget.maxTotalBytes);
+            return;
+          }
+          parts.push(decoder.decode(chunk, { stream: true }));
+        })
+        .on('error', () => {
+          if (settled) return;
+          settled = true;
+          parts.length = 0;
+          resolve(null);
+        })
+        .on('end', () => {
+          if (settled) return;
+          settled = true;
+          parts.push(decoder.decode());
+          resolve(parts.join(''));
+        })
+        .resume();
+    });
+  }
+
+  // Fallback for mocked JSZip objects without internalStream.
+  const bytes = await entry.async('uint8array');
+  budget.totalBytes += bytes.byteLength;
+  if (bytes.byteLength > budget.maxEntryBytes || budget.totalBytes > budget.maxTotalBytes) {
+    if (budget.totalBytes > budget.maxTotalBytes) budget.exhausted = true;
     return null;
   }
-  const text = await entry.async('text');
-  // Belt-and-suspenders: also reject on the actual decompressed length, in
-  // case the declared-size pre-check above wasn't available (e.g. a JSZip
-  // version without the internal field, or a zip that lies about size in
-  // its central directory). Truncating mid-XML would produce silently
-  // corrupt parse results; treat oversized parts as missing instead.
-  return text.length > MAX_ZIP_ENTRY_BYTES ? null : text;
+  return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
 }
 
-async function readCoreTitle(zip: JSZip): Promise<string> {
-  const xml = await zipText(zip, 'docProps/core.xml');
+async function readCoreTitle(zip: JSZip, budget: ZipReadBudget): Promise<string> {
+  const xml = await zipText(zip, 'docProps/core.xml', budget);
   if (!xml) return '';
   const titles = elements(parseXml(xml), new Set(['dc:title']));
   return titles
@@ -174,9 +253,10 @@ async function readRels(
   zip: JSZip,
   path: string,
   baseDir: string,
+  budget: ZipReadBudget,
   resolveInternalTargets = true,
 ): Promise<Map<string, string>> {
-  const xml = await zipText(zip, path);
+  const xml = await zipText(zip, path, budget);
   const rels = new Map<string, string>();
   if (!xml) return rels;
   for (const rel of elements(parseXml(xml), new Set(['Relationship']))) {
@@ -225,11 +305,11 @@ function docxParagraphStyle(paragraph: XmlNode): string {
   return styles.map((s) => attr(s, 'val') ?? '').find(Boolean) ?? '';
 }
 
-async function parseDocx(zip: JSZip, name: string): Promise<ParserResult> {
-  const documentXml = await zipText(zip, 'word/document.xml');
+async function parseDocx(zip: JSZip, name: string, budget: ZipReadBudget): Promise<ParserResult> {
+  const documentXml = await zipText(zip, 'word/document.xml', budget);
   if (!documentXml) return emptyResult(name, 'No Word document body found');
-  const coreTitle = await readCoreTitle(zip);
-  const rels = await readRels(zip, 'word/_rels/document.xml.rels', 'word', false);
+  const coreTitle = await readCoreTitle(zip, budget);
+  const rels = await readRels(zip, 'word/_rels/document.xml.rels', 'word', budget, false);
   const tree = parseXml(documentXml);
   const headings: string[] = [];
   const lines: string[] = [];
@@ -271,21 +351,31 @@ function pptxRunLinks(paragraph: XmlNode, rels: Map<string, string>): LinkRef[] 
   return out;
 }
 
-async function parsePptx(zip: JSZip, name: string): Promise<ParserResult> {
-  const coreTitle = await readCoreTitle(zip);
-  const presentation = await zipText(zip, 'ppt/presentation.xml');
-  const rels = await readRels(zip, 'ppt/_rels/presentation.xml.rels', 'ppt');
+async function parsePptx(zip: JSZip, name: string, budget: ZipReadBudget): Promise<ParserResult> {
+  const coreTitle = await readCoreTitle(zip, budget);
+  const presentation = await zipText(zip, 'ppt/presentation.xml', budget);
+  const rels = await readRels(zip, 'ppt/_rels/presentation.xml.rels', 'ppt', budget);
   // Part filenames survive slide reordering; only the presentation list
-  // records the order the author sees in PowerPoint.
-  const allSlidePaths = presentation
+  // records the order the author sees in PowerPoint. Deduplicate resolved
+  // slide paths so repeated <p:sldId> entries referencing the same ZIP part
+  // cannot amplify decompressed memory.
+  const rawSlidePaths = presentation
     ? elements(parseXml(presentation), new Set(['p:sldId']))
         .map((slide) => rels.get(attrs(slide)['@_r:id']))
         .filter((path): path is string => Boolean(path))
     : Object.keys(zip.files)
         .filter((p) => /^ppt\/slides\/slide\d+\.xml$/i.test(p))
         .sort(numericSort);
-  const slidePaths = allSlidePaths.slice(0, MAX_PPTX_SLIDES);
-  const truncated = allSlidePaths.length > MAX_PPTX_SLIDES;
+  const seenSlides = new Set<string>();
+  const uniqueSlidePaths: string[] = [];
+  for (const path of rawSlidePaths) {
+    if (!seenSlides.has(path)) {
+      seenSlides.add(path);
+      uniqueSlidePaths.push(path);
+    }
+  }
+  const slidePaths = uniqueSlidePaths.slice(0, MAX_PPTX_SLIDES);
+  const truncated = uniqueSlidePaths.length > MAX_PPTX_SLIDES;
   if (slidePaths.length === 0) return emptyResult(name, 'No PowerPoint slides found');
 
   const headings: string[] = [];
@@ -293,11 +383,12 @@ async function parsePptx(zip: JSZip, name: string): Promise<ParserResult> {
   const docLinks: LinkRef[] = [];
 
   for (let i = 0; i < slidePaths.length; i += 1) {
+    if (budget.exhausted) break;
     const path = slidePaths[i];
-    const xml = await zipText(zip, path);
+    const xml = await zipText(zip, path, budget);
     if (!xml) continue;
     const file = path.split('/').pop() ?? '';
-    const rels = await readRels(zip, `ppt/slides/_rels/${file}.rels`, 'ppt/slides', false);
+    const slideRels = await readRels(zip, `ppt/slides/_rels/${file}.rels`, 'ppt/slides', budget, false);
     const paragraphs = elements(parseXml(xml), new Set(['a:p']));
     const slideLines = paragraphs
       .map((p) => collectText(children(p)).replace(/\s+/g, ' ').trim())
@@ -305,11 +396,22 @@ async function parsePptx(zip: JSZip, name: string): Promise<ParserResult> {
     if (slideLines.length === 0) continue;
     headings.push(slideLines[0]);
     lines.push(`Slide ${i + 1}: ${slideLines[0]}`, ...slideLines.slice(1));
-    for (const paragraph of paragraphs) docLinks.push(...pptxRunLinks(paragraph, rels));
+    for (const paragraph of paragraphs) docLinks.push(...pptxRunLinks(paragraph, slideRels));
   }
 
   const text = normalizeLines(lines);
   if (!text) return emptyResult(name, 'No readable PowerPoint text found');
+  if (budget.exhausted) {
+    return result(
+      name,
+      coreTitle || cleanFilename(name),
+      text,
+      headings,
+      docLinks,
+      'partial',
+      'Presentation exceeded maximum decompressed size limit',
+    );
+  }
   return truncated
     ? result(
         name,
@@ -323,26 +425,33 @@ async function parsePptx(zip: JSZip, name: string): Promise<ParserResult> {
     : result(name, coreTitle || cleanFilename(name), text, headings, docLinks);
 }
 
-async function sharedStrings(zip: JSZip): Promise<string[]> {
-  const xml = await zipText(zip, 'xl/sharedStrings.xml');
+async function sharedStrings(zip: JSZip, budget: ZipReadBudget): Promise<string[]> {
+  const xml = await zipText(zip, 'xl/sharedStrings.xml', budget);
   if (!xml) return [];
   return elements(parseXml(xml), new Set(['si'])).map((si) =>
     collectText(children(si)).replace(/\s+/g, ' ').trim(),
   );
 }
 
-async function workbookSheets(zip: JSZip): Promise<{ name: string; path: string }[]> {
-  const workbookXml = await zipText(zip, 'xl/workbook.xml');
+async function workbookSheets(
+  zip: JSZip,
+  budget: ZipReadBudget,
+): Promise<{ name: string; path: string }[]> {
+  const workbookXml = await zipText(zip, 'xl/workbook.xml', budget);
   if (!workbookXml) return [];
-  const rels = await readRels(zip, 'xl/_rels/workbook.xml.rels', 'xl');
-  return elements(parseXml(workbookXml), new Set(['sheet']))
-    .map((sheet) => {
-      const name = attr(sheet, 'name') ?? 'Sheet';
-      const id = attr(sheet, 'id');
-      const path = id ? rels.get(id) : undefined;
-      return path ? { name, path } : null;
-    })
-    .filter((s): s is { name: string; path: string } => s !== null);
+  const rels = await readRels(zip, 'xl/_rels/workbook.xml.rels', 'xl', budget);
+  const seenPaths = new Set<string>();
+  const sheets: { name: string; path: string }[] = [];
+  for (const sheet of elements(parseXml(workbookXml), new Set(['sheet']))) {
+    const name = attr(sheet, 'name') ?? 'Sheet';
+    const id = attr(sheet, 'id');
+    const path = id ? rels.get(id) : undefined;
+    if (path && !seenPaths.has(path)) {
+      seenPaths.add(path);
+      sheets.push({ name, path });
+    }
+  }
+  return sheets;
 }
 
 function cellValue(cell: XmlNode, strings: string[]): string {
@@ -360,19 +469,21 @@ function cellValue(cell: XmlNode, strings: string[]): string {
   return v;
 }
 
-async function parseXlsx(zip: JSZip, name: string): Promise<ParserResult> {
-  const coreTitle = await readCoreTitle(zip);
-  const allSheets = await workbookSheets(zip);
+async function parseXlsx(zip: JSZip, name: string, budget: ZipReadBudget): Promise<ParserResult> {
+  const coreTitle = await readCoreTitle(zip, budget);
+  const allSheets = await workbookSheets(zip, budget);
   if (allSheets.length === 0) return emptyResult(name, 'No Excel worksheets found');
   const sheets = allSheets.slice(0, MAX_XLSX_SHEETS);
   const truncated = allSheets.length > MAX_XLSX_SHEETS;
-  const strings = await sharedStrings(zip);
-  const headings = sheets.map((s) => s.name);
+  const strings = await sharedStrings(zip, budget);
+  const headings: string[] = [];
   const lines: string[] = [];
 
   for (const sheet of sheets) {
-    const xml = await zipText(zip, sheet.path);
+    if (budget.exhausted) break;
+    const xml = await zipText(zip, sheet.path, budget);
     if (!xml) continue;
+    headings.push(sheet.name);
     lines.push(`Sheet: ${sheet.name}`);
     for (const row of elements(parseXml(xml), new Set(['row']))) {
       const values = elements(children(row), new Set(['c']))
@@ -385,6 +496,17 @@ async function parseXlsx(zip: JSZip, name: string): Promise<ParserResult> {
 
   const text = normalizeLines(lines);
   if (!text) return emptyResult(name, 'No readable Excel cell text found');
+  if (budget.exhausted) {
+    return result(
+      name,
+      coreTitle || cleanFilename(name),
+      text,
+      headings,
+      [],
+      'partial',
+      'Workbook exceeded maximum decompressed size limit',
+    );
+  }
   return truncated
     ? result(
         name,
@@ -402,29 +524,31 @@ export async function parseOffice(
   bytes: ArrayBuffer,
   name: string,
   fileType: string,
+  limits?: OfficeParseLimits,
 ): Promise<ParserResult> {
   const zip = await JSZip.loadAsync(bytes);
+  const budget = createZipReadBudget(limits?.maxEntryBytes, limits?.maxTotalBytes);
   switch (fileType) {
     case 'docx':
-      return parseDocx(zip, name);
+      return parseDocx(zip, name, budget);
     case 'pptx':
-      return parsePptx(zip, name);
+      return parsePptx(zip, name, budget);
     case 'xlsx':
-      return parseXlsx(zip, name);
+      return parseXlsx(zip, name, budget);
     case 'odt':
-      return parseOdt(zip, name);
+      return parseOdt(zip, name, budget);
     case 'ods':
-      return parseOds(zip, name);
+      return parseOds(zip, name, budget);
     case 'odp':
-      return parseOdfPages(zip, name, 'ODP');
+      return parseOdfPages(zip, name, 'ODP', budget);
     case 'odg':
-      return parseOdfPages(zip, name, 'ODG');
+      return parseOdfPages(zip, name, 'ODG', budget);
   }
   throw new Error(`Unsupported Office type: ${String(fileType)}`);
 }
 
-async function readOdfTitle(zip: JSZip): Promise<string> {
-  const xml = await zipText(zip, 'meta.xml');
+async function readOdfTitle(zip: JSZip, budget: ZipReadBudget): Promise<string> {
+  const xml = await zipText(zip, 'meta.xml', budget);
   if (!xml) return '';
   const titles = elements(parseXml(xml), new Set(['dc:title']));
   return titles
@@ -432,11 +556,11 @@ async function readOdfTitle(zip: JSZip): Promise<string> {
     .find(Boolean) ?? '';
 }
 
-async function parseOdt(zip: JSZip, name: string): Promise<ParserResult> {
-  const contentXml = await zipText(zip, 'content.xml');
+async function parseOdt(zip: JSZip, name: string, budget: ZipReadBudget): Promise<ParserResult> {
+  const contentXml = await zipText(zip, 'content.xml', budget);
   if (!contentXml) return emptyResult(name, 'No ODT content found');
   
-  const title = await readOdfTitle(zip);
+  const title = await readOdfTitle(zip, budget);
   const tree = parseXml(contentXml);
   const headings: string[] = [];
   const lines: string[] = [];
@@ -459,11 +583,11 @@ async function parseOdt(zip: JSZip, name: string): Promise<ParserResult> {
     : emptyResult(name, 'No readable ODT text found');
 }
 
-async function parseOds(zip: JSZip, name: string): Promise<ParserResult> {
-  const contentXml = await zipText(zip, 'content.xml');
+async function parseOds(zip: JSZip, name: string, budget: ZipReadBudget): Promise<ParserResult> {
+  const contentXml = await zipText(zip, 'content.xml', budget);
   if (!contentXml) return emptyResult(name, 'No ODS content found');
   
-  const title = await readOdfTitle(zip);
+  const title = await readOdfTitle(zip, budget);
   const tree = parseXml(contentXml);
   const lines: string[] = [];
   const headings: string[] = [];
@@ -498,11 +622,16 @@ async function parseOds(zip: JSZip, name: string): Promise<ParserResult> {
     : emptyResult(name, 'No readable ODS text found');
 }
 
-async function parseOdfPages(zip: JSZip, name: string, kind: 'ODP' | 'ODG'): Promise<ParserResult> {
-  const contentXml = await zipText(zip, 'content.xml');
+async function parseOdfPages(
+  zip: JSZip,
+  name: string,
+  kind: 'ODP' | 'ODG',
+  budget: ZipReadBudget,
+): Promise<ParserResult> {
+  const contentXml = await zipText(zip, 'content.xml', budget);
   if (!contentXml) return emptyResult(name, `No ${kind} content found`);
   
-  const title = await readOdfTitle(zip);
+  const title = await readOdfTitle(zip, budget);
   const tree = parseXml(contentXml);
   const lines: string[] = [];
   const headings: string[] = [];
