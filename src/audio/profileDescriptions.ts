@@ -91,7 +91,11 @@ export class DescriptionAccumulator {
           else windowEvidence.complete = false;
           this.headWindows.set(detectorKey, windowEvidence);
         }
-        if(score.score > (this.reviewed.get(key)?.score ?? -1))this.reviewed.set(key,{...score,...(windowEvidence ? { windowEvidence } : {})});
+        const prev = this.reviewed.get(key);
+        const rank = (s: DescriptionScore) => s.basis !== 'head' ? 3 : s.maybe ? 1 : 2;
+        if (!prev || rank(score) > rank(prev) || (rank(score) === rank(prev) && score.score > prev.score)) {
+          this.reviewed.set(key, { ...score, ...(windowEvidence ? { windowEvidence } : {}) });
+        }
         continue;
       }
       const key=`${score.group}:${score.label}:${score.alternative ?? ""}:${score.learnedGroup ?? ""}:${score.decision ?? ""}`;

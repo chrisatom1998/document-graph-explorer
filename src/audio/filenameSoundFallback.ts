@@ -74,7 +74,9 @@ function songFilenameSounds(audio: MusicAnalysis, node: Pick<DocNode, 'path' | '
   };
   if (!occupied('source') && confirmedInstrumentList(audio) === undefined) {
     for (const label of musicNameHints({title: filename}).instruments?.value ?? []) {
-      if (sourceReviewAllows(audio, label)) result.push({dimension: 'source', label, origin: 'From filename'});
+      if (sourceReviewAllows(audio, label) && !taggerClearlyAbsent(audio.tagger, audio.durationSeconds, 'source', label)) {
+        result.push({dimension: 'source', label, origin: 'From filename'});
+      }
     }
   }
   if (audio.confirmedDjTags !== undefined) return result;
@@ -95,7 +97,7 @@ function songFilenameSounds(audio: MusicAnalysis, node: Pick<DocNode, 'path' | '
     if (occupied(dimension) || !allowed(dimension, merged.label) || !compatibleSource(c.source ?? undefined)) continue;
     const materialHit = merged.label === 'impact' && text.match(/\b(glass|metal|wood|stone|plastic) (?:hit|impact)\b/);
     const label = materialHit ? `${materialHit[1]} hit` : merged.label;
-    if (!allowed(dimension, label)) continue;
+    if (!allowed(dimension, label) || taggerClearlyAbsent(audio.tagger, audio.durationSeconds, dimension, label)) continue;
     if (!result.some(item => item.dimension === dimension && item.label === label)) result.push({dimension, label, origin: 'From filename'});
   }
   return result;

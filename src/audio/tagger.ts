@@ -1,4 +1,5 @@
 import policyJson from './taggerPolicy.json';
+import { mergedDjLabel, type DjGroup } from './djTags';
 import type { Dimension, Interval } from './recognition';
 
 /** DGE's own all-tags tagger (scripts/audio-model/, docs/evaluations/all-tags-model-2026-10-06): an EfficientAT mn10
@@ -251,11 +252,26 @@ export const isTaggerScores = (value: unknown): value is Record<string, number> 
 /** A tested tagger output scoring under this share of its own threshold counts as the audio clearly saying "not this".
  * A guess, not tuned: it only lets the audio overrule a file or folder name (filenameSoundFallback), never add a tag. */
 export const TAGGER_CLEAR_NO = 0.1;
-/** True when a tested tagger tag that decides this label scored the recording under TAGGER_CLEAR_NO of its threshold. */
+const GROUP_OF: Record<TaggerTag['dimension'], DjGroup> = { source: 'source', effect: 'production', character: 'character' };
+const DIMENSION_OF: Record<DjGroup, TaggerTag['dimension']> = { source: 'source', production: 'effect', character: 'character' };
+function taggerCoversTarget(tag: TaggerTag, dimension: TaggerTag['dimension'], label: string): boolean {
+  const candidates: { dimension: TaggerTag['dimension']; label: string }[] = [
+    { dimension: tag.dimension, label: tag.label },
+    ...tag.decides.map(l => ({ dimension: tag.dimension, label: l })),
+    ...(tag.alsoDecides ?? []),
+  ];
+  for (const c of candidates) {
+    if (c.dimension === dimension && c.label === label) return true;
+    const merged = mergedDjLabel(GROUP_OF[c.dimension], c.label);
+    if (DIMENSION_OF[merged.group] === dimension && merged.label === label) return true;
+  }
+  return false;
+}
+/** True when a tested tagger tag that decides this label (or an alias/merged name for it) scored the recording under TAGGER_CLEAR_NO of its threshold. */
 export function taggerClearlyAbsent(tagger: TaggerAnalysis | undefined, durationSeconds: number, dimension: TaggerTag['dimension'], label: string): boolean {
   if (!tagger || tagger.revision !== TAGGER_REVISION) return false;
   return TAGGER_POLICY.tags.some(tag => {
-    if (!tag.tested || (tag.label !== label || tag.dimension !== dimension) && !(tag.dimension === dimension && tag.decides.includes(label))) return false;
+    if (!tag.tested || !taggerCoversTarget(tag, dimension, label)) return false;
     if (tag.minSeconds && !(Number.isFinite(durationSeconds) && durationSeconds >= tag.minSeconds - 1e-6)) return false;
     const rule = ruleScore(tag, taggerForTag(tagger, tag), durationSeconds, tagger.windows);
     return !!rule && !rule.agree && rule.raw < rule.threshold * TAGGER_CLEAR_NO;
