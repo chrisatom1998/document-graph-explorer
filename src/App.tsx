@@ -65,7 +65,6 @@ const ProgressStrip = lazy(() => import('./ui/ProgressStrip'));
 // The Resonance shell owns the toolbar, filters and inspector around the graph.
 const ResonanceShell = lazy(() => import('./ui/resonance/ResonanceShell'));
 const InsightsDigest = lazy(() => import('./ui/InsightsDigest'));
-const FirstRunGuide = lazy(() => import('./ui/FirstRunGuide'));
 const InsightsPanel = lazy(() => import('./ui/InsightsPanel'));
 const PathPanel = lazy(() => import('./ui/PathPanel'));
 const ComparePanel = lazy(() => import('./ui/ComparePanel'));
@@ -356,7 +355,7 @@ export default function App() {
         </ResonanceShell>
       </Suspense>
       <SectionErrorBoundary label="Workspace guidance" variant="silent">
-        <Suspense fallback={null}><InsightsDigest /><FirstRunGuide /></Suspense>
+        <Suspense fallback={null}><InsightsDigest /></Suspense>
       </SectionErrorBoundary>
       <SectionErrorBoundary label="File upload" variant="overlay">
         <Suspense fallback={null}><DropZone /></Suspense>
