@@ -3,7 +3,7 @@ import { djCopilotPlugin } from './src/server/djCopilot';
 import { djReviewerPlugin } from './src/server/djReviewer';
 /// <reference types="vitest/config" />
 import { defineConfig, loadEnv, searchForWorkspaceRoot, type Plugin } from 'vite';
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -28,30 +28,51 @@ function serveRoots(): string[] {
 const PUBLIC_JSON_PREFIX = '\0dge-public-json:';
 const PUBLIC_JSON_SUFFIX = '.mjs';
 
+function resolveSafePublicJson(rawPath: string, publicDir: string): string | null {
+  if (!rawPath || !rawPath.endsWith('.json') || rawPath.includes('\0')) return null;
+  if (!existsSync(publicDir)) return null;
+  const candidate = resolve(rawPath);
+  if (!existsSync(candidate)) return null;
+  let canonicalPublicDir: string;
+  let canonicalFile: string;
+  try {
+    canonicalPublicDir = realpathSync(publicDir);
+    canonicalFile = realpathSync(candidate);
+    if (!statSync(canonicalFile).isFile()) return null;
+  } catch {
+    return null;
+  }
+  const rel = relative(canonicalPublicDir, canonicalFile);
+  if (!rel || rel.startsWith('..') || isAbsolute(rel)) return null;
+  if (!canonicalFile.endsWith('.json')) return null;
+  return canonicalFile;
+}
+
 /** Vite 8's dev server rejects JS imports from `public/`. Several audio modules
  * pin build-time metadata by importing JSON manifests that also live in `public/`
  * for runtime fetch verification. Inline those JSON imports in dev mode so
  * `public/` stays the single source of truth without duplicating manifests. */
-function inlinePublicJson(): Plugin {
-  const publicDir = resolve(process.cwd(), 'public');
+export function inlinePublicJson(publicDir = resolve(process.cwd(), 'public')): Plugin {
   return {
     name: 'document-graph-explorer:inline-public-json',
     enforce: 'pre',
     apply: 'serve',
     resolveId(source, importer) {
-      if (!importer || !source.endsWith('.json') || source.startsWith('\0')) return null;
+      if (!importer || !source.endsWith('.json') || source.includes('\0')) return null;
       const cleanImporter = importer.split('?', 1)[0];
       const candidate = resolve(dirname(cleanImporter), source);
-      const rel = relative(publicDir, candidate);
-      if (rel.startsWith('..') || isAbsolute(rel) || !existsSync(candidate)) return null;
+      const canonical = resolveSafePublicJson(candidate, publicDir);
+      if (!canonical) return null;
       // Append `.mjs` so Vite's builtin:vite-json does not re-parse the JS module output.
-      return `${PUBLIC_JSON_PREFIX}${candidate}${PUBLIC_JSON_SUFFIX}`;
+      return `${PUBLIC_JSON_PREFIX}${canonical}${PUBLIC_JSON_SUFFIX}`;
     },
     load(id) {
       if (!id.startsWith(PUBLIC_JSON_PREFIX) || !id.endsWith(PUBLIC_JSON_SUFFIX)) return null;
-      const filePath = id.slice(PUBLIC_JSON_PREFIX.length, -PUBLIC_JSON_SUFFIX.length);
-      this.addWatchFile(filePath);
-      const parsed = JSON.parse(readFileSync(filePath, 'utf8'));
+      const rawPath = id.slice(PUBLIC_JSON_PREFIX.length, -PUBLIC_JSON_SUFFIX.length);
+      const canonical = resolveSafePublicJson(rawPath, publicDir);
+      if (!canonical) return null;
+      this.addWatchFile(canonical);
+      const parsed = JSON.parse(readFileSync(canonical, 'utf8'));
       return `export default ${JSON.stringify(parsed)};\n`;
     },
   };

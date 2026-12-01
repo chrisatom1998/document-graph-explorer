@@ -22,6 +22,7 @@ let boundCorpusId: string | null = null;
 let activeSync: Promise<number> | null = null;
 let rerunRequested = false;
 let syncGeneration = 0;
+const AUDIO_PACK_MISSING_REASON = 'audio model pack is not installed';
 const ignoredAudioPackPaths = new Set<string>();
 
 function isSyncCurrent(gen: number, corpusId: string): boolean {
@@ -197,9 +198,14 @@ async function syncBoundFolder(): Promise<number> {
         const candidateId = nextFiles[path]?.docId;
         if (candidateId) skippedIds.add(candidateId);
         const displayPath = file.path ?? file.name;
-        if (!ignoredAudioPackPaths.has(displayPath)) {
-          ignoredAudioPackPaths.add(displayPath);
-          useGraphStore.getState().addIgnored(displayPath, 'audio model pack is not installed');
+        const alreadyReported =
+          ignoredAudioPackPaths.has(displayPath) ||
+          useGraphStore.getState().ignoredFiles.some(
+            (entry) => entry.name === displayPath && entry.reason === AUDIO_PACK_MISSING_REASON,
+          );
+        ignoredAudioPackPaths.add(displayPath);
+        if (!alreadyReported) {
+          useGraphStore.getState().addIgnored(displayPath, AUDIO_PACK_MISSING_REASON);
         }
         if (watch.files[path]) nextFiles[path] = watch.files[path];
         else delete nextFiles[path];

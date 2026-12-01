@@ -9,16 +9,18 @@ const repository = vi.hoisted(() => ({
 const scanner = vi.hoisted(() => ({ scanFolder: vi.fn() }));
 const localFiles = vi.hoisted(() => ({ prepareIngestFiles: vi.fn() }));
 const coordinator = vi.hoisted(() => ({ reconcileWatchedFiles: vi.fn() }));
+const modelPack = vi.hoisted(() => ({ audioModelPackInstalled: vi.fn().mockResolvedValue(true) }));
 
 vi.mock('../persistence/corpusRepository', () => repository);
 vi.mock('./folderScanner', () => scanner);
 vi.mock('./localFiles', () => localFiles);
 vi.mock('../pipeline/coordinatorLazy', () => coordinator);
+vi.mock('../audio/modelPack', () => modelPack);
 vi.mock('../pipeline/documentId', () => ({
   documentContentId: vi.fn(async (path: string) => `doc:${path}`),
 }));
 
-import { bindFolderWatcherToActiveCorpus, suspendFolderWatcher } from './folderWatcher';
+import { bindFolderWatcherToActiveCorpus, requestFolderSync, suspendFolderWatcher } from './folderWatcher';
 import { enqueueRun } from '../pipeline/runQueue';
 import { useCorpusStore } from '../store/corpusStore';
 import { useGraphStore } from '../store/graphStore';
@@ -539,5 +541,47 @@ describe('post-await ownership checks when suspended mid-sync', () => {
     expect(coordinator.reconcileWatchedFiles).not.toHaveBeenCalled();
     expect(repository.updateCorpusWatch).not.toHaveBeenCalled();
     expect(useFolderWatchStore.getState().status).toBe('idle');
+  });
+});
+
+describe('missing audio model pack deduplication', () => {
+  afterEach(async () => {
+    await suspendFolderWatcher();
+    modelPack.audioModelPackInstalled.mockReset().mockResolvedValue(true);
+  });
+
+  it('reports a blocked audio file once across polls and rebinds, then retries once installed', async () => {
+    modelPack.audioModelPackInstalled.mockResolvedValue(false);
+    scanner.scanFolder.mockResolvedValue([scannedFile('loop.wav')]);
+    localFiles.prepareIngestFiles.mockResolvedValue({
+      files: [{ path: 'loop.wav', name: 'loop.wav', fileType: 'audio', bytes: new ArrayBuffer(8) }],
+      deferredPaths: new Set<string>(),
+    });
+    coordinator.reconcileWatchedFiles.mockResolvedValue(['doc:loop.wav']);
+
+    await bindFolderWatcherToActiveCorpus();
+    await vi.waitFor(() => expect(modelPack.audioModelPackInstalled).toHaveBeenCalledTimes(1));
+    await requestFolderSync();
+
+    expect(useGraphStore.getState().ignoredFiles).toEqual([
+      { name: 'loop.wav', reason: 'audio model pack is not installed' },
+    ]);
+    expect(coordinator.reconcileWatchedFiles).not.toHaveBeenCalled();
+
+    // Suspend and rebind while the ignored entry is still present in graphStore: still no duplicate.
+    await bindFolderWatcherToActiveCorpus();
+    await vi.waitFor(() => expect(modelPack.audioModelPackInstalled).toHaveBeenCalledTimes(3));
+    expect(useGraphStore.getState().ignoredFiles).toEqual([
+      { name: 'loop.wav', reason: 'audio model pack is not installed' },
+    ]);
+    expect(coordinator.reconcileWatchedFiles).not.toHaveBeenCalled();
+
+    // Installing the pack allows the next poll to reconcile the deferred audio file.
+    modelPack.audioModelPackInstalled.mockResolvedValue(true);
+    await requestFolderSync();
+    expect(coordinator.reconcileWatchedFiles).toHaveBeenCalledTimes(1);
+    expect(coordinator.reconcileWatchedFiles.mock.calls[0][0]).toEqual([
+      expect.objectContaining({ path: 'loop.wav', fileType: 'audio' }),
+    ]);
   });
 });

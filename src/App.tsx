@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import Tooltip from './ui/Tooltip';
 import ToastHost from './ui/ToastHost';
 import SectionErrorBoundary from './ui/SectionErrorBoundary';
+import { retryableLazy } from './ui/retryableLazy';
 import { shouldIgnoreGlobalKey } from './ui/globalKeyboard';
 import { useGraphStore } from './store/graphStore';
 import { useUiStore } from './store/uiStore';
@@ -55,34 +56,34 @@ function preloadAudioModelsWhenIdle(): void {
   else setTimeout(start, 1500);
 }
 
-const TitleRelationships = lazy(() => import('./graph/TitleRelationships'));
-const CollabAppBridge = lazy(() => import('./collab/AppBridge'));
-const NebulaCanvas = lazy(() => import('./scene/NebulaCanvas'));
-const DropZone = lazy(() => import('./ingest/DropZone'));
+const TitleRelationships = retryableLazy(() => import('./graph/TitleRelationships'));
+const CollabAppBridge = retryableLazy(() => import('./collab/AppBridge'));
+const NebulaCanvas = retryableLazy(() => import('./scene/NebulaCanvas'));
+const DropZone = retryableLazy(() => import('./ingest/DropZone'));
 // The welcome and ingest UI pull in the component library, but neither needs
 // to delay the interactive shell or graph bundle on a restored workspace.
-const ProgressStrip = lazy(() => import('./ui/ProgressStrip'));
+const ProgressStrip = retryableLazy(() => import('./ui/ProgressStrip'));
 // The Resonance shell owns the toolbar, filters and inspector around the graph.
-const ResonanceShell = lazy(() => import('./ui/resonance/ResonanceShell'));
-const InsightsDigest = lazy(() => import('./ui/InsightsDigest'));
-const InsightsPanel = lazy(() => import('./ui/InsightsPanel'));
-const PathPanel = lazy(() => import('./ui/PathPanel'));
-const ComparePanel = lazy(() => import('./ui/ComparePanel'));
-const SnapshotDrawer = lazy(() => import('./ui/SnapshotDrawer'));
-const SearchOverlay = lazy(() => import('./ui/SearchOverlay'));
-const SettingsPanel = lazy(() => import('./ui/SettingsPanel'));
-const UploadInsightsAgent = lazy(() => import('./ui/UploadInsights').then(module => ({ default: module.UploadInsightsAgent })));
-const DjAssistant = lazy(() => import('./ui/DjAssistant'));
-const MusicBackgroundStatus = lazy(() => import('./ui/MusicBackgroundStatus'));
-const ChatPanel = lazy(() => import('./ui/ChatPanel'));
-const HelpPopover = lazy(() => import('./ui/HelpPopover'));
+const ResonanceShell = retryableLazy(() => import('./ui/resonance/ResonanceShell'));
+const InsightsDigest = retryableLazy(() => import('./ui/InsightsDigest'));
+const InsightsPanel = retryableLazy(() => import('./ui/InsightsPanel'));
+const PathPanel = retryableLazy(() => import('./ui/PathPanel'));
+const ComparePanel = retryableLazy(() => import('./ui/ComparePanel'));
+const SnapshotDrawer = retryableLazy(() => import('./ui/SnapshotDrawer'));
+const SearchOverlay = retryableLazy(() => import('./ui/SearchOverlay'));
+const SettingsPanel = retryableLazy(() => import('./ui/SettingsPanel'));
+const UploadInsightsAgent = retryableLazy(() => import('./ui/UploadInsights').then(module => ({ default: module.UploadInsightsAgent })));
+const DjAssistant = retryableLazy(() => import('./ui/DjAssistant'));
+const MusicBackgroundStatus = retryableLazy(() => import('./ui/MusicBackgroundStatus'));
+const ChatPanel = retryableLazy(() => import('./ui/ChatPanel'));
+const HelpPopover = retryableLazy(() => import('./ui/HelpPopover'));
 
 function hasSavedDims(): boolean {
   try { return localStorage.getItem('knowledge-nebula-dims') !== null; } catch { return true; }
 }
 
 const RetrievalBenchmarkPanel = import.meta.env.DEV
-  ? lazy(() => import('./dev/RetrievalBenchmarkPanel'))
+  ? retryableLazy(() => import('./dev/RetrievalBenchmarkPanel'))
   : null;
 
 declare global {
