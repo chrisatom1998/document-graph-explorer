@@ -102,6 +102,13 @@ function features(node: DocNode) {
   };
 }
 type Features = ReturnType<typeof features>;
+/** One malformed pair must not take down every link in the graph: log it and skip just that pair. */
+function safePairEdges(a: Features, b: Features, floor: number): Edge[] {
+  try { return pairEdges(a, b, floor); } catch (error) {
+    console.error(`music link skipped for ${a.node.id} / ${b.node.id}`, error);
+    return [];
+  }
+}
 function pairEdges(a: Features, b: Features, floor = SOUND_LINK_POLICY.floor): Edge[] {
   const [source, target] = [a.node.id, b.node.id].sort();
   const edges: Edge[] = [];
@@ -135,7 +142,10 @@ function pairEdges(a: Features, b: Features, floor = SOUND_LINK_POLICY.floor): E
     // share a model-estimated guitar, and that edge must not claim the file name as its source.
     const aNamed = pairs.some(({ i }) => i.origin === 'filename'), bNamed = pairs.some(({ other }) => other.origin === 'filename');
     const hasName = aNamed || bNamed;
-    const sideSource = (f: Features, named: boolean) => f.human ? 'confirmed by you' : named ? f.hints.instruments!.source : 'audio estimate';
+    // A filename-origin label can come from the name-sound lexicon (e.g. "sfx" -> sound effect) even when the
+    // instrument name hints found nothing, so hints.instruments may be absent here. Reading it blindly crashed the
+    // whole music pass (every link in the graph) as soon as two such clips were compared.
+    const sideSource = (f: Features, named: boolean) => f.human ? 'confirmed by you' : named ? f.hints.instruments?.source ?? 'file name' : 'audio estimate';
     const provenance = hasName
       ? `Sources: ${sideSource(a, aNamed)} and ${sideSource(b, bNamed)}. Name tags are not verified audio detections.`
       : a.human && b.human ? 'Confirmed by you on both tracks.'
@@ -355,7 +365,7 @@ function buildRelationEdges(nodes: DocNode[], policy: SoundLinkPolicy, skip: Set
     }
     for (const other of candidates) {
       const key = `${Math.min(index, other)}:${Math.max(index, other)}`;
-      if (!pairs.has(key)) pairs.set(key, skip.has([f.node.id, audio[other].node.id].sort().join('|')) ? [] : pairEdges(f, audio[other], policy.floor));
+      if (!pairs.has(key)) pairs.set(key, skip.has([f.node.id, audio[other].node.id].sort().join('|')) ? [] : safePairEdges(f, audio[other], policy.floor));
     }
   });
   const byId = new Map(audio.map(f => [f.node.id, new Set(tokens(f).filter(t => t.startsWith('i:') || t.startsWith('s:')))]));
