@@ -86,18 +86,29 @@ export async function writeMusicCache(key:string,audio:MusicAnalysis,mime?:strin
  if(!completeCurrent(audio,mime))return;
  const {confirmedDjTags:_tags,confirmedInstruments:_instruments,copilotProperties:_copilot,soundReviews:_reviews,soundTagFixes:_fixes,...automatic}=audio;
  void _tags;void _instruments;void _copilot;void _reviews;void _fixes;
- try {
+  try {
   const db=await getDb(),tx=db.transaction('settings','readwrite');
   void tx.done.catch(()=>{});
   await tx.store.put({audio:automatic,savedAt:Date.now()},key);
   const keys=(await tx.store.getAllKeys()).filter(k=>k.startsWith(PREFIX));
-  if(keys.length>LIMIT){
-   // Reading every entry's date is costly at this size, so trim to 90% and let the next pass wait a while.
-   const entries=await Promise.all(keys.map(async k=>({key:k,savedAt:((await tx.store.get(k)) as {savedAt?:number})?.savedAt??0})));
-   entries.sort((a,b)=>a.savedAt-b.savedAt);
-   for(const entry of entries.slice(0,entries.length-Math.floor(LIMIT*.9)))await tx.store.delete(entry.key);
-  }
   await tx.done;
+  if(keys.length>LIMIT){
+   // Read dates in bounded batches on a readonly tx so 1,000+ track payloads are not held in RAM
+   // at once and the settings store is not write-locked during the scan; trim to 90% for hysteresis.
+   const readTx=db.transaction('settings','readonly');
+   void readTx.done.catch(()=>{});
+   const entries:{key:string;savedAt:number}[]=[];
+   for(let i=0;i<keys.length;i+=64){
+    const batch=await Promise.all(keys.slice(i,i+64).map(async k=>({key:k,savedAt:((await readTx.store.get(k)) as {savedAt?:number})?.savedAt??0})));
+    entries.push(...batch);
+   }
+   await readTx.done;
+   entries.sort((a,b)=>a.savedAt-b.savedAt);
+   const delTx=db.transaction('settings','readwrite');
+   void delTx.done.catch(()=>{});
+   for(const entry of entries.slice(0,entries.length-Math.floor(LIMIT*.9)))await delTx.store.delete(entry.key);
+   await delTx.done;
+  }
  }catch{/* Cache failures never prevent analysis. */}
 }
 export function musicCacheFingerprint(key:string):string {return JSON.stringify(JSON.parse(key.slice(PREFIX.length)).slice(2,7));}

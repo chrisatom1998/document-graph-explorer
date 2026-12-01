@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import Tooltip from './ui/Tooltip';
 import ToastHost from './ui/ToastHost';
+import SectionErrorBoundary from './ui/SectionErrorBoundary';
 import { shouldIgnoreGlobalKey } from './ui/globalKeyboard';
 import { useGraphStore } from './store/graphStore';
 import { useUiStore } from './store/uiStore';
@@ -341,48 +342,109 @@ export default function App() {
 
   return (
     <div className="app-root">
-      <Suspense fallback={null}><CollabAppBridge /></Suspense>
-      <Suspense fallback={null}><TitleRelationships /><DjAssistant showLauncher={false} /><MusicBackgroundStatus /><UploadInsightsAgent /></Suspense>
+      <SectionErrorBoundary label="Background services" variant="silent">
+        <Suspense fallback={null}><CollabAppBridge /></Suspense>
+        <Suspense fallback={null}><TitleRelationships /><DjAssistant showLauncher={false} /><MusicBackgroundStatus /><UploadInsightsAgent /></Suspense>
+      </SectionErrorBoundary>
       <Suspense fallback={<div className="scene-loading" role="status" aria-label="Loading interactive graph" />}>
         <ResonanceShell>
-          <Suspense fallback={<div className="scene-loading" role="status" aria-label="Loading interactive graph" />}>
-            <NebulaCanvas />
-          </Suspense>
+          <SectionErrorBoundary label="Graph view" variant="canvas">
+            <Suspense fallback={<div className="scene-loading" role="status" aria-label="Loading interactive graph" />}>
+              <NebulaCanvas />
+            </Suspense>
+          </SectionErrorBoundary>
         </ResonanceShell>
       </Suspense>
-      <Suspense fallback={null}><InsightsDigest /><FirstRunGuide /></Suspense>
-      <Suspense fallback={null}><DropZone /></Suspense>
+      <SectionErrorBoundary label="Workspace guidance" variant="silent">
+        <Suspense fallback={null}><InsightsDigest /><FirstRunGuide /></Suspense>
+      </SectionErrorBoundary>
+      <SectionErrorBoundary label="File upload" variant="overlay">
+        <Suspense fallback={null}><DropZone /></Suspense>
+        <Suspense fallback={null}><ProgressStrip /></Suspense>
+      </SectionErrorBoundary>
       {phase === 'ready' && (
-        <Suspense fallback={null}>
-          <ComparePanel />
-        </Suspense>
+        <SectionErrorBoundary label="Compare panel" variant="overlay" resetKey={phase === 'ready'}>
+          <Suspense fallback={null}>
+            <ComparePanel />
+          </Suspense>
+        </SectionErrorBoundary>
       )}
-      <Suspense fallback={null}><ProgressStrip /></Suspense>
       {insightsOpen && (
-        <Suspense fallback={null}><InsightsPanel /></Suspense>
+        <SectionErrorBoundary
+          label="Insights panel"
+          variant="overlay"
+          resetKey={insightsOpen}
+          onDismiss={() => useUiStore.getState().setInsightsOpen(false)}
+        >
+          <Suspense fallback={null}><InsightsPanel /></Suspense>
+        </SectionErrorBoundary>
       )}
       {pathMode && (
-        <Suspense fallback={null}><PathPanel /></Suspense>
+        <SectionErrorBoundary
+          label="Path finder"
+          variant="overlay"
+          resetKey={pathMode}
+          onDismiss={() => useUiStore.getState().setPathMode(false)}
+        >
+          <Suspense fallback={null}><PathPanel /></Suspense>
+        </SectionErrorBoundary>
       )}
       <Tooltip />
       {(graphUsable || phase === 'ready') && searchOpen && (
-        <Suspense fallback={null}><SearchOverlay /></Suspense>
+        <SectionErrorBoundary
+          label="Search"
+          variant="overlay"
+          resetKey={searchOpen}
+          onDismiss={() => useUiStore.getState().setSearchOpen(false)}
+        >
+          <Suspense fallback={null}><SearchOverlay /></Suspense>
+        </SectionErrorBoundary>
       )}
       {settingsOpen && (
-        <Suspense fallback={null}><SettingsPanel /></Suspense>
+        <SectionErrorBoundary
+          label="Settings"
+          variant="overlay"
+          resetKey={settingsOpen}
+          onDismiss={() => useUiStore.getState().setSettingsOpen(false)}
+        >
+          <Suspense fallback={null}><SettingsPanel /></Suspense>
+        </SectionErrorBoundary>
       )}
       {snapshotsOpen && (
-        <Suspense fallback={null}><SnapshotDrawer /></Suspense>
+        <SectionErrorBoundary
+          label="Snapshots"
+          variant="overlay"
+          resetKey={snapshotsOpen}
+          onDismiss={() => useUiStore.getState().setSnapshotsOpen(false)}
+        >
+          <Suspense fallback={null}><SnapshotDrawer /></Suspense>
+        </SectionErrorBoundary>
       )}
       {hasNodes && chatOpen && (
-        <Suspense fallback={null}><ChatPanel /></Suspense>
+        <SectionErrorBoundary
+          label="Chat"
+          variant="overlay"
+          resetKey={chatOpen}
+          onDismiss={() => useChatStore.getState().setIsOpen(false)}
+        >
+          <Suspense fallback={null}><ChatPanel /></Suspense>
+        </SectionErrorBoundary>
       )}
       {helpOpen && (
-        <Suspense fallback={null}><HelpPopover /></Suspense>
+        <SectionErrorBoundary
+          label="Help"
+          variant="overlay"
+          resetKey={helpOpen}
+          onDismiss={() => useUiStore.getState().setHelpOpen(false)}
+        >
+          <Suspense fallback={null}><HelpPopover /></Suspense>
+        </SectionErrorBoundary>
       )}
       <ToastHost />
       {RetrievalBenchmarkPanel && new URLSearchParams(window.location.search).get('eval') === 'retrieval' && (
-        <Suspense fallback={null}><RetrievalBenchmarkPanel /></Suspense>
+        <SectionErrorBoundary label="Retrieval benchmark" variant="overlay">
+          <Suspense fallback={null}><RetrievalBenchmarkPanel /></Suspense>
+        </SectionErrorBoundary>
       )}
     </div>
   );

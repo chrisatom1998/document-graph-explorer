@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { lazy, memo, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { DocNode } from '../../model/types';
 import { useGraphStore } from '../../store/graphStore';
 import { useUiStore } from '../../store/uiStore';
@@ -57,6 +57,19 @@ function Tile({ node, active }: { node: DocNode; active: boolean }) {
   );
 }
 
+/** Isolated footer progress readout + scrubber so audio timeupdate ticks never re-render NightShell. */
+const PlayerWave = memo(function PlayerWave({ node }: { node: DocNode | undefined }) {
+  const progress = usePlayerStore(s => (node && s.currentId === node.id ? s.progress : 0));
+  const seconds = node ? clipFacts(node).seconds : null;
+  return (
+    <div className="ns-player__wave">
+      <span>{seconds !== null ? clock(seconds * progress) : '0:00'}</span>
+      {node?.fileType === 'audio' ? <Scrubber node={node} color="#ffffff" /> : <span className="ns-player__line" />}
+      <span>{node ? clock(seconds) : '--:--'}</span>
+    </div>
+  );
+});
+
 /** Night Session workspace: library, sound map, now-playing panel and a persistent player. */
 export default function NightShell({ graph }: { graph: ReactNode }) {
   const phase = useGraphStore(s => s.phase);
@@ -72,7 +85,6 @@ export default function NightShell({ graph }: { graph: ReactNode }) {
   const [shelf, setShelf] = useState('all');
   const playingId = usePlayerStore(s => s.currentId);
   const isPlaying = usePlayerStore(s => s.playing);
-  const progress = usePlayerStore(s => s.progress);
   const nowNode = docs.find(d => d.id === playingId) ?? focus;
   const color = focus ? clipColor(focus) : '#1ed760';
   const facts = focus ? clipFacts(focus) : null;
@@ -102,10 +114,10 @@ export default function NightShell({ graph }: { graph: ReactNode }) {
   // Shelves come from what analysis found in this library and refresh as results arrive.
   const labels = useMemo(() => libraryLabels(docs), [docs]);
   // A shelf whose property disappeared (re-import, correction) falls back to All.
-  const active = labels.find(l => l.id === shelf);
-  const shelved = active ? docs.filter(d => active.ids.has(d.id)) : docs;
+  const active = useMemo(() => labels.find(l => l.id === shelf), [labels, shelf]);
+  const shelved = useMemo(() => (active ? docs.filter(d => active.ids.has(d.id)) : docs), [active, docs]);
   // A plain list keeps the column light; the Library view has the full, searchable one.
-  const listed = shelved.slice(0, ROW_LIMIT);
+  const listed = useMemo(() => shelved.slice(0, ROW_LIMIT), [shelved]);
   const fitGraph = () => useUiStore.getState().sendCamera('fitAll');
   const showLibrary = () => {
     setView('library');
@@ -315,11 +327,7 @@ export default function NightShell({ graph }: { graph: ReactNode }) {
             <button type="button" className="ns-player__main" aria-label={isPlaying ? 'Pause' : 'Play'} disabled={!audio.length} onClick={togglePlayback}><TransportGlyph kind={isPlaying ? 'pause' : 'play'} /></button>
             <button type="button" aria-label="Next sample" disabled={!audio.length} onClick={() => skip(1)}><TransportGlyph kind="next" /></button>
           </div>
-          <div className="ns-player__wave">
-            <span>{nowNode && clipFacts(nowNode).seconds !== null ? clock((clipFacts(nowNode).seconds ?? 0) * (playingId === nowNode.id ? progress : 0)) : '0:00'}</span>
-            {nowNode?.fileType === 'audio' ? <Scrubber node={nowNode} color="#ffffff" /> : <span className="ns-player__line" />}
-            <span>{nowNode ? clock(clipFacts(nowNode).seconds) : '--:--'}</span>
-          </div>
+          <PlayerWave node={nowNode} />
         </div>
         <div className="ns-player__side">
           <button type="button" className="ns-player__icon" onClick={openSearch} disabled={!usable} aria-label="Search"><IconSearch /></button>

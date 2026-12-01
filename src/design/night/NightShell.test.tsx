@@ -8,6 +8,11 @@ import type { DocNode } from '../../model/types';
 import { layoutSetDims } from '../../layout/layoutBridge';
 import { useGraphStore } from '../../store/graphStore';
 import { useUiStore } from '../../store/uiStore';
+import { resetPlayer, usePlayerStore } from '../music/player';
+
+const { connectedClipsSpy } = vi.hoisted(() => ({
+  connectedClipsSpy: vi.fn(),
+}));
 
 vi.mock('../../layout/layoutBridge', () => ({
   layoutSetDims: vi.fn(),
@@ -16,7 +21,12 @@ vi.mock('../../layout/layoutBridge', () => ({
   onLayoutSettled: () => () => undefined,
 }));
 vi.mock('../../ui/resonance/ResonanceFilters', () => ({ default: () => <aside>Filters</aside> }));
-vi.mock('../../ui/resonance/ConnectedClips', () => ({ default: () => <aside>Connected documents</aside> }));
+vi.mock('../../ui/resonance/ConnectedClips', () => ({
+  default: () => {
+    connectedClipsSpy();
+    return <aside>Connected documents</aside>;
+  },
+}));
 vi.mock('../../ui/resonance/CollabMenuItems', () => ({ default: () => null }));
 vi.mock('../../ui/SnapshotDiffBanner', () => ({ default: () => null }));
 vi.mock('../../ui/ExportImportMenu', () => ({ default: () => <div className="toolbar__menu glass-panel">Export contents</div> }));
@@ -46,6 +56,7 @@ function loadStyles(): void {
 describe('NightShell', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resetPlayer();
     document.documentElement.dataset.design = 'a';
     useGraphStore.getState().reset();
     useGraphStore.getState().addNodes([doc('a', 'Alpha notes'), doc('b', 'Beta notes')]);
@@ -155,5 +166,36 @@ describe('NightShell', () => {
     const menu = (await screen.findByText('Export contents'));
     expect(menu.closest('.ns-export')).not.toBeNull();
     expect(getComputedStyle(menu).position).toBe('static');
+  });
+
+  it('updates footer playback progress without re-rendering NightShell on timeupdate ticks', () => {
+    const audioDoc: DocNode = {
+      ...doc('track-1', 'Groove loop'),
+      fileType: 'audio',
+      wordCount: 0,
+      audio: {
+        version: 2,
+        durationSeconds: 100,
+        analyzedSeconds: 100,
+        instruments: [],
+        notes: [],
+      } as unknown as DocNode['audio'],
+    };
+    useGraphStore.getState().reset();
+    useGraphStore.getState().addNodes([audioDoc]);
+    usePlayerStore.setState({ currentId: 'track-1', playing: true, progress: 0 });
+
+    render(<NightShell graph={<div>Graph</div>} />);
+    const footer = screen.getByRole('contentinfo', { name: 'Player' });
+    expect(within(footer).getByText('0.0 s')).toBeVisible();
+    const rendersBeforeTicks = connectedClipsSpy.mock.calls.length;
+
+    // Simulate rapid audio timeupdate progress ticks — only PlayerWave should update.
+    act(() => usePlayerStore.setState({ progress: 0.25 }));
+    act(() => usePlayerStore.setState({ progress: 0.5 }));
+    act(() => usePlayerStore.setState({ progress: 0.75 }));
+
+    expect(within(footer).getByText('1:15')).toBeVisible();
+    expect(connectedClipsSpy).toHaveBeenCalledTimes(rendersBeforeTicks);
   });
 });

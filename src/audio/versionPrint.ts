@@ -85,7 +85,12 @@ export function versionPrintFrames(samples: Float32Array, frames: number): Uint8
 const toBase64 = (bytes: Uint8Array) => { let text = ''; for (const b of bytes) text += String.fromCharCode(b); return btoa(text); };
 
 /** Reads the recording in bounded sections and returns the encoded print, or undefined below four seconds. */
-export async function computeVersionPrint(read: (start: number, seconds: number) => Promise<Float32Array>, duration: number, signal?: AbortSignal): Promise<string | undefined> {
+export async function computeVersionPrint(
+  read: (start: number, seconds: number) => Promise<Float32Array>,
+  duration: number,
+  signal?: AbortSignal,
+  computeFrames: (samples: Float32Array, count: number, signal?: AbortSignal) => Uint8Array | Promise<Uint8Array> = versionPrintFrames,
+): Promise<string | undefined> {
   const frames = Math.floor(Math.min(duration, VERSION_PRINT_MAX_SECONDS) / VERSION_PRINT_FRAME_SECONDS);
   if (!Number.isFinite(frames) || frames < MIN_FRAMES) return;
   const bytes = new Uint8Array(1 + frames * BYTES);
@@ -95,7 +100,7 @@ export async function computeVersionPrint(read: (start: number, seconds: number)
     signal?.throwIfAborted();
     const count = Math.min(CHUNK, frames - first), start = first * VERSION_PRINT_FRAME_SECONDS;
     const samples = await read(start, Math.min(duration - start, count * VERSION_PRINT_FRAME_SECONDS + FFT / VERSION_PRINT_SAMPLE_RATE));
-    bytes.set(versionPrintFrames(samples, count), 1 + first * BYTES);
+    bytes.set(await computeFrames(samples, count, signal), 1 + first * BYTES);
   }
   return toBase64(bytes);
 }

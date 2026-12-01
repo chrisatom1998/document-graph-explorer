@@ -17,7 +17,7 @@
  * materials stay unlit (basic/additive) and ignore these lights entirely.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
@@ -109,114 +109,180 @@ function WebGLFallback() {
   );
 }
 
-export default function NebulaCanvas() {
-  const [webglSupported] = useState(supportsWebGL);
+function WebGLContextLostFallback({ onReload }: { onReload: () => void }) {
+  return (
+    <section
+      className="webgl-fallback"
+      role="alert"
+      aria-live="assertive"
+      style={{ position: 'absolute', inset: 0, zIndex: 2 }}
+    >
+      <span className="webgl-fallback__mark" aria-hidden="true">✦</span>
+      <h1>Graphics context lost</h1>
+      <p>
+        The browser paused WebGL rendering. Your local files and graph stay safe;
+        wait a moment for automatic recovery or reload the canvas now.
+      </p>
+      <div>
+        <button type="button" className="btn-pill" onClick={onReload}>
+          Reload canvas
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function NebulaCanvasView({ onReloadCanvas }: { onReloadCanvas: () => void }) {
   const [renderDpr, setRenderDpr] = useState(INITIAL_DPR);
+  const [contextLost, setContextLost] = useState(false);
+  const [sceneKey, setSceneKey] = useState(0);
   // The graph sits in a scrolling column: off-screen it draws on demand, paced to the GPU (see offscreenPacing).
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const contextCleanupRef = useRef<(() => void) | null>(null);
   const onScreen = useSceneOnScreen(canvasRef);
   // 2D constellation mode: flat ink background, no starfield/clouds/core —
   // the graph reads as a star chart, not a nebula (see palette FLAT_* tokens).
   const flat = useUiStore((s) => s.dims === 2);
   const bg = flat ? NIGHT_SCENE.flat : NIGHT_SCENE.void;
+
   useEffect(() => {
     flatBackdropMaterial.uniforms.uOuter.value.set(NIGHT_SCENE.flat);
     flatBackdropMaterial.uniforms.uInner.value.set(NIGHT_SCENE.flatInner);
   }, []);
 
+  useEffect(() => () => {
+    contextCleanupRef.current?.();
+    contextCleanupRef.current = null;
+  }, []);
+
+  return (
+    <>
+      <Canvas
+        ref={canvasRef}
+        frameloop={contextLost ? 'demand' : onScreen ? 'always' : 'demand'}
+        className="nebula-canvas"
+        role="application"
+        tabIndex={-1}
+        aria-label={
+          flat
+            ? 'Interactive 2D document map. Drag empty space to pan, scroll to zoom, and use toolbar buttons for search, filtering, path finding and view controls.'
+            : 'Interactive 3D document graph. Drag to orbit, use toolbar buttons for search, filtering, path finding and view controls.'
+        }
+        style={{ position: 'absolute', inset: 0 }}
+        dpr={renderDpr}
+        camera={{ fov: 55, near: 0.1, far: 4000, position: [0, 0, 160] }}
+        gl={{ antialias: false, powerPreference: 'high-performance' }}
+        onCreated={({ gl, invalidate }) => {
+          gl.outputColorSpace = THREE.SRGBColorSpace;
+          gl.toneMapping = THREE.ACESFilmicToneMapping;
+          gl.toneMappingExposure = 1.08;
+
+          contextCleanupRef.current?.();
+          const domElement = gl.domElement;
+          const handleContextLost = (event: Event): void => {
+            event.preventDefault();
+            setContextLost(true);
+          };
+          const handleContextRestored = (): void => {
+            setContextLost(false);
+            setSceneKey((key) => key + 1);
+            invalidate();
+          };
+          domElement.addEventListener('webglcontextlost', handleContextLost);
+          domElement.addEventListener('webglcontextrestored', handleContextRestored);
+          contextCleanupRef.current = () => {
+            domElement.removeEventListener('webglcontextlost', handleContextLost);
+            domElement.removeEventListener('webglcontextrestored', handleContextRestored);
+          };
+        }}
+        onPointerMissed={() => {
+          // Clicking empty space dismisses the open panel and any in-flight
+          // camera-then-panel focus so a later arrival cannot reopen it.
+          dismissGraphFocus();
+        }}
+      >
+        <Fragment key={sceneKey}>
+          <color attach="background" args={[bg]} />
+          {/* density tracks the layout shell radius — the wider spacing would
+              otherwise fog out the nebula's far side */}
+          <fogExp2 attach="fog" args={[bg, 0.001]} />
+          {flat ? <FlatMapBackdrop /> : null}
+          {flat ? <FlatClusterLabels /> : null}
+          {/* base fill so shadowed sides keep their hue */}
+          <ambientLight intensity={0.38} />
+          <hemisphereLight color="#b7c9ff" groundColor="#130a2c" intensity={0.34} />
+          {/* key light (upper-left): drives the glossy specular highlight */}
+          <directionalLight position={[-70, 95, 130]} intensity={2.1} />
+          {/* cool rim/fill from the opposite side for a little depth */}
+          <pointLight position={[60, -40, 40]} intensity={0.62} color="#7fa8ff" distance={0} />
+
+          {/* procedural reflection environment for the glassy node cores — three
+              soft Lightformer sheets rendered once to a PMREM at startup. Fully
+              local: the CSP forbids the HDR presets' CDN, and the sheets echo the
+              scene lights (violet key upper-left, cool blue fill, faint warm
+              floor) so reflections agree with the shading. */}
+          <Environment resolution={64} frames={1}>
+            <Lightformer
+              form="rect"
+              intensity={4}
+              color="#b9a8ff"
+              position={[-6, 8, 10]}
+              scale={[8, 6, 1]}
+              target={[0, 0, 0]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={2}
+              color="#7fa8ff"
+              position={[8, -3, 6]}
+              scale={[6, 4, 1]}
+              target={[0, 0, 0]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={1.2}
+              color="#ff9bd6"
+              position={[0, -8, -6]}
+              scale={[10, 4, 1]}
+              target={[0, 0, 0]}
+            />
+          </Environment>
+
+          <SceneCapture />
+          <CameraRig />
+          {!flat && <Starfield />}
+          {!flat && <AiCore />}
+          <FocusLight />
+          <Nodes />
+          <Edges />
+          {/* 3D only: the 2D star chart keeps its delicate hairline aesthetic */}
+          {!flat && <ClusterBridges />}
+          <EdgePulses />
+          <PathRoute />
+          <Labels />
+          <SelectionHalo />
+          <PeerPresence />
+          <ClusterCollapse />
+          <Effects />
+          <AutoQuality onPixelRatioChange={setRenderDpr} />
+          <OffscreenPacer active={!onScreen && !contextLost} />
+        </Fragment>
+      </Canvas>
+      {contextLost ? <WebGLContextLostFallback onReload={onReloadCanvas} /> : null}
+    </>
+  );
+}
+
+export default function NebulaCanvas() {
+  const [webglSupported] = useState(supportsWebGL);
+  const [canvasKey, setCanvasKey] = useState(0);
+
   if (!webglSupported) return <WebGLFallback />;
 
   return (
-    <Canvas
-      ref={canvasRef}
-      frameloop={onScreen ? 'always' : 'demand'}
-      className="nebula-canvas"
-      role="application"
-      tabIndex={-1}
-      aria-label={
-        flat
-          ? 'Interactive 2D document map. Drag empty space to pan, scroll to zoom, and use toolbar buttons for search, filtering, path finding and view controls.'
-          : 'Interactive 3D document graph. Drag to orbit, use toolbar buttons for search, filtering, path finding and view controls.'
-      }
-      style={{ position: 'absolute', inset: 0 }}
-      dpr={renderDpr}
-      camera={{ fov: 55, near: 0.1, far: 4000, position: [0, 0, 160] }}
-      gl={{ antialias: false, powerPreference: 'high-performance' }}
-      onCreated={({ gl }) => {
-        gl.outputColorSpace = THREE.SRGBColorSpace;
-        gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.08;
-      }}
-      onPointerMissed={() => {
-        // Clicking empty space dismisses the open panel and any in-flight
-        // camera-then-panel focus so a later arrival cannot reopen it.
-        dismissGraphFocus();
-      }}
-    >
-      <color attach="background" args={[bg]} />
-      {/* density tracks the layout shell radius — the wider spacing would
-          otherwise fog out the nebula's far side */}
-      <fogExp2 attach="fog" args={[bg, 0.001]} />
-      {flat ? <FlatMapBackdrop /> : null}
-      {flat ? <FlatClusterLabels /> : null}
-      {/* base fill so shadowed sides keep their hue */}
-      <ambientLight intensity={0.38} />
-      <hemisphereLight color="#b7c9ff" groundColor="#130a2c" intensity={0.34} />
-      {/* key light (upper-left): drives the glossy specular highlight */}
-      <directionalLight position={[-70, 95, 130]} intensity={2.1} />
-      {/* cool rim/fill from the opposite side for a little depth */}
-      <pointLight position={[60, -40, 40]} intensity={0.62} color="#7fa8ff" distance={0} />
-
-      {/* procedural reflection environment for the glassy node cores — three
-          soft Lightformer sheets rendered once to a PMREM at startup. Fully
-          local: the CSP forbids the HDR presets' CDN, and the sheets echo the
-          scene lights (violet key upper-left, cool blue fill, faint warm
-          floor) so reflections agree with the shading. */}
-      <Environment resolution={64} frames={1}>
-        <Lightformer
-          form="rect"
-          intensity={4}
-          color="#b9a8ff"
-          position={[-6, 8, 10]}
-          scale={[8, 6, 1]}
-          target={[0, 0, 0]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={2}
-          color="#7fa8ff"
-          position={[8, -3, 6]}
-          scale={[6, 4, 1]}
-          target={[0, 0, 0]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.2}
-          color="#ff9bd6"
-          position={[0, -8, -6]}
-          scale={[10, 4, 1]}
-          target={[0, 0, 0]}
-        />
-      </Environment>
-
-      <SceneCapture />
-      <CameraRig />
-      {!flat && <Starfield />}
-      {!flat && <AiCore />}
-      <FocusLight />
-      <Nodes />
-      <Edges />
-      {/* 3D only: the 2D star chart keeps its delicate hairline aesthetic */}
-      {!flat && <ClusterBridges />}
-      <EdgePulses />
-      <PathRoute />
-      <Labels />
-      <SelectionHalo />
-      <PeerPresence />
-      <ClusterCollapse />
-      <Effects />
-      <AutoQuality onPixelRatioChange={setRenderDpr} />
-      <OffscreenPacer active={!onScreen} />
-    </Canvas>
+    <NebulaCanvasView
+      key={canvasKey}
+      onReloadCanvas={() => setCanvasKey((key) => key + 1)}
+    />
   );
 }

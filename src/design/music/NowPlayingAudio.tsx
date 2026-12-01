@@ -76,7 +76,14 @@ export default function NowPlayingAudio() {
       }}
       onPause={() => usePlayerStore.setState({ playing: false })}
       onEnded={() => { wantsPlay.current = false; usePlayerStore.setState({ playing: false, progress: 0 }); }}
-      onTimeUpdate={event => { const el = event.currentTarget; if (el.duration) usePlayerStore.setState({ progress: el.currentTime / el.duration }); }}
+      onTimeUpdate={event => {
+        const el = event.currentTarget;
+        if (!Number.isFinite(el.duration) || el.duration <= 0) return;
+        const next = Math.min(1, Math.max(0, el.currentTime / el.duration));
+        if (usePlayerStore.getState().progress !== next) {
+          usePlayerStore.setState({ progress: next });
+        }
+      }}
     />
   );
 }

@@ -11,13 +11,14 @@ import type { InstrumentPredictions } from './instrumentLabels';
 import { DescriptionAccumulator, meanEmbedding, selectDescriptions, splitEmbedding, type DescriptionScore } from './profileDescriptions';
 import { combineSoundModels } from './ensemble';
 import { descriptionStarts, fastInstrumentStarts } from './analysisPlan';
-import { detectStructure, representativeStart, StructureFeatures, STRUCTURE_MAX_SECONDS, STRUCTURE_MIN_SECONDS, STRUCTURE_RATE } from './structure';
+import { representativeStart, STRUCTURE_MAX_SECONDS, STRUCTURE_MIN_SECONDS, STRUCTURE_RATE } from './structure';
 import { SHORT_CLIP_MAX_SECONDS } from './shortClipModel';
-import { EVENT_WINDOW_AFTER, EVENT_WINDOW_BEFORE, EVENT_WINDOW_LABELS, EventWindowEvidence, onsetCandidates, pickEventStarts } from './eventWindows';
+import { EVENT_WINDOW_AFTER, EVENT_WINDOW_BEFORE, EVENT_WINDOW_LABELS, EventWindowEvidence, pickEventStarts, type OnsetCandidate } from './eventWindows';
 import { musicRuntimeIdentity } from './musicRuntime';
 import { FullMixEvidence, type FullMixModel } from './fullMixHeads';
 import { computeVersionPrint, VERSION_PRINT_SAMPLE_RATE } from './versionPrint';
-import { computeTimbre, TIMBRE_SAMPLE_RATE } from './timbre';
+import { timbreExcerpts, TIMBRE_SAMPLE_RATE } from './timbre';
+import { createDspStructureSession, runOnsetCandidates, runTimbreExcerpts, runVersionPrintFrames } from './dspRunner';
 import { TAGGER_REVISION, TAGGER_SAMPLE_RATE, TAGGER_UNAVAILABLE, TAGGER_WINDOW_SECONDS, TAGGER_TAIL_OUTPUTS, TaggerEvidence, taggerTailStart, taggerWindow, taggerWindowStarts } from './tagger';
 import { createRecognition, refreshRuntimeIdentity, finishJob, recordEvidence, modelCacheKey, ResultCache, type Interval, type ModelId, type EvidenceCandidate } from './recognition';
 
@@ -52,14 +53,19 @@ export interface AnalysisOptions {
 /** Local DSP only. A failure leaves version links to titles and sound fingerprints; it never fails the analysis. */
 export async function addVersionPrint(result: MusicAnalysis, read: (start: number, seconds: number) => Promise<Float32Array>, signal?: AbortSignal): Promise<void> {
   try {
-    const print = await computeVersionPrint(read, result.durationSeconds, signal);
+    const print = await computeVersionPrint(read, result.durationSeconds, signal, runVersionPrintFrames);
     if (print) result.versionPrint = print;
   } catch (error) { if (signal?.aborted) throw error; }
 }
 /** Local DSP only (timbre.ts): plain sound descriptions. A failure leaves the line empty; it never fails the analysis. */
 export async function addTimbre(result: MusicAnalysis, read: (start: number, seconds: number) => Promise<Float32Array>, signal?: AbortSignal): Promise<void> {
   try {
-    const timbre = await computeTimbre(read, result.durationSeconds, signal);
+    const excerpts: Float32Array[] = [];
+    for (const { start, seconds } of timbreExcerpts(result.durationSeconds)) {
+      signal?.throwIfAborted();
+      excerpts.push(await read(start, seconds));
+    }
+    const timbre = excerpts.length ? await runTimbreExcerpts(excerpts, signal) : undefined;
     if (timbre) result.timbre = timbre;
   } catch (error) { if (signal?.aborted) throw error; }
 }
@@ -149,18 +155,19 @@ export async function analyzeDecodedMusic(decoder: MusicDecoder, send: MusicRequ
     tempoRevision: TEMPO_ANALYSIS_REVISION, keyRevision: KEY_ANALYSIS_REVISION };
   // Mix points: one pass over the whole recording at 16 kHz, 60 s of PCM at a time (src/audio/structure.ts).
   if (duration >= STRUCTURE_MIN_SECONDS && duration <= STRUCTURE_MAX_SECONDS) {
+    const session = createDspStructureSession();
     try {
       options.onProgress?.('Finding the intro, drops and breakdowns');
-      const features = new StructureFeatures();
       for (let start = 0; start < duration; start += 60) {
         check();
         const seconds = Math.min(60, duration - start), samples = await decoder.read(start, seconds, STRUCTURE_RATE);
         // A short chunk would shift every later mix point earlier; drop the structure instead.
         if (samples.length < Math.round(seconds * STRUCTURE_RATE) - 1) throw new Error('Audio could not be fully decoded');
-        features.add(samples);
+        await session.add(samples, options.signal);
       }
-      result.structure = detectStructure(features.blocks);
+      result.structure = await session.finish(options.signal);
     } catch (error) {
+      session.abort();
       if (options.signal?.aborted) throw error;
       result.notes.push('Track structure was unavailable. Reanalyze to retry.');
     }
@@ -385,9 +392,11 @@ export async function analyzeDecodedMusic(decoder: MusicDecoder, send: MusicRequ
    * leaves the 10 s results as they are. */
   async function eventPass(): Promise<void> {
     try {
-      const candidates: ReturnType<typeof onsetCandidates> = [];
+      const candidates: OnsetCandidate[] = [];
       for (let start = 0; start < duration; start += 30) {
-        check(); candidates.push(...onsetCandidates(await read(start, Math.min(30, duration - start), 16000), start));
+        check();
+        const samples = await read(start, Math.min(30, duration - start), 16000);
+        candidates.push(...await runOnsetCandidates(samples, start, options.signal));
       }
       const starts = pickEventStarts(candidates, duration);
       for (const [i, t] of starts.entries()) {

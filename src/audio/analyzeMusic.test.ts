@@ -213,7 +213,20 @@ it('does not reuse family sessions when manifest fingerprints are unavailable', 
   state.fingerprint = undefined;
   try {
     await isolated.analyzeMusic(new Blob(['missing-pins']), 'two.wav', { mode: 'full', force: true });
-    expect(state.terminated - terminated).toBe(9); // Four known sessions plus each preceding unverified request (the tagger's included).
+    expect(state.terminated - terminated).toBe(10); // Four known sessions plus every one-shot unverified request.
+  } finally { state.fingerprint = 'same-model'; }
+});
+
+it('does not mutually terminate concurrent families when manifest fingerprints are unavailable on 8+ core hosts', async () => {
+  vi.stubGlobal('navigator', { deviceMemory: 16, hardwareConcurrency: 12 });
+  vi.resetModules();
+  const isolated = await import('./analyzeMusic');
+  state.fingerprint = undefined;
+  try {
+    const result = await isolated.analyzeMusic(new Blob(['concurrent-unverified']), 'song.wav', { mode: 'full', force: true });
+    expect(result.instrumentScan?.complete).toBe(true);
+    expect(result.recognition?.status).toBe('complete');
+    expect(result.recognition?.jobs.every(j => j.status === 'complete')).toBe(true);
   } finally { state.fingerprint = 'same-model'; }
 });
 

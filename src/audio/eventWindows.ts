@@ -19,9 +19,11 @@ const RATE = 16000, HOP = 160, FRAME = 320, MIN_GAP = 1.0;
 /** At most one window per 15 s of audio, and never more than 24. */
 export const eventWindowBudget = (duration: number) => Number.isFinite(duration) && duration > 0 ? Math.min(24, Math.max(1, Math.ceil(duration / 15))) : 0;
 
+export type OnsetCandidate = { time: number; strength: number };
+
 /** Onset candidates in one 16 kHz chunk: frames whose log energy jumps above the previous 100 ms.
  * Returns times (seconds, offset by `start`) with strengths; peaks closer than MIN_GAP keep the stronger. */
-export function onsetCandidates(samples: Float32Array, start = 0): { time: number; strength: number }[] {
+export function onsetCandidates(samples: Float32Array, start = 0): OnsetCandidate[] {
   const frames = Math.floor((samples.length - FRAME) / HOP) + 1;
   if (frames < 12) return [];
   const energy = new Float64Array(frames);

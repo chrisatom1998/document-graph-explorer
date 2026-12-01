@@ -418,7 +418,7 @@ export default function Edges() {
   };
 
   const recomputeColors = (): void => {
-    const { nodes } = useGraphStore.getState();
+    const { nodes, edges: allEdges } = useGraphStore.getState();
     const ui = useUiStore.getState();
     const { hoveredId, selectedId, searchResults, highlightOwner, filter } = ui;
     const pathHops =
@@ -427,7 +427,7 @@ export default function Edges() {
         : null;
     const emphasis = computeEmphasis(
       nodes,
-      renderEdges,
+      allEdges,
       hoveredId,
       selectedId,
       searchResults,

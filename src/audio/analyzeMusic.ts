@@ -1,6 +1,6 @@
 import { musicWorkerCapacity } from './musicWorkerRetention';
 import { DecodedMusicCache, musicDecoderFromSnapshot } from './musicDecodedCache';
-import { loadBuiltInFusion, supportsFusionInput, fusionConfiguration } from './fusionRelease';
+import { loadBuiltInFusion, supportsFusionInput, fusionConfiguration, fusionRuntimeSupported } from './fusionRelease';
 import {createMusicCacheContext,musicCacheKey,musicWorkerFingerprint,readMusicCache,writeMusicCache} from './musicAnalysisCache';
 import { openMusicDecoder } from './decodeMusic';
 import { FULL_MIX_PINNED, loadFullMixHeads } from './fullMixHeads';
@@ -46,6 +46,10 @@ const inFlight = new Map<Worker, (error: Error) => void>();
 // Same for a preload warm, so a discarded warmup settles now instead of at its 180 s timeout.
 const warming = new Map<Worker, (error: Error) => void>();
 const WORKER_REPLACED = 'Music analysis worker was replaced.';
+// Once any multi-threaded family finishes loading/running on >1 thread, WASM threads are proven
+// working in this browser and subsequent requests do not need to structuredClone PCM for retry.
+let threadedRuntimeVerified = false;
+const isThreadedFamily = (family: string) => family === 'instruments' || family === 'profile' || family === 'sound';
 function discard(current?: Worker) {
   for (const [family, worker] of workers) {
     if (current && current !== worker) continue;
@@ -56,24 +60,41 @@ function discard(current?: Worker) {
     failWarm?.(new Error(WORKER_REPLACED));
   }
 }
+/** Retire only idle retained workers so sibling families running concurrently are never killed. */
+function discardIdle() {
+  for (const [family, worker] of workers) {
+    if (inFlight.has(worker) || warming.has(worker)) continue;
+    worker.terminate();
+    workers.delete(family);
+  }
+}
 function parkWorker() {
   clearTimeout(idleTimer);
   idleTimer = setTimeout(discard, 5 * 60_000);
 }
 type Options = AnalysisOptions;
 
-function workerFor(family: string, fingerprint?: string): Worker {
-  // Missing manifests cannot establish that a retained session is current.
-  if (!fingerprint || workerFingerprint !== fingerprint) discard();
+function workerFor(family: string, fingerprint?: string): { worker: Worker; retained: boolean } {
+  // Missing manifests cannot establish that a retained session is current: retire idle pinned
+  // sessions and run on a one-shot worker without killing concurrent sibling families.
+  if (!fingerprint) {
+    discardIdle();
+    workerFingerprint = undefined;
+    return { worker: new Worker(new URL('./musicAnalysis.worker.ts', import.meta.url), { type: 'module' }), retained: false };
+  }
+  if (workerFingerprint !== fingerprint) discard();
   workerFingerprint = fingerprint;
   let current = workers.get(family);
   if (!current) {
-    if (workers.size >= workerCapacity()) discard(workers.values().next().value);
+    if (workers.size >= workerCapacity()) {
+      const victim = [...workers.values()].find(w => !inFlight.has(w) && !warming.has(w)) ?? workers.values().next().value;
+      discard(victim);
+    }
     current = new Worker(new URL('./musicAnalysis.worker.ts', import.meta.url), { type: 'module' });
   }
   // Refresh insertion order so an unexpected fifth family evicts the least recently used.
   workers.delete(family); workers.set(family, current);
-  return current;
+  return { worker: current, retained: true };
 }
 
 // Every family a full analysis touches; each holds its own retained worker.
@@ -101,7 +122,7 @@ export function preloadMusicModels(mode: AnalysisOptions['mode'] = 'fast', optio
     if (!key) return;
     const fingerprint = musicWorkerFingerprint(key);
     clearTimeout(idleTimer);
-    await Promise.allSettled(PRELOAD_FAMILIES.map(family => warmWorker(workerFor(family, fingerprint), family, mode ?? 'fast')));
+    await Promise.allSettled(PRELOAD_FAMILIES.map(family => warmWorker(workerFor(family, fingerprint).worker, family, mode ?? 'fast')));
   })().finally(() => { preloading = undefined; parkWorker(); });
 }
 
@@ -113,6 +134,7 @@ function warmWorker(worker: Worker, family: string, mode: 'fast' | 'full' = 'fas
     const onMessage = ({ data }: MessageEvent<{ id: number; warmed?: boolean; error?: string }>) => {
       if (data.id !== id) return;
       if (data.error === THREADED_RUNTIME_STALLED) singleThreadEverywhere();
+      else if (!data.error && musicInferenceThreads() > 1 && isThreadedFamily(family)) threadedRuntimeVerified = true;
       done(data.error ? new Error(data.error) : undefined);
     };
     const onError = () => done(new Error('Music model preload failed.'));
@@ -131,13 +153,15 @@ const threadHint = () => ({ ...(musicInferenceThreads() === 1 ? { singleThread: 
  * identity. Their in-flight requests fail with WORKER_REPLACED and are retried below on fresh workers. */
 function singleThreadEverywhere(): void {
   if (musicInferenceThreads() === 1) return;
+  threadedRuntimeVerified = false;
   switchToSingleThreadRuntime();
   discard();
 }
 function request<T>(message: Record<string, unknown>, transfer: Transferable[], options: Options, priority: 'preview' | 'analysis', fingerprint?: string): Promise<T> {
   return queueFor(familyOf(message.kind)).schedule(priority, async () => {
-    // Only a multi-threaded worker can stall; keep a copy of the audio (the first attempt transfers it away).
-    const retryCopy = musicInferenceThreads() > 1 ? structuredClone(message) : undefined;
+    // Only a multi-threaded worker can stall during initial session startup; once threads are
+    // proven working in this session, skip cloning multi-MB PCM payloads on every window.
+    const retryCopy = musicInferenceThreads() > 1 && !threadedRuntimeVerified ? structuredClone(message) : undefined;
     try { return await runRequest<T>(message, transfer, options, fingerprint); }
     catch (error) {
       // Retry once on a fresh single-thread worker: this worker's threads never started, or the switch retired it.
@@ -154,11 +178,12 @@ function runRequest<T>(message: Record<string, unknown>, transfer: Transferable[
   // Real analysis owns the workers now; a later document ingest must not retire them.
   setSpeculativePreloadStop(null);
   clearTimeout(idleTimer);
-  const current = workerFor(familyOf(message.kind), fingerprint);
+  const family = familyOf(message.kind);
+  const { worker: current, retained } = workerFor(family, fingerprint);
   const id = ++nextId;
   return new Promise<T>((resolve, reject) => {
-    const cleanup = () => { clearTimeout(timer); options.signal?.removeEventListener('abort', abort); current.onmessage = null; current.onerror = null; if (inFlight.get(current) === fail) inFlight.delete(current); };
-    const fail = (error: Error) => { cleanup(); discard(current); reject(error); };
+    const cleanup = () => { clearTimeout(timer); options.signal?.removeEventListener('abort', abort); current.onmessage = null; current.onerror = null; if (inFlight.get(current) === fail) inFlight.delete(current); if (!retained) current.terminate(); };
+    const fail = (error: Error) => { cleanup(); if (retained) discard(current); reject(error); };
     inFlight.set(current, fail);
     const abort = () => fail(new DOMException('Music analysis cancelled.', 'AbortError'));
     const timer = setTimeout(() => fail(new Error('An audio section took too long to analyze. Try again on this device.')), 180_000);
@@ -167,7 +192,13 @@ function runRequest<T>(message: Record<string, unknown>, transfer: Transferable[
     current.onmessage = ({ data }: MessageEvent<{ id: number; progress?: string; result?: T; error?: string; runtime?: {backend:string;configuredInferenceThreads:number;effectiveInferenceThreads?:number;inferenceExecuted:boolean} }>) => {
       if (data.id !== id) return;
       if (data.progress) options.onProgress?.(data.progress);
-      else if (data.result) { if (data.runtime) { try { options.onRuntime?.({ kind: String(message.kind), ...data.runtime }); } catch { /* Observations cannot change classification. */ } } cleanup(); resolve(data.result); }
+      else if (data.result) {
+        if (data.runtime) {
+          if (data.runtime.inferenceExecuted && musicInferenceThreads() > 1 && isThreadedFamily(family)) threadedRuntimeVerified = true;
+          try { options.onRuntime?.({ kind: String(message.kind), ...data.runtime }); } catch { /* Observations cannot change classification. */ }
+        }
+        cleanup(); resolve(data.result);
+      }
       else fail(new Error(data.error || 'Music analysis failed.'));
     };
     try { current.postMessage({ ...message, id, ...threadHint() }, transfer); }
@@ -232,6 +263,10 @@ export function analyzeMusic(blob: Blob, name: string, options: Options = {}): P
           result.fusion = prepared.restore(result.fusion);
           result.notes.push(prepared.usedFallback() ? 'Experimental source model unavailable; installed detector retained.' : 'Experimental PaSST source diagnostics; calibration only, no validation receipt.');
           result.classifierConfiguration = JSON.stringify({ experiment: 'passt-openmic-pretrained-v7', identity: fusion!.identity, persistentCache: false });
+        } else if (!injectedFusion && result.fusion && !fusionRuntimeSupported()) {
+          // A mid-track fallback to single-thread WASM invalidates the 4-thread fusion qualification
+          // and would otherwise prevent musicAnalysisCache from caching the completed analysis.
+          delete result.fusion;
         }
         if (fusionFailed) result.notes.push('The trained source classifier is unavailable; native analysis is retained.');
         else if (!injectedFusion && (!prepared || prepared.usedFallback()) && !result.fusion?.counts.failed) result.classifierConfiguration = fusionConfiguration();

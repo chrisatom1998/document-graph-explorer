@@ -43,13 +43,23 @@ async function loadModel<T>(load: (progress_callback?: (p: { status?: string; fi
   };
   try { return await Promise.race([load(progress_callback), stalled]); } finally { clearTimeout(timer); }
 }
+async function disposeModel(model: unknown): Promise<void> {
+  if (model && typeof model === 'object' && 'dispose' in model && typeof (model as { dispose?: unknown }).dispose === 'function') {
+    try { await (model as { dispose: () => Promise<void> | void }).dispose(); } catch { /* Best-effort session cleanup. */ }
+  }
+}
 let classifier: Promise<{ model: Awaited<ReturnType<typeof AutoModelForAudioClassification.from_pretrained>>; processor: Awaited<ReturnType<typeof AutoProcessor.from_pretrained>> }> | null = null;
 function getClassifier() {
   return classifier ??= (async () => {
     const { AutoProcessor, AutoModelForAudioClassification } = await loadTransformers();
     const model = await loadModel(progress_callback => AutoModelForAudioClassification.from_pretrained('music-model', { dtype: 'q8', device: 'wasm', local_files_only: true, progress_callback }));
-    const processor = await AutoProcessor.from_pretrained('music-model', { local_files_only: true });
-    return { model, processor };
+    try {
+      const processor = await AutoProcessor.from_pretrained('music-model', { local_files_only: true });
+      return { model, processor };
+    } catch (error) {
+      await disposeModel(model);
+      throw error;
+    }
   })().catch(error => { classifier = null; throw error; });
 }
 /** Full-precision AST on the graphics card: 0.4 s a window against 2-3 s for q8 WASM (measured 2026-10-05), with
@@ -69,9 +79,14 @@ function getGpuClassifier() {
     if (!gpu || !await gpu.requestAdapter().catch(() => null)) throw new Error('No WebGPU adapter');
     const { AutoProcessor, AutoModelForAudioClassification } = await loadTransformers();
     const model = await AutoModelForAudioClassification.from_pretrained('music-model', { dtype: 'fp32', device: 'webgpu', local_files_only: true });
-    const processor = await AutoProcessor.from_pretrained('music-model', { local_files_only: true });
-    return { model, processor };
-  })();
+    try {
+      const processor = await AutoProcessor.from_pretrained('music-model', { local_files_only: true });
+      return { model, processor };
+    } catch (error) {
+      await disposeModel(model);
+      throw error;
+    }
+  })().catch(error => { gpuClassifier = null; throw error; });
 }
 const CLAP_ENCODER = 'Xenova/larger_clap_music_and_speech@e9fd5ac1dbf3280936a7fc3ec8a020453ff184db';
 let soundClassifier: Promise<{
@@ -88,7 +103,12 @@ function getSoundClassifier() {
     let model; let processor;
     try {
       model = await loadModel(progress_callback => ClapAudioModelWithProjection.from_pretrained('sound-model', { dtype: 'q8', device: 'wasm', local_files_only: true, progress_callback }));
-      processor = await AutoProcessor.from_pretrained('sound-model', { local_files_only: true });
+      try {
+        processor = await AutoProcessor.from_pretrained('sound-model', { local_files_only: true });
+      } catch (error) {
+        await disposeModel(model);
+        throw error;
+      }
     } finally { env.cacheKey = previousCache; }
     return { model, processor };
   })().catch(error => { soundClassifier = null; throw error; });
@@ -241,8 +261,9 @@ self.onmessage = async ({ data }: MessageEvent<{ id: number; kind: 'warm'; famil
           result = await cachedAudioInference('music-model', 'ast-16khz:webgpu-fp32-v1', data.samples, isInstrumentPredictions, infer(async () => loaded), reuse);
           Object.assign(runtime, { backend: 'webgpu', identity: 'webgpu-fp32-v1' });
         } catch {
-          // A session that loaded can still fail at run time (device loss, out of memory): drop it and redo this window on WASM.
+          // A session that loaded can still fail at run time (device loss, out of memory): dispose GPU buffers and redo this window on WASM.
           gpuUnavailable = true; gpuClassifier = null;
+          await disposeModel(loaded.model);
         }
       }
       result ??= await cachedAudioInference('music-model', `ast-16khz:${musicRuntimeIdentity('ast')}`, data.samples, isInstrumentPredictions, infer(getClassifier), reuse);

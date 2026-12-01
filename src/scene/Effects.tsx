@@ -48,8 +48,7 @@ export default function Effects() {
   const clarity = useSettingsStore(s => s.graphClarity);
   const qualityTier = useUiStore((s) => s.qualityTier);
   const flat = useUiStore((s) => s.dims === 2);
-  const hoveredId = useUiStore((s) => s.hoveredId);
-  const selectedId = useUiStore((s) => s.selectedId);
+  const hasFocus = useUiStore((s) => Boolean(s.hoveredId || s.selectedId));
   const nodeCount = useGraphStore((s) => s.nodes.length);
   const [settleTick, setSettleTick] = useState(0);
 
@@ -72,7 +71,7 @@ export default function Effects() {
     const span = VISUAL_DENSITY_SOFTEN_FULL - VISUAL_DENSITY_SOFTEN_START;
     return Math.min(1, (nodeCount - VISUAL_DENSITY_SOFTEN_START) / span);
   }, [nodeCount]);
-  const focusBoost = hoveredId || selectedId ? 0.04 : 0;
+  const focusBoost = hasFocus ? 0.04 : 0;
   const intensity = flat
     ? FLAT_BLOOM_INTENSITY
     : BLOOM_INTENSITY - densitySoftening * 0.14 + focusBoost + settleBloomBoost() * 0.5;

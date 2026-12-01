@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -160,5 +162,95 @@ describe('ProgressStrip ingest report link', () => {
     fireEvent.click(screen.getByRole('button', { name: 'View full report' }));
 
     expect(useUiStore.getState().insightsOpen).toBe(true);
+  });
+});
+
+describe('ProgressStrip layout and pointer isolation', () => {
+  beforeEach(() => {
+    useGraphStore.getState().reset();
+    useUiStore.setState({ selectedId: null });
+    useGraphStore.setState({
+      phase: 'parsing',
+      modelProgress: { kind: 'music-analysis', loaded: 0, total: 1, note: 'Analyzing tone.wav' },
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+    document.querySelectorAll('style[data-test="progress-strip"]').forEach((s) => s.remove());
+    delete document.documentElement.dataset.design;
+    useUiStore.setState({ selectedId: null });
+  });
+
+  it('toggles inspector-open modifier class on expanded and minimized wrappers', () => {
+    const { container } = render(<ProgressStrip />);
+    const layer = () => container.querySelector('.progress-strip-layer');
+
+    expect(layer()).not.toHaveClass('progress-strip-layer--inspector-open');
+
+    act(() => useUiStore.setState({ selectedId: 'track-1' }));
+    expect(layer()).toHaveClass('progress-strip-layer--inspector-open');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Minimize processing details' }));
+    expect(layer()).toHaveClass('progress-strip-layer--minimized');
+    expect(layer()).toHaveClass('progress-strip-layer--inspector-open');
+
+    act(() => useUiStore.setState({ selectedId: null }));
+    expect(layer()).not.toHaveClass('progress-strip-layer--inspector-open');
+  });
+
+  it('keeps wrapper pointer-events: none while card stays clickable and clears NightShell inspector', () => {
+    document.documentElement.dataset.design = 'a';
+    for (const file of ['src/styles.css', 'src/design/music/music-base.css', 'src/design/night/night.css']) {
+      const style = document.createElement('style');
+      style.dataset.test = 'progress-strip';
+      style.textContent = readFileSync(resolve(process.cwd(), file), 'utf8');
+      document.head.append(style);
+    }
+
+    useUiStore.setState({ selectedId: 'track-1' });
+    const { container } = render(
+      <div className="app-root">
+        <div className="ns-root" />
+        <ProgressStrip />
+      </div>,
+    );
+
+    const layer = container.querySelector<HTMLElement>('.progress-strip-layer')!;
+    const card = container.querySelector<HTMLElement>('.progress-strip')!;
+    const layerStyle = getComputedStyle(layer);
+    const cardStyle = getComputedStyle(card);
+
+    expect(layerStyle.pointerEvents).toBe('none');
+    expect(cardStyle.pointerEvents).toBe('auto');
+    // Higher-specificity rule in src/styles.css overrides music-base.css's left:0/right:0.
+    expect(layerStyle.left).toBe('var(--rs-left)');
+    expect(layerStyle.right).toBe('var(--rs-right)');
+  });
+
+  it('positions MusicBackgroundStatus clear of NightShell inspector and bottom progress strip', () => {
+    document.documentElement.dataset.design = 'a';
+    // Load MusicBackgroundStatus.css AFTER styles.css to mirror lazy chunk import order.
+    for (const file of ['src/styles.css', 'src/design/music/music-base.css', 'src/design/night/night.css', 'src/ui/MusicBackgroundStatus.css']) {
+      const style = document.createElement('style');
+      style.dataset.test = 'progress-strip';
+      style.textContent = readFileSync(resolve(process.cwd(), file), 'utf8');
+      document.head.append(style);
+    }
+
+    const { container } = render(
+      <div className="app-root">
+        <aside className="music-background-status" />
+        <div className="ns-root">
+          <aside className="ns-now ns-now--open" />
+        </div>
+      </div>,
+    );
+
+    const statusCard = container.querySelector<HTMLElement>('.music-background-status')!;
+    const style = getComputedStyle(statusCard);
+    expect(style.right).toBe('calc(var(--rs-right) + 16px)');
+    expect(style.top).toBe('calc(var(--rs-top) + 16px)');
+    expect(style.bottom).toBe('auto');
   });
 });

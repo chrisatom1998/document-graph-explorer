@@ -2011,6 +2011,13 @@ async function analyzeAudioNodes(signal?: AbortSignal, forceIds: string[] = [], 
   const mode = useSettingsStore.getState().musicAnalysisMode;
   const nodes = documentNodes().filter(n => n.fileType === 'audio' && (!forceIds.length || forceIds.includes(n.id)) && (!scope || scope.has(n.id)) && (!useMusicJobs.getState().jobs[n.id] || mode==='full' || forceIds.includes(n.id)) && (forceIds.includes(n.id) || audioUnfinished(n) || (!scope && audioOutdated(n, mode))));
   if (!nodes.length) return;
+  if (typeof document !== 'undefined') {
+    const { audioModelPackInstalled, authorizeAudioModelPack } = await import('../audio/modelPack');
+    if (!(await audioModelPackInstalled())) {
+      if (forceIds.length > 0) await authorizeAudioModelPack();
+      return;
+    }
+  }
   const { analyzeMusic, preloadMusicModels } = await import('../audio/analyzeMusic');
   const cacheContext = createMusicCacheContext();
   // Reanalysis after a reload starts cold; load every family while the first file decodes.
