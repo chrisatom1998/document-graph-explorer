@@ -24,6 +24,9 @@ export function lastsWholeBars(seconds: number, bpm: number): boolean {
   return bars >= 1 && Math.abs(seconds - bars * bar) <= Math.max(0.06, 0.002 * seconds);
 }
 
+/** Longest loop, in 4/4 bars, whose length alone can back a BPM written in its name. */
+const NAME_TEMPO_MAX_BARS = 32;
+
 /** Same tempo, or half/double time, within max(3 BPM, 4%) — the tolerance the tempo links use. */
 function sameOrHalfTempo(a: number, b: number): boolean {
   const low = Math.min(a, b), high = Math.max(a, b);
@@ -40,7 +43,9 @@ export function nameTempoBacked(bpm: number, audio: MusicAnalysis | undefined): 
   const estimate = audio.tempo;
   if (estimate && Number.isFinite(estimate.bpm) && estimate.confidence >= 0.5
     && [estimate.bpm, ...(estimate.alternatives ?? [])].some(b => sameOrHalfTempo(b, bpm))) return true;
-  return lastsWholeBars(audio.durationSeconds, bpm);
+  // Only loop-length clips: the whole-bars slack grows with length, so a long song lands on a bar boundary by chance
+  // (over half the time beyond 2 minutes). 32 bars covers long sample loops.
+  return audio.durationSeconds <= NAME_TEMPO_MAX_BARS * 240 / bpm && lastsWholeBars(audio.durationSeconds, bpm);
 }
 
 /** Resolve each field from the file name, nearest tagged folder, then audio.

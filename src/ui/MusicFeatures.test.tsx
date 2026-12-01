@@ -149,7 +149,8 @@ it('names a partial analysis while the quick pass is still open after a model fa
 });
 
 it('keeps explanations collapsed while showing the main musical values', () => {
-  render(<MusicFeatures node={{ ...node, path: 'Synths/Action_Dm_140.wav' }} />);
+  // The audio's 70 BPM estimate (half time) backs the 140 in the name, so the name's value is shown.
+  render(<MusicFeatures node={{ ...node, path: 'Synths/Action_Dm_140.wav', audio: { ...node.audio!, tempo: { bpm: 70, confidence: .9 } } }} />);
   expect(screen.getByText('140 BPM')).toBeVisible();
   expect(screen.getByText('D minor')).toBeVisible();
   expect(screen.getByText('Technical details').closest('details')).not.toHaveAttribute('open');

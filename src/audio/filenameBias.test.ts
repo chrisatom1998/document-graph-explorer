@@ -66,6 +66,12 @@ describe('file names never override the audio (bug hunt A/B clones)', () => {
     expect(clipTags(loop).find(t => t.group === 'Tempo')).toEqual({ group: 'Tempo', label: '140 BPM', fromName: true });
   });
 
+  it('a long untempo\'d file that happens to land on a bar boundary gets no name BPM', () => {
+    // 96 bars at 140 BPM, exactly: far longer than any loop, so its length is not evidence for the name's tempo.
+    const song = clip('Full_Song_140bpm.wav', { durationSeconds: 96 * 240 / 140, analyzedSeconds: 90, ...heard([['source', 'piano']]) });
+    expect(clipFacts(song).bpm).toBeNull();
+  });
+
   it('a name gives a Part only when the audio found none, and marks it', () => {
     const named = clip('kick-one-shot.wav', { durationSeconds: 0.4, analyzedSeconds: 0.4 });
     expect(clipTags(named).filter(t => t.group === 'Part')).toEqual([{ group: 'Part', label: 'Drums', fromName: true }]);
