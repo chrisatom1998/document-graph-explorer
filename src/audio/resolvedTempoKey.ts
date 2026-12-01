@@ -1,6 +1,7 @@
 import type { DocNode } from '../model/types';
 import { keyName, type MusicAnalysis } from './musicTypes';
 import { musicNameHints } from './nameHints';
+import { ONE_SHOT_MAX_SECONDS, namedShape } from './clipShapeName';
 
 type MusicalKey = Pick<NonNullable<MusicAnalysis['key']>, 'tonic' | 'mode'>;
 type TempoKeyNode = Pick<DocNode, 'path' | 'title' | 'audio'>;
@@ -56,8 +57,15 @@ export function resolveTempoKey(node: TempoKeyNode): ResolvedTempoKey {
   const raw = musicNameHints(node);
   // A BPM in the name is only used when the audio backs it up (see nameTempoBacked); otherwise it is dropped
   // here, so no headline tag, sidebar line, link, export or loop check can show a tempo the audio never had.
-  const hints = raw.tempo && !nameTempoBacked(raw.tempo.value, node.audio) ? { ...raw, tempo: undefined } : raw;
-  const tempo = hints.tempo ? { bpm: hints.tempo.value, confidence: 0.65 } : node.audio?.tempo;
+  const seconds = node.audio?.durationSeconds ?? 0;
+  // A single hit has no tempo. Under 2 s a BPM is kept only for a clip named as a loop that lasts whole bars at the
+  // name's tempo (a one-bar loop); the audio estimate on such a short clip is never used.
+  const oneShotLength = Number.isFinite(seconds) && seconds > 0 && seconds < ONE_SHOT_MAX_SECONDS;
+  const keepName = raw.tempo && (oneShotLength
+    ? namedShape(node) === 'loop' && lastsWholeBars(seconds, raw.tempo.value)
+    : nameTempoBacked(raw.tempo.value, node.audio));
+  const hints = raw.tempo && !keepName ? { ...raw, tempo: undefined } : raw;
+  const tempo = hints.tempo ? { bpm: hints.tempo.value, confidence: 0.65 } : oneShotLength ? undefined : node.audio?.tempo;
   const key = hints.key ? { ...hints.key.value, strength: 0.65 } : node.audio?.key;
   const resolved = {
     hints,
