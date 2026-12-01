@@ -26,9 +26,10 @@ export interface ClipFacts {
 export function clipFacts(node: DocNode): ClipFacts {
   const audio = node.fileType === 'audio';
   const resolved = audio ? resolveTempoKey(node) : null;
-  const bpm = (audio ? resolved?.tempo?.bpm : node.audio?.tempo?.bpm) ?? null;
-  const key = audio ? resolved?.keyLabel ?? null : node.audio?.key ? keyName(node.audio.key) : null;
   const shape = audio ? clipShape(node) : undefined;
+  // A one-shot is a single hit, word or note: it has no tempo to show (live bug hunt: 0.3–1.7 s hits at 92–157 BPM).
+  const bpm = shape === 'one-shot' ? null : (audio ? resolved?.tempo?.bpm : node.audio?.tempo?.bpm) ?? null;
+  const key = audio ? resolved?.keyLabel ?? null : node.audio?.key ? keyName(node.audio.key) : null;
   return {
     bpm: bpm === null ? null : Math.round(bpm),
     key,

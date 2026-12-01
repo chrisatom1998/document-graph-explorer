@@ -12,9 +12,9 @@ import type { CorpusChunk } from './allDocumentContext';
 
 /** Always derive evidence from the live graph so corrections supersede old text. */
 export function musicEvidence(node: DocNode, compact = false): string {
-  const hints = resolveTempoKey(node).hints;
+  const resolved = resolveTempoKey(node), hints = resolved.hints, est = resolved.tempo;
   const a = node.audio;
-  const tempo = hints.tempo ? `${hints.tempo.value} BPM (from ${hints.tempo.source})` : a?.tempo ? `${a.tempo.bpm.toFixed(1)} BPM (estimated${compact ? '' : `; confidence ${a.tempo.confidence.toFixed(2)}`})` : 'unknown tempo';
+  const tempo = hints.tempo ? `${hints.tempo.value} BPM (from ${hints.tempo.source})` : est ? `${est.bpm.toFixed(1)} BPM (estimated${compact ? '' : `; confidence ${est.confidence.toFixed(2)}`})` : 'unknown tempo';
   const key = hints.key ? `${hints.key.displayName} (from ${hints.key.source})` : a?.key ? `${keyName(a.key)} (estimated${compact ? '' : `; strength ${a.key.strength.toFixed(2)}`})` : 'unknown key';
   const nonSource = a ? resolvedNonSourceLabels(a) : [];
   const confirmedTags = a?.confirmedDjTags === undefined ? undefined : [...(confirmedInstrumentList(a)??[]),...nonSource.filter(t=>t.source==='confirmed').map(t=>t.label)];
@@ -107,7 +107,7 @@ export function musicCopilotAnswer(question: string, nodes: DocNode[], edges: Ed
       }
       if(n.audio&&!semanticCategoryReviewAllows(n.audio,q))return false;
       const hints = resolveTempoKey(n).hints;
-      const tempo = hints.tempo?.value ?? n.audio?.tempo?.bpm;
+      const tempo = resolveTempoKey(n).tempo?.bpm;
       const pitch = hints.key?.value ?? n.audio?.key;
       if (min !== null && max !== null && (tempo === undefined || tempo < min || tempo > max)) return false;
       if (key && (!pitch || pitch.tonic !== notes[key[1]] || pitch.mode !== key[2])) return false;

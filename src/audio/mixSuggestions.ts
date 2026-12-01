@@ -48,8 +48,9 @@ export function mixFeatures(node: DocNode): Features {
 }
 function projectFeatures(node: DocNode) {
   const audio = node.audio as MusicAnalysis;
-  const hints = resolveTempoKey(node).hints;
-  const tempo = hints.tempo ? { bpm: hints.tempo.value, confidence: .65, source: hints.tempo.source } : audio.tempo && { ...audio.tempo, source: 'audio estimate' as const };
+  // resolveTempoKey also drops tempos on one-shots, so never fall back to the raw estimate here.
+  const resolved = resolveTempoKey(node), hints = resolved.hints;
+  const tempo = hints.tempo ? { bpm: hints.tempo.value, confidence: .65, source: hints.tempo.source } : resolved.tempo && { ...resolved.tempo, source: 'audio estimate' as const };
   const key = hints.key ? { ...hints.key.value, strength: .65, source: hints.key.source, display: hints.key.displayName } : audio.key && { ...audio.key, source: 'audio estimate' as const, display: keyName(audio.key) };
   // Keep the saved embedding and its inverse norm rather than copying a normalized 512-value array per track.
   let vector: { values: number[]; scale: number } | undefined;

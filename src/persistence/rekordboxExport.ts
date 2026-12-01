@@ -53,9 +53,9 @@ export interface RekordboxTrackData {
 /** The BPM, key and tags a track panel shows for this node. */
 export function rekordboxTrackData(node: DocNode): RekordboxTrackData {
   const audio = node.audio;
-  const hints = resolveTempoKey(node).hints;
+  const resolved = resolveTempoKey(node), hints = resolved.hints;
   // Same precedence as the track panel: a BPM or key written in the name wins.
-  const bpm = hints.tempo?.value ?? audio?.tempo?.bpm;
+  const bpm = resolved.tempo?.bpm;
   const key = hints.key?.value ?? (audio?.key ? { tonic: audio.key.tonic, mode: audio.key.mode } : undefined);
   let tags: string[] = [];
   if (audio) {
