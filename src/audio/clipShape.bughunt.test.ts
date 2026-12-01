@@ -46,3 +46,16 @@ describe('tempo and Loop on one-shots and songs (bug hunt)', () => {
     expect(musicPairEdges(clip('a.wav', 0.5, 120), clip('b.wav', 0.6, 120)).filter(e => e.kind === 'tempo')).toEqual([]);
   });
 });
+
+describe('one-shot tempo stays dropped everywhere', () => {
+  it('mix suggestions, Rekordbox export and the copilot see no tempo on a one-shot', async () => {
+    const { mixSuggestions } = await import('./mixSuggestions');
+    const { rekordboxTrackData } = await import('../persistence/rekordboxExport');
+    const { musicEvidence } = await import('../chat/musicCopilot');
+    const kick = clip('kick.wav', 0.5, 120);
+    expect(rekordboxTrackData(kick).bpm).toBeUndefined();
+    expect(musicEvidence(kick)).toContain('unknown tempo');
+    const rows = mixSuggestions(clip('loop.wav', 8, 120), [kick]);
+    expect(rows.every(r => r.bpm === undefined && r.tempoRelation !== 'same')).toBe(true);
+  });
+});
