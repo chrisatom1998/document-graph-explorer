@@ -134,7 +134,7 @@ function warmWorker(worker: Worker, family: string, mode: 'fast' | 'full' = 'fas
     const onMessage = ({ data }: MessageEvent<{ id: number; warmed?: boolean; error?: string }>) => {
       if (data.id !== id) return;
       if (data.error === THREADED_RUNTIME_STALLED) singleThreadEverywhere();
-      else if (!data.error && musicInferenceThreads() > 1 && isThreadedFamily(family)) threadedRuntimeVerified = true;
+      else if (!data.error && musicInferenceThreads() > 1 && (family === 'profile' || family === 'sound')) threadedRuntimeVerified = true;
       done(data.error ? new Error(data.error) : undefined);
     };
     const onError = () => done(new Error('Music model preload failed.'));
@@ -194,7 +194,9 @@ function runRequest<T>(message: Record<string, unknown>, transfer: Transferable[
       if (data.progress) options.onProgress?.(data.progress);
       else if (data.result) {
         if (data.runtime) {
-          if (data.runtime.inferenceExecuted && musicInferenceThreads() > 1 && isThreadedFamily(family)) threadedRuntimeVerified = true;
+          if (data.runtime.backend === 'wasm' && data.runtime.inferenceExecuted && (data.runtime.effectiveInferenceThreads ?? data.runtime.configuredInferenceThreads) > 1 && musicInferenceThreads() > 1 && isThreadedFamily(family)) {
+            threadedRuntimeVerified = true;
+          }
           try { options.onRuntime?.({ kind: String(message.kind), ...data.runtime }); } catch { /* Observations cannot change classification. */ }
         }
         cleanup(); resolve(data.result);

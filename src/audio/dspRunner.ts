@@ -84,11 +84,12 @@ function sendDsp<T>(message: Record<string, unknown>, transfer: Transferable[], 
     try {
       current.postMessage({ ...message, id }, transfer);
     } catch (error) {
+      const err = error instanceof Error ? error : new Error(String(error));
       pending.delete(id);
       signal?.removeEventListener('abort', onAbort);
       workerFailed = true;
-      releaseDspWorker();
-      reject(error instanceof Error ? error : new Error(String(error)));
+      releaseDspWorker(err);
+      reject(err);
     }
   });
 }
@@ -112,7 +113,8 @@ export function createDspStructureSession(): DspStructureSession {
   let closed = false;
   return {
     async add(samples, signal) {
-      await sendDsp<true>({ kind: 'structure-add', sessionId, samples }, [samples.buffer], signal);
+      const owned = samples.buffer.byteLength === samples.byteLength && samples.byteOffset === 0 ? samples : samples.slice();
+      await sendDsp<true>({ kind: 'structure-add', sessionId, samples: owned }, [owned.buffer], signal);
     },
     async finish(signal) {
       closed = true;

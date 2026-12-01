@@ -4,7 +4,7 @@ import { djReviewerPlugin } from './src/server/djReviewer';
 /// <reference types="vitest/config" />
 import { defineConfig, loadEnv, searchForWorkspaceRoot, type Plugin } from 'vite';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
-import { dirname, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { buildCsp } from './src/security/csp';
@@ -43,7 +43,7 @@ function inlinePublicJson(): Plugin {
       const cleanImporter = importer.split('?', 1)[0];
       const candidate = resolve(dirname(cleanImporter), source);
       const rel = relative(publicDir, candidate);
-      if (rel.startsWith('..') || !existsSync(candidate)) return null;
+      if (rel.startsWith('..') || isAbsolute(rel) || !existsSync(candidate)) return null;
       // Append `.mjs` so Vite's builtin:vite-json does not re-parse the JS module output.
       return `${PUBLIC_JSON_PREFIX}${candidate}${PUBLIC_JSON_SUFFIX}`;
     },
