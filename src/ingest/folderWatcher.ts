@@ -21,6 +21,7 @@ let interval: ReturnType<typeof setInterval> | null = null;
 let boundCorpusId: string | null = null;
 let activeSync: Promise<number> | null = null;
 let rerunRequested = false;
+const ignoredAudioPackPaths = new Set<string>();
 
 function manifestsEqual(
   left: Record<string, WatchedFileRecord>,
@@ -172,13 +173,27 @@ async function syncBoundFolder(): Promise<number> {
   if (audioFiles.length > 0 && typeof document !== 'undefined') {
     const { audioModelPackInstalled } = await import('../audio/modelPack');
     if (!(await audioModelPackInstalled())) {
+      const skippedIds = new Set<string>();
       for (const file of audioFiles) {
-        useGraphStore.getState().addIgnored(file.path ?? file.name, 'audio model pack is not installed');
         const path = file.path!;
+        const candidateId = nextFiles[path]?.docId;
+        if (candidateId) skippedIds.add(candidateId);
+        const displayPath = file.path ?? file.name;
+        if (!ignoredAudioPackPaths.has(displayPath)) {
+          ignoredAudioPackPaths.add(displayPath);
+          useGraphStore.getState().addIgnored(displayPath, 'audio model pack is not installed');
+        }
         if (watch.files[path]) nextFiles[path] = watch.files[path];
         else delete nextFiles[path];
       }
+      if (skippedIds.size > 0) {
+        for (let i = replacements.length - 1; i >= 0; i--) {
+          if (skippedIds.has(replacements[i].newId)) replacements.splice(i, 1);
+        }
+      }
       files = files.filter((file) => file.fileType !== 'audio');
+    } else {
+      ignoredAudioPackPaths.clear();
     }
   }
   const expectedIds = files.map((file) => nextFiles[file.path!]!.docId);
@@ -263,6 +278,7 @@ export async function suspendFolderWatcher(): Promise<void> {
   clearTimer();
   boundCorpusId = null;
   rerunRequested = false;
+  ignoredAudioPackPaths.clear();
   if (activeSync) await activeSync.catch(() => 0);
 }
 

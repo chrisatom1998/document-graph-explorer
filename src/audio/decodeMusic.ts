@@ -113,11 +113,14 @@ export async function openMusicDecoder(blob: Blob, name: string, signal?: AbortS
       finally { clearTimeout(timer); }
     };
     // Serialize FFmpeg section reads on this instance so concurrent callers (including
-    // experimental PaSST) can never overwrite or delete each other's shared clip.f32 file.
-    let readQueue: Promise<unknown> = Promise.resolve();
+    // experimental PaSST and short-clip decode vs 32 kHz tagger reads) can never overlap ff.exec().
+    let readQueue: Promise<void> | undefined;
     const enqueueRead = <T>(task: () => Promise<T>): Promise<T> => {
-      const next = readQueue.then(task);
-      readQueue = next.catch(() => {});
+      const prev = readQueue;
+      const next = prev ? prev.then(task) : task();
+      const settled = next.then(() => {}, () => {});
+      readQueue = settled;
+      void settled.then(() => { if (readQueue === settled) readQueue = undefined; });
       return next;
     };
     return {
@@ -128,7 +131,7 @@ export async function openMusicDecoder(blob: Blob, name: string, signal?: AbortS
         signal?.throwIfAborted();
         if (closed) throw new Error('The audio decoder was closed.');
         if (durationSeconds > 0 && durationSeconds <= SHORT_CLIP_SECONDS && MODEL_SAMPLE_RATES.includes(sampleRate)) {
-          await (shortDecode ??= decodeShortClip());
+          await (shortDecode ??= enqueueRead(decodeShortClip));
           signal?.throwIfAborted();
           if (closed) throw new Error('The audio decoder was closed.');
           const samples = decoded.get(sampleRate);
