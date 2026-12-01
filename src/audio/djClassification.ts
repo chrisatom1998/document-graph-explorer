@@ -50,7 +50,7 @@ export function mergeDjTags(profile: SoundProfile, passages: DjTag[], scores: De
     if (tag.group === 'source' && tag.model === 'Music CLAP' && profile.source?.basis === 'AudioSet AST' && tag.label !== profile.source.label && !['voice','breath'].includes(tag.label)) continue;
     if (tag.model !== 'Reviewed examples' && tag.group==='production' && DJ_TYPE_SOURCE[tag.label]==='synthesizer' && profile.source?.basis==='AudioSet AST' && profile.source.label!=='synthesizer') continue;
     const key=`${tag.group}:${tag.label}`; const existing=all.get(key);
-    const retained=existing && !outranksDjTag(tag,existing) ? {...existing,segments:tag.segments}:tag;
+    const retained=existing && !outranksDjTag(tag,existing) ? (existing.model === tag.model ? {...existing,segments:tag.segments ?? existing.segments} : existing) : tag;
     if(existing&&existing.model===tag.model){
       // A profile aggregate and a passage can share a detector without sharing its score provenance. Merge only
       // that detector's actual scored windows; an unlocalized aggregate makes the combined evidence incomplete.

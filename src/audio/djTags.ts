@@ -193,12 +193,25 @@ export class DjTagEvidence {
     this.windows++;
     for (const tag of tags) {
       const key=`${tag.group}:${tag.label}`; const existing=this.tags.get(key);
-      if (!existing) this.tags.set(key,{...tag,segments:[{start,end}],windowEvidence:{windows:[{start,end,score:tag.score}],complete:true}});
-      else {
+      if (!existing) {
+        this.tags.set(key,{...tag,segments:[{start,end}],windowEvidence:{windows:[{start,end,score:tag.score}],complete:true}});
+        continue;
+      }
+      if (existing.model === tag.model) {
         existing.score=Math.max(existing.score,tag.score);
-        // A changed detector is not interchangeable score provenance. Keep only this retained detector's windows.
-        if (existing.model === tag.model) appendNativeWindow(existing.windowEvidence!, { start, end, score: tag.score });
-        else existing.windowEvidence!.complete = false;
+        if (tag.minWindows !== undefined) existing.minWindows=Math.max(existing.minWindows ?? 0, tag.minWindows);
+        appendNativeWindow(existing.windowEvidence!, { start, end, score: tag.score });
+        if (existing.segments && existing.segments.length<3 && !existing.segments.some(s=>s.start===start)) existing.segments.push({start,end});
+        continue;
+      }
+      // Different detectors have incompatible score scales and provenance: a higher-ranked detector replaces a
+      // weaker one cleanly, while a weaker detector must not inflate the stronger one's score or corrupt its coverage.
+      const nextRank = djEvidenceRank(tag.model), existingRank = djEvidenceRank(existing.model);
+      if (nextRank > existingRank) {
+        this.tags.set(key,{...tag,segments:[{start,end}],windowEvidence:{windows:[{start,end,score:tag.score}],complete:true}});
+      } else if (nextRank === existingRank) {
+        existing.score=Math.max(existing.score,tag.score);
+        existing.windowEvidence!.complete = false;
         if (existing.segments && existing.segments.length<3 && !existing.segments.some(s=>s.start===start)) existing.segments.push({start,end});
       }
     }

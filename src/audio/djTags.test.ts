@@ -48,7 +48,34 @@ it('lets a tested passage tag replace an untested one and stand for its source',
  const profile = combineSoundModels([{ label: 'drum kit', score: .97, status: 'likely' }], {}, [], { ast: true, jamendo: true, clap: true });
  mergeDjTags(profile, [{ group: 'production', label: 'snare', score: .7, model: 'Trained head' }]);
  expect(profile.djTags).toContainEqual({ group: 'source', label: 'drums', score: .7, model: 'Trained head' });
- // A maybe head never replaces a full tested tag.
- mergeDjTags(profile, [{ group: 'production', label: 'snare', score: .99, model: 'Trained head (maybe)' }]);
- expect(profile.djTags).toContainEqual(expect.objectContaining({ label: 'snare', model: 'Trained head', score: .7 }));
+ // A maybe head never replaces a full tested tag or overwrites its listenable segments.
+ profile.djTags = [{ group: 'production', label: 'snare', score: .7, model: 'Trained head', segments: [{ start: 10, end: 20 }] }];
+ mergeDjTags(profile, [{ group: 'production', label: 'snare', score: .99, model: 'Trained head (maybe)', segments: [{ start: 40, end: 50 }] }]);
+ expect(profile.djTags).toContainEqual(expect.objectContaining({ label: 'snare', model: 'Trained head', score: .7, segments: [{ start: 10, end: 20 }] }));
+});
+it('keeps DjTagEvidence scores and coverage isolated across detector ranks', () => {
+ // Window 1: sub-floor Music CLAP; Window 2: single-window sustained Trained head (minWindows: 2); Window 3: quiet.
+ // The head replaces Music CLAP cleanly and is dropped by the sustained-window vote, preventing a fake 0.95 CLAP leak.
+ const upgraded = new DjTagEvidence();
+ upgraded.add([{ group: 'source', label: 'strings', score: .42, model: 'Music CLAP' }], 0, 10);
+ upgraded.add([{ group: 'source', label: 'strings', score: .95, model: 'Trained head', minWindows: 2 }], 5, 15);
+ upgraded.add([], 10, 20);
+ expect(upgraded.results()).toEqual([]);
+
+ // Lower-ranked Music CLAP in a later window must not inflate Trained head's score, segments, or mark coverage incomplete.
+ const preserved = new DjTagEvidence();
+ preserved.add([{ group: 'production', label: 'rain ambience', score: .72, model: 'Trained head' }], 75, 85);
+ preserved.add([{ group: 'production', label: 'rain ambience', score: .95, model: 'Music CLAP' }], 0, 10);
+ expect(preserved.results()).toEqual([expect.objectContaining({
+  group: 'production', label: 'rain ambience', model: 'Trained head', score: .72,
+  segments: [{ start: 75, end: 85 }],
+  windowEvidence: { windows: [{ start: 75, end: 85, score: .72 }], complete: true },
+ })]);
+});
+it('ranks stronger dj-learned detectors above higher-scoring maybe heads in DescriptionAccumulator', () => {
+ const acc = new DescriptionAccumulator();
+ acc.add([{ group: 'dj-learned', learnedGroup: 'production', label: 'snare', decision: 'include', basis: 'head', score: .75 }], { start: 0, end: 10 });
+ acc.add([{ group: 'dj-learned', learnedGroup: 'production', label: 'snare', decision: 'include', basis: 'head', maybe: true, score: .99 }], { start: 5, end: 15 });
+ expect(acc.average()).toEqual([expect.objectContaining({ label: 'snare', basis: 'head', score: .75 })]);
+ expect(acc.average()[0].maybe).toBeUndefined();
 });
