@@ -46,9 +46,10 @@ const inFlight = new Map<Worker, (error: Error) => void>();
 // Same for a preload warm, so a discarded warmup settles now instead of at its 180 s timeout.
 const warming = new Map<Worker, (error: Error) => void>();
 const WORKER_REPLACED = 'Music analysis worker was replaced.';
-// Once any multi-threaded family finishes loading/running on >1 thread, WASM threads are proven
-// working in this browser and subsequent requests do not need to structuredClone PCM for retry.
-let threadedRuntimeVerified = false;
+// Track each retained worker that has completed actual multi-threaded WASM inference.
+// WebGPU runs, warmups, cache hits, and one-shot workers never verify WASM startup for
+// themselves or for sibling workers that have not demonstrated WASM startup yet.
+const verifiedWasmWorkers = new WeakSet<Worker>();
 const isThreadedFamily = (family: string) => family === 'instruments' || family === 'profile' || family === 'sound';
 function discard(current?: Worker) {
   for (const [family, worker] of workers) {
@@ -134,7 +135,6 @@ function warmWorker(worker: Worker, family: string, mode: 'fast' | 'full' = 'fas
     const onMessage = ({ data }: MessageEvent<{ id: number; warmed?: boolean; error?: string }>) => {
       if (data.id !== id) return;
       if (data.error === THREADED_RUNTIME_STALLED) singleThreadEverywhere();
-      else if (!data.error && musicInferenceThreads() > 1 && (family === 'profile' || family === 'sound')) threadedRuntimeVerified = true;
       done(data.error ? new Error(data.error) : undefined);
     };
     const onError = () => done(new Error('Music model preload failed.'));
@@ -153,21 +153,41 @@ const threadHint = () => ({ ...(musicInferenceThreads() === 1 ? { singleThread: 
  * identity. Their in-flight requests fail with WORKER_REPLACED and are retried below on fresh workers. */
 function singleThreadEverywhere(): void {
   if (musicInferenceThreads() === 1) return;
-  threadedRuntimeVerified = false;
   switchToSingleThreadRuntime();
   discard();
 }
+function canSkipRetryCopy(family: string, fingerprint?: string): boolean {
+  if (musicInferenceThreads() <= 1) return true;
+  if (!fingerprint || workerFingerprint !== fingerprint || warming.size > 0) return false;
+  const target = workers.get(family);
+  if (!target) return false;
+  if (isThreadedFamily(family) && !verifiedWasmWorkers.has(target)) return false;
+  if (concurrentModels()) {
+    // Any concurrent threaded sibling that has not verified multi-threaded WASM can still stall
+    // and call singleThreadEverywhere() -> discard(), failing this request with WORKER_REPLACED.
+    for (const sibling of ['instruments', 'profile'] as const) {
+      const worker = workers.get(sibling);
+      if (!worker || !verifiedWasmWorkers.has(worker)) return false;
+    }
+    for (const [siblingFamily, worker] of workers) {
+      if (isThreadedFamily(siblingFamily) && !verifiedWasmWorkers.has(worker)) return false;
+    }
+  }
+  return true;
+}
 function request<T>(message: Record<string, unknown>, transfer: Transferable[], options: Options, priority: 'preview' | 'analysis', fingerprint?: string): Promise<T> {
-  return queueFor(familyOf(message.kind)).schedule(priority, async () => {
-    // Only a multi-threaded worker can stall during initial session startup; once threads are
-    // proven working in this session, skip cloning multi-MB PCM payloads on every window.
-    const retryCopy = musicInferenceThreads() > 1 && !threadedRuntimeVerified ? structuredClone(message) : undefined;
+  const family = familyOf(message.kind);
+  return queueFor(family).schedule(priority, async () => {
+    // Preserve a retry copy until the relevant retained WASM worker (and any concurrent threaded
+    // sibling that could trigger singleThreadEverywhere) has proven multi-threaded WASM execution.
+    const retryCopy = canSkipRetryCopy(family, fingerprint) ? undefined : structuredClone(message);
     try { return await runRequest<T>(message, transfer, options, fingerprint); }
     catch (error) {
       // Retry once on a fresh single-thread worker: this worker's threads never started, or the switch retired it.
-      const switched = error instanceof Error && (error.message === THREADED_RUNTIME_STALLED || (error.message === WORKER_REPLACED && musicInferenceThreads() === 1));
+      const stalled = error instanceof Error && error.message === THREADED_RUNTIME_STALLED;
+      if (stalled) singleThreadEverywhere();
+      const switched = stalled || (error instanceof Error && error.message === WORKER_REPLACED && musicInferenceThreads() === 1);
       if (!switched || !retryCopy) throw error;
-      singleThreadEverywhere();
       return runRequest<T>(retryCopy, [], options, fingerprint);
     }
   }, options.signal);
@@ -194,8 +214,8 @@ function runRequest<T>(message: Record<string, unknown>, transfer: Transferable[
       if (data.progress) options.onProgress?.(data.progress);
       else if (data.result) {
         if (data.runtime) {
-          if (data.runtime.backend === 'wasm' && data.runtime.inferenceExecuted && (data.runtime.effectiveInferenceThreads ?? data.runtime.configuredInferenceThreads) > 1 && musicInferenceThreads() > 1 && isThreadedFamily(family)) {
-            threadedRuntimeVerified = true;
+          if (retained && data.runtime.backend === 'wasm' && data.runtime.inferenceExecuted && (data.runtime.effectiveInferenceThreads ?? data.runtime.configuredInferenceThreads) > 1 && musicInferenceThreads() > 1 && isThreadedFamily(family)) {
+            verifiedWasmWorkers.add(current);
           }
           try { options.onRuntime?.({ kind: String(message.kind), ...data.runtime }); } catch { /* Observations cannot change classification. */ }
         }
