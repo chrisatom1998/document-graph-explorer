@@ -3,6 +3,7 @@ import { sampleLabels } from '../audio/sampleSearch';
 import type { DocNode, Edge } from '../model/types';
 import type { ChatSource } from '../store/chatStore';
 import { musicNameHints } from '../audio/nameHints';
+import { resolveTempoKey } from '../audio/resolvedTempoKey';
 import { keyName } from '../audio/musicTypes';
 import { musicPairEdges } from '../audio/musicLinks';
 import { INSTRUMENT_PARENTS } from '../audio/instrumentLabels';
@@ -11,7 +12,7 @@ import type { CorpusChunk } from './allDocumentContext';
 
 /** Always derive evidence from the live graph so corrections supersede old text. */
 export function musicEvidence(node: DocNode, compact = false): string {
-  const hints = musicNameHints(node);
+  const hints = resolveTempoKey(node).hints;
   const a = node.audio;
   const tempo = hints.tempo ? `${hints.tempo.value} BPM (from ${hints.tempo.source})` : a?.tempo ? `${a.tempo.bpm.toFixed(1)} BPM (estimated${compact ? '' : `; confidence ${a.tempo.confidence.toFixed(2)}`})` : 'unknown tempo';
   const key = hints.key ? `${hints.key.displayName} (from ${hints.key.source})` : a?.key ? `${keyName(a.key)} (estimated${compact ? '' : `; strength ${a.key.strength.toFixed(2)}`})` : 'unknown key';
@@ -78,7 +79,7 @@ export function musicCopilotAnswer(question: string, nodes: DocNode[], edges: Ed
       lead = results.length ? `Matches for **${safeTitle(anchor.title)}**, ranked by supported musical connections. Audition them together; matching features do not guarantee a good mix.` : `No supported matches for **${safeTitle(anchor.title)}** yet. Analyze more samples or review missing tempo, key, and instrument labels.`;
     }
   } else if (!literalFilename && uncertain) {
-    results = audio.filter(n => !n.audio || n.audio.stage === 'preview' || (!n.audio.tempo && !musicNameHints(n).tempo) || (!n.audio.key && !musicNameHints(n).key) || /Sound: unknown/.test(musicEvidence(n))).slice(0, 5);
+    results = audio.filter(n => !n.audio || n.audio.stage === 'preview' || (!n.audio.tempo && !resolveTempoKey(n).hints.tempo) || (!n.audio.key && !musicNameHints(n).key) || /Sound: unknown/.test(musicEvidence(n))).slice(0, 5);
     lead = results.length ? 'These samples have missing or preliminary features. Open one to review its analysis.' : 'No missing or preliminary features were found. Estimated labels still need your judgment.';
   } else if (!literalFilename && overview) {
     const analyzed = audio.filter(n => n.audio && n.audio.stage !== 'preview').length;
@@ -105,7 +106,7 @@ export function musicCopilotAnswer(question: string, nodes: DocNode[], edges: Ed
         return literalTerms.length>0&&literalTerms.every(term=>filename.includes(term));
       }
       if(n.audio&&!semanticCategoryReviewAllows(n.audio,q))return false;
-      const hints = musicNameHints(n);
+      const hints = resolveTempoKey(n).hints;
       const tempo = hints.tempo?.value ?? n.audio?.tempo?.bpm;
       const pitch = hints.key?.value ?? n.audio?.key;
       if (min !== null && max !== null && (tempo === undefined || tempo < min || tempo > max)) return false;

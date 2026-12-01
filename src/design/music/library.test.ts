@@ -24,8 +24,8 @@ describe('music design library helpers', () => {
   it('lists every tag category, key and tempo first, without duplicates', () => {
     const tags = clipTags(pad);
     expect(tags.slice(0, 3)).toEqual([
-      { group: 'Key', label: 'A minor' },
-      { group: 'Tempo', label: '100 BPM' },
+      { group: 'Key', label: 'A minor', fromName: true },
+      { group: 'Tempo', label: '100 BPM', fromName: true },
       { group: 'Shape', label: 'Loop' },
     ]);
     expect(new Set(tags.map(t => `${t.group}:${t.label}`)).size).toBe(tags.length);

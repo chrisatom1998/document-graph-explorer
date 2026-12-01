@@ -124,7 +124,9 @@ it('does not equate a repeated pitch with a confirmed musical key', () => {
 
 it('uses name tags for relationships while preserving conflicting audio estimates', () => {
   const a = { ...node('a', { tempo: tempo(70), key: key(5, 'minor') }), path: 'Synths/Action_Dm_140.wav' };
-  const b = { ...node('b'), path: 'Synths/Other_Dm_140.wav' };
+  // b's estimate is missing, but it lasts exactly 8 bars at 140 BPM, so the audio backs its name; a's 70 BPM estimate
+  // is half time of its name. A name BPM the audio does not back is not used (see the bug-hunt test below).
+  const b = { ...node('b', { durationSeconds: 8 * 240 / 140 }), path: 'Synths/Other_Dm_140.wav' };
   const edges = musicPairEdges(a, b);
   expect(edges.map(e => e.kind)).toEqual(['tempo', 'key', 'instrument']);
   expect(edges.every(e => e.evidence[0].includes('Name tags are not verified audio detections'))).toBe(true);
@@ -328,7 +330,9 @@ describe('sound-alike links: reasons and scale', () => {
     const beat = { tempo: tempo(120), key: key(0) };
     const nodes = [sounding('a0', 0, 0, beat), sounding('a1', 0, 1), sounding('a2', 0, 2), sounding('b0', 1, 0, beat), sounding('b1', 1, 1), sounding('b2', 1, 2)];
     expect(buildMusicEdges(nodes).filter(e => e.source === 'a0' && e.target === 'b0').map(e => e.kind)).toEqual(['tempo', 'key']);
-    const named = buildMusicEdges([{ ...sounding('x', 0, 0), path: 'Drums/Kick 140bpm.wav' }, { ...sounding('y', 1, 0), path: 'Drums/Snare 140bpm.wav' }]);
+    // Loops cut to 8 bars at 140 BPM: the audio length backs the tempo in their names.
+    const loop = (n: DocNode): DocNode => ({ ...n, audio: { ...n.audio!, durationSeconds: 8 * 240 / 140 } });
+    const named = buildMusicEdges([{ ...loop(sounding('x', 0, 0)), path: 'Drums/Kick Loop 140bpm.wav' }, { ...loop(sounding('y', 1, 0)), path: 'Drums/Snare Loop 140bpm.wav' }]);
     expect(named.map(e => e.kind)).toEqual(['tempo']);
   });
   it('keeps each track within its sound-alike budget', () => {

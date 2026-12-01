@@ -171,9 +171,11 @@ export function TagChips({ node, className = '', heading = 'Tags' }: { node: Doc
       {tags.length ? (
         <ul className="mx-tags__list">
           {tags.map(tag => (
-            <li key={`${tag.group}-${tag.label}`} className={`mx-tag mx-tag--${tag.group.toLowerCase()}`}>
+            <li key={`${tag.group}-${tag.label}`} className={`mx-tag mx-tag--${tag.group.toLowerCase()}${tag.fromName ? ' mx-tag--from-name' : ''}`}
+              title={tag.fromName ? 'From the file name, not heard in the audio' : undefined}>
               <span className="mx-tag__group">{GROUP_LABEL[tag.group]}</span>
               <span className="mx-tag__label">{tag.label}</span>
+              {tag.fromName && <span className="mx-tag__origin">name</span>}
             </li>
           ))}
         </ul>

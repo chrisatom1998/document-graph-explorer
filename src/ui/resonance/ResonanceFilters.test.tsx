@@ -29,20 +29,22 @@ describe('Resonance audio filters', () => {
     useUiStore.setState({ filter: { ...DEFAULT_FILTER } });
   });
 
-  it('offers filename and folder tempo/key values instead of conflicting or missing estimates', async () => {
+  it('offers filename and folder key values, and name tempos only where the audio backs them', async () => {
     useGraphStore.getState().addNodes([
       track('Tagged piano', 'Piano_128bpm_Dm.wav', {
         tempo: { bpm: 96, confidence: 0.9 }, key: { tonic: 0, mode: 'major', strength: 0.9 },
       }),
-      track('Folder sample', '110bpm_Gmajor/clip.wav'),
+      // Exactly 8 bars at 110 BPM: the clip's length backs the folder's tempo.
+      track('Folder sample', '110bpm_Gmajor/clip.wav', { durationSeconds: 8 * 240 / 110 }),
     ]);
     render(<><ResonanceFilters /><GraphNavigator embedded /></>);
 
     const key = screen.getByRole('combobox', { name: 'Key' });
     expect(within(key).getAllByRole('option').map(option => option.textContent))
       .toEqual(['Any key', 'D minor', 'G major']);
-    expect(screen.getByRole('slider', { name: 'Minimum tempo' })).toHaveAttribute('min', '110');
-    expect(screen.getByRole('slider', { name: 'Maximum tempo' })).toHaveAttribute('max', '128');
+    // The piano's name says 128 but its audio estimate says 96 at an off-grid length: the audio wins.
+    expect(screen.getByRole('slider', { name: 'Minimum tempo' })).toHaveAttribute('min', '96');
+    expect(screen.getByRole('slider', { name: 'Maximum tempo' })).toHaveAttribute('max', '110');
     fireEvent.change(key, { target: { value: 'D minor' } });
     const list = screen.getByRole('listbox', { name: 'Graph nodes' });
     expect(within(list).getAllByRole('option')).toHaveLength(1);
@@ -91,13 +93,13 @@ describe('Resonance audio filters', () => {
   });
 
   it('refreshes filter values when track metadata changes', async () => {
-    useGraphStore.getState().addNodes([track('Sample', 'Pad_128bpm_Dm.wav')]);
+    useGraphStore.getState().addNodes([track('Sample', 'Pad_128bpm_Dm.wav', { durationSeconds: 8 * 240 / 128 })]);
     render(<ResonanceFilters />);
     const key = screen.getByRole('combobox', { name: 'Key' });
     expect(within(key).getByRole('option', { name: 'D minor' })).toBeInTheDocument();
 
     act(() => useGraphStore.getState().patchNodes(new Map([
-      ['Sample', { path: 'Pad_140bpm_Gmajor.wav' }],
+      ['Sample', { path: 'Pad_140bpm_Gmajor.wav', audio: track('Sample', 'x', { durationSeconds: 8 * 240 / 140 }).audio }],
     ])));
     expect(within(key).queryByRole('option', { name: 'D minor' })).not.toBeInTheDocument();
     expect(within(key).getByRole('option', { name: 'G major' })).toBeInTheDocument();

@@ -245,8 +245,22 @@ describe('computeEmphasis', () => {
     expect(set).toEqual(new Set(['c', 'd']));
   });
 
+  it('filter: a name BPM is used only when the audio backs it up (whole bars or agreeing estimate)', () => {
+    const base = { version: 2 as const, analyzedSeconds: 4, instruments: [], notes: [] };
+    const mixed = [
+      // 3.75 s is exactly two bars at 128 BPM, so the name's tempo stands even though the estimate says 96.
+      mkNode({ id: 'whole-bars', fileType: 'audio', path: 'Piano_128bpm_Dm.wav', audio: { ...base, durationSeconds: 3.75, tempo: { bpm: 96, confidence: 0.9 } } }),
+      // The estimate agrees at half time.
+      mkNode({ id: 'agrees', fileType: 'audio', path: 'Piano_128bpm_Dm.wav', audio: { ...base, durationSeconds: 4.4, tempo: { bpm: 64.2, confidence: 0.9 } } }),
+      // A conflicting estimate and an off-grid length: the audio wins, the name is ignored.
+      mkNode({ id: 'conflict', fileType: 'audio', path: 'Piano_128bpm_Dm.wav', audio: { ...base, durationSeconds: 4.4, tempo: { bpm: 96, confidence: 0.9 } } }),
+      mkNode({ id: 'no-tempo-heard', fileType: 'audio', path: 'Piano_128bpm_Dm.wav', audio: { ...base, durationSeconds: 4.4 } }),
+    ];
+    expect(computeEmphasis(mixed, [], null, null, null, { ...NO_FILTER, bpmRange: [127, 129] }))
+      .toEqual(new Set(['whole-bars', 'agrees']));
+  });
+
   it.each([
-    { facet: 'tempo', filter: { bpmRange: [127, 129] as [number, number] } },
     { facet: 'key', filter: { musicKey: 'D minor' } },
   ])('filter: $facet follows filename and folder tags before detector estimates', ({ filter }) => {
     const conflictingAudio: DocNode['audio'] = {
@@ -265,7 +279,7 @@ describe('computeEmphasis', () => {
     expect(conflictingAudio.key?.tonic).toBe(0);
   });
 
-  it('filter: explicit tempo and key tags work before estimates are available', () => {
+  it('filter: name tempo and key tags work before analysis; a tempo the audio did not back is dropped', () => {
     const mixed = [
       mkNode({ id: 'pending', fileType: 'audio', path: 'Piano_128bpm_Dm.wav' }),
       mkNode({ id: 'no-estimates', fileType: 'audio', path: '128bpm_Dm/clip.wav', audio: { version: 2, durationSeconds: 4, analyzedSeconds: 4, instruments: [], notes: [] } }),
@@ -274,7 +288,7 @@ describe('computeEmphasis', () => {
     ];
     expect(computeEmphasis(mixed, [], null, null, null, {
       ...NO_FILTER, bpmRange: [127, 129], musicKey: 'D minor',
-    })).toEqual(new Set(['pending', 'no-estimates']));
+    })).toEqual(new Set(['pending']));
   });
 
   it.each(['D♯ minor', 'D# minor', 'E♭ minor', 'Eb minor'])(

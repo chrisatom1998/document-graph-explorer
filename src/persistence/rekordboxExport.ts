@@ -19,7 +19,7 @@
 
 import { confidentSoundSummary } from '../audio/confidentSoundSummary';
 import { filenameSoundFallback } from '../audio/filenameSoundFallback';
-import { musicNameHints } from '../audio/nameHints';
+import { resolveTempoKey } from '../audio/resolvedTempoKey';
 import type { DocNode } from '../model/types';
 import { PRODUCT_NAME } from '../product/brand';
 
@@ -53,7 +53,7 @@ export interface RekordboxTrackData {
 /** The BPM, key and tags a track panel shows for this node. */
 export function rekordboxTrackData(node: DocNode): RekordboxTrackData {
   const audio = node.audio;
-  const hints = musicNameHints(node);
+  const hints = resolveTempoKey(node).hints;
   // Same precedence as the track panel: a BPM or key written in the name wins.
   const bpm = hints.tempo?.value ?? audio?.tempo?.bpm;
   const key = hints.key?.value ?? (audio?.key ? { tonic: audio.key.tonic, mode: audio.key.mode } : undefined);

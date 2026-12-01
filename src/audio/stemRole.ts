@@ -1,5 +1,6 @@
 import type { DocNode } from '../model/types';
 import { DJ_CATALOG } from './djTags';
+import { confidentSoundSummary } from './confidentSoundSummary';
 import { nodeSoundTags } from './soundFilterTags';
 
 /** The four parts DJ stem players (Rekordbox, Serato) and mix sessions split a track into. */
@@ -37,14 +38,24 @@ for (const [labels, role] of [[DRUMS, 'drums'], [BASS, 'bass'], [VOCALS, 'vocals
 
 export const stemRoleOf = (label: string): StemRole | undefined => ROLE.get(label);
 
-const cache = new WeakMap<DocNode, StemRole[]>();
+const cache = new WeakMap<DocNode, { roles: StemRole[]; fromName: boolean }>();
 
-/** The stems a clip's Sounds row covers, in stem order. A full mix can cover all four; a riser covers none. */
-export function nodeStemRoles(node: DocNode): StemRole[] {
+/** The stems the clip covers, in stem order, and whether they came from the name. A full mix can cover all four; a
+ * riser covers none. What the audio models found (or you confirmed) decides the Part. File-name tags are hints: they
+ * only give a Part when the audio found none, and are then marked as coming from the name. They can never add to or
+ * flip an audio Part — the live bug hunt's spoken "hello" renamed "..._kick_drum_808_hihat..." went Vocals -> Drums. */
+export function nodeStemRolesWithOrigin(node: DocNode): { roles: StemRole[]; fromName: boolean } {
   const hit = cache.get(node);
   if (hit) return hit;
-  const found = new Set(nodeSoundTags(node).map(stemRoleOf));
-  const roles = STEM_ROLES.filter(role => found.has(role));
-  cache.set(node, roles);
-  return roles;
+  const ordered = (labels: string[]) => { const found = new Set(labels.map(stemRoleOf)); return STEM_ROLES.filter(role => found.has(role)); };
+  const heard = node.audio ? ordered(confidentSoundSummary(node.audio).map(s => s.label)) : [];
+  const result = heard.length ? { roles: heard, fromName: false } : { roles: ordered(nodeSoundTags(node)), fromName: true };
+  if (!result.roles.length) result.fromName = false;
+  cache.set(node, result);
+  return result;
+}
+
+/** The stems a clip covers, in stem order (see nodeStemRolesWithOrigin). */
+export function nodeStemRoles(node: DocNode): StemRole[] {
+  return nodeStemRolesWithOrigin(node).roles;
 }

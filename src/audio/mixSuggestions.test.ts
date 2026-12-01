@@ -59,8 +59,10 @@ describe('mix suggestions', () => {
     expect(rows[3].reasons.join(' ')).toContain('keys clash');
   });
   it('uses file-name BPM and key like graph links do', () => {
-    const target = node('a', {}, 'loops/SHADOW_UK1_Melodic_Loop_Ice_Dm_140.wav');
-    const rows = mixSuggestions(target, [node('b', { tempo: tempo(100), key: key(0, 'major') }, 'loops/Other_Am_70.wav'), node('c', { key: key(2) })]);
+    // Both loops last exactly 8 bars at 140 BPM (4 at 70), so the audio backs the name's tempo over the estimate.
+    const bars = 8 * 240 / 140;
+    const target = node('a', { durationSeconds: bars }, 'loops/SHADOW_UK1_Melodic_Loop_Ice_Dm_140.wav');
+    const rows = mixSuggestions(target, [node('b', { durationSeconds: bars, tempo: tempo(100), key: key(0, 'major') }, 'loops/Other_Am_70.wav'), node('c', { key: key(2) })]);
     expect(rows.map(r => r.node.id)).toEqual(['b', 'c']);
     expect(rows[0]).toMatchObject({ camelot: '8A', keyRelation: 'adjacent', tempoRelation: 'double', bpm: 70 });
     expect(rows[1]).toMatchObject({ camelot: '7A', keyRelation: 'same key' });
