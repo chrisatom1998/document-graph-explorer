@@ -2,8 +2,44 @@ import { getDb } from '../persistence/db';
 
 const PREFIX = 'audio-inference:v2:decoder-mono-v1:';
 const LIMIT = 4096;
+const TRIM_TARGET = Math.floor(LIMIT * 0.9);
+const PRUNE_BATCH = 64;
 const fingerprints = new Map<string, Promise<string | undefined>>();
 let writes = 0;
+let pruning = false;
+
+/** Evict oldest entries in bounded batches on a readonly scan, then delete in a short write tx. */
+async function pruneInferenceCache(): Promise<void> {
+  if (pruning) return;
+  pruning = true;
+  try {
+    const db = await getDb();
+    const readTx = db.transaction('settings', 'readonly');
+    void readTx.done.catch(() => {});
+    const keys = (await readTx.store.getAllKeys()).filter(k => k.startsWith(PREFIX));
+    if (keys.length <= LIMIT) { await readTx.done; return; }
+    const entries: { key: string; savedAt: number }[] = [];
+    // Read in small batches so full model payloads are immediately GC-eligible instead of
+    // holding all 4,100+ embeddings/score maps in RAM at once.
+    for (let i = 0; i < keys.length; i += PRUNE_BATCH) {
+      const slice = keys.slice(i, i + PRUNE_BATCH);
+      const batch = await Promise.all(slice.map(async k => ({
+        key: k,
+        savedAt: ((await readTx.store.get(k)) as { savedAt?: number } | undefined)?.savedAt ?? 0,
+      })));
+      entries.push(...batch);
+    }
+    await readTx.done;
+    entries.sort((a, b) => a.savedAt - b.savedAt);
+    const evict = entries.slice(0, entries.length - TRIM_TARGET);
+    if (!evict.length) return;
+    const delTx = db.transaction('settings', 'readwrite');
+    void delTx.done.catch(() => {});
+    for (const entry of evict) await delTx.store.delete(entry.key);
+    await delTx.done;
+  } catch { /* Pruning failures never interrupt analysis. */ }
+  finally { pruning = false; }
+}
 
 /** Pin reusable features to the encoder and preprocessing assets, not reviews.
  * Bump the prefix when feature extraction code or its numerical runtime changes.
@@ -56,16 +92,9 @@ export async function cachedAudioInference<T>(
       // Quota failures can reject both put() and the transaction promise.
       void tx.done.catch(() => {});
       await tx.store.put({ value, savedAt: Date.now() }, key);
-      // Prune periodically rather than scanning storage on every window.
-      if (writes++ % 32 === 0) {
-        const keys = (await tx.store.getAllKeys()).filter(k => k.startsWith(PREFIX));
-        if (keys.length > LIMIT) {
-          const entries = await Promise.all(keys.map(async k => ({ key: k, savedAt: ((await tx.store.get(k)) as { savedAt?: number })?.savedAt ?? 0 })));
-          entries.sort((a, b) => a.savedAt - b.savedAt);
-          for (const entry of entries.slice(0, entries.length - LIMIT)) await tx.store.delete(entry.key);
-        }
-      }
       await tx.done;
+      // Prune periodically rather than scanning storage on every window, with 90% hysteresis.
+      if (writes++ % 32 === 0) await pruneInferenceCache();
     } catch { /* Full or unavailable storage must not interrupt analysis. */ }
   }
   return value;

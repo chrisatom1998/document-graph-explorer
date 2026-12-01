@@ -3,6 +3,7 @@ import { getCorpusRecord, updateCorpusWatch } from '../persistence/corpusReposit
 import type { WatchedFileRecord, WatchedFolderRecord } from '../persistence/db';
 import { documentContentId } from '../pipeline/documentId';
 import { useCorpusStore } from '../store/corpusStore';
+import { useGraphStore } from '../store/graphStore';
 import {
   useFolderWatchStore,
   type FolderWatchStatus,
@@ -166,7 +167,20 @@ async function syncBoundFolder(): Promise<number> {
     if (!byPath.has(path) && previous.docId) removeIds.add(previous.docId);
   }
 
-  const files = prepared.filter((file) => nextFiles[file.path!]?.docId);
+  let files = prepared.filter((file) => nextFiles[file.path!]?.docId);
+  const audioFiles = files.filter((file) => file.fileType === 'audio');
+  if (audioFiles.length > 0 && typeof document !== 'undefined') {
+    const { audioModelPackInstalled } = await import('../audio/modelPack');
+    if (!(await audioModelPackInstalled())) {
+      for (const file of audioFiles) {
+        useGraphStore.getState().addIgnored(file.path ?? file.name, 'audio model pack is not installed');
+        const path = file.path!;
+        if (watch.files[path]) nextFiles[path] = watch.files[path];
+        else delete nextFiles[path];
+      }
+      files = files.filter((file) => file.fileType !== 'audio');
+    }
+  }
   const expectedIds = files.map((file) => nextFiles[file.path!]!.docId);
   let acceptedIds = expectedIds;
   if (files.length > 0 || removeIds.size > 0) {

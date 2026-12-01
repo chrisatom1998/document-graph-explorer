@@ -1,6 +1,6 @@
 /** Local illumination that makes the active node affect the scene around it. */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useGraphStore } from '../store/graphStore';
@@ -14,30 +14,33 @@ const white = new THREE.Color('white');
 
 export default function FocusLight() {
   const nodes = useGraphStore((state) => state.nodes);
-  const hoveredId = useUiStore((state) => state.hoveredId);
-  const selectedId = useUiStore((state) => state.selectedId);
-  const flat = useUiStore((state) => state.dims === 2);
   const lightRef = useRef<THREE.PointLight>(null);
+  const lastColorFocusIdRef = useRef<string | null>(null);
+  const lastClusterMapRef = useRef<Map<string, number> | null>(null);
   const clusterById = useMemo(
     () => new Map(nodes.map((node) => [node.id, node.cluster])),
     [nodes],
   );
-  const focusId = hoveredId ?? selectedId;
   const densitySoftening = Math.min(
     1,
     Math.max(0, (nodes.length - VISUAL_DENSITY_SOFTEN_START) /
       (VISUAL_DENSITY_SOFTEN_FULL - VISUAL_DENSITY_SOFTEN_START)),
   );
 
-  useEffect(() => {
-    const light = lightRef.current;
-    if (!light || !focusId) return;
-    light.color.copy(clusterColor(clusterById.get(focusId) ?? -1)).lerp(white, 0.2);
-  }, [clusterById, focusId]);
-
   useFrame((_, delta) => {
     const light = lightRef.current;
     if (!light) return;
+    const { hoveredId, selectedId, dims } = useUiStore.getState();
+    const flat = dims === 2;
+    const focusId = hoveredId ?? selectedId;
+    if (
+      focusId &&
+      (focusId !== lastColorFocusIdRef.current || clusterById !== lastClusterMapRef.current)
+    ) {
+      lastColorFocusIdRef.current = focusId;
+      lastClusterMapRef.current = clusterById;
+      light.color.copy(clusterColor(clusterById.get(focusId) ?? -1)).lerp(white, 0.2);
+    }
     const slot = focusId ? slotOfId.get(focusId) : undefined;
     const hasTarget = !flat && slot !== undefined && slot < positionBuffer.count;
     if (hasTarget) {

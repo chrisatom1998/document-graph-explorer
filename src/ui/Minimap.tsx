@@ -78,26 +78,35 @@ export default function Minimap() {
     }
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
+    let currentDpr = Math.min(window.devicePixelRatio || 1, 2);
+    const expectedWidth = () => Math.round(W * currentDpr);
+    const expectedHeight = () => Math.round(H * currentDpr);
+    canvas.width = expectedWidth();
+    canvas.height = expectedHeight();
     const ctx = canvas.getContext('2d');
     const scene = document.createElement('canvas');
-    scene.width = W * dpr;
-    scene.height = H * dpr;
+    scene.width = expectedWidth();
+    scene.height = expectedHeight();
     const sctx = scene.getContext('2d');
     if (!ctx || !sctx) return;
-    ctx.scale(dpr, dpr);
-    sctx.scale(dpr, dpr);
+    const applyScale = (target: CanvasRenderingContext2D, scale: number): void => {
+      if (typeof target.setTransform === 'function') {
+        target.setTransform(scale, 0, 0, scale, 0, 0);
+      } else {
+        target.scale(scale, scale);
+      }
+    };
+    applyScale(ctx, currentDpr);
+    applyScale(sctx, currentDpr);
 
     // Balanced-mode ranking only changes when the edge-list identity or node
-    // count changes. Keep it out of the 10Hz paint path — dense corpora would
+    // count changes. Keep it out of the paint path — dense corpora would
     // otherwise clone and sort the complete edge list on every scene tick.
     let rankedEdges: unknown = null;
     let rankedNodeCount = -1;
     let cachedBalancedIds: ReadonlySet<string> | null = null;
 
-    const drawScene = (): void => {
+    const drawScene = (): boolean => {
       const { nodes, edges } = useGraphStore.getState();
       const ui = useUiStore.getState();
       const arr = positionBuffer.array;
@@ -134,7 +143,7 @@ export default function Minimap() {
       sctx.clearRect(0, 0, W, H);
       if (placed === 0) {
         fit.current = null; // also hides the indicator until positions return
-        return;
+        return false;
       }
 
       const spanU = Math.max(maxU - minU, 1);
@@ -142,14 +151,29 @@ export default function Minimap() {
       const targetScale = Math.min((W - PAD * 2) / spanU, (H - PAD * 2) / spanV);
       const targetCx = (minU + maxU) / 2;
       const targetCy = (minV + maxV) / 2;
+      let fitStillSmoothing = false;
       let f = fit.current;
       if (!f) {
         f = { scale: targetScale, cx: targetCx, cy: targetCy };
         fit.current = f;
       } else {
-        f.scale += (targetScale - f.scale) * SMOOTH;
-        f.cx += (targetCx - f.cx) * SMOOTH;
-        f.cy += (targetCy - f.cy) * SMOOTH;
+        const dScale = targetScale - f.scale;
+        const dCx = targetCx - f.cx;
+        const dCy = targetCy - f.cy;
+        if (
+          Math.abs(dScale) <= Math.max(1, Math.abs(targetScale)) * 1e-4 &&
+          Math.abs(dCx) <= 1e-3 &&
+          Math.abs(dCy) <= 1e-3
+        ) {
+          f.scale = targetScale;
+          f.cx = targetCx;
+          f.cy = targetCy;
+        } else {
+          f.scale += dScale * SMOOTH;
+          f.cx += dCx * SMOOTH;
+          f.cy += dCy * SMOOTH;
+          fitStillSmoothing = true;
+        }
       }
       const toX = (u: number): number => W / 2 + (u - f.cx) * f.scale;
       const toY = (v: number): number => H / 2 + (v - f.cy) * f.scale;
@@ -233,6 +257,8 @@ export default function Minimap() {
           sctx.stroke();
         }
       }
+
+      return fitStillSmoothing;
     };
 
     const drawIndicator = (): void => {
@@ -286,6 +312,8 @@ export default function Minimap() {
 
     let raf = 0;
     let lastSceneAt = -Infinity;
+    let hasDrawnScene = false;
+    let fitAnimating = false;
     const seen = {
       px: NaN,
       py: NaN,
@@ -296,8 +324,89 @@ export default function Minimap() {
       fov: NaN,
       aspect: NaN,
     };
-    const frame = (now: number): void => {
+    const seenScene: {
+      posVersion: number;
+      posCount: number;
+      posArray: Float32Array | null;
+      nodes: unknown;
+      edges: unknown;
+      dims: number;
+      selectedId: string | null;
+      flatEdgeDetail: string;
+      clusterCollapsed: boolean;
+      minEdgeWeight: number;
+      topicNodesEnabled: boolean;
+      canvasWidth: number;
+      canvasHeight: number;
+    } = {
+      posVersion: -1,
+      posCount: -1,
+      posArray: null,
+      nodes: null,
+      edges: null,
+      dims: -1,
+      selectedId: null,
+      flatEdgeDetail: '',
+      clusterCollapsed: false,
+      minEdgeWeight: NaN,
+      topicNodesEnabled: false,
+      canvasWidth: canvas.width,
+      canvasHeight: canvas.height,
+    };
+
+    const scheduleFrame = (): void => {
+      if (raf || document.hidden) return;
       raf = requestAnimationFrame(frame);
+    };
+
+    const frame = (now: number): void => {
+      raf = 0;
+      if (document.hidden) return;
+      scheduleFrame();
+
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nextWidth = Math.round(W * nextDpr);
+      const nextHeight = Math.round(H * nextDpr);
+      let canvasChanged = false;
+      if (
+        nextDpr !== currentDpr ||
+        canvas.width !== nextWidth ||
+        canvas.height !== nextHeight ||
+        seenScene.canvasWidth !== nextWidth ||
+        seenScene.canvasHeight !== nextHeight
+      ) {
+        currentDpr = nextDpr;
+        canvas.width = nextWidth;
+        canvas.height = nextHeight;
+        scene.width = nextWidth;
+        scene.height = nextHeight;
+        applyScale(ctx, currentDpr);
+        applyScale(sctx, currentDpr);
+        seenScene.canvasWidth = nextWidth;
+        seenScene.canvasHeight = nextHeight;
+        canvasChanged = true;
+      }
+
+      const graph = useGraphStore.getState();
+      const ui = useUiStore.getState();
+      const stateChanged =
+        !hasDrawnScene ||
+        canvasChanged ||
+        graph.nodes !== seenScene.nodes ||
+        graph.edges !== seenScene.edges ||
+        ui.dims !== seenScene.dims ||
+        ui.selectedId !== seenScene.selectedId ||
+        ui.flatEdgeDetail !== seenScene.flatEdgeDetail ||
+        ui.clusterCollapsed !== seenScene.clusterCollapsed ||
+        ui.filter.minEdgeWeight !== seenScene.minEdgeWeight ||
+        ui.topicNodesEnabled !== seenScene.topicNodesEnabled;
+      const positionsChanged =
+        positionBuffer.version !== seenScene.posVersion ||
+        positionBuffer.count !== seenScene.posCount ||
+        positionBuffer.array !== seenScene.posArray;
+      const sceneDue =
+        stateChanged ||
+        ((positionsChanged || fitAnimating) && now - lastSceneAt >= SCENE_MS);
       const poseChanged =
         cameraPose.px !== seen.px ||
         cameraPose.py !== seen.py ||
@@ -307,12 +416,26 @@ export default function Minimap() {
         cameraPose.tz !== seen.tz ||
         cameraPose.fov !== seen.fov ||
         cameraPose.aspect !== seen.aspect;
-      const sceneDue = now - lastSceneAt >= SCENE_MS;
+
       if (!poseChanged && !sceneDue) return;
+
       if (sceneDue) {
-        drawScene();
+        fitAnimating = drawScene();
+        hasDrawnScene = true;
         lastSceneAt = now;
+        seenScene.posVersion = positionBuffer.version;
+        seenScene.posCount = positionBuffer.count;
+        seenScene.posArray = positionBuffer.array;
+        seenScene.nodes = graph.nodes;
+        seenScene.edges = graph.edges;
+        seenScene.dims = ui.dims;
+        seenScene.selectedId = ui.selectedId;
+        seenScene.flatEdgeDetail = ui.flatEdgeDetail;
+        seenScene.clusterCollapsed = ui.clusterCollapsed;
+        seenScene.minEdgeWeight = ui.filter.minEdgeWeight;
+        seenScene.topicNodesEnabled = ui.topicNodesEnabled;
       }
+
       seen.px = cameraPose.px;
       seen.py = cameraPose.py;
       seen.pz = cameraPose.pz;
@@ -325,8 +448,24 @@ export default function Minimap() {
       ctx.drawImage(scene, 0, 0, W, H);
       drawIndicator();
     };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+
+    const onVisibilityChange = (): void => {
+      if (document.hidden) {
+        if (raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      } else {
+        scheduleFrame();
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    scheduleFrame();
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [visible]);
 
   const handleClick = (ev: ReactMouseEvent<HTMLCanvasElement>): void => {

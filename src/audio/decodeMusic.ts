@@ -6,6 +6,7 @@ const MODEL_SAMPLE_RATES = [16000, 44100, 48000];
  * song crashed with "memory access out of bounds" about 4 minutes in, 2026-10-05). A fresh instance every
  * 50 decodes stays well clear; the decoded samples are unchanged. */
 const RECYCLE_AFTER_DECODES = 50;
+const IS_LITTLE_ENDIAN = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
 export interface MusicExcerpts { samples: Float32Array[]; durationSeconds: number; }
 export interface MusicDecoder {
   durationSeconds: number;
@@ -33,18 +34,23 @@ export async function openMusicDecoder(blob: Blob, name: string, signal?: AbortS
   const input = `input.${name.split('.').pop()?.replace(/[^a-z0-9]/gi, '') || 'audio'}`;
   try {
     const load = (instance = ff) => instance.load({ coreURL: `${base}ffmpeg-core.js`, wasmURL: `${base}ffmpeg-core.wasm`, classWorkerURL: `${base}worker.js` });
-    const bytes = new Uint8Array(await blob.arrayBuffer());
-    // A close during buffering already ran terminate; loading now would start a worker nothing releases.
-    signal?.throwIfAborted();
-    if (closed) throw new Error('The audio decoder was closed.');
+    // Read from the OS-backed Blob on demand rather than pinning a full duplicate copy in JS heap
+    // alongside FFmpeg MEMFS (critical for 250-500 MB lossless files).
+    const readBlobBytes = async () => {
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      signal?.throwIfAborted();
+      if (closed) throw new Error('The audio decoder was closed.');
+      return bytes;
+    };
+    const initialBytes = await readBlobBytes();
     await load();
-    // writeFile transfers its buffer to the FFmpeg worker; keep the original for a fresh instance.
-    await ff.writeFile(input, bytes.slice());
+    await ff.writeFile(input, initialBytes);
     let decodes = 0;
     const fresh = async () => {
       const next = new FFmpeg();
       try {
-        await load(next); await next.writeFile(input, bytes.slice());
+        const bytes = await readBlobBytes();
+        await load(next); await next.writeFile(input, bytes);
         signal?.throwIfAborted();
         if (closed) throw new Error('The audio decoder was closed.');
       } catch (error) { next.terminate(); throw error; }
@@ -64,9 +70,15 @@ export async function openMusicDecoder(blob: Blob, name: string, signal?: AbortS
     const readSamples = async (file: string, maxSamples = Infinity): Promise<Float32Array> => {
       const data = await ff.readFile(file);
       if (typeof data === 'string') throw new Error('No audio samples found.');
-      const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
-      const samples = new Float32Array(Math.min(Math.floor(data.byteLength / 4), maxSamples));
-      for (let j = 0; j < samples.length; j++) samples[j] = view.getFloat32(j * 4, true);
+      const count = Math.min(Math.floor(data.byteLength / 4), maxSamples);
+      let samples: Float32Array;
+      if (IS_LITTLE_ENDIAN && data.byteOffset % 4 === 0) {
+        samples = new Float32Array(data.buffer, data.byteOffset, count).slice();
+      } else {
+        const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+        samples = new Float32Array(count);
+        for (let j = 0; j < count; j++) samples[j] = view.getFloat32(j * 4, true);
+      }
       await ff.deleteFile(file);
       signal?.throwIfAborted();
       if (closed) throw new Error('The audio decoder was closed.');
@@ -100,6 +112,14 @@ export async function openMusicDecoder(blob: Blob, name: string, signal?: AbortS
       } catch (error) { decoded.clear(); throw error; }
       finally { clearTimeout(timer); }
     };
+    // Serialize FFmpeg section reads on this instance so concurrent callers (including
+    // experimental PaSST) can never overwrite or delete each other's shared clip.f32 file.
+    let readQueue: Promise<unknown> = Promise.resolve();
+    const enqueueRead = <T>(task: () => Promise<T>): Promise<T> => {
+      const next = readQueue.then(task);
+      readQueue = next.catch(() => {});
+      return next;
+    };
     return {
       durationSeconds, close,
       snapshot: () => durationSeconds > 0 && durationSeconds <= SHORT_CLIP_SECONDS && decoded.size === 3
@@ -119,30 +139,34 @@ export async function openMusicDecoder(blob: Blob, name: string, signal?: AbortS
             return samples.slice(from, Math.max(from, Math.round((start + seconds) * sampleRate)));
           }
         }
-        // Unstick a hung instance for this window only. Closing would take down every model.
-        let readTimer = setTimeout(() => { ff.terminate(); }, 120_000);
-        const section = async () => {
-          decodes++;
-          // Flush delayed codec/resampler samples, then crop by sample count.
-          // Never pad a genuinely short endpoint.
-          const status = await ff.exec(['-ss', String(start), '-i', input, '-t', String(seconds + 1), '-map', '0:a:0', '-vn', '-ac', '1', '-ar', String(sampleRate), '-f', 'f32le', '-y', 'clip.f32'], 90_000);
-          if (status !== 0) throw new Error('This audio could not be decoded for music analysis.');
-          return await readSamples('clip.f32', Math.round(seconds * sampleRate));
-        };
-        try {
+        return enqueueRead(async () => {
+          signal?.throwIfAborted();
+          if (closed) throw new Error('The audio decoder was closed.');
+          // Unstick a hung instance for this window only. Closing would take down every model.
+          let readTimer = setTimeout(() => { ff.terminate(); }, 120_000);
+          const section = async () => {
+            decodes++;
+            // Flush delayed codec/resampler samples, then crop by sample count.
+            // Never pad a genuinely short endpoint.
+            const status = await ff.exec(['-ss', String(start), '-i', input, '-t', String(seconds + 1), '-map', '0:a:0', '-vn', '-ac', '1', '-ar', String(sampleRate), '-f', 'f32le', '-y', 'clip.f32'], 90_000);
+            if (status !== 0) throw new Error('This audio could not be decoded for music analysis.');
+            return await readSamples('clip.f32', Math.round(seconds * sampleRate));
+          };
           try {
-            if (decodes >= RECYCLE_AFTER_DECODES) await fresh();
-            return await section();
-          } catch (error) {
-            signal?.throwIfAborted();
-            if (closed) throw error;
-            // A crashed instance fails every later call; retry this section once on a fresh one.
-            clearTimeout(readTimer);
-            readTimer = setTimeout(() => { ff.terminate(); }, 120_000);
-            await fresh();
-            return await section();
-          }
-        } finally { clearTimeout(readTimer); }
+            try {
+              if (decodes >= RECYCLE_AFTER_DECODES) await fresh();
+              return await section();
+            } catch (error) {
+              signal?.throwIfAborted();
+              if (closed) throw error;
+              // A crashed instance fails every later call; retry this section once on a fresh one.
+              clearTimeout(readTimer);
+              readTimer = setTimeout(() => { ff.terminate(); }, 120_000);
+              await fresh();
+              return await section();
+            }
+          } finally { clearTimeout(readTimer); }
+        });
       },
     };
   } catch (error) { close(); throw error; }

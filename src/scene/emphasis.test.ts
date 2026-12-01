@@ -65,6 +65,17 @@ describe('adjacencyFor', () => {
     const edges = [mkEdge('a', 'b')];
     expect(adjacencyFor(edges)).toBe(adjacencyFor(edges));
   });
+
+  it('caches multiple edge arrays independently without thrashing', () => {
+    const fullEdges = [mkEdge('a', 'b'), mkEdge('b', 'c')];
+    const slicedEdges = [mkEdge('a', 'b')];
+    const fullMap = adjacencyFor(fullEdges);
+    const slicedMap = adjacencyFor(slicedEdges);
+    expect(slicedMap).not.toBe(fullMap);
+    // Calling with another array must not evict the first array's entry.
+    expect(adjacencyFor(fullEdges)).toBe(fullMap);
+    expect(adjacencyFor(slicedEdges)).toBe(slicedMap);
+  });
 });
 
 describe('computeEmphasis', () => {

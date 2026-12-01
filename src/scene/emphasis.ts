@@ -15,16 +15,16 @@ import { nodeSoundTags } from '../audio/soundFilterTags';
 import { buildAdjacency } from '../store/graphStore';
 import type { GraphFilter } from '../store/uiStore';
 
-let adjacencySource: Edge[] | null = null;
-let adjacencyCache = new Map<string, Set<string>>();
+const adjacencyCache = new WeakMap<Edge[], Map<string, Set<string>>>();
 
-/** buildAdjacency memoized on edges identity (edges array is immutable in the store). */
+/** buildAdjacency memoized per edges array identity via WeakMap (edges are immutable in the store). */
 export function adjacencyFor(edges: Edge[]): Map<string, Set<string>> {
-  if (adjacencySource !== edges) {
-    adjacencySource = edges;
-    adjacencyCache = buildAdjacency(edges);
+  let cached = adjacencyCache.get(edges);
+  if (!cached) {
+    cached = buildAdjacency(edges);
+    adjacencyCache.set(edges, cached);
   }
-  return adjacencyCache;
+  return cached;
 }
 
 export function isFilterActive(filter: GraphFilter): boolean {

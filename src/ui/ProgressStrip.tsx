@@ -49,6 +49,7 @@ export default function ProgressStrip() {
   const enrichProgress = useGraphStore((s) => s.enrichProgress);
   const ingestReport = useGraphStore((s) => s.ingestReport);
   const setInsightsOpen = useUiStore((s) => s.setInsightsOpen);
+  const inspectorOpen = useUiStore((s) => s.selectedId !== null);
 
   const [ignoredOpen, setIgnoredOpen] = useState(false);
   const [minimized, setMinimized] = useState(false);
@@ -141,8 +142,13 @@ export default function ProgressStrip() {
   const taskProgressAriaLabel =
     modelProgress?.kind === 'music-analysis' ? 'Analyzing music' : modelProgress?.kind === 'ocr' ? 'Recognizing scanned PDF text' : 'Loading embedding model';
 
+  const layerClass = (extra?: string): string =>
+    ['progress-strip-layer', extra, inspectorOpen ? 'progress-strip-layer--inspector-open' : '']
+      .filter(Boolean)
+      .join(' ');
+
   if (minimized) return (
-    <div className="progress-strip-layer progress-strip-layer--minimized">
+    <div className={layerClass('progress-strip-layer--minimized')}>
       <button type="button" className="progress-strip-restore glass-panel"
         aria-label="Show processing details" aria-expanded={false}
         title="Restore processing details. Analysis is still running."
@@ -159,7 +165,7 @@ export default function ProgressStrip() {
   );
 
   return (
-    <div className="progress-strip-layer">
+    <div className={layerClass()}>
       <div
         className={`progress-strip glass-panel${
           !active && lingering && !ignoredFlash ? ' is-leaving' : ''

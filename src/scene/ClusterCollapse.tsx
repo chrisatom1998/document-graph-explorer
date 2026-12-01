@@ -23,7 +23,7 @@
  * the main edge buffer.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import Text from './SceneText';
@@ -164,26 +164,46 @@ export default function ClusterCollapse() {
     lastVersionRef.current = -1; // membership changed — matrices are stale
   }, [nodes]);
 
-  // Pre-create instance colors at full capacity
-  useEffect(() => {
-    for (const mesh of [meshRef.current, haloRef.current]) {
-      if (!mesh) continue;
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      if (!mesh.instanceColor) {
+  // Pre-create instance colors at full capacity whenever cluster-collapse
+  // mounts its meshes, and release GPU buffers when collapsing off or unmounting.
+  useLayoutEffect(() => {
+    if (!clusterCollapsed) return;
+    const mesh = meshRef.current;
+    const halo = haloRef.current;
+    for (const m of [mesh, halo]) {
+      if (!m) continue;
+      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      if (!m.instanceColor) {
         const attr = new THREE.InstancedBufferAttribute(
-          new Float32Array(MAX_CLUSTERS * 3).fill(1), 3,
+          new Float32Array(MAX_CLUSTERS * 3).fill(1),
+          3,
         );
         attr.setUsage(THREE.DynamicDrawUsage);
-        mesh.instanceColor = attr;
+        m.instanceColor = attr;
       }
-      // Set colors per cluster
+    }
+    return () => {
+      for (const m of [mesh, halo]) {
+        if (m?.instanceColor) {
+          m.instanceColor.dispose();
+          m.instanceColor = null;
+        }
+      }
+    };
+  }, [clusterCollapsed]);
+
+  // Populate per-cluster colors immediately after mount and whenever clusterIds changes.
+  useLayoutEffect(() => {
+    if (!clusterCollapsed) return;
+    for (const mesh of [meshRef.current, haloRef.current]) {
+      if (!mesh || !mesh.instanceColor) continue;
       for (let i = 0; i < clusterIds.length && i < MAX_CLUSTERS; i++) {
         tmpColor.copy(clusterColor(clusterIds[i]));
         mesh.setColorAt(i, tmpColor);
       }
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      mesh.instanceColor.needsUpdate = true;
     }
-  }, [clusterIds]);
+  }, [clusterCollapsed, clusterIds]);
 
   // Per-frame: recompute centroids, update instance matrices, and drive the
   // label pool + inter-cluster edge positions imperatively (see header note

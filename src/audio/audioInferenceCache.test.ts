@@ -63,7 +63,10 @@ it('does not store failed computations and bounds features without deleting user
   for (let i = 0; i < 4100; i++) state.values.set(`audio-inference:v2:decoder-mono-v1:old-${i}`, { savedAt: i, value: { piano: .2 } });
   state.values.set('user-settings', { preserve: true });
   await cachedAudioInference('music-model', 'ast', samples(), isScoreMap, async () => ({ piano: .7 }));
-  expect([...state.values.keys()].filter(k => k.startsWith('audio-inference:'))).toHaveLength(4096);
+  const remaining = [...state.values.keys()].filter(k => k.startsWith('audio-inference:'));
+  expect(remaining).toHaveLength(Math.floor(4096 * 0.9));
+  expect(state.values.has('audio-inference:v2:decoder-mono-v1:old-0')).toBe(false);
+  expect(state.values.has('audio-inference:v2:decoder-mono-v1:old-4099')).toBe(true);
   expect(state.values.get('user-settings')).toEqual({ preserve: true });
 });
 

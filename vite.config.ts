@@ -3,7 +3,8 @@ import { djCopilotPlugin } from './src/server/djCopilot';
 import { djReviewerPlugin } from './src/server/djReviewer';
 /// <reference types="vitest/config" />
 import { defineConfig, loadEnv, searchForWorkspaceRoot, type Plugin } from 'vite';
-import { existsSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { dirname, relative, resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { buildCsp } from './src/security/csp';
@@ -22,6 +23,38 @@ function serveRoots(): string[] {
   const roots = [searchForWorkspaceRoot(process.cwd())];
   if (existsSync('node_modules')) roots.push(realpathSync('node_modules'));
   return roots;
+}
+
+const PUBLIC_JSON_PREFIX = '\0dge-public-json:';
+const PUBLIC_JSON_SUFFIX = '.mjs';
+
+/** Vite 8's dev server rejects JS imports from `public/`. Several audio modules
+ * pin build-time metadata by importing JSON manifests that also live in `public/`
+ * for runtime fetch verification. Inline those JSON imports in dev mode so
+ * `public/` stays the single source of truth without duplicating manifests. */
+function inlinePublicJson(): Plugin {
+  const publicDir = resolve(process.cwd(), 'public');
+  return {
+    name: 'document-graph-explorer:inline-public-json',
+    enforce: 'pre',
+    apply: 'serve',
+    resolveId(source, importer) {
+      if (!importer || !source.endsWith('.json') || source.startsWith('\0')) return null;
+      const cleanImporter = importer.split('?', 1)[0];
+      const candidate = resolve(dirname(cleanImporter), source);
+      const rel = relative(publicDir, candidate);
+      if (rel.startsWith('..') || !existsSync(candidate)) return null;
+      // Append `.mjs` so Vite's builtin:vite-json does not re-parse the JS module output.
+      return `${PUBLIC_JSON_PREFIX}${candidate}${PUBLIC_JSON_SUFFIX}`;
+    },
+    load(id) {
+      if (!id.startsWith(PUBLIC_JSON_PREFIX) || !id.endsWith(PUBLIC_JSON_SUFFIX)) return null;
+      const filePath = id.slice(PUBLIC_JSON_PREFIX.length, -PUBLIC_JSON_SUFFIX.length);
+      this.addWatchFile(filePath);
+      const parsed = JSON.parse(readFileSync(filePath, 'utf8'));
+      return `export default ${JSON.stringify(parsed)};\n`;
+    },
+  };
 }
 
 function injectCsp(airgap: boolean): Plugin {
@@ -81,7 +114,7 @@ const workerAssetFileNames = (info: { names: string[] }): string =>
 // Isolation permits bounded ONNX WASM threading. All model/runtime resources
 // remain same-origin; hosts without isolation retain one-thread inference.
 export default defineConfig(({ mode }) => ({
-  plugins: [essentiaCsp(), react(), tailwindcss(), injectCsp(mode === 'airgap'), ...(mode === 'airgap' ? [] : [djAssistantPlugin(loadEnv(mode, process.cwd(), '').OPENAI_API_KEY ?? ''), djCopilotPlugin(loadEnv(mode, process.cwd(), '').OPENAI_API_KEY ?? ''), djReviewerPlugin()])],
+  plugins: [inlinePublicJson(), essentiaCsp(), react(), tailwindcss(), injectCsp(mode === 'airgap'), ...(mode === 'airgap' ? [] : [djAssistantPlugin(loadEnv(mode, process.cwd(), '').OPENAI_API_KEY ?? ''), djCopilotPlugin(loadEnv(mode, process.cwd(), '').OPENAI_API_KEY ?? ''), djReviewerPlugin()])],
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   server: { fs: { allow: serveRoots() }, headers: { ...SECURITY_HEADERS, 'Permissions-Policy': mode === 'airgap' ? SECURITY_HEADERS['Permissions-Policy'] : SECURITY_HEADERS['Permissions-Policy'].replace('microphone=()', 'microphone=(self)') } },
   // Workers receive Vercel's CSP as a response header, not the page's meta tag.
@@ -89,7 +122,7 @@ export default defineConfig(({ mode }) => ({
   preview: { headers: { ...SECURITY_HEADERS, 'Content-Security-Policy': `${buildCsp({ airgap: mode === 'airgap' })}; frame-ancestors 'none'` } },
   worker: {
     format: 'es',
-    plugins: () => [essentiaCsp()],
+    plugins: () => [inlinePublicJson(), essentiaCsp()],
     rolldownOptions: {
       output: {
         entryFileNames: `assets/[name]-[hash]-${BUILD_ID}.js`,

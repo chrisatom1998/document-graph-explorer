@@ -253,6 +253,8 @@ export default function Nodes() {
   const animating = useRef(false); // a materialize tween was live last pass
   const showMePulsing = useRef(false);
   const searchResultIds = useMemo(createSearchResultSetCache, []);
+  const snapshotAddedIdsCache = useMemo(createSearchResultSetCache, []);
+  const snapshotUpdatedIdsCache = useMemo(createSearchResultSetCache, []);
   const lastVersion = useRef(-1);
   const lastCount = useRef(-1);
   const lastCam = useRef({ x: 0, y: 0, z: 160 });
@@ -293,6 +295,14 @@ export default function Nodes() {
     const isFlat = dims === 2;
     const soften = densitySoftening(nodes.length);
     const showMeIds = highlightOwner === 'showMe' ? searchResultIds(searchResults) : null;
+    const snapshotAddedIds =
+      highlightOwner === 'snapshot' && snapshotOverlay
+        ? snapshotAddedIdsCache(snapshotOverlay.addedIds)
+        : null;
+    const snapshotUpdatedIds =
+      highlightOwner === 'snapshot' && snapshotOverlay
+        ? snapshotUpdatedIdsCache(snapshotOverlay.updatedIds)
+        : null;
     const emphasis = computeEmphasis(
       nodes,
       edges,
@@ -347,14 +357,12 @@ export default function Nodes() {
         tmpColor.setRGB(1, 0.96, 0.62);
         tmpOuterColor.setRGB(0.9, 0.82, 0.42);
       }
-      if (highlightOwner === 'snapshot' && snapshotOverlay) {
-        if (snapshotOverlay.addedIds.includes(n.id)) {
-          tmpColor.setRGB(0.35, 0.95, 0.55);
-          tmpOuterColor.setRGB(0.18, 0.62, 0.34);
-        } else if (snapshotOverlay.updatedIds.includes(n.id)) {
-          tmpColor.setRGB(1, 0.78, 0.28);
-          tmpOuterColor.setRGB(0.65, 0.38, 0.1);
-        }
+      if (snapshotAddedIds?.has(n.id)) {
+        tmpColor.setRGB(0.35, 0.95, 0.55);
+        tmpOuterColor.setRGB(0.18, 0.62, 0.34);
+      } else if (snapshotUpdatedIds?.has(n.id)) {
+        tmpColor.setRGB(1, 0.78, 0.28);
+        tmpOuterColor.setRGB(0.65, 0.38, 0.1);
       }
       const keepBright =
         n.id === hoveredId ||

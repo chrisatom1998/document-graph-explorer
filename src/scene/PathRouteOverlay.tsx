@@ -7,7 +7,7 @@
  * that. prefers-reduced-motion keeps the highlight but drops traveling packets.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
@@ -105,6 +105,7 @@ export default function PathRoute() {
   const pathIds = highlightOwner === 'path' && searchResults && searchResults.length >= 2
     ? searchResults
     : null;
+  const hasPath = Boolean(pathIds);
 
   const groupRef = useRef<THREE.Group>(null);
   const hopSlots = useRef<{ from: number; to: number }[]>([]);
@@ -114,6 +115,8 @@ export default function PathRoute() {
   const hairRef = useRef<THREE.LineSegments>(null);
   const fatGeomRef = useRef<LineSegmentsGeometry | null>(null);
   const fatLineRef = useRef<LineSegments2 | null>(null);
+  const cachedHopIdsRef = useRef<string[] | null>(null);
+  const cachedHopsRef = useRef<Set<string> | null>(null);
   const positions = useRef(new Float32Array(0));
   const colors = useRef(new Float32Array(0));
   const rebuild = useRef(true);
@@ -121,6 +124,10 @@ export default function PathRoute() {
   const segments = qualityTier >= 2 ? EDGE_SEGMENTS_DEGRADED : EDGE_SEGMENTS;
   const fat = qualityTier < 2;
   const ringGeom = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
+
+  useEffect(() => () => {
+    ringGeom.dispose();
+  }, [ringGeom]);
 
   useEffect(() => {
     rebuild.current = true;
@@ -146,7 +153,11 @@ export default function PathRoute() {
     };
   }, []);
 
-  useEffect(() => {
+  // Initialize pulse instanceColor when the path overlay mounts (pathIds is
+  // initially null, so a mount-only effect would miss pulseRef) and release
+  // owned GPU buffers when the path clears or unmounts.
+  useLayoutEffect(() => {
+    if (!hasPath) return;
     const mesh = pulseRef.current;
     if (mesh && !mesh.instanceColor) {
       const attr = new THREE.InstancedBufferAttribute(new Float32Array(PULSE_CAP * 3).fill(1), 3);
@@ -155,10 +166,16 @@ export default function PathRoute() {
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     }
     return () => {
+      if (mesh?.instanceColor) {
+        mesh.instanceColor.dispose();
+        mesh.instanceColor = null;
+      }
       fatGeomRef.current?.dispose();
+      fatGeomRef.current = null;
       fatLineRef.current?.removeFromParent();
+      fatLineRef.current = null;
     };
-  }, []);
+  }, [hasPath]);
 
   useFrame(({ camera, clock, size }) => {
     fatMaterial.resolution.set(size.width, size.height);
@@ -167,6 +184,8 @@ export default function PathRoute() {
     const end = endRef.current;
     const pulse = pulseRef.current;
     if (!ids) {
+      cachedHopIdsRef.current = null;
+      cachedHopsRef.current = null;
       if (start) start.visible = false;
       if (end) end.visible = false;
       if (pulse) pulse.count = 0;
@@ -175,13 +194,21 @@ export default function PathRoute() {
       return;
     }
 
-    const hops = pathHopSet(ids);
     const { edges } = useGraphStore.getState();
-    const flat = useUiStore.getState().dims === 2;
-    const segs = useUiStore.getState().qualityTier >= 2 ? EDGE_SEGMENTS_DEGRADED : EDGE_SEGMENTS;
-    const useFat = useUiStore.getState().qualityTier < 2 && !flat;
+    const ui = useUiStore.getState();
+    const flat = ui.dims === 2;
+    const segs = ui.qualityTier >= 2 ? EDGE_SEGMENTS_DEGRADED : EDGE_SEGMENTS;
+    const useFat = ui.qualityTier < 2 && !flat;
 
+    let didRebuild = false;
     if (rebuild.current) {
+      didRebuild = true;
+      let hops = cachedHopsRef.current;
+      if (cachedHopIdsRef.current !== ids || !hops) {
+        cachedHopIdsRef.current = ids;
+        hops = pathHopSet(ids);
+        cachedHopsRef.current = hops;
+      }
       const pairs: { from: number; to: number }[] = [];
       for (const e of edges) {
         if (!isPathHop(e.source, e.target, hops)) continue;
@@ -195,6 +222,10 @@ export default function PathRoute() {
       const verts = pairs.length * segs * 2;
       positions.current = new Float32Array(verts * 3);
       colors.current = new Float32Array(verts * 3);
+      if (fatGeomRef.current) {
+        fatGeomRef.current.dispose();
+        fatGeomRef.current = null;
+      }
       rebuild.current = false;
     }
 
@@ -244,28 +275,64 @@ export default function PathRoute() {
     }
 
     if (useFat && pairs.length > 0) {
-      if (!fatGeomRef.current) fatGeomRef.current = new LineSegmentsGeometry();
-      fatGeomRef.current.setPositions(pos);
-      fatGeomRef.current.setColors(col);
-      if (!fatLineRef.current) {
-        fatLineRef.current = new LineSegments2(fatGeomRef.current, fatMaterial);
-        fatLineRef.current.frustumCulled = false;
-        fatLineRef.current.raycast = NO_RAYCAST;
+      if (didRebuild || !fatGeomRef.current) {
+        fatGeomRef.current?.dispose();
+        const geom = new LineSegmentsGeometry();
+        geom.setPositions(pos);
+        geom.setColors(col);
+        (geom.attributes.instanceStart as THREE.InterleavedBufferAttribute).data.setUsage(
+          THREE.DynamicDrawUsage,
+        );
+        (geom.attributes.instanceColorStart as THREE.InterleavedBufferAttribute).data.setUsage(
+          THREE.DynamicDrawUsage,
+        );
+        fatGeomRef.current = geom;
+        if (fatLineRef.current) {
+          fatLineRef.current.geometry = geom;
+        } else {
+          const line = new LineSegments2(geom, fatMaterial);
+          line.frustumCulled = false;
+          line.raycast = NO_RAYCAST;
+          fatLineRef.current = line;
+        }
+      } else {
+        const geom = fatGeomRef.current;
+        (geom.attributes.instanceStart as THREE.InterleavedBufferAttribute).data.needsUpdate =
+          true;
+        (geom.attributes.instanceColorStart as THREE.InterleavedBufferAttribute).data.needsUpdate =
+          true;
       }
       const group = groupRef.current;
-      if (group && fatLineRef.current.parent !== group) group.add(fatLineRef.current);
-      fatLineRef.current.visible = true;
+      if (group && fatLineRef.current && fatLineRef.current.parent !== group) {
+        group.add(fatLineRef.current);
+      }
+      if (fatLineRef.current) fatLineRef.current.visible = true;
       if (hairRef.current) hairRef.current.visible = false;
-    } else if (hairRef.current) {
-      const geom = hairRef.current.geometry;
-      const posAttr = geom.getAttribute('position') as THREE.BufferAttribute | undefined;
-      const colAttr = geom.getAttribute('color') as THREE.BufferAttribute | undefined;
-      if (posAttr && posAttr.array === pos) posAttr.needsUpdate = true;
-      else geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      if (colAttr && colAttr.array === col) colAttr.needsUpdate = true;
-      else geom.setAttribute('color', new THREE.BufferAttribute(col, 3));
-      hairRef.current.visible = pairs.length > 0;
+    } else {
       if (fatLineRef.current) fatLineRef.current.visible = false;
+      if (hairRef.current) {
+        const geom = hairRef.current.geometry;
+        const posAttr = geom.getAttribute('position') as THREE.BufferAttribute | undefined;
+        const colAttr = geom.getAttribute('color') as THREE.BufferAttribute | undefined;
+        if ((posAttr && posAttr.array !== pos) || (colAttr && colAttr.array !== col)) {
+          geom.dispose();
+        }
+        if (posAttr && posAttr.array === pos) {
+          posAttr.needsUpdate = true;
+        } else {
+          const nextPos = new THREE.BufferAttribute(pos, 3);
+          nextPos.setUsage(THREE.DynamicDrawUsage);
+          geom.setAttribute('position', nextPos);
+        }
+        if (colAttr && colAttr.array === col) {
+          colAttr.needsUpdate = true;
+        } else {
+          const nextCol = new THREE.BufferAttribute(col, 3);
+          nextCol.setUsage(THREE.DynamicDrawUsage);
+          geom.setAttribute('color', nextCol);
+        }
+        hairRef.current.visible = pairs.length > 0;
+      }
     }
 
     const placeRing = (mesh: THREE.Mesh | null, id: string | undefined, intensity: number) => {
