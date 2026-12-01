@@ -48,6 +48,9 @@
 }
 .mx-tag__group { color: var(--mx-muted); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
 .mx-tag--key, .mx-tag--tempo { background: var(--mx-tag-strong-bg, var(--mx-chip-bg)); }
+.mx-tag--from-name { background: transparent; border: 1px dashed var(--mx-muted); color: var(--mx-muted); }
+.mx-tag__origin { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.8; }
+.mx-tag__origin::before { content: '· '; }
 .mx-tags__none { margin: 0; color: var(--mx-muted); font-size: 14px; }
 
 /* ---- Graph card --------------------------------------------------------- */

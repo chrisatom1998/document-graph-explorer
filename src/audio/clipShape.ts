@@ -1,5 +1,5 @@
 import type { DocNode } from '../model/types';
-import { resolveTempoKey } from './resolvedTempoKey';
+import { lastsWholeBars, resolveTempoKey } from './resolvedTempoKey';
 import { SHORT_CLIP_MAX_SECONDS } from './shortClipModel';
 
 export type ClipShape = 'loop' | 'one-shot';
@@ -24,14 +24,7 @@ function namedShape(node: Pick<DocNode, 'path' | 'title'>): ClipShape | undefine
   return undefined;
 }
 
-/** Whether the clip lasts a whole number of 4/4 bars at this tempo. A 0.06 s slack (or 0.2% on long loops)
- * covers trimmed tails and a tempo rounded to 0.1 BPM. On Chris's Cymatics folder, with each pack's BPM from
- * the file name, this caught 184 of 186 loops and no one-shots (reports/dj-tag-review-2026-10-10). */
-export function lastsWholeBars(seconds: number, bpm: number): boolean {
-  if (!(seconds > 0) || !(bpm >= 40 && bpm <= 250)) return false;
-  const bar = 240 / bpm, bars = Math.round(seconds / bar);
-  return bars >= 1 && Math.abs(seconds - bars * bar) <= Math.max(0.06, 0.002 * seconds);
-}
+export { lastsWholeBars };
 
 const cache = new WeakMap<ShapeNode, ClipShape | null>();
 

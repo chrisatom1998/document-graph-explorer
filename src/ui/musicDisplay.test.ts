@@ -6,6 +6,8 @@ const track = (id: string, title: string, audio: Partial<NonNullable<DocNode['au
   id, title, path: `${title}.wav`, kind: 'document', fileType: 'audio', topics: [], entities: [], keywords: [], wordCount: 0, degree: 0, cluster: 0, status: 'ok',
   audio: { version: 2, analyzedSeconds: 8, durationSeconds: 8, instruments: [], notes: [], ...audio },
 } as unknown as DocNode);
+// A loop cut to a whole number of bars, so the audio backs the tempo written in its name.
+const bars = (bpm: number) => ({ durationSeconds: 8 * 240 / bpm, analyzedSeconds: 8 * 240 / bpm });
 const edge = (source: string, target: string, kind: Edge['kind'], weight: number, evidence: string): Edge =>
   ({ id: `${source}->${target}:${kind}`, source, target, kind, weight, evidence: [evidence] });
 
@@ -27,7 +29,7 @@ describe('sharedTitlePrefix', () => {
 
 describe('musicNeighbours', () => {
   it('groups links per track, ranks by strength and explains each link', () => {
-    const a = track('a', 'Pack Fight Gm 140'), b = track('b', 'Pack Ice Dm 150', { tempo: { bpm: 150, confidence: .9 } }), c = track('c', 'Pack Bells');
+    const a = track('a', 'Pack Fight Gm 140', bars(140)), b = track('b', 'Pack Ice Dm 150', { tempo: { bpm: 150, confidence: .9 } }), c = track('c', 'Pack Bells');
     const nodes = [a, b, c], nodeIndex = { a: 0, b: 1, c: 2 };
     const edges = [
       edge('a', 'c', 'title', .9, 'Shared title phrase: “pack”.'),
@@ -44,7 +46,7 @@ describe('musicNeighbours', () => {
     expect(rows[1].reasons.map((r) => r.text)).toEqual(['Similar name']);
   });
   it('lists mixable tracks first, with key and tempo chips from the mix ranking and graph-only reasons added', () => {
-    const a = track('a', 'Pack Fight Gm 140'), b = track('b', 'Pack Ice Dm 150'), d = track('d', 'Pack Drift Dm 142');
+    const a = track('a', 'Pack Fight Gm 140', bars(140)), b = track('b', 'Pack Ice Dm 150', bars(150)), d = track('d', 'Pack Drift Dm 142', bars(142));
     const edges = [edge('a', 'b', 'similar', .9, "Sounds alike: the two recordings' sound fingerprints are 90% similar."), edge('a', 'd', 'title', .7, 'Shared title phrase: “pack”.')];
     const rows = musicNeighbours(a, edges, [a, b, d], { a: 0, b: 1, d: 2 });
     expect(rows.map((r) => [r.id, r.mixable])).toEqual([['d', true], ['b', false]]);

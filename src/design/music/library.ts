@@ -3,10 +3,10 @@ import { keyName } from '../../audio/musicTypes';
 import { resolveTempoKey } from '../../audio/resolvedTempoKey';
 import { clipShape } from '../../audio/clipShape';
 import { hexFor } from '../../scene/palette';
-import { nodeSoundTags } from '../../audio/soundFilterTags';
+import { nodeSoundTagsWithOrigin } from '../../audio/soundFilterTags';
 import { soundLabelText } from '../../audio/djTags';
 import { styleTags } from '../../audio/styleTags';
-import { nodeStemRoles } from '../../audio/stemRole';
+import { nodeStemRolesWithOrigin } from '../../audio/stemRole';
 import { timbreDescriptions } from '../../audio/timbreDescriptions';
 
 export interface ClipFacts {
@@ -15,9 +15,14 @@ export interface ClipFacts {
   seconds: number | null;
   shape: 'Loop' | 'One-shot' | null;
   kind: string;
+  /** The BPM is the one written in the name (used only when the audio backs it up). */
+  bpmFromName?: boolean;
+  /** The key is the one written in the name. */
+  keyFromName?: boolean;
 }
 
-/** Tempo and key the way the inspector reports them: a value in the file name wins over the estimate. */
+/** Tempo and key the way the inspector reports them: a key in the file name wins over the estimate; a BPM in the
+ * name is used only when the audio backs it up (resolveTempoKey). */
 export function clipFacts(node: DocNode): ClipFacts {
   const audio = node.fileType === 'audio';
   const resolved = audio ? resolveTempoKey(node) : null;
@@ -30,6 +35,8 @@ export function clipFacts(node: DocNode): ClipFacts {
     seconds: node.audio?.durationSeconds ?? null,
     shape: shape === 'loop' ? 'Loop' : shape === 'one-shot' ? 'One-shot' : null,
     kind: audio ? 'Sample' : node.fileType.toUpperCase(),
+    ...(audio && bpm !== null && resolved?.hints.tempo ? { bpmFromName: true } : {}),
+    ...(audio && key !== null && resolved?.hints.key ? { keyFromName: true } : {}),
   };
 }
 
@@ -94,7 +101,8 @@ export function shelvesFor(focus: DocNode | undefined, docs: DocNode[], neighbor
 }
 
 export type TagGroup = 'Key' | 'Tempo' | 'Shape' | 'Part' | 'Genre' | 'Sound' | 'Character' | 'Type';
-export interface ClipTag { group: TagGroup; label: string }
+/** fromName: the tag (or its value) comes from the file or folder name, not from the audio. Shown apart. */
+export interface ClipTag { group: TagGroup; label: string; fromName?: boolean }
 
 const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -102,13 +110,14 @@ const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 export function clipTags(node: DocNode): ClipTag[] {
   const f = clipFacts(node);
   const tags: ClipTag[] = [];
-  if (f.key) tags.push({ group: 'Key', label: f.key });
-  if (f.bpm !== null) tags.push({ group: 'Tempo', label: `${f.bpm} BPM` });
+  if (f.key) tags.push({ group: 'Key', label: f.key, ...(f.keyFromName ? { fromName: true } : {}) });
+  if (f.bpm !== null) tags.push({ group: 'Tempo', label: `${f.bpm} BPM`, ...(f.bpmFromName ? { fromName: true } : {}) });
   if (f.shape) tags.push({ group: 'Shape', label: f.shape });
   if (node.fileType !== 'audio') tags.push({ group: 'Type', label: node.fileType.toUpperCase() });
-  for (const role of nodeStemRoles(node)) tags.push({ group: 'Part', label: title(role) });
+  const parts = nodeStemRolesWithOrigin(node);
+  for (const role of parts.roles) tags.push({ group: 'Part', label: title(role), ...(parts.fromName ? { fromName: true } : {}) });
   for (const genre of styleTags(node.audio)) tags.push({ group: 'Genre', label: soundLabelText(genre) });
-  for (const sound of nodeSoundTags(node)) tags.push({ group: 'Sound', label: soundLabelText(sound) });
+  for (const sound of nodeSoundTagsWithOrigin(node)) tags.push({ group: 'Sound', label: soundLabelText(sound.label), ...(sound.fromName ? { fromName: true } : {}) });
   for (const word of timbreDescriptions(node.audio?.timbre)) tags.push({ group: 'Character', label: title(soundLabelText(word)) });
   if (node.fileType !== 'audio') for (const topic of node.topics.slice(0, 6)) tags.push({ group: 'Sound', label: topic });
   const seen = new Set<string>();

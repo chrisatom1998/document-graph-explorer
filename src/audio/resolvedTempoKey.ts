@@ -15,12 +15,43 @@ interface ResolvedTempoKey {
 // the parsed name fields until a rename or new analysis replaces the node.
 const resolvedCache = new WeakMap<TempoKeyNode, ResolvedTempoKey>();
 
+/** Whether the clip lasts a whole number of 4/4 bars at this tempo. A 0.06 s slack (or 0.2% on long loops)
+ * covers trimmed tails and a tempo rounded to 0.1 BPM. On Chris's Cymatics folder, with each pack's BPM from
+ * the file name, this caught 184 of 186 loops and no one-shots (reports/dj-tag-review-2026-10-10). */
+export function lastsWholeBars(seconds: number, bpm: number): boolean {
+  if (!(seconds > 0) || !(bpm >= 40 && bpm <= 250)) return false;
+  const bar = 240 / bpm, bars = Math.round(seconds / bar);
+  return bars >= 1 && Math.abs(seconds - bars * bar) <= Math.max(0.06, 0.002 * seconds);
+}
+
+/** Same tempo, or half/double time, within max(3 BPM, 4%) — the tolerance the tempo links use. */
+function sameOrHalfTempo(a: number, b: number): boolean {
+  const low = Math.min(a, b), high = Math.max(a, b);
+  return high - low <= Math.max(3, low * 0.04) || Math.abs(high - low * 2) <= Math.max(3, high * 0.04);
+}
+
+/** A BPM written in the name is a hint, not audio evidence. It is used only when the audio backs it up: the audio
+ * tempo estimate agrees (same or half/double time), or the clip lasts a whole number of bars at that tempo (how
+ * sample-pack loops are cut). A name can never invent a tempo for audio that has none — the live bug hunt's
+ * renamed Für Elise ("..._140bpm.ogg", 160 s of rubato piano) got "140 BPM" from its name alone. */
+export function nameTempoBacked(bpm: number, audio: MusicAnalysis | undefined): boolean {
+  // Before analysis starts there is nothing to contradict the name yet; the tag still shows as from the name.
+  if (!audio) return true;
+  const estimate = audio.tempo;
+  if (estimate && Number.isFinite(estimate.bpm) && estimate.confidence >= 0.5
+    && [estimate.bpm, ...(estimate.alternatives ?? [])].some(b => sameOrHalfTempo(b, bpm))) return true;
+  return lastsWholeBars(audio.durationSeconds, bpm);
+}
+
 /** Resolve each field from the file name, nearest tagged folder, then audio.
  * Keep name provenance separate and leave the recorded estimates untouched. */
 export function resolveTempoKey(node: TempoKeyNode): ResolvedTempoKey {
   const cached = resolvedCache.get(node);
   if (cached) return cached;
-  const hints = musicNameHints(node);
+  const raw = musicNameHints(node);
+  // A BPM in the name is only used when the audio backs it up (see nameTempoBacked); otherwise it is dropped
+  // here, so no headline tag, sidebar line, link, export or loop check can show a tempo the audio never had.
+  const hints = raw.tempo && !nameTempoBacked(raw.tempo.value, node.audio) ? { ...raw, tempo: undefined } : raw;
   const tempo = hints.tempo ? { bpm: hints.tempo.value, confidence: 0.65 } : node.audio?.tempo;
   const key = hints.key ? { ...hints.key.value, strength: 0.65 } : node.audio?.key;
   const resolved = {
