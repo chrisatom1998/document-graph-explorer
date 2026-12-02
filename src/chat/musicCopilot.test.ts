@@ -37,6 +37,12 @@ describe('music copilot', () => {
     expect(musicCopilotAnswer('Find matches for this sample', [node, sample('Alpha')], [], node.id).sources.map(s => s.docId)).toEqual(['Unknown']);
     expect(musicCopilotAnswer('Find matches', [node], [], null).text).toContain('Select a sample');
   });
+  it('lists a sample with no audio key as uncertain even when its name has a key', () => {
+    // The audio found no key, so the name's "Dm" is not used and the key is still missing.
+    const node = { ...sample('Pad'), path: 'Pad_Dm.wav' }; delete node.audio!.key;
+    expect(musicCopilotAnswer('Show uncertain samples', [node], [], null).sources.map(s => s.docId)).toEqual(['Pad']);
+    expect(musicCopilotAnswer('Show uncertain samples', [sample('Alpha')], [], null).sources).toHaveLength(0);
+  });
   it('returns evidence for both the selected sample and its matches', () => {
     const answer = musicCopilotAnswer('Find matches for this sample', [sample('Alpha'), sample('Beta')], [], 'Alpha');
     expect(answer.sources.map(s => s.docId)).toEqual(['Alpha', 'Beta']);

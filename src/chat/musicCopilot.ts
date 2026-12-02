@@ -79,7 +79,7 @@ export function musicCopilotAnswer(question: string, nodes: DocNode[], edges: Ed
       lead = results.length ? `Matches for **${safeTitle(anchor.title)}**, ranked by supported musical connections. Audition them together; matching features do not guarantee a good mix.` : `No supported matches for **${safeTitle(anchor.title)}** yet. Analyze more samples or review missing tempo, key, and instrument labels.`;
     }
   } else if (!literalFilename && uncertain) {
-    results = audio.filter(n => !n.audio || n.audio.stage === 'preview' || (!n.audio.tempo && !resolveTempoKey(n).hints.tempo) || (!n.audio.key && !musicNameHints(n).key) || /Sound: unknown/.test(musicEvidence(n))).slice(0, 5);
+    results = audio.filter(n => !n.audio || n.audio.stage === 'preview' || (!n.audio.tempo && !resolveTempoKey(n).hints.tempo) || !resolveTempoKey(n).key || /Sound: unknown/.test(musicEvidence(n))).slice(0, 5);
     lead = results.length ? 'These samples have missing or preliminary features. Open one to review its analysis.' : 'No missing or preliminary features were found. Estimated labels still need your judgment.';
   } else if (!literalFilename && overview) {
     const analyzed = audio.filter(n => n.audio && n.audio.stage !== 'preview').length;
