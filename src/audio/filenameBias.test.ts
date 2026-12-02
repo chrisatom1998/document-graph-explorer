@@ -4,6 +4,7 @@ import type { MusicAnalysis } from './musicTypes';
 import { clipFacts, clipTags } from '../design/music/library';
 import { nodeStemRoles } from './stemRole';
 import { confidentSoundSummary } from './confidentSoundSummary';
+import { resolveTempoKey } from './resolvedTempoKey';
 
 // Live bug hunt 2026-12-01, Part 2 (reports/swarm-bughunt-2026-12-01): byte-identical audio uploaded under a neutral
 // and a misleading name. A file name is a hint: it must not change the Part, must not invent a BPM, and every tag it
@@ -75,5 +76,39 @@ describe('file names never override the audio (bug hunt A/B clones)', () => {
   it('a name gives a Part only when the audio found none, and marks it', () => {
     const named = clip('kick-one-shot.wav', { durationSeconds: 0.4, analyzedSeconds: 0.4 });
     expect(clipTags(named).filter(t => t.group === 'Part')).toEqual([{ group: 'Part', label: 'Drums', fromName: true }]);
+  });
+});
+
+// Chris, 2026-12-02: a key in the name (like "Dm") only wins when the audio's key detection agrees, as with BPM.
+describe('a key in the file name needs the audio to agree', () => {
+  const key = (n: DocNode) => resolveTempoKey(n);
+  it('drops a named key the audio disagrees with and shows the audio key', () => {
+    const r = key(clip('pad_loop_Dm.wav', { durationSeconds: 8, key: { tonic: 7, mode: 'major', strength: 0.8 } }));
+    expect(r.hints.key).toBeUndefined();
+    expect(r.keyLabel).toBe('G major');
+    expect(r.key).toMatchObject({ tonic: 7, mode: 'major' });
+  });
+  it('keeps the named key when the audio finds the same key', () => {
+    const r = key(clip('pad_loop_Dm.wav', { durationSeconds: 8, key: { tonic: 2, mode: 'minor', strength: 0.8 } }));
+    expect(r.hints.key?.displayName).toBe('D minor');
+    expect(r.keyLabel).toBe('D minor');
+  });
+  it('keeps the named key when the audio finds its relative major (same notes)', () => {
+    const r = key(clip('pad_loop_Dm.wav', { durationSeconds: 8, key: { tonic: 5, mode: 'major', strength: 0.7 } }));
+    expect(r.keyLabel).toBe('D minor');
+  });
+  it('drops a named key when the audio found no key at all', () => {
+    const r = key(clip('kick_Dm.wav', { durationSeconds: 0.4 }));
+    expect(r.hints.key).toBeUndefined();
+    expect(r.key).toBeUndefined();
+    expect(clipFacts(clip('kick_Dm.wav', { durationSeconds: 0.4 })).key).toBeFalsy();
+  });
+  it('keeps a named key on a single-note clip whose detected pitch is the root', () => {
+    expect(key(clip('bass_D_minor.wav', { durationSeconds: 1, detectedPitch: { pitchClass: 2, confidence: 0.9 } })).keyLabel).toBe('D minor');
+    expect(key(clip('bass_D_minor.wav', { durationSeconds: 1, detectedPitch: { pitchClass: 9, confidence: 0.9 } })).hints.key).toBeUndefined();
+  });
+  it('keeps the named key before the audio has a key to compare', () => {
+    expect(key({ ...clip('pad_Dm.wav', {}), audio: undefined }).hints.key?.displayName).toBe('D minor');
+    expect(key(clip('pad_Dm.wav', { stage: 'preview' })).hints.key?.displayName).toBe('D minor');
   });
 });

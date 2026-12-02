@@ -9,7 +9,8 @@ const clip = (path: string, durationSeconds: number, cluster = 0): DocNode => ({
 });
 const edge = (source: string, target: string, kind: Edge['kind'], weight: number): Edge => ({ id: `${source}->${target}:${kind}`, source, target, kind, weight, evidence: ['test'] });
 
-const pad = clip('demo/pad-loop-Am-100.wav', 2.4);
+// The audio's key estimate agrees with the "Am" in the name, so the name's key is used.
+const pad = (n => ({ ...n, audio: { ...n.audio!, key: { tonic: 9, mode: 'minor' as const, strength: 0.8 } } }))(clip('demo/pad-loop-Am-100.wav', 2.4));
 const bass = clip('demo/bass-loop-A-120.wav', 2);
 const shaker = clip('demo/shaker-loop-120.wav', 2);
 const kick = clip('demo/kick-one-shot.wav', 0.4);
@@ -20,6 +21,8 @@ describe('music design library helpers', () => {
   it('reads key, tempo and shape from the file name like the inspector does', () => {
     expect(clipFacts(pad)).toMatchObject({ bpm: 100, key: 'A minor', shape: 'Loop', kind: 'Sample' });
     expect(clipFacts(kick).shape).toBe('One-shot');
+    // A name key the audio does not agree with is dropped: the clip shows no key rather than the name's.
+    expect(clipFacts(clip('demo/pad-loop-Am-100.wav', 2.4)).key).toBeFalsy();
   });
   it('lists every tag category, key and tempo first, without duplicates', () => {
     const tags = clipTags(pad);

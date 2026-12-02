@@ -26,12 +26,11 @@ it.each([
   expect(screen.queryByText(new RegExp(otherSpelling))).toBeNull();
   expect(audio.key).toEqual({ tonic: 3, mode: 'minor', strength: .8 });
 });
-it('displays the filename D-sharp minor and marks the conflicting audio estimate', () => {
+it('drops the filename D-sharp minor when the audio hears a different key, and shows the audio key', () => {
   render(<MusicFeatures node={{ ...node, path: 'SHADOW_UK1_Melodic_Loop_Bleacher_D#m_130.wav', audio: { ...node.audio!, key: { tonic: 4, mode: 'minor', strength: .8 } } }} />);
-  expect(screen.getByText('D♯ minor', { selector: 'dd' })).toBeVisible();
-  expect(screen.queryByText('E minor', { selector: 'dd' })).toBeNull();
-  expect(screen.queryByText('E♭ minor', { selector: 'dd' })).toBeNull();
-  expect(screen.getByText('audio E minor', { selector: 'small' })).toBeVisible();
+  expect(screen.getByText('E minor', { selector: 'dd' })).toBeVisible();
+  expect(screen.queryByText('D♯ minor', { selector: 'dd' })).toBeNull();
+  expect(screen.queryByText('from name', { selector: 'dt small' })).toBeNull();
 });
 it('shows the automatic synth label with uncertainty without requiring a confirmation', () => {
   renderExpanded(<MusicFeatures node={{ ...node, audio: { ...node.audio!, instruments: [{ label: 'synthesizer', score: 0.39, status: 'possible' }, { label: 'trumpet', score: 0.376, status: 'possible' }], instrumentPrediction: { label: 'synthesizer', score: 0.39, margin: 0.014 } } }} />);
@@ -101,7 +100,7 @@ it('shows the detected pitch without inventing a major or minor mode', () => {
   expect(screen.getByText(/A repeated note alone cannot establish/)).toBeVisible();
 });
 it('shows name-derived features and marks the conflicting audio tempo', () => {
-  renderExpanded(<MusicFeatures node={{ ...node, path: 'Synths/Action_Dm_140.wav', audio: { ...node.audio!, tempo: { bpm: 70, confidence: .75 } } }} />);
+  renderExpanded(<MusicFeatures node={{ ...node, path: 'Synths/Action_Dm_140.wav', audio: { ...node.audio!, tempo: { bpm: 70, confidence: .75 }, key: { tonic: 2, mode: 'minor', strength: .7 } } }} />);
   expect(screen.getByText('140 BPM')).toBeVisible();
   expect(screen.getByText('D minor')).toBeVisible();
   expect(screen.getByText('audio 70', { selector: 'small' })).toBeVisible();
@@ -149,8 +148,8 @@ it('names a partial analysis while the quick pass is still open after a model fa
 });
 
 it('keeps explanations collapsed while showing the main musical values', () => {
-  // The audio's 70 BPM estimate (half time) backs the 140 in the name, so the name's value is shown.
-  render(<MusicFeatures node={{ ...node, path: 'Synths/Action_Dm_140.wav', audio: { ...node.audio!, tempo: { bpm: 70, confidence: .9 } } }} />);
+  // The audio's 70 BPM estimate (half time) backs the 140 in the name, and its key agrees, so the name's values show.
+  render(<MusicFeatures node={{ ...node, path: 'Synths/Action_Dm_140.wav', audio: { ...node.audio!, tempo: { bpm: 70, confidence: .9 }, key: { tonic: 2, mode: 'minor', strength: .7 } } }} />);
   expect(screen.getByText('140 BPM')).toBeVisible();
   expect(screen.getByText('D minor')).toBeVisible();
   expect(screen.getByText('Technical details').closest('details')).not.toHaveAttribute('open');

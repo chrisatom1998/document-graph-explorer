@@ -260,23 +260,24 @@ describe('computeEmphasis', () => {
       .toEqual(new Set(['whole-bars', 'agrees']));
   });
 
-  it.each([
-    { facet: 'key', filter: { musicKey: 'D minor' } },
-  ])('filter: $facet follows filename and folder tags before detector estimates', ({ filter }) => {
-    const conflictingAudio: DocNode['audio'] = {
-      version: 2, durationSeconds: 4, analyzedSeconds: 4, instruments: [], notes: [],
-      tempo: { bpm: 96, confidence: 0.9 }, key: { tonic: 0, mode: 'major', strength: 0.9 },
-    };
+  it('filter: key follows a filename or folder key only where the audio key agrees', () => {
+    const base: DocNode['audio'] = { version: 2, durationSeconds: 4, analyzedSeconds: 4, instruments: [], notes: [] };
+    // F major is D minor's relative major (same notes), so it backs a "Dm" name; C major does not.
+    const relative = { ...base, key: { tonic: 5, mode: 'major' as const, strength: 0.9 } };
+    const conflicting = { ...base, key: { tonic: 0, mode: 'major' as const, strength: 0.9 } };
     const mixed = [
-      mkNode({ id: 'file', fileType: 'audio', path: '140bpm_Gmajor/Piano_128bpm_Dm.wav', audio: conflictingAudio }),
-      mkNode({ id: 'folder', fileType: 'audio', path: '128bpm_Dm/clip.wav', audio: conflictingAudio }),
-      mkNode({ id: 'estimated', fileType: 'audio', audio: { ...conflictingAudio, tempo: { bpm: 128, confidence: 0.9 }, key: { tonic: 2, mode: 'minor', strength: 0.9 } } }),
-      mkNode({ id: 'different', fileType: 'audio', audio: conflictingAudio }),
+      mkNode({ id: 'file', fileType: 'audio', path: '140bpm_Gmajor/Piano_128bpm_Dm.wav', audio: relative }),
+      mkNode({ id: 'folder', fileType: 'audio', path: '128bpm_Dm/clip.wav', audio: relative }),
+      mkNode({ id: 'estimated', fileType: 'audio', audio: { ...base, key: { tonic: 2, mode: 'minor', strength: 0.9 } } }),
+      mkNode({ id: 'name-clashes', fileType: 'audio', path: 'Piano_Dm.wav', audio: conflicting }),
+      mkNode({ id: 'no-key-heard', fileType: 'audio', path: 'Piano_Dm.wav', audio: base }),
+      mkNode({ id: 'different', fileType: 'audio', audio: conflicting }),
     ];
-    expect(computeEmphasis(mixed, [], null, null, null, { ...NO_FILTER, ...filter }))
+    expect(computeEmphasis(mixed, [], null, null, null, { ...NO_FILTER, musicKey: 'D minor' }))
       .toEqual(new Set(['file', 'folder', 'estimated']));
-    expect(conflictingAudio.tempo?.bpm).toBe(96);
-    expect(conflictingAudio.key?.tonic).toBe(0);
+    expect(computeEmphasis(mixed, [], null, null, null, { ...NO_FILTER, musicKey: 'C major' }))
+      .toEqual(new Set(['name-clashes', 'different']));
+    expect(conflicting.key.tonic).toBe(0);
   });
 
   it('filter: name tempo and key tags work before analysis; a tempo the audio did not back is dropped', () => {
@@ -294,12 +295,14 @@ describe('computeEmphasis', () => {
   it.each(['D♯ minor', 'D# minor', 'E♭ minor', 'Eb minor'])(
     'filter: %s matches enharmonic keys while keeping major and minor distinct', musicKey => {
       const analysis: DocNode['audio'] = { version: 2, durationSeconds: 4, analyzedSeconds: 4, instruments: [], notes: [] };
+      // Name keys count only where the audio key agrees, so each pad's audio hears the key in its name.
+      const heard = (tonic: number, mode: 'major' | 'minor'): DocNode['audio'] => ({ ...analysis, key: { tonic, mode, strength: 0.8 } });
       const mixed = [
-        mkNode({ id: 'sharp', fileType: 'audio', path: 'Pad_D#m.wav', audio: analysis }),
-        mkNode({ id: 'flat', fileType: 'audio', path: 'Pad_Ebm.wav', audio: analysis }),
+        mkNode({ id: 'sharp', fileType: 'audio', path: 'Pad_D#m.wav', audio: heard(3, 'minor') }),
+        mkNode({ id: 'flat', fileType: 'audio', path: 'Pad_Ebm.wav', audio: heard(3, 'minor') }),
         mkNode({ id: 'estimated', fileType: 'audio', audio: { ...analysis, key: { tonic: 3, mode: 'minor', strength: 0.9 } } }),
-        mkNode({ id: 'major', fileType: 'audio', path: 'Pad_Ebmajor.wav', audio: analysis }),
-        mkNode({ id: 'other', fileType: 'audio', path: 'Pad_Em.wav', audio: analysis }),
+        mkNode({ id: 'major', fileType: 'audio', path: 'Pad_Ebmajor.wav', audio: heard(3, 'major') }),
+        mkNode({ id: 'other', fileType: 'audio', path: 'Pad_Em.wav', audio: heard(4, 'minor') }),
       ];
       expect(computeEmphasis(mixed, [], null, null, null, { ...NO_FILTER, musicKey }))
         .toEqual(new Set(['sharp', 'flat', 'estimated']));
