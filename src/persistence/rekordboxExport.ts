@@ -54,7 +54,7 @@ export interface RekordboxTrackData {
 export function rekordboxTrackData(node: DocNode): RekordboxTrackData {
   const audio = node.audio;
   const resolved = resolveTempoKey(node), hints = resolved.hints;
-  // Same precedence as the track panel: a BPM or key written in the name wins.
+  // Same precedence as the track panel: a BPM or key written in the name wins when the audio backs it (resolveTempoKey).
   const bpm = resolved.tempo?.bpm;
   const key = hints.key?.value ?? (audio?.key ? { tonic: audio.key.tonic, mode: audio.key.mode } : undefined);
   let tags: string[] = [];

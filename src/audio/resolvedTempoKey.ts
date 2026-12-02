@@ -49,14 +49,31 @@ export function nameTempoBacked(bpm: number, audio: MusicAnalysis | undefined): 
   return audio.durationSeconds <= NAME_TEMPO_MAX_BARS * 240 / bpm && lastsWholeBars(audio.durationSeconds, bpm);
 }
 
+/** Same notes: the same key, or its relative major/minor (A minor and C major), which key detectors often swap. */
+function sameKeyNotes(a: MusicalKey, b: MusicalKey): boolean {
+  if (a.mode === b.mode) return a.tonic === b.tonic;
+  const [major, minor] = a.mode === 'major' ? [a, b] : [b, a];
+  return major.tonic === (minor.tonic + 3) % 12;
+}
+
+/** A key written in the name is a hint, not audio evidence, held to the same rule as a named BPM: it is used only when
+ * the audio key estimate agrees (same key or its relative major/minor), or, on a clip too short or plain for a key,
+ * the single detected pitch is the named key's root. Otherwise the audio key (or no key) is shown. */
+export function nameKeyBacked(key: MusicalKey, audio: MusicAnalysis | undefined): boolean {
+  // Before analysis, or while only the quick preview exists without a key, there is nothing to contradict the name yet.
+  if (!audio || (audio.stage === 'preview' && !audio.key)) return true;
+  if (audio.key) return sameKeyNotes(key, audio.key);
+  return !!audio.detectedPitch && audio.detectedPitch.pitchClass === key.tonic;
+}
+
 /** Resolve each field from the file name, nearest tagged folder, then audio.
  * Keep name provenance separate and leave the recorded estimates untouched. */
 export function resolveTempoKey(node: TempoKeyNode): ResolvedTempoKey {
   const cached = resolvedCache.get(node);
   if (cached) return cached;
   const raw = musicNameHints(node);
-  // A BPM in the name is only used when the audio backs it up (see nameTempoBacked); otherwise it is dropped
-  // here, so no headline tag, sidebar line, link, export or loop check can show a tempo the audio never had.
+  // A BPM or key in the name is only used when the audio backs it up (nameTempoBacked, nameKeyBacked); otherwise it is
+  // dropped here, so no headline tag, sidebar line, link, export or loop check can show a tempo or key the audio never had.
   const seconds = node.audio?.durationSeconds ?? 0;
   // A single hit has no tempo. Under 2 s a BPM is kept only for a clip named as a loop that lasts whole bars at the
   // name's tempo (a one-bar loop); the audio estimate on such a short clip is never used.
@@ -64,7 +81,8 @@ export function resolveTempoKey(node: TempoKeyNode): ResolvedTempoKey {
   const keepName = raw.tempo && (oneShotLength
     ? namedShape(node) === 'loop' && lastsWholeBars(seconds, raw.tempo.value)
     : nameTempoBacked(raw.tempo.value, node.audio));
-  const hints = raw.tempo && !keepName ? { ...raw, tempo: undefined } : raw;
+  const keepKey = raw.key && nameKeyBacked(raw.key.value, node.audio);
+  const hints = { ...raw, ...(raw.tempo && !keepName ? { tempo: undefined } : {}), ...(raw.key && !keepKey ? { key: undefined } : {}) };
   const tempo = hints.tempo ? { bpm: hints.tempo.value, confidence: 0.65 } : oneShotLength ? undefined : node.audio?.tempo;
   const key = hints.key ? { ...hints.key.value, strength: 0.65 } : node.audio?.key;
   const resolved = {

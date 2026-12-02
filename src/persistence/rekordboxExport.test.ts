@@ -128,8 +128,8 @@ describe('buildRekordboxXml', () => {
       key: { tonic: 9, mode: 'minor', strength: 0.7 },
       confirmedInstruments: ['drums', 'bass'],
     }),
-    // Nothing detected: the file name's key and BPM fill in.
-    audioNode('DJ/Loops/SHADOW_UK1_Melodic_Loop_Fight_Gm_140.wav', { durationSeconds: 13.7 }),
+    // No tempo estimate: the name's BPM fills in (13.7 s is 8 bars at 140), and its key matches the audio's G minor.
+    audioNode('DJ/Loops/SHADOW_UK1_Melodic_Loop_Fight_Gm_140.wav', { durationSeconds: 13.7, key: { tonic: 7, mode: 'minor', strength: 0.6 } }),
     audioNode('Elsewhere/skip.mp3', { tempo: { bpm: 120, confidence: 1 } }),
     { ...audioNode('DJ/notes.md'), fileType: 'md', audio: undefined } as DocNode,
   ];
@@ -160,10 +160,14 @@ describe('buildRekordboxXml', () => {
     expect(XMLValidator.validate(xml)).toBe(true);
   });
 
-  it('prefers a BPM and key in the name, like the track panel', () => {
-    const node = audioNode('DJ/Loop_Dm_140.wav', { tempo: { bpm: 70, confidence: 0.9 }, key: { tonic: 9, mode: 'minor', strength: 0.8 } });
-    const [track] = parseAndValidate(buildRekordboxXml([node], { folderPaths: { DJ: '/x/DJ' } }).xml);
+  it('uses a BPM and key in the name only where the audio agrees, like the track panel', () => {
+    const agrees = audioNode('DJ/Loop_Dm_140.wav', { tempo: { bpm: 70, confidence: 0.9 }, key: { tonic: 5, mode: 'major', strength: 0.8 } });
+    const [track] = parseAndValidate(buildRekordboxXml([agrees], { folderPaths: { DJ: '/x/DJ' } }).xml);
     expect(track).toMatchObject({ AverageBpm: '140.00', Tonality: 'Dm' });
+    // The audio hears A minor, not D minor's notes: the name key is dropped and the audio key is exported.
+    const clashes = audioNode('DJ/Loop_Dm_140.wav', { tempo: { bpm: 70, confidence: 0.9 }, key: { tonic: 9, mode: 'minor', strength: 0.8 } });
+    const [other] = parseAndValidate(buildRekordboxXml([clashes], { folderPaths: { DJ: '/x/DJ' } }).xml);
+    expect(other).toMatchObject({ AverageBpm: '140.00', Tonality: 'Am' });
   });
 
   it('leaves out files whose path is shared by same-named folders', () => {

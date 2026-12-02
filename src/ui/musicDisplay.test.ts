@@ -8,6 +8,8 @@ const track = (id: string, title: string, audio: Partial<NonNullable<DocNode['au
 } as unknown as DocNode);
 // A loop cut to a whole number of bars, so the audio backs the tempo written in its name.
 const bars = (bpm: number) => ({ durationSeconds: 8 * 240 / bpm, analyzedSeconds: 8 * 240 / bpm });
+// A key estimate that agrees with the key in the name, so the name's key is used.
+const heardKey = (tonic: number, mode: 'major' | 'minor' = 'minor') => ({ key: { tonic, mode, strength: .8 } });
 const edge = (source: string, target: string, kind: Edge['kind'], weight: number, evidence: string): Edge =>
   ({ id: `${source}->${target}:${kind}`, source, target, kind, weight, evidence: [evidence] });
 
@@ -46,7 +48,8 @@ describe('musicNeighbours', () => {
     expect(rows[1].reasons.map((r) => r.text)).toEqual(['Similar name']);
   });
   it('lists mixable tracks first, with key and tempo chips from the mix ranking and graph-only reasons added', () => {
-    const a = track('a', 'Pack Fight Gm 140', bars(140)), b = track('b', 'Pack Ice Dm 150', bars(150)), d = track('d', 'Pack Drift Dm 142', bars(142));
+    const a = track('a', 'Pack Fight Gm 140', { ...bars(140), ...heardKey(7) }), b = track('b', 'Pack Ice Dm 150', { ...bars(150), ...heardKey(2) });
+    const d = track('d', 'Pack Drift Dm 142', { ...bars(142), ...heardKey(2) });
     const edges = [edge('a', 'b', 'similar', .9, "Sounds alike: the two recordings' sound fingerprints are 90% similar."), edge('a', 'd', 'title', .7, 'Shared title phrase: “pack”.')];
     const rows = musicNeighbours(a, edges, [a, b, d], { a: 0, b: 1, d: 2 });
     expect(rows.map((r) => [r.id, r.mixable])).toEqual([['d', true], ['b', false]]);
@@ -59,9 +62,12 @@ describe('musicNeighbours', () => {
     const rows = musicNeighbours(a, edges, [a, b, c], { a: 0, b: 1, c: 2 });
     expect(Object.fromEntries(rows.map((r) => [r.id, r.reasons.map((x) => x.text)]))).toEqual({ b: ['Same recording'], c: ['Other version'] });
   });
-  it('shows the name tag tempo and key ahead of the audio estimate', () => {
-    const shown = shownTempoKey(track('a', 'Pack Fight Gm 140', { tempo: { bpm: 70, confidence: .9 }, key: { tonic: 0, mode: 'minor', strength: .8 } }));
+  it('shows the name tag tempo and key ahead of the audio estimate when the audio agrees', () => {
+    // B-flat major is G minor's relative major (same notes), so the name's G minor is shown.
+    const shown = shownTempoKey(track('a', 'Pack Fight Gm 140', { tempo: { bpm: 70, confidence: .9 }, ...heardKey(10, 'major') }));
     expect(shown.bpm).toBe(140);
     expect(shown.key).toEqual({ tonic: 7, mode: 'minor' });
+    // C minor is not G minor's notes: the audio key is shown instead.
+    expect(shownTempoKey(track('b', 'Pack Fight Gm 140', { tempo: { bpm: 70, confidence: .9 }, ...heardKey(0) })).key).toEqual({ tonic: 0, mode: 'minor' });
   });
 });

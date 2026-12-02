@@ -133,7 +133,8 @@ describe('session persistence', () => {
 
   it('rebuilds name-based musical links on restore without overwriting the sound analysis', async () => {
     const nodes = ['one', 'two'].map(id => ({ ...makeNode(id), path: `Synths/${id}_Dm_140.wav`, fileType: 'audio' as const,
-      audio: { version: 2 as const, durationSeconds: 5, analyzedSeconds: 5, tempo: { bpm: 70, confidence: .75 }, instruments: [], notes: [] } }));
+      audio: { version: 2 as const, durationSeconds: 5, analyzedSeconds: 5, tempo: { bpm: 70, confidence: .75 },
+        key: { tonic: 2, mode: 'minor' as const, strength: .6 }, instruments: [], notes: [] } }));
     await hydrateFromRecord({ version: 1, createdAt: '', generator: 'knowledge-nebula', includeEmbeddings: false, nodes, edges: [] }, {}, 'music');
     expect(useGraphStore.getState().edges.map(edge => edge.kind).sort()).toEqual(['instrument', 'key', 'tempo']);
     expect(useGraphStore.getState().nodes[0].audio?.tempo?.bpm).toBe(70);

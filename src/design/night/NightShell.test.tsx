@@ -71,9 +71,11 @@ describe('NightShell', () => {
   });
 
   it('labels the library shelves from the sounds it holds, as they arrive', () => {
+    // The pad's audio key estimate agrees with the "Am" in its name, so the name's key counts.
     const clip = (path: string, seconds: number): DocNode => ({
       ...doc(path, path.replace(/^demo\/|\.wav$/g, '')), path, fileType: 'audio', wordCount: 0,
-      audio: { version: 2, durationSeconds: seconds, analyzedSeconds: seconds, instruments: [], notes: [] } as unknown as DocNode['audio'],
+      audio: { version: 2, durationSeconds: seconds, analyzedSeconds: seconds, instruments: [], notes: [],
+        ...(path.includes('-Am-') ? { key: { tonic: 9, mode: 'minor', strength: 0.8 } } : {}) } as unknown as DocNode['audio'],
     });
     useGraphStore.getState().reset();
     useGraphStore.getState().addNodes([clip('demo/kick-one-shot.wav', 0.4)]);

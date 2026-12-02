@@ -12,8 +12,9 @@ const tempo = (bpm: number, confidence = 0.9) => ({bpm, confidence});
 const key = (tonic: number, mode: 'major' | 'minor' = 'major', strength = 0.9) => ({tonic, mode, strength});
 describe('musical relationships', () => {
   it('matches equivalent sharp and flat names while preserving their spelling in explanations', () => {
-    const a = { ...node('a'), path: 'Bleacher_D#m.wav' };
-    const b = { ...node('b'), path: 'other_Ebm.wav' };
+    // A name key counts only when the audio's key estimate agrees (same notes), so both estimates find E♭ minor.
+    const a = { ...node('a', { key: key(3, 'minor') }), path: 'Bleacher_D#m.wav' };
+    const b = { ...node('b', { key: key(3, 'minor') }), path: 'other_Ebm.wav' };
     const edges = musicPairEdges(a, b);
     expect(edges).toHaveLength(1);
     expect(edges[0].kind).toBe('key');
@@ -123,10 +124,11 @@ it('does not equate a repeated pitch with a confirmed musical key', () => {
 });
 
 it('uses name tags for relationships while preserving conflicting audio estimates', () => {
-  const a = { ...node('a', { tempo: tempo(70), key: key(5, 'minor') }), path: 'Synths/Action_Dm_140.wav' };
+  // a's audio key is F major, the relative major of its name's D minor (same notes), so the name key is backed.
+  const a = { ...node('a', { tempo: tempo(70), key: key(5, 'major') }), path: 'Synths/Action_Dm_140.wav' };
   // b's estimate is missing, but it lasts exactly 8 bars at 140 BPM, so the audio backs its name; a's 70 BPM estimate
   // is half time of its name. A name BPM the audio does not back is not used (see the bug-hunt test below).
-  const b = { ...node('b', { durationSeconds: 8 * 240 / 140 }), path: 'Synths/Other_Dm_140.wav' };
+  const b = { ...node('b', { durationSeconds: 8 * 240 / 140, key: key(2, 'minor') }), path: 'Synths/Other_Dm_140.wav' };
   const edges = musicPairEdges(a, b);
   expect(edges.map(e => e.kind)).toEqual(['tempo', 'key', 'instrument']);
   expect(edges.every(e => e.evidence[0].includes('Name tags are not verified audio detections'))).toBe(true);

@@ -29,19 +29,22 @@ describe('Resonance audio filters', () => {
     useUiStore.setState({ filter: { ...DEFAULT_FILTER } });
   });
 
-  it('offers filename and folder key values, and name tempos only where the audio backs them', async () => {
+  it('offers filename and folder key values, and name tempos and keys only where the audio backs them', async () => {
     useGraphStore.getState().addNodes([
+      // The audio hears F major, D minor's relative major (same notes), so the name's D minor is offered.
       track('Tagged piano', 'Piano_128bpm_Dm.wav', {
-        tempo: { bpm: 96, confidence: 0.9 }, key: { tonic: 0, mode: 'major', strength: 0.9 },
+        tempo: { bpm: 96, confidence: 0.9 }, key: { tonic: 5, mode: 'major', strength: 0.9 },
       }),
-      // Exactly 8 bars at 110 BPM: the clip's length backs the folder's tempo.
-      track('Folder sample', '110bpm_Gmajor/clip.wav', { durationSeconds: 8 * 240 / 110 }),
+      // Exactly 8 bars at 110 BPM: the clip's length backs the folder's tempo, and the audio key agrees with it.
+      track('Folder sample', '110bpm_Gmajor/clip.wav', { durationSeconds: 8 * 240 / 110, key: { tonic: 7, mode: 'major', strength: 0.7 } }),
+      // The name says A minor but the audio hears E major: the audio's key is offered, not the name's.
+      track('Clashing pad', 'Pad_Am.wav', { key: { tonic: 4, mode: 'major', strength: 0.8 } }),
     ]);
     render(<><ResonanceFilters /><GraphNavigator embedded /></>);
 
     const key = screen.getByRole('combobox', { name: 'Key' });
     expect(within(key).getAllByRole('option').map(option => option.textContent))
-      .toEqual(['Any key', 'D minor', 'G major']);
+      .toEqual(['Any key', 'D minor', 'E major', 'G major']);
     // The piano's name says 128 but its audio estimate says 96 at an off-grid length: the audio wins.
     expect(screen.getByRole('slider', { name: 'Minimum tempo' })).toHaveAttribute('min', '96');
     expect(screen.getByRole('slider', { name: 'Maximum tempo' })).toHaveAttribute('max', '110');
@@ -54,10 +57,11 @@ describe('Resonance audio filters', () => {
 
   it('filters equivalent sharp and flat keys together from the sidebar', async () => {
     useGraphStore.getState().addNodes([
-      track('Sharp', 'Pad_D#m.wav'),
-      track('Flat', 'Pad_Ebm.wav'),
+      // Name keys count only where the audio key agrees, so each pad's audio hears the key in its name.
+      track('Sharp', 'Pad_D#m.wav', { key: { tonic: 3, mode: 'minor', strength: 0.8 } }),
+      track('Flat', 'Pad_Ebm.wav', { key: { tonic: 3, mode: 'minor', strength: 0.8 } }),
       track('Estimated', 'clip.wav', { key: { tonic: 3, mode: 'minor', strength: 0.9 } }),
-      track('Major', 'Pad_Ebmajor.wav'),
+      track('Major', 'Pad_Ebmajor.wav', { key: { tonic: 3, mode: 'major', strength: 0.8 } }),
     ]);
     render(<><ResonanceFilters /><GraphNavigator embedded /></>);
     fireEvent.change(screen.getByRole('combobox', { name: 'Key' }), { target: { value: 'D♯ minor' } });
@@ -84,7 +88,7 @@ describe('Resonance audio filters', () => {
   });
 
   it('shows an equivalent offered spelling for a restored key filter', async () => {
-    useGraphStore.getState().addNodes([track('Sharp', 'Pad_D#m.wav')]);
+    useGraphStore.getState().addNodes([track('Sharp', 'Pad_D#m.wav', { key: { tonic: 3, mode: 'minor', strength: 0.8 } })]);
     useUiStore.getState().setFilter({ musicKey: 'Eb minor' });
     render(<><ResonanceFilters /><GraphNavigator embedded /></>);
     expect(screen.getByRole('combobox', { name: 'Key' })).toHaveValue('D♯ minor');
@@ -93,13 +97,13 @@ describe('Resonance audio filters', () => {
   });
 
   it('refreshes filter values when track metadata changes', async () => {
-    useGraphStore.getState().addNodes([track('Sample', 'Pad_128bpm_Dm.wav', { durationSeconds: 8 * 240 / 128 })]);
+    useGraphStore.getState().addNodes([track('Sample', 'Pad_128bpm_Dm.wav', { durationSeconds: 8 * 240 / 128, key: { tonic: 2, mode: 'minor', strength: 0.8 } })]);
     render(<ResonanceFilters />);
     const key = screen.getByRole('combobox', { name: 'Key' });
     expect(within(key).getByRole('option', { name: 'D minor' })).toBeInTheDocument();
 
     act(() => useGraphStore.getState().patchNodes(new Map([
-      ['Sample', { path: 'Pad_140bpm_Gmajor.wav', audio: track('Sample', 'x', { durationSeconds: 8 * 240 / 140 }).audio }],
+      ['Sample', { path: 'Pad_140bpm_Gmajor.wav', audio: track('Sample', 'x', { durationSeconds: 8 * 240 / 140, key: { tonic: 7, mode: 'major', strength: 0.8 } }).audio }],
     ])));
     expect(within(key).queryByRole('option', { name: 'D minor' })).not.toBeInTheDocument();
     expect(within(key).getByRole('option', { name: 'G major' })).toBeInTheDocument();
