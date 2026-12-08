@@ -3,7 +3,7 @@ import { resolvedNonSourceLabels } from './soundReviewPolicy';
 import type { DocNode } from '../model/types';
 import { sanitizeMusicAnalysis, keyName } from './musicTypes';
 import { musicNameHints } from './nameHints';
-import { resolveTempoKey } from './resolvedTempoKey';
+import { measuredTempo } from './resolvedTempoKey';
 import { DJ_CATALOG, MERGED_DJ_LABELS, mergedDjLabel, outranksDjTag, type DjTag } from './djTags';
 import { INSTRUMENT_LABELS } from './instrumentLabels';
 import { latestSoundReview } from './soundReviewIdentity';
@@ -31,8 +31,9 @@ export function copilotEvidence(node: DocNode, index: number): CopilotSample | n
   const a = sanitizeMusicAnalysis(node.audio);
   if (node.fileType !== 'audio' || !a) return null;
   const hints = musicNameHints(node);
-  // The shared resolver over the sanitized analysis: a one-shot has no tempo to send (resolveTempoKey).
-  const tempo = resolveTempoKey({ path: node.path, title: node.title, fileType: node.fileType, audio: a }).tempo;
+  // The measured tempo over the sanitized analysis: a one-shot has none to send, and a BPM from the file name goes
+  // only in filenameHints, never here where evidenceSummary calls it "Measured tempo" (measuredTempo).
+  const tempo = measuredTempo({ path: node.path, title: node.title, fileType: node.fileType, audio: a });
   const nonSource = resolvedNonSourceLabels(a);
   const projected = nonSource.map(t => ({ ...t, ...mergedDjLabel(t.group, t.label) }));
   const confirmed = projected.filter(t=>t.source==='confirmed').map(t=>t.label);

@@ -33,6 +33,29 @@ describe('sample assistant local retrieval', () => {
     const result = searchSamples([clip('128 bpm.wav'), clip('weak', { tempo: { bpm: 128, confidence: .1 } }), clip('measured', { tempo: { bpm: 128, confidence: .9 } })], { ...empty, minBpm: 120, maxBpm: 130 });
     expect(result.map(r => r.node.id)).toEqual(['measured']);
   });
+  it('never reports a file-name BPM as a measured tempo', () => {
+    const bpm = { ...empty, minBpm: 110, maxBpm: 130 };
+    // Not analysed yet: the resolver accepts the name's tempo, but nothing was measured.
+    const unanalysed: DocNode = { ...clip('loop_120bpm.wav'), audio: undefined };
+    // Analysed, 4 s = two whole bars at 120 BPM, but the audio gave no tempo: the name is backed by length alone.
+    const wholeBars = clip('loop_120bpm.wav');
+    // The audio measured half time: the name's 120 is still not what was measured.
+    const halfTime = clip('half_loop_120bpm.wav', { tempo: { bpm: 60, confidence: .9 } });
+    expect(searchSamples([unanalysed, wholeBars, halfTime], bpm)).toEqual([]);
+    const measured = clip('measured_loop_120bpm.wav', { tempo: { bpm: 121, confidence: .9 } });
+    expect(searchSamples([unanalysed, wholeBars, measured], bpm).map(r => [r.node.id, r.reasons])).toEqual([['measured_loop_120bpm.wav', ['Measured tempo: 121.0 BPM']]]);
+  });
+  it('keeps one-shots out of measured-BPM results', () => {
+    const hit = clip('kick one shot.wav', { durationSeconds: 0.4, analyzedSeconds: 0.4, tempo: { bpm: 120, confidence: .9 } });
+    expect(searchSamples([hit], { ...empty, minBpm: 110, maxBpm: 130 })).toEqual([]);
+  });
+  it('does not call a file-name BPM a measured tempo when finding similar sounds', () => {
+    const reference = clip('ref', { tempo: { bpm: 120, confidence: .9 }, confirmedDjTags: tags });
+    const named = clip('loop_120bpm.wav', { confirmedDjTags: tags });
+    const [match] = searchSamples([reference, named], { ...empty, similar: true }, 'ref');
+    expect(match.node.id).toBe('loop_120bpm.wav');
+    expect(match.reasons.join(' ')).not.toMatch(/Measured tempo/);
+  });
   it('requires all terms and excludes unwanted labels', () => {
     const n = clip('good', { confirmedDjTags: tags });
     expect(searchSamples([n], { ...empty, terms: ['voice', 'vocal chops'] })).toHaveLength(1);

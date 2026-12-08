@@ -9,6 +9,19 @@ const node: DocNode = { id: 'private-hash', kind: 'document', topics: [], entiti
     tempo: { bpm: 65, confidence: .2 }, key: { tonic: 9, mode: 'minor', strength: .3 } } };
 
 describe('copilot evidence boundary', () => {
+  it('sends a file-name BPM only as a labelled hint, never as the measured tempo', () => {
+    // 4 s = two whole bars at 120 BPM, so the resolver keeps the name's tempo, but the audio measured none.
+    const named: DocNode = { ...node, title: 'loop_120bpm.wav', path: '/private/loop_120bpm.wav', audio: { version: 2, analyzedSeconds: 4, durationSeconds: 4, instruments: [], notes: [] } };
+    const sample = copilotEvidence(named, 0)!;
+    expect(sample.tempo).toBeNull();
+    expect(sample.filenameHints.bpm).toBe(120);
+    const summary = evidenceSummary(sample).join(' ');
+    expect(summary).toContain('Tempo: unknown');
+    expect(summary).not.toContain('Measured tempo');
+    expect(summary).toContain('Filename/folder hints only: 120 BPM');
+    const measured = copilotEvidence({ ...named, audio: { ...named.audio!, tempo: { bpm: 121, confidence: .9 } } }, 0)!;
+    expect(measured.tempo).toEqual({ bpm: 121, confidence: .9 });
+  });
   it('separates confirmed labels, estimates, and musical filename hints without identity data', () => {
     const sample = copilotEvidence(node, 0)!;
     expect(sample.confirmedTags).toEqual(['voice', 'vocal chops']);

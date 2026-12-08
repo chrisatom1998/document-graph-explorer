@@ -119,6 +119,16 @@ export function resolveTempoKey(node: TempoKeyNode): ResolvedTempoKey {
   return resolved;
 }
 
+/** The tempo the audio itself measured, for callers that present it as measured ("Measured tempo: …") or score it
+ * as audio evidence. resolveTempoKey().tempo may instead be a BPM written in the file name (kept before analysis, or
+ * when the clip merely lasts whole bars at it), which is a hint and never a measurement. The resolver's suppression
+ * still applies: a one-shot has no tempo, and the estimate on a clip under 2 s is never used. */
+export function measuredTempo(node: TempoKeyNode): MusicAnalysis['tempo'] {
+  const estimate = node.audio?.tempo, seconds = node.audio?.durationSeconds ?? 0;
+  if (!estimate || !Number.isFinite(estimate.bpm) || (seconds > 0 && seconds < ONE_SHOT_MAX_SECONDS)) return undefined;
+  return resolveTempoKey(node).tempo ? estimate : undefined;
+}
+
 const NATURAL_PITCH: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
 /** Saved filters and name tags may spell the same key with sharps or flats. */
