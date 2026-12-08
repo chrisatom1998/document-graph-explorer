@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, session, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, session, shell } = require('electron');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
@@ -285,7 +285,11 @@ function startStaticServer() {
 
     server = http.createServer(handleRequest);
 
-    server.once('error', reject);
+    server.once('error', (error) => {
+      // Never keep a server that failed to listen (port taken, no permission).
+      server = undefined;
+      reject(error);
+    });
     server.listen(LOCAL_SERVER_PORT, '127.0.0.1', () => {
       const address = server.address();
       if (!address || typeof address === 'string') {
@@ -345,6 +349,32 @@ async function createWindow() {
   await mainWindow.loadURL(startUrl);
 }
 
+// Without this the app kept running with no window and no message when the
+// local server could not start (most often: LOCAL_SERVER_PORT already taken).
+function reportStartupFailure(error) {
+  const reason = error && error.code === 'EADDRINUSE'
+    ? `Port ${LOCAL_SERVER_PORT} on this computer is already in use by another program. Close that program and open the app again.`
+    : (error && error.message) || String(error);
+  console.error('Desktop startup failed:', error);
+  dialog.showErrorBox('Document Graph Explorer could not start', reason);
+  app.quit();
+}
+
+// One window/server creation at a time. 'activate' can fire while the first
+// createWindow() is still waiting for the server to listen; a second call
+// would listen on the same port again, fail, and overwrite `server`.
+let windowCreation = null;
+function openWindow() {
+  if (!windowCreation) {
+    windowCreation = createWindow()
+      .catch(reportStartupFailure)
+      .finally(() => {
+        windowCreation = null;
+      });
+  }
+  return windowCreation;
+}
+
 // Only one instance should ever bind LOCAL_SERVER_PORT. A second launch
 // (e.g. double-clicking the app again) focuses the existing window instead
 // of racing for the port or spawning a second server.
@@ -363,11 +393,11 @@ if (!gotSingleInstanceLock) {
   app.whenReady().then(() => {
     configureSessionPermissions();
     registerFolderWatchIpc();
-    void createWindow();
+    void openWindow();
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) {
-        void createWindow();
+        void openWindow();
       }
     });
   });

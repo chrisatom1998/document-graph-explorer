@@ -28,6 +28,22 @@ const SENSITIVE_EXTENSIONS = new Set(['.key', '.pem', '.p12', '.pfx', '.jks', '.
 const SENSITIVE_DATA_FILE =
   /^(?:secrets?|credentials?|service[-_.]?account|auth[-_.]?token)(?:\.(?:json|ya?ml|toml|ini|conf|config|txt))?$/;
 
+/**
+ * The one place tool arguments and CLI flags become numbers. Models and shells send strings, so "50" is accepted;
+ * anything that is not a finite number ("abc", "", null, NaN, Infinity, objects) falls back to the documented default
+ * instead of turning a limit into NaN (which matched nothing and switched caps off).
+ */
+export function parseFiniteNumber(value, fallback) {
+  const parsed = typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) : NaN;
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+/** A step count or timeout: zero or less would skip the run or time out at once, so it falls back too. */
+function parsePositiveNumber(value, fallback) {
+  const parsed = parseFiniteNumber(value, fallback);
+  return parsed > 0 ? parsed : fallback;
+}
+
 export function normalizeRepoPath(inputPath = '.') {
   const resolved = resolve(REPO_ROOT, inputPath);
   const rel = relative(REPO_ROOT, resolved);
@@ -207,12 +223,12 @@ function readTextFile(absPath, maxBytes = 512_000) {
   return readFileSync(absPath, 'utf8');
 }
 
-function listFiles(args, approvedSensitivePaths) {
+export function listFilesTool(args, approvedSensitivePaths = new Set()) {
   const root = assertReadablePath(args.root ?? '.', approvedSensitivePaths);
   if (!existsSync(root) || !statSync(root).isDirectory()) {
     throw new Error(`Directory not found: ${args.root ?? '.'}`);
   }
-  const limit = Math.max(1, Math.min(Number(args.limit ?? 200), 1_000));
+  const limit = Math.max(1, Math.min(parseFiniteNumber(args.limit, 200), 1_000));
   return walkFiles(root, limit, approvedSensitivePaths).map(toRepoRelative);
 }
 
@@ -228,8 +244,8 @@ export function readFileTool(args, approvedSensitivePaths = new Set()) {
   if (!stats.isFile()) {
     throw new Error(`File not found: ${args.path}`);
   }
-  const startLine = Math.max(1, Number(args.startLine ?? 1));
-  const maxLines = Math.max(1, Math.min(Number(args.maxLines ?? 160), 400));
+  const startLine = Math.max(1, Math.trunc(parseFiniteNumber(args.startLine, 1)));
+  const maxLines = Math.max(1, Math.min(Math.trunc(parseFiniteNumber(args.maxLines, 160)), 400));
   const text = readTextFile(absPath);
   const lines = text.split(/\r?\n/);
   const path = args.path;
@@ -245,7 +261,7 @@ export function searchTextTool(args, approvedSensitivePaths = new Set()) {
   const query = String(args.query ?? '').trim();
   if (!query) throw new Error('query is required');
   const root = assertReadablePath(args.root ?? '.', approvedSensitivePaths);
-  const limit = Math.max(1, Math.min(Number(args.limit ?? 80), 200));
+  const limit = Math.max(1, Math.min(parseFiniteNumber(args.limit, 80), 200));
   const needle = args.caseSensitive ? query : query.toLowerCase();
   const matches = [];
 
@@ -305,7 +321,7 @@ function repoContext() {
 function createToolHandlers(approvedSensitivePaths) {
   return {
     repo_context: repoContext,
-    list_files: (args) => listFiles(args, approvedSensitivePaths),
+    list_files: (args) => listFilesTool(args, approvedSensitivePaths),
     read_file: (args) => readFileTool(args, approvedSensitivePaths),
     search_text: (args) => searchTextTool(args, approvedSensitivePaths),
     inspect_package: inspectPackage,
@@ -392,7 +408,7 @@ const tools = [
   },
 ];
 
-function parseCli(argv) {
+export function parseCli(argv) {
   const options = {
     prompt: '',
     model: process.env.OPENAI_MODEL || 'gpt-5-mini',
@@ -409,8 +425,8 @@ function parseCli(argv) {
     if (arg === '--prompt') options.prompt = argv[++index] ?? '';
     else if (arg === '--model') options.model = argv[++index] ?? options.model;
     else if (arg === '--base-url') options.baseUrl = argv[++index] ?? options.baseUrl;
-    else if (arg === '--max-steps') options.maxSteps = Number(argv[++index] ?? options.maxSteps);
-    else if (arg === '--timeout-ms') options.timeoutMs = Number(argv[++index] ?? options.timeoutMs);
+    else if (arg === '--max-steps') options.maxSteps = parsePositiveNumber(argv[++index], DEFAULT_MAX_STEPS);
+    else if (arg === '--timeout-ms') options.timeoutMs = parsePositiveNumber(argv[++index], DEFAULT_TIMEOUT_MS);
     else if (arg === '--allow-sensitive-read') {
       const approvedPath = argv[++index];
       if (!approvedPath) throw new Error('--allow-sensitive-read requires a repo-relative path');
@@ -500,7 +516,13 @@ async function callModel({ baseUrl, apiKey, model, messages, timeoutMs }) {
   return payload.choices?.[0]?.message;
 }
 
-export async function runAgent(options) {
+export async function runAgent(rawOptions) {
+  // Callers other than the CLI get the same defaults for a missing or non-numeric step count or timeout.
+  const options = {
+    ...rawOptions,
+    maxSteps: parsePositiveNumber(rawOptions.maxSteps, DEFAULT_MAX_STEPS),
+    timeoutMs: parsePositiveNumber(rawOptions.timeoutMs, DEFAULT_TIMEOUT_MS),
+  };
   const approvedSensitivePaths = normalizeApprovedSensitivePaths(options.approvedSensitiveReads);
   const toolHandlers = createToolHandlers(approvedSensitivePaths);
   if (options.dryRun) {

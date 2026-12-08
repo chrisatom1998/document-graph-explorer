@@ -58,4 +58,44 @@ describe('one-shot tempo stays dropped everywhere', () => {
     const rows = mixSuggestions(clip('loop.wav', 8, 120), [kick]);
     expect(rows.every(r => r.bpm === undefined && r.tempoRelation !== 'same')).toBe(true);
   });
+
+  // Audit 2026-12-07: the card hid a one-shot's BPM by shape, but the shared resolver dropped it only under 2 s, so a
+  // longer one-shot still carried its tempo into exports, links, search and the Copilot.
+  it.each([
+    ['named one-shot, 4 s on the bar grid', 'Pack/One Shots/Bell C.wav', 4, 120],
+    ['unnamed 2.1 s hit off the bar grid', 'stab.wav', 2.1, 128],
+  ])('a one-shot of 2 s or more has no tempo at the resolver or past it: %s', async (_case, path, seconds, bpm) => {
+    const { resolveTempoKey } = await import('./resolvedTempoKey');
+    const { rekordboxTrackData } = await import('../persistence/rekordboxExport');
+    const { musicEvidence } = await import('../chat/musicCopilot');
+    const hit = clip(path, seconds, bpm);
+    expect(clipShape(hit)).toBe('one-shot');
+    expect(resolveTempoKey(hit).tempo).toBeUndefined();
+    expect(rekordboxTrackData(hit).bpm).toBeUndefined();
+    expect(musicEvidence(hit)).toContain('unknown tempo');
+    expect(musicPairEdges(hit, clip('groove.wav', 8, bpm)).filter(e => e.kind === 'tempo')).toEqual([]);
+  });
+
+  it('a BPM written in a one-shot name is dropped with the rest of its tempo', async () => {
+    const { resolveTempoKey } = await import('./resolvedTempoKey');
+    // 4 s is two bars at 120 BPM, so the name's BPM would otherwise count as backed by the audio.
+    const resolved = resolveTempoKey(clip('Kick_One-Shot_120bpm.wav', 4));
+    expect(resolved.tempo).toBeUndefined();
+    expect(resolved.hints.tempo).toBeUndefined();
+  });
+
+  it('sample search, crate ranking and Copilot evidence read the resolved tempo, not the raw estimate', async () => {
+    const { EMPTY_SAMPLE_QUERY, searchSamples } = await import('./sampleSearch');
+    const { sampleReliability } = await import('./crateBuilder');
+    const { copilotEvidence } = await import('./copilotEvidence');
+    const loop = clip('groove.wav', 8, 120);
+    for (const hit of [clip('Pack/One Shots/Bell C.wav', 4, 120), clip('kick.wav', 0.5, 120)]) {
+      expect(searchSamples([hit, loop], { ...EMPTY_SAMPLE_QUERY, minBpm: 110, maxBpm: 130 }).map(m => m.node.id)).toEqual([loop.id]);
+      expect(searchSamples([hit, loop], { ...EMPTY_SAMPLE_QUERY, similar: true }, loop.id)).toEqual([]);
+      expect(sampleReliability(hit)).toBe(0);
+      expect(copilotEvidence(hit, 0)!.tempo).toBeNull();
+    }
+    expect(sampleReliability(loop)).toBeCloseTo(0.8);
+    expect(copilotEvidence(loop, 0)!.tempo).toEqual({ bpm: 120, confidence: 0.8 });
+  });
 });

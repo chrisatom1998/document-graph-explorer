@@ -1,7 +1,6 @@
 import type { DocNode } from '../model/types';
-import { lastsWholeBars, resolveTempoKey } from './resolvedTempoKey';
-import { SHORT_CLIP_MAX_SECONDS } from './shortClipModel';
-import { LOOP_MAX_SECONDS, ONE_SHOT_MAX_SECONDS, namedShape } from './clipShapeName';
+import { lastsWholeBars, resolveTempoKey, shapeFromTempo } from './resolvedTempoKey';
+import { LOOP_MAX_SECONDS, namedShape } from './clipShapeName';
 
 export type ClipShape = 'loop' | 'one-shot';
 export const CLIP_SHAPES: readonly ClipShape[] = ['loop', 'one-shot'];
@@ -29,15 +28,7 @@ export function clipShape(node: ShapeNode): ClipShape | undefined {
   // preview can carry a duration of 0 before the length is known; that is not a short clip.
   if (!node.audio || !Number.isFinite(seconds) || seconds <= 0) shape = named;
   else if (seconds > LOOP_MAX_SECONDS) shape = undefined;
-  else {
-    const { tempo } = resolveTempoKey(node);
-    const steady = tempo && tempo.confidence >= 0.5 ? [tempo.bpm, ...(tempo.alternatives ?? [])] : [];
-    const wholeBars = steady.some(bpm => lastsWholeBars(seconds, bpm));
-    if (seconds < ONE_SHOT_MAX_SECONDS) shape = named === 'loop' && wholeBars ? 'loop' : 'one-shot';
-    else if (named) shape = named;
-    else if (wholeBars) shape = 'loop';
-    else if (seconds <= SHORT_CLIP_MAX_SECONDS) shape = 'one-shot';
-  }
+  else shape = shapeFromTempo(named, seconds, resolveTempoKey(node).tempo);
   cache.set(node, shape ?? null);
   return shape;
 }

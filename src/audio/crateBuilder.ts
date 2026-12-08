@@ -1,4 +1,5 @@
 import type { DocNode } from '../model/types';
+import { resolveTempoKey } from './resolvedTempoKey';
 import { parseSampleQuery, searchSamples, sampleLabels, type SampleQuery } from './sampleSearch';
 
 export interface CratePlan { groups: { role: string; count: number; query: SampleQuery }[]; clarification: string | null }
@@ -20,7 +21,8 @@ export function sampleReliability(node: DocNode): number {
   const labels = sampleLabels(node);
   return (labels.some(l => l.source === 'confirmed') ? 10 : 0)
     + (node.audio?.stage !== 'preview' && node.audio?.instrumentScan?.complete ? 2 : 0)
-    + (node.audio?.tempo?.confidence ?? 0) + (node.audio?.key?.strength ?? 0);
+    // The resolved tempo: a one-shot has none, so a stray estimate on a single hit earns no reliability.
+    + (resolveTempoKey(node).tempo?.confidence ?? 0) + (node.audio?.key?.strength ?? 0);
 }
 /** A plan is interpreted remotely; all candidates and constraints are checked locally. */
 export function buildCrate(nodes: DocNode[], plan: CratePlan, referenceId?: string, excludedIds: string[] = []) {

@@ -4,7 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   isSensitiveRepoPath,
+  listFilesTool,
   normalizeRepoPath,
+  parseCli,
+  parseFiniteNumber,
   readFileTool,
   resetSensitiveInodeCache,
   runAgent,
@@ -140,6 +143,60 @@ describe('standalone subagent', () => {
       startLine: 1,
       endLine: 1,
     });
+  });
+
+  it('parses numbers in one place and falls back on anything that is not a finite number', () => {
+    expect(parseFiniteNumber(7, 1)).toBe(7);
+    expect(parseFiniteNumber('50', 1)).toBe(50);
+    expect(parseFiniteNumber(' 2.5 ', 1)).toBe(2.5);
+    expect(parseFiniteNumber(0, 1)).toBe(0);
+    for (const bad of ['abc', '', '   ', '12px', '1e999', null, undefined, NaN, Infinity, -Infinity, true, {}, [], [5]]) {
+      expect(parseFiniteNumber(bad, 42)).toBe(42);
+    }
+  });
+
+  it('search_text falls back to its default limit when the limit is not a number', () => {
+    const byDefault = searchTextTool({ query: 'import', root: 'agent' });
+    expect(byDefault.length).toBeGreaterThan(1);
+    for (const limit of ['abc', null, NaN, {}]) {
+      expect(searchTextTool({ query: 'import', root: 'agent', limit })).toEqual(byDefault);
+    }
+    expect(searchTextTool({ query: 'import', root: 'agent', limit: '1' })).toHaveLength(1);
+  });
+
+  it('list_files keeps its cap when the limit is not a number', () => {
+    // src holds far more than the default 200 files; a NaN limit used to list every one of them.
+    const byDefault = listFilesTool({ root: 'src' });
+    expect(byDefault).toHaveLength(200);
+    for (const limit of ['abc', null, NaN, {}]) {
+      expect(listFilesTool({ root: 'src', limit })).toEqual(byDefault);
+    }
+    expect(listFilesTool({ root: 'src', limit: '3' })).toHaveLength(3);
+    expect(listFilesTool({ root: 'src', limit: 1e9 }).length).toBeLessThanOrEqual(1_000);
+  });
+
+  it('read_file falls back to the first lines when startLine or maxLines is not a number', () => {
+    // A file well over the default 160 lines, so the default cap is what ends the read.
+    const path = 'agent/subagentCore.mjs';
+    const byDefault = readFileTool({ path });
+    expect(byDefault).toMatchObject({ startLine: 1, endLine: 160 });
+    expect(byDefault.content.length).toBeGreaterThan(0);
+    expect(readFileTool({ path, startLine: 'abc', maxLines: 'xyz' })).toEqual(byDefault);
+    expect(readFileTool({ path, startLine: '2', maxLines: '3' })).toMatchObject({ startLine: 2, endLine: 4 });
+  });
+
+  it('falls back to the default step count and timeout for non-numeric CLI flags', async () => {
+    expect(parseCli(['--max-steps', 'abc', '--timeout-ms', 'abc', 'inspect'])).toMatchObject({
+      maxSteps: 8,
+      timeoutMs: 120_000,
+      prompt: 'inspect',
+    });
+    expect(parseCli(['--max-steps', '0', '--timeout-ms', '-5'])).toMatchObject({ maxSteps: 8, timeoutMs: 120_000 });
+    expect(parseCli(['--max-steps'])).toMatchObject({ maxSteps: 8 });
+    expect(parseCli(['--max-steps', '3', '--timeout-ms', '500'])).toMatchObject({ maxSteps: 3, timeoutMs: 500 });
+
+    const dryRun = await runAgent({ prompt: 'inspect', model: 'test-model', maxSteps: 'abc', timeoutMs: NaN, dryRun: true, trace: false });
+    expect(dryRun.maxSteps).toBe(8);
   });
 
   it('does not send a model-requested sensitive file back to the provider', async () => {

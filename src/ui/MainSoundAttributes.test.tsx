@@ -35,6 +35,15 @@ it('keeps filename measurements separate from audio and exposes alternatives and
  render(<MainSoundAttributes audio={a} node={{title:'piano_120BPM_Cminor.wav'}}/>);
  expect(screen.getByText(/90 BPM · confidence 0.300 · alternatives 180/)).toBeVisible();expect(screen.getByText('120 BPM · not audio evidence')).toBeVisible();expect(screen.getByText(/D minor · strength 0.700/)).toBeVisible();expect(screen.getByText(/confidence 0.800/)).toBeVisible();
 });
+it.each([
+ ['a clip under two seconds','hit.wav',1.2],
+ ['a named one-shot of two seconds or more','Pack/One Shots/Bell.wav',4],
+])('prints no audio tempo for %s',(_case,title,seconds)=>{
+ const a=audio();a.durationSeconds=a.analyzedSeconds=seconds;a.tempo={bpm:142,confidence:.8,alternatives:[71]};
+ render(<MainSoundAttributes audio={a} node={{title,fileType:'audio'}}/>);
+ expect(screen.getByText('Audio tempo').nextElementSibling).toHaveTextContent('Uncertain / unavailable');
+ expect(screen.queryByText(/142 BPM/)).toBeNull();
+});
 it('shows a brief incomplete warning instead of component diagnostics',()=>{
  const a=audio();a.recognition=createRecognition(8,'full');a.recognition.jobs[0].status='unsupported';a.recognition.jobs[0].unsupportedReason='Input too short';
  render(<MainSoundAttributes audio={a} node={{title:'neutral.wav'}}/>);expect(screen.getByText('Some audio analysis is incomplete or unavailable.')).toBeVisible();expect(screen.queryByText(/ast: unsupported/)).toBeNull();expect(screen.getByText(/Source: unknown or unsupported/)).toBeVisible();

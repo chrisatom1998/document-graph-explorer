@@ -3,6 +3,8 @@ import type { DocNode } from '../model/types';
 import type { MusicAnalysis } from '../audio/musicTypes';
 import { KEY_NAMES, keyName } from '../audio/musicTypes';
 import { musicNameHints } from '../audio/nameHints';
+import { resolveTempoKey } from '../audio/resolvedTempoKey';
+import { ONE_SHOT_MAX_SECONDS } from '../audio/clipShapeName';
 import { confirmedInstrumentList } from '../audio/instrumentEvidence';
 import { canonicalDjLabel, mergedDjLabel, sanitizeConfirmedDjTags, soundLabelText } from '../audio/djTags';
 import { latestSoundReview, projectedCopilotProperties } from '../audio/soundReviewPolicy';
@@ -121,8 +123,11 @@ export const setShowUnconfirmedSetting = (value: boolean) => { showUnconfirmedSe
 let attributesOpenSetting = false;
 export const setAttributesOpenSetting = (value: boolean) => { attributesOpenSetting = value; settingListeners.forEach(listener => listener()); };
 
-export default function MainSoundAttributes({audio,node}:{audio:MusicAnalysis;node:Pick<DocNode,'title'|'path'>}) {
+export default function MainSoundAttributes({audio,node}:{audio:MusicAnalysis;node:Pick<DocNode,'title'|'path'>&Partial<Pick<DocNode,'fileType'>>}) {
   const rows=soundAttributeRows(audio,node), hints=musicNameHints(node);
+  // A one-shot has no tempo, and the estimate on a clip under 2 s is never used (resolveTempoKey): do not print it here either.
+  const audioTempo=resolveTempoKey({path:node.path,title:node.title,fileType:node.fileType,audio}).tempo
+    && !(audio.durationSeconds>0 && audio.durationSeconds<ONE_SHOT_MAX_SECONDS) ? audio.tempo : undefined;
   const showUnconfirmed=useSyncExternalStore(subscribeSetting,()=>showUnconfirmedSetting,()=>false);
   const open=useSyncExternalStore(subscribeSetting,()=>attributesOpenSetting,()=>false);
   // Rows you have reviewed always stay, as do unreviewed labels a model scores at 50% or more; the rest fold away.
@@ -136,7 +141,7 @@ export default function MainSoundAttributes({audio,node}:{audio:MusicAnalysis;no
     <h4><button type="button" className="main-sound-attributes__head" aria-expanded={open} aria-controls="main-sound-attributes-body" onClick={()=>setAttributesOpenSetting(!open)}>All sound attributes</button></h4>
     <div id="main-sound-attributes-body" hidden={!open}>
     <dl className="main-sound-attributes__measurements">
-      <div><dt>Audio tempo</dt><dd>{audio.tempo?`${audio.tempo.bpm} BPM · confidence ${score(audio.tempo.confidence)}`:'Uncertain / unavailable'}{audio.tempo?.alternatives?.length?` · alternatives ${audio.tempo.alternatives.join(' / ')} BPM`:''}</dd></div>
+      <div><dt>Audio tempo</dt><dd>{audioTempo?`${audioTempo.bpm} BPM · confidence ${score(audioTempo.confidence)}`:'Uncertain / unavailable'}{audioTempo?.alternatives?.length?` · alternatives ${audioTempo.alternatives.join(' / ')} BPM`:''}</dd></div>
       <div><dt>Audio key</dt><dd>{audio.key?`${audioKey} · strength ${score(audio.key.strength)}`:'Uncertain / unavailable'}</dd></div>
       <div><dt>Audio pitch</dt><dd>{audio.detectedPitch?`${KEY_NAMES[audio.detectedPitch.pitchClass]} · confidence ${score(audio.detectedPitch.confidence)} · pitch alone does not establish a key`:'Uncertain / unavailable'}</dd></div>
       {hints.tempo&&<div><dt>Tempo from {hints.tempo.source}</dt><dd>{hints.tempo.value} BPM · not audio evidence</dd></div>}
