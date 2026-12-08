@@ -21,13 +21,14 @@ export interface ClipFacts {
   keyFromName?: boolean;
 }
 
-/** Tempo and key the way the inspector reports them: a key in the file name wins over the estimate; a BPM in the
- * name is used only when the audio backs it up (resolveTempoKey). */
+/** Tempo and key the way the inspector reports them: a key or BPM in the file name is used only when the audio
+ * backs it up (resolveTempoKey). */
 export function clipFacts(node: DocNode): ClipFacts {
   const audio = node.fileType === 'audio';
   const resolved = audio ? resolveTempoKey(node) : null;
   const shape = audio ? clipShape(node) : undefined;
   // A one-shot is a single hit, word or note: it has no tempo to show (live bug hunt: 0.3–1.7 s hits at 92–157 BPM).
+  // resolveTempoKey already drops it by the same shape rule; the check here keeps the card right on its own.
   const bpm = shape === 'one-shot' ? null : (audio ? resolved?.tempo?.bpm : node.audio?.tempo?.bpm) ?? null;
   const key = audio ? resolved?.keyLabel ?? null : node.audio?.key ? keyName(node.audio.key) : null;
   return {

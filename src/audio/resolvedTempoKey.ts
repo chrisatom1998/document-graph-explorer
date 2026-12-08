@@ -1,10 +1,13 @@
 import type { DocNode } from '../model/types';
 import { keyName, type MusicAnalysis } from './musicTypes';
 import { musicNameHints } from './nameHints';
-import { ONE_SHOT_MAX_SECONDS, namedShape } from './clipShapeName';
+import { LOOP_MAX_SECONDS, ONE_SHOT_MAX_SECONDS, namedShape } from './clipShapeName';
+import { SHORT_CLIP_MAX_SECONDS } from './shortClipModel';
 
 type MusicalKey = Pick<NonNullable<MusicAnalysis['key']>, 'tonic' | 'mode'>;
-type TempoKeyNode = Pick<DocNode, 'path' | 'title' | 'audio'>;
+// fileType is optional so callers holding only a name and an analysis still resolve; when present, only audio
+// files are ever treated as one-shots (the same gate clipShape uses).
+type TempoKeyNode = Pick<DocNode, 'path' | 'title' | 'audio'> & Partial<Pick<DocNode, 'fileType'>>;
 interface ResolvedTempoKey {
   hints: ReturnType<typeof musicNameHints>;
   tempo: MusicAnalysis['tempo'];
@@ -23,6 +26,18 @@ export function lastsWholeBars(seconds: number, bpm: number): boolean {
   if (!(seconds > 0) || !(bpm >= 40 && bpm <= 250)) return false;
   const bar = 240 / bpm, bars = Math.round(seconds / bar);
   return bars >= 1 && Math.abs(seconds - bars * bar) <= Math.max(0.06, 0.002 * seconds);
+}
+
+/** Loop or one-shot for an analysed clip of LOOP_MAX_SECONDS or less, from its name, its length and the tempo the
+ * audio backs. The rules are documented on clipShape, which shares this with resolveTempoKey so the shape that hides
+ * a one-shot's tempo on the library card is the same shape that drops it everywhere else. */
+export function shapeFromTempo(named: 'loop' | 'one-shot' | undefined, seconds: number, tempo: MusicAnalysis['tempo']): 'loop' | 'one-shot' | undefined {
+  const steady = tempo && tempo.confidence >= 0.5 ? [tempo.bpm, ...(tempo.alternatives ?? [])] : [];
+  const wholeBars = steady.some(bpm => lastsWholeBars(seconds, bpm));
+  if (seconds < ONE_SHOT_MAX_SECONDS) return named === 'loop' && wholeBars ? 'loop' : 'one-shot';
+  if (named) return named;
+  if (wholeBars) return 'loop';
+  return seconds <= SHORT_CLIP_MAX_SECONDS ? 'one-shot' : undefined;
 }
 
 /** Longest loop, in 4/4 bars, whose length alone can back a BPM written in its name. */
@@ -82,8 +97,17 @@ export function resolveTempoKey(node: TempoKeyNode): ResolvedTempoKey {
     ? namedShape(node) === 'loop' && lastsWholeBars(seconds, raw.tempo.value)
     : nameTempoBacked(raw.tempo.value, node.audio));
   const keepKey = raw.key && nameKeyBacked(raw.key.value, node.audio);
-  const hints = { ...raw, ...(raw.tempo && !keepName ? { tempo: undefined } : {}), ...(raw.key && !keepKey ? { key: undefined } : {}) };
-  const tempo = hints.tempo ? { bpm: hints.tempo.value, confidence: 0.65 } : oneShotLength ? undefined : node.audio?.tempo;
+  const backedTempo = raw.tempo && keepName ? { bpm: raw.tempo.value, confidence: 0.65 } : oneShotLength ? undefined : node.audio?.tempo;
+  // A one-shot has no tempo whatever its length: a clip named one-shot (up to 60 s), or an unnamed clip of up to
+  // 2.25 s that does not last whole bars. Dropping it here, not only on the library card, keeps it out of exports,
+  // mix suggestions, tempo links, the Copilot, the side panel and the BPM filter too.
+  const named = namedShape(node);
+  const oneShot = (node.fileType === undefined || node.fileType === 'audio')
+    && (!node.audio || !Number.isFinite(seconds) || seconds <= 0
+      ? named === 'one-shot'
+      : seconds <= LOOP_MAX_SECONDS && shapeFromTempo(named, seconds, backedTempo) === 'one-shot');
+  const hints = { ...raw, ...(raw.tempo && (!keepName || oneShot) ? { tempo: undefined } : {}), ...(raw.key && !keepKey ? { key: undefined } : {}) };
+  const tempo = oneShot ? undefined : backedTempo;
   const key = hints.key ? { ...hints.key.value, strength: 0.65 } : node.audio?.key;
   const resolved = {
     hints,
@@ -93,6 +117,16 @@ export function resolveTempoKey(node: TempoKeyNode): ResolvedTempoKey {
   };
   resolvedCache.set(node, resolved);
   return resolved;
+}
+
+/** The tempo the audio itself measured, for callers that present it as measured ("Measured tempo: …") or score it
+ * as audio evidence. resolveTempoKey().tempo may instead be a BPM written in the file name (kept before analysis, or
+ * when the clip merely lasts whole bars at it), which is a hint and never a measurement. The resolver's suppression
+ * still applies: a one-shot has no tempo, and the estimate on a clip under 2 s is never used. */
+export function measuredTempo(node: TempoKeyNode): MusicAnalysis['tempo'] {
+  const estimate = node.audio?.tempo, seconds = node.audio?.durationSeconds ?? 0;
+  if (!estimate || !Number.isFinite(estimate.bpm) || (seconds > 0 && seconds < ONE_SHOT_MAX_SECONDS)) return undefined;
+  return resolveTempoKey(node).tempo ? estimate : undefined;
 }
 
 const NATURAL_PITCH: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };

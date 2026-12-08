@@ -93,6 +93,17 @@ it('explains the alternative tempo for a short clip', () => {
   expect(screen.getByText('70 BPM')).toBeVisible();
   expect(screen.getByText(/140.0 BPM may also fit at half or double time/)).toBeVisible();
 });
+it('lists no alternative tempo for a clip under two seconds, which has no tempo to show', () => {
+  renderExpanded(<MusicFeatures node={{ ...node, audio: { ...node.audio!, durationSeconds: 1.2, analyzedSeconds: 1.2, tempo: { bpm: 70, confidence: 0.75, alternatives: [140] } } }} />);
+  expect(screen.getByText('Tempo').nextElementSibling).toHaveTextContent('—');
+  expect(screen.queryByText('70 BPM')).toBeNull();
+  expect(screen.queryByText(/may also fit at half or double time/)).toBeNull();
+});
+it('lists no alternative tempo for a one-shot of two seconds or more either', () => {
+  renderExpanded(<MusicFeatures node={{ ...node, path: 'Pack/One Shots/Bell.wav', audio: { ...node.audio!, durationSeconds: 4, analyzedSeconds: 4, tempo: { bpm: 70, confidence: 0.75, alternatives: [140] } } }} />);
+  expect(screen.getByText('Tempo').nextElementSibling).toHaveTextContent('—');
+  expect(screen.queryByText(/may also fit at half or double time/)).toBeNull();
+});
 it('shows the detected pitch without inventing a major or minor mode', () => {
   renderExpanded(<MusicFeatures node={{ ...node, audio: { ...node.audio!, detectedPitch: { pitchClass: 2, confidence: 0.94 } } }} />);
   expect(screen.getByText('Key')).toBeVisible();

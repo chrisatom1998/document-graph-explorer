@@ -12,8 +12,18 @@ afterEach(() => {
   for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-function loadDesktop(previousVersion?: string, opts?: { realFs?: boolean }) {
+function loadDesktop(previousVersion?: string, opts?: { realFs?: boolean; listenError?: Error }) {
   const clearCache = vi.fn().mockResolvedValue(undefined);
+  const quit = vi.fn();
+  const showErrorBox = vi.fn();
+  const listen = vi.fn();
+  const windows: { loadURL: ReturnType<typeof vi.fn> }[] = [];
+  class BrowserWindow {
+    webContents = { setWindowOpenHandler: vi.fn(), on: vi.fn() };
+    loadURL = vi.fn().mockResolvedValue(undefined);
+    constructor() { windows.push(this); }
+    static getAllWindows() { return windows; }
+  }
   const setPermissionRequestHandler = vi.fn();
   const setPermissionCheckHandler = vi.fn();
   const writeFileSyncMock = vi.fn();
@@ -31,9 +41,10 @@ function loadDesktop(previousVersion?: string, opts?: { realFs?: boolean }) {
     registerFolderWatchIpc: () => void;
     isForbiddenWatchPath: (p: string) => boolean;
     stopFolderWatch: () => void;
+    openWindow: () => Promise<void>;
   } };
   runInNewContext(readFileSync('desktop/main.cjs', 'utf8') +
-    '\nmodule.exports = { refreshCacheForVersion, startStaticServer, configureSessionPermissions, registerFolderWatchIpc, isForbiddenWatchPath, stopFolderWatch };', {
+    '\nmodule.exports = { refreshCacheForVersion, startStaticServer, configureSessionPermissions, registerFolderWatchIpc, isForbiddenWatchPath, stopFolderWatch, openWindow };', {
     module: exported,
     __dirname: path.resolve('desktop'),
     console,
@@ -43,9 +54,12 @@ function loadDesktop(previousVersion?: string, opts?: { realFs?: boolean }) {
     require: (id: string) => {
       if (id === 'electron') return {
         app: {
-          requestSingleInstanceLock: () => false, quit() {}, on() {},
+          requestSingleInstanceLock: () => false, quit, on() {},
           getVersion: () => '2.0.0', getPath: () => '/test-user-data',
         },
+        BrowserWindow,
+        dialog: { showErrorBox },
+        shell: { openExternal: vi.fn() },
         ipcMain: {
           handle: (channel: string, handler: (event: unknown, ...args: unknown[]) => unknown) => {
             ipcHandlers.set(channel, handler);
@@ -83,16 +97,32 @@ function loadDesktop(previousVersion?: string, opts?: { realFs?: boolean }) {
         },
       };
       if (id === 'node:http') return {
-        createServer: () => ({
-          once() {}, listen(_port: number, _host: string, callback: () => void) { callback(); },
-          address: () => ({ port: 47182 }),
-        }),
+        createServer: () => {
+          let onError: (error: Error) => void = () => {};
+          return {
+            once(event: string, handler: (error: Error) => void) { if (event === 'error') onError = handler; },
+            listen(port: number, host: string, callback: () => void) {
+              listen(port, host);
+              // Like Node: a failed bind is reported later through 'error', and the callback never runs.
+              if (opts?.listenError) queueMicrotask(() => onError(opts.listenError!));
+              else callback();
+            },
+            address: () => ({ port: 47182 }),
+            close() {},
+          };
+        },
       };
       return require(id);
     },
   });
+  // Loading the file without the single-instance lock quits once; count only what a test triggers.
+  quit.mockClear();
   return {
     ...exported.exports,
+    quit,
+    showErrorBox,
+    listen,
+    windows,
     clearCache,
     setPermissionRequestHandler,
     setPermissionCheckHandler,
@@ -137,6 +167,47 @@ describe('desktop HTTP cache', () => {
     desktop.clearCache.mockRejectedValue(new Error('Cache busy'));
     await expect(desktop.refreshCacheForVersion()).rejects.toThrow('Cache busy');
     expect(desktop.writeFileSync).not.toHaveBeenCalled();
+  });
+});
+
+describe('desktop window startup', () => {
+  it('shows an error and quits instead of running windowless when the local server cannot listen', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const error = Object.assign(new Error('listen EADDRINUSE: address already in use 127.0.0.1:47182'), { code: 'EADDRINUSE' });
+    const desktop = loadDesktop('2.0.0', { listenError: error });
+    await expect(desktop.openWindow()).resolves.toBeUndefined();
+    expect(desktop.showErrorBox).toHaveBeenCalledOnce();
+    expect(desktop.showErrorBox.mock.calls[0][0]).toBe('Document Graph Explorer could not start');
+    expect(desktop.showErrorBox.mock.calls[0][1]).toContain('Port 47182');
+    expect(desktop.quit).toHaveBeenCalledOnce();
+    expect(desktop.windows).toHaveLength(0);
+    expect(consoleError).toHaveBeenCalledWith('Desktop startup failed:', error);
+    consoleError.mockRestore();
+  });
+
+  it('reports any other startup failure with its own message', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const desktop = loadDesktop('1.0.0');
+    desktop.clearCache.mockRejectedValue(new Error('Cache busy'));
+    await desktop.openWindow();
+    expect(desktop.showErrorBox).toHaveBeenCalledWith('Document Graph Explorer could not start', 'Cache busy');
+    expect(desktop.quit).toHaveBeenCalledOnce();
+    expect(desktop.listen).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
+  it('creates one server and one window when activate fires while startup is still in flight', async () => {
+    const desktop = loadDesktop('2.0.0');
+    const first = desktop.openWindow();
+    const second = desktop.openWindow();
+    expect(second).toBe(first);
+    await first;
+    expect(desktop.listen).toHaveBeenCalledOnce();
+    expect(desktop.listen).toHaveBeenCalledWith(47182, '127.0.0.1');
+    expect(desktop.windows).toHaveLength(1);
+    expect(desktop.windows[0].loadURL).toHaveBeenCalledWith('http://127.0.0.1:47182');
+    expect(desktop.showErrorBox).not.toHaveBeenCalled();
+    expect(desktop.quit).not.toHaveBeenCalled();
   });
 });
 

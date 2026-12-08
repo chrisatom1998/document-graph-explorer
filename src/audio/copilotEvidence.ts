@@ -3,6 +3,7 @@ import { resolvedNonSourceLabels } from './soundReviewPolicy';
 import type { DocNode } from '../model/types';
 import { sanitizeMusicAnalysis, keyName } from './musicTypes';
 import { musicNameHints } from './nameHints';
+import { measuredTempo } from './resolvedTempoKey';
 import { DJ_CATALOG, MERGED_DJ_LABELS, mergedDjLabel, outranksDjTag, type DjTag } from './djTags';
 import { INSTRUMENT_LABELS } from './instrumentLabels';
 import { latestSoundReview } from './soundReviewIdentity';
@@ -30,6 +31,9 @@ export function copilotEvidence(node: DocNode, index: number): CopilotSample | n
   const a = sanitizeMusicAnalysis(node.audio);
   if (node.fileType !== 'audio' || !a) return null;
   const hints = musicNameHints(node);
+  // The measured tempo over the sanitized analysis: a one-shot has none to send, and a BPM from the file name goes
+  // only in filenameHints, never here where evidenceSummary calls it "Measured tempo" (measuredTempo).
+  const tempo = measuredTempo({ path: node.path, title: node.title, fileType: node.fileType, audio: a });
   const nonSource = resolvedNonSourceLabels(a);
   const projected = nonSource.map(t => ({ ...t, ...mergedDjLabel(t.group, t.label) }));
   const confirmed = projected.filter(t=>t.source==='confirmed').map(t=>t.label);
@@ -60,7 +64,7 @@ export function copilotEvidence(node: DocNode, index: number): CopilotSample | n
   });
   return {
     ref: `Sample ${index + 1}`, durationSeconds: a.durationSeconds, analyzedSeconds: a.analyzedSeconds,
-    preview: a.stage === 'preview', tempo: a.tempo ? { bpm: a.tempo.bpm, confidence: a.tempo.confidence } : null,
+    preview: a.stage === 'preview', tempo: tempo ? { bpm: tempo.bpm, confidence: tempo.confidence } : null,
     key: a.key ? { name: keyName(a.key), strength: a.key.strength } : null,
     confirmedTags: a.confirmedDjTags === undefined && !confirmed.length ? null : [...new Set([...(instruments??[]),...confirmed])],
     confirmedInstruments: instruments ?? null,

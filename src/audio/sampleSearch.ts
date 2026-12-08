@@ -3,6 +3,7 @@ import type { DocNode } from '../model/types';
 import { DJ_CATALOG, MERGED_DJ_LABELS, mergedDjLabel } from './djTags';
 import { INSTRUMENT_LABELS } from './instrumentLabels';
 import { keyName, type MusicAnalysis } from './musicTypes';
+import { measuredTempo } from './resolvedTempoKey';
 import { energyFromScore, genreFromScores, genreFamily, genreText } from './genreEnergy';
 import { confirmedInstrumentList, reliableInstruments, sourceReviewAllows } from './instrumentEvidence';
 
@@ -90,8 +91,10 @@ export function searchSamples(nodes: DocNode[], query: SampleQuery, referenceId?
     reasons.push(...matches as string[]);
     score += matches.filter(m => m?.startsWith('Confirmed')).length * 3 + matches.length;
     if (query.minBpm !== null || query.maxBpm !== null) {
-      if (!a?.tempo || a.stage === 'preview' || a.tempo.confidence < 0.5 || a.tempo.bpm < (query.minBpm ?? 0) || a.tempo.bpm > (query.maxBpm ?? 300)) continue;
-      reasons.push(`Measured tempo: ${a.tempo.bpm.toFixed(1)} BPM`);
+      // Only a tempo the audio measured, never a BPM from the file name, and none on a one-shot (measuredTempo).
+      const tempo = measuredTempo(node);
+      if (!tempo || a?.stage === 'preview' || tempo.confidence < 0.5 || tempo.bpm < (query.minBpm ?? 0) || tempo.bpm > (query.maxBpm ?? 300)) continue;
+      reasons.push(`Measured tempo: ${tempo.bpm.toFixed(1)} BPM`);
     }
     if (query.maxSeconds !== null) {
       if (!a || a.durationSeconds > query.maxSeconds) continue;
@@ -107,7 +110,7 @@ export function searchSamples(nodes: DocNode[], query: SampleQuery, referenceId?
       const shared = labels.filter(t => refLabels.some(r => canonical(r.label) === canonical(t.label)) && (!query.confirmedOnly || t.source === 'confirmed'));
       let similarity = shared.length * 2;
       if (shared.length) reasons.push(`Shared labels: ${[...new Set(shared.map(t => t.label))].join(', ')} (${shared.every(t => t.source === 'confirmed') && refLabels.every(t => t.source === 'confirmed') ? 'confirmed' : 'includes estimates'})`);
-      const rt = reference.audio?.tempo; const nt = a?.tempo;
+      const rt = measuredTempo(reference); const nt = measuredTempo(node);
       if (rt && nt && Math.min(rt.confidence, nt.confidence) >= 0.5 && Math.abs(rt.bpm - nt.bpm) <= 4) {
         similarity += 1; reasons.push(`Measured tempos within 4 BPM (${nt.bpm.toFixed(1)} BPM)`);
       }

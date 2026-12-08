@@ -5,7 +5,8 @@ import { mixFeatures, mixSuggestions, type KeyRelation, type MixSuggestion } fro
 
 type Key = { tonic: number; mode: 'major' | 'minor' };
 
-/** Tempo and key exactly as the track panel shows them: a file/folder name tag wins over the audio estimate. */
+/** Tempo and key exactly as the track panel shows them: a file/folder name tag is used only when the audio backs it
+ * up, and a one-shot has no tempo (resolveTempoKey). */
 export function shownTempoKey(node: Pick<DocNode, 'path' | 'title' | 'audio'>) {
   const { hints, tempo, key: resolvedKey, keyLabel } = resolveTempoKey(node);
   const key = resolvedKey ? { tonic: resolvedKey.tonic, mode: resolvedKey.mode } : undefined;

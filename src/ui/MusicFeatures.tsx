@@ -140,7 +140,8 @@ export default function MusicFeatures({ node, onSeek, onMessage, status }: { nod
         <CopilotProperties audio={analysis} />
         {analysis.soundProfile && <SoundExplanation showTags={false} reviewedLabels={reviewedLabels} confirmedDjTags={confirmedTags} preliminary={analysis.stage === 'preview'} profile={displayProfile!} sourceOverride={confirmed !== undefined ? { label: confirmed.join(', ') || 'No confirmed instruments', origin: 'confirmed by you' } : hints.instruments ? { label: hints.instruments.value.join(', '), origin: hints.instruments.source, allowVoice: true } : undefined} />}
       {!hints.key && !analysis.key && analysis.detectedPitch && <p>Detected pitch: {KEY_NAMES[analysis.detectedPitch.pitchClass]}. A repeated note alone cannot establish a major/minor key, so it does not create key links.</p>}
-      {!hints.tempo && !!analysis.tempo?.alternatives?.length && <p>Short-clip tempo: {analysis.tempo.alternatives.map(bpm => `${bpm.toFixed(1)} BPM`).join(' or ')} may also fit at half or double time.</p>}
+      {/* Only beside a shown tempo: a one-shot or sub-2 s hit has none (resolveTempoKey), so it has no alternatives either. */}
+      {!hints.tempo && !!resolved.tempo && !!analysis.tempo?.alternatives?.length && <p>Short-clip tempo: {analysis.tempo.alternatives.map(bpm => `${bpm.toFixed(1)} BPM`).join(' or ')} may also fit at half or double time.</p>}
       {confirmed === undefined && !analysis.recognition && analysis.version !== 1 && <>
         {prediction && !analysis.soundProfile && <>
           <h4>Estimated instrument</h4>
