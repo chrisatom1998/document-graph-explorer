@@ -1,8 +1,21 @@
 # Evaluating tags on uploaded audio
 
+The [results](../../docs/evaluations/upload-accuracy-2026-12-13/) include a [selection rule](release.md), the frozen comparison, a revised release and an additional uploader cohort. You can verify the model decision offline using Python and NumPy. No credentials, audio or model downloads are needed for these three checks.
+
+```sh
+R=docs/evaluations/upload-accuracy-2026-12-13
+python scripts/upload-tags/verify_astra.py "$R/frozen"
+python scripts/upload-tags/verify_astra.py "$R" --extra-run release --checkout .
+python scripts/upload-tags/verify_routing.py "$R" --checkout .
+```
+
+The last command also recomputes the choices from the development counts, checks both strategies against the paired tag tables and repeats the comparison without 18 labels flagged for possible historical exposure. Omit `--checkout .` if the model files or app defaults have changed since this release.
+
 The benchmark separates the audio-only result from the optional reliable filter, title hints, and the fast scan. The local benchmarks keep all recordings on the machine. A separate, optional [Astra comparison](#blind-astra-comparison) sends public test audio to OpenAI. Keep the work directory outside the checkout. The public examples have their own license terms, including restrictions on redistribution and commercial use. Evaluation audio is never a training input.
 
 ## Set up
+
+Run `npm run test:upload-tags` for the evaluator contracts and both browser replay checks. It uses synthetic inputs, the archived decision counts, the normal Node dependencies, Python with NumPy, and FFmpeg. It makes no provider calls. The real upload smoke test is `e2e/astra-upload.spec.ts` and intercepts the provider request.
 
 For the baseline use the benchmark-only commit `5f86805`. It adds the same evaluator and confidence predicate used by the candidate, with the original app decisions. The commands below assume installed Node.js dependencies, FFmpeg, curl, Python 3.12 and NumPy. The optional instrument and drum controls also use soundfile and PyArrow.
 
@@ -21,7 +34,14 @@ Use `tune` and `valid-*` for decisions. Keep `eval`, `test-*`, `drum-hit`, `bass
 
 ## Replay and compare
 
-After switching revisions, keep the work directory and cached audio fixed. Reinstall dependencies if needed. Set the run name to `phase4` for the rule and UI changes and `phase5` for any candidate that includes a new classifier.
+Keep the absolute work directory and cached audio fixed between revisions. Use the following checkouts for the replay. The same ONNX encoders work on all four versions. Only `before` needs inference. Pass `--decide-only` on subsequent runs.
+
+| Name | Revision | What it measures |
+| --- | --- | --- |
+| `before` | `5f86805` | Original local decisions with the paired measurement code |
+| `phase4` | `b21ab93` | Duration and agreement rules with the previous weights |
+| `phase5` | `d4ffaa9` | First frozen trained candidate |
+| `release` | `8f8f89b` | Revised classifiers after withholding regressions |
 
 ```sh
 bash scripts/upload-tags/replay.sh "$W" tune phase4 --decide-only
@@ -50,10 +70,10 @@ Run the following from the candidate checkout. The shared score cache must alrea
 ```sh
 python scripts/upload-tags/screen.py "$W" tune --baseline /path/to/baseline
 python scripts/upload-tags/feedback.py "$W"
-# After repeating the full replays for all three versions
-python scripts/upload-tags/report.py "$W" "$W/reports" --sets eval
+# After repeating the full replays for all four versions
+python scripts/upload-tags/report.py "$W" "$W/reports" --sets eval --runs before phase4 phase5 release
 python scripts/upload-tags/instrument_controls.py "$W" "$W/reports/instrument-controls.csv" \
-  --dataset eval --runs before phase4 phase5
+  --dataset eval --runs before phase4 phase5 release
 ```
 
 Omit `--sets eval` to include all the evaluation controls. `scores.csv` and `tags.csv` keep the controls and modes separate. `protocol.json` includes policy and model checksums, paired intervals against the original and the additional effect of switching from phase 4 to 5. Never infer the size of an improvement from validation alone.
@@ -96,20 +116,22 @@ Run the same `replay.sh` command for each generated set, replacing `eval` with i
 
 Run the production build and import the same name-blinded, duration-stratified set in a fresh Chromium context on both revisions. Use a new output directory per run. The optional environment variable suppresses dynamic compression of large local ONNX files in Vite preview. Keep it identical on both runs. The production assets and browser analysis code are unchanged by this setting.
 
-Save the current measurement scripts before switching to the dedicated `5f86805` baseline worktree. The current scripts check classifier digests that the original runner did not record. The scorer imports the app code of the worktree in which it runs.
+For browser timing build upstream `6e81267` and the candidate. Upstream added a different UI and a remote review option during the experiment. Keep that option off during imports. Use the same measurement scripts for both builds. Score the earlier graph with the local display code from `5f86805`. Its only difference in `confidentSoundSummary.ts` from upstream is the reliable-tier helper. The scorer imports its own checkout's display code, so use a dedicated worktree for each version.
 
 ```sh
 # In the candidate checkout
 mkdir -p "$W/harness"
-cp scripts/benchmarks/{core,displayed-predictions,preview,run,score}.mjs "$W/harness/"
-# In the dedicated baseline checkout after the build, before starting the browser
+cp scripts/benchmarks/{browser,core,displayed-predictions,preview,run,score}.mjs "$W/harness/"
+# In the disposable baseline worktree after building, before starting the browser
 cp "$W/harness/"*.mjs scripts/benchmarks/
+git show 5f86805:src/audio/confidentSoundSummary.ts > src/audio/confidentSoundSummary.ts
 ```
 
 ```sh
-DGE_MODELS=full npm run build
-# Prepare once. Use the identical sealed files on both runs.
+# Build each pristine checkout with DGE_MODELS=full npm run build.
+# Prepare once in the candidate. Use the identical sealed files on both runs.
 node_modules/.bin/vite-node scripts/upload-tags/browser-set.mjs "$W/eval/eval.json" "$W/audio" "$W/browser-set"
+# In the upstream worktree, after copying the measurement scripts
 export BENCHMARK_UNCOMPRESSED_ONNX=1
 node scripts/benchmarks/run.mjs accuracy "$W/browser-set/manifest.json" "$W/browser-before" --timeout=14000
 node_modules/.bin/vite-node scripts/benchmarks/score.mjs "$W/browser-set/manifest.json" \
@@ -207,3 +229,69 @@ python scripts/upload-tags/astra_browser.py "$W" score
 ```
 
 The scorer requires the frozen 54-file manifest, the original one-shot judgments, and the complete set of new answers. Compare `astra-browser-controls.json` with the identically hashed browser run. Missing annotations are ignored.
+
+## Checking the revised release
+
+The revised release and the two combinations follow the [holdback and selection rules](release.md). The release removes changes after inspecting the first comparison. Its primary score is a follow-up estimate. The transfer comparison uses 1,193 additional FSD50K recordings from 660 uploaders. Their labels cover a different mix of sounds. Only 22 of the 44 labels have positives.
+
+Start from the complete `train`, `tune` and `eval` setup, including the metadata in the [training recipe](training.md). The transfer builder checks prior clip IDs, uploader identities and exact PCM fingerprints, then verifies lossless FLAC conversion. It can fetch older benchmark recordings temporarily to check the exclusions.
+
+```sh
+python scripts/upload-tags/transfer.py "$W" --download
+# In the original benchmark worktree
+bash scripts/upload-tags/replay.sh "$W" transfer before --audio-ext .flac
+# Repeat in each subsequent worktree with its own run name
+bash scripts/upload-tags/replay.sh "$W" transfer release --audio-ext .flac --decide-only
+```
+
+To rebuild the tables for the complete local comparison, replay the same controls on every revision. The head checks need the original model directory from the training recipe. The second head check uses the 4 s and 35 s NSynth recordings because FSD50K lacks synthesizer annotations.
+
+```sh
+python scripts/upload-tags/report.py "$W" "$W/reports" --runs before phase4 phase5 release \
+  --sets eval transfer test-hit test-solo drum-hit bass-hit test-note test-tail test-end test-insert \
+  test-phrase test-loop test-repeat songs songs-minus songs-stems
+python scripts/upload-tags/check_heads.py "$W" "$W/original-sound-model" "$W/heads"
+python scripts/upload-tags/check_heads.py "$W" "$W/original-sound-model" "$W/synth-heads" --synth-only
+```
+
+For a new blind run, prepare separate folders with `astra.py "$W" prepare` followed by one of `--development`, `--transfer` or `--endings`. Use the same listening instructions as for the mixed recordings. The last option mixes the field events and instrument inserts without telling the listener which sounds occur, when they start or which labels are scored. The two sets have different sparse references. They are reported separately and excluded from the selection rule.
+
+The following commands reproduce this experiment only with the original sealed batches. A new API run uses `--source api` and omits `--selection`. It cannot change the archived verdict. The development selection compares 1,703 clips no longer than 30 seconds with the release local replay. No per-file decisions or model inputs are in the published tables.
+
+```sh
+python scripts/upload-tags/astra_selection.py "$W" "$W/reports/selection.json"
+for option in '' --transfer; do
+  for tool in compare_astra combinations; do
+    python "scripts/upload-tags/$tool.py" "$W" "$W/reports" --source agents --runs before phase4 phase5 release \
+      --selection "$W/reports/selection.json" $option
+  done
+done
+for option in --one-shots --endings; do
+  python scripts/upload-tags/compare_astra.py "$W" "$W/reports" --source agents --runs before phase4 phase5 release "$option"
+done
+python scripts/upload-tags/verify_routing.py "$W/reports" --checkout .
+```
+
+### Applying blind answers to full browser decisions
+
+After the 36-file import, use the sealed 44-label answers and actual production graph. This replays the consented display decision without sending anything to OpenRouter. It checks both the all-tags and reliable-only local scorecards, then applies the duration gate and the primary display policy to the same files. Empty answers and missing answers are different.
+
+```sh
+python scripts/upload-tags/astra.py "$W" collect --source agents
+node_modules/.bin/vite-node --script scripts/upload-tags/primary-browser.mjs \
+  "$W/browser-set" "$W/browser-after" "$W/astra/agents-predictions.json" "$W/reports/primary-browser.json"
+```
+
+### Assisted review diagnostic
+
+Run this test separately in the upstream and candidate checkouts with their own `src`, `public` and matching browser runs. Use the current benchmark scripts and copy `assisted-astra.mjs` and `assisted-astra.lib.mjs` to the upstream measurement worktree after building. The `prepare` command writes one prompt and a 16 kHz WAV per clip. A listener uses each pair together and saves its JSON verdict under the same code. Seal each job before scoring. All commands use new directories or report filenames.
+
+```sh
+review() { node_modules/.bin/vite-node scripts/upload-tags/assisted-astra.mjs "$@"; }
+review prepare "$SET" "$RUN" "$JOB"
+# Save TASK_SHA from prepare and ANSWERS_SHA from seal
+review seal "$JOB" "$TASK_SHA"
+review score "$SET" "$RUN" "$JOB" "$TASK_SHA" "$ANSWERS_SHA" "$REPORT"
+```
+
+For the candidate job, append the upstream job path, task digest and answer digest to `prepare`. This reuses an answer only if the prompt **and** audio match exactly. Repeat with `browser-controls-set` in a separate job. Never compare the assisted review directly with a blinded yes/no pilot or pool either result with the primary experiment.

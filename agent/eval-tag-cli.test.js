@@ -163,21 +163,24 @@ it('replays a separate tail window in fast and full mode and honors alternative 
     };
     const full = replay();
     expect(full.complete).toBe(true);
-    // Clap requires independent audio evidence, absent from this silent CLAP cache.
-    expect(full.current['effect:clap'].medium).toMatchObject({ tp: 0, fn: 1 });
+    // The release accepts strong claps even if the CLAP encoder abstains.
+    expect(full.current['effect:clap'].medium).toMatchObject({ tp: 1, fn: 0, f1: 1 });
     expect(full.current['effect:machine ambience'].medium).toMatchObject({ tp: 1, fn: 0, f1: 1 });
     expect(full.current['source:violin / fiddle'].medium).toMatchObject({ tp: 1, fn: 0, f1: 1 });
     expect(full.candidates).toEqual({});
     const fast = replay('--fast', '--reliable-only');
     expect(fast).toMatchObject({ mode: 'fast', reliableOnly: true, withNames: false, annotationIdentity: full.annotationIdentity });
     expect(fast.current['effect:machine ambience'].all.tp).toBe(1);
-    expect(fast.current['effect:clap'].all.tp).toBe(0);
+    expect(fast.current['effect:clap'].all.tp).toBe(1);
     const alt = join(dir, 'alt.json');
     delete policy.tags.find(t => t.output === 'cat:machine ambience').tail;
+    // The held-back agreement rule would lose the same clap.
+    policy.tags.find(t => t.output === 'cat:clap').trust = 'both';
     writeFileSync(alt, JSON.stringify(policy));
     const without = replay('--policy', alt);
     expect(without.inputIdentity).toBe(full.inputIdentity);
     expect(without.policyFiles.policy).not.toBe(full.policyFiles.policy);
     expect(without.current['effect:machine ambience'].medium).toMatchObject({ tp: 0, fn: 1 });
+    expect(without.current['effect:clap'].medium).toMatchObject({ tp: 0, fn: 1 });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }, 75000);
