@@ -61,7 +61,15 @@ test('unavailable models stay explicit through correction, cancellation and rest
   await expect(page.locator('.music-features')).toContainText('synthesizer');
   await page.getByText('Track actions', { exact: true }).click();
   await page.getByRole('button', { name: 'Reanalyze musical features' }).click();
-  await page.getByRole('button', { name: 'Cancel analysis' }).click();
+  const cancel = page.getByRole('button', { name: 'Cancel analysis', exact: true });
+  // A normal click can retry at another scroll position and mask an overlay blocking the button.
+  await expect(page.getByRole('complementary', { name: 'Background audio analysis' })).toBeVisible();
+  await cancel.scrollIntoViewIfNeeded();
+  await expect.poll(() => cancel.evaluate(button => {
+    const { left, top, width, height } = button.getBoundingClientRect();
+    return button.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+  }), { message: 'Cancel analysis should receive clicks while the background notice is open', timeout: 5_000 }).toBe(true);
+  await cancel.click();
   await expect(page.getByRole('button', { name: 'Reanalyze musical features' })).toBeEnabled();
   await expect(page.getByRole('region', { name: 'Musical features' })).toContainText('Analysis cancelled.');
   await expect(page.locator('.music-features')).toContainText('synthesizer');

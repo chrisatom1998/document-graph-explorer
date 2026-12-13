@@ -22,7 +22,29 @@
   color-scheme: dark;
 }
 .ob-root.ob-audio { --ob-width: clamp(358px, 30vw, 458px); }
-.ob-root.ob-reading { --ob-width: clamp(390px, 39vw, 640px); }
+/* Share the inspector width with the two analysis notices outside the studio. */
+.app-root { --ob-details-width: clamp(390px, 39vw, 640px); }
+.ob-root.ob-reading { --ob-width: var(--ob-details-width); }
+
+.app-root:has(.ob-audio.ob-reading) :is(.music-background-status, .progress-strip-layer) {
+  left: 12px;
+  right: calc(var(--ob-details-width) + 28px);
+}
+.app-root:has(.ob-audio.ob-reading) .music-background-status { top: 112px; bottom: auto; }
+.app-root:has(.ob-audio.ob-reading) .progress-strip-layer { padding-inline: 0; bottom: 86px; }
+@media (max-height: 560px), (max-width: 760px) {
+  .app-root:has(.ob-audio.ob-reading) .music-background-status p { display: none; }
+}
+@media (max-width: 760px) {
+  /* With no space beside track details, dock the notices above and below them. */
+  .app-root:has(.ob-audio.ob-reading) .music-background-status { top: 4px; right: 12px; }
+  .app-root:has(.ob-audio.ob-reading) .progress-strip-layer { bottom: 4px; right: 12px; }
+  .app-root:has(.ob-audio.ob-reading) .progress-strip { max-height: 88px; padding-block: 6px; overflow-y: auto; }
+}
+@media (max-width: 760px) and (min-height: 600px) {
+  .app-root:has(.music-background-status) .ob-audio.ob-reading { top: 106px; }
+  .app-root:has(.progress-strip-layer) .ob-audio.ob-reading { bottom: 96px; }
+}
 .ob-root button { cursor: pointer; }
 .ob-root button:disabled { cursor: default; opacity: .55; }
 .ob-root .ob-header {
