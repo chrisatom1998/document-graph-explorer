@@ -37,6 +37,26 @@ def one_score(r, model, recovery):
     return f'{float(Fraction(2 * tp, 2 * tp + fp + fn)):.1%}'
 
 
+def compare_labels(rows):
+    """Use the same source as the index. Compare exact fractions before rounding for display."""
+    def value(row, model):
+        tp = row[model + '_tp']
+        if not row['negatives']:
+            return Fraction(tp, row['positives'])
+        return Fraction(2 * tp, tp + row['positives'] + row[model + '_fp'])
+
+    def compare(group, other):
+        changes = [value(r, 'release') - value(r, other) for r in group]
+        return [sum(x > 0 for x in changes), changes.count(0), sum(x < 0 for x in changes)]
+
+    matched = [r for r in rows if r['negatives']]
+    supported = [r for r in matched if min(r['positives'], r['negatives'], r['positiveGroups']) >= 5]
+    creator = [r for r in rows if not r['negatives']]
+    groups = [('F1, recorded positives and negatives', matched), ('F1, higher support subset', supported),
+              ('Recall, creator positives only', creator)]
+    return [(name, len(group), *compare(group, 'before'), *compare(group, 'catalog')) for name, group in groups]
+
+
 def tag_index(rows, inventory, *, uploads=False):
     eligible = defaultdict(list)
     for r in rows:
@@ -72,6 +92,19 @@ def tag_index(rows, inventory, *, uploads=False):
         'This table describes testing. The [selection protocol](../../../../scripts/upload-tags/catalog.md) '
         'determines which tags can replace local estimates after consent.', '',
     ]
+    selected = [min(pool, key=rank_reference) for pool in eligible.values()]
+    lines.extend([
+        '## How often the local model scored higher', '',
+        'Each label counts once in its row. The higher support subset requires at least five positives, '
+        'five negatives and five positive source groups in the reference shown below. A different source '
+        'for the same label may also qualify. Ties use unrounded values. These counts describe the chosen '
+        'examples and do not weight labels by how often people upload them.', '',
+        '| Measure | Labels | Local above before | Tied | Below | Local above Astra | Tied | Below |',
+        '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+    ])
+    for row in compare_labels(selected):
+        lines.append('| ' + ' | '.join(map(str, row)) + ' |')
+    lines.append('')
     for group, title in GROUPS.items():
         entries = sorted((t for t in labels if t['group'] == group), key=lambda t: t['shown'])
         lines.extend([

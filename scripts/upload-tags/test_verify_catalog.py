@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from catalog_listen import load
-from catalog_report import rank_reference
+from catalog_report import compare_labels, rank_reference
 from verify_catalog import check_sessions, parse_counts, verify
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -12,6 +12,17 @@ CATALOG = ROOT / 'docs/evaluations/upload-accuracy-2026-12-13/catalog'
 
 
 class TestVerifyCatalog(unittest.TestCase):
+    def test_compare_exact_values_and_keep_creator_recovery_separate(self):
+        # Both F1 scores round to 100.0% in the table, but one contains an extra false alarm.
+        matched = dict(positives=5000, negatives=10, positiveGroups=5,
+                       before_tp=5000, before_fp=1, release_tp=5000, release_fp=0,
+                       catalog_tp=5000, catalog_fp=0)
+        creator = dict(positives=7, negatives=0, positiveGroups=1, before_tp=2, release_tp=2, catalog_tp=4)
+        overall, subset, listed = compare_labels([matched, dict(matched, positiveGroups=1), creator])
+        self.assertEqual(overall[1:], (2, 2, 0, 0, 0, 2, 0))
+        self.assertEqual(subset[1:], (1, 1, 0, 0, 0, 1, 0))
+        self.assertEqual(listed[1:], (1, 0, 1, 0, 0, 0, 1))
+
     def test_archived_evidence_and_application_choice(self):
         result = verify(CATALOG, ROOT)
         self.assertEqual(result, dict(choice='incumbent', labels=['effect:siren', 'source:drums'],
