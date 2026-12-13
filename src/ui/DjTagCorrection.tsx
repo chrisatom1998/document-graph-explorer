@@ -18,10 +18,21 @@ for (const [from, to] of Object.entries(MERGED_DJ_LABELS)) {
   const [group, label] = from.split(':');
   (MERGED_FROM[`${to.group}:${to.label}`] ??= []).push(label, ...(DJ_CATALOG.find(c => c.group === group && c.label === label)?.aliases ?? []));
 }
-/** Automatic tags under their merged names, so a box for a merged-away label never shows up checked and hidden. */
+// A confirmed instrument can have its only picker entry in a different
+// group. In particular, the production tag "cymbal" covers both source
+// spellings. Saving a DJ snapshot drops unrecognized source names.
+const pickerByKey = new Map((Object.keys(DJ_PICKER_LABELS) as DjGroup[]).flatMap(group =>
+  DJ_PICKER_LABELS[group].map(label => [
+    soundReviewKey(group === 'production' ? 'effect' : group, label), { group, label },
+  ] as const)));
 function mergedTags(tags: ConfirmedDjTags): ConfirmedDjTags {
   const out: ConfirmedDjTags = {source:[],production:[],character:[]};
-  for (const group of Object.keys(out) as DjGroup[]) for (const label of tags[group]) { const m = mergedDjLabel(group,label); if (!out[m.group].includes(m.label)) out[m.group].push(m.label); }
+  for (const group of Object.keys(out) as DjGroup[]) for (const label of tags[group]) {
+    const merged = mergedDjLabel(group, label);
+    const choice = merged.group === 'source' && !DJ_PICKER_LABELS.source.includes(merged.label)
+      ? pickerByKey.get(soundReviewKey('source', merged.label)) ?? merged : merged;
+    if (!out[choice.group].includes(choice.label)) out[choice.group].push(choice.label);
+  }
   return out;
 }
 function automaticTags(node: DocNode, primary?: string[]): ConfirmedDjTags {
