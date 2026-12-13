@@ -150,3 +150,11 @@ python scripts/upload-tags/compare_astra.py "$W" "$W/reports" --one-shots --sour
 ```
 
 The two results stay separate in `astra-test-hit.json` and `astra-drum-hit.json`. They count only annotated tag decisions on each clip. The instrument and drum controls measure different vocabularies. They are secondary checks and do not change the primary comparison. For the optional API reproduction add `--one-shots` to the API commands above. The same privacy and cost considerations apply.
+
+## Multiple sounds at once
+
+```sh
+python scripts/upload-tags/combinations.py "$W" "$W/reports" --source agents
+```
+
+Omit `--source` to compare the local runs alone. The report counts exact matches, clips with extra tags, and recovery of any or all reference tags. It distinguishes a clip tagged with both a kick and the parent drums label from one with labels in separate families. The grouped check still requires the exact reference tags. Missing annotations can turn a real extra sound into a counted error.

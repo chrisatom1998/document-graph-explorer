@@ -3,6 +3,7 @@ import importlib.util
 import json
 import tempfile
 import unittest
+import wave
 from pathlib import Path
 from unittest.mock import patch
 
@@ -10,9 +11,30 @@ import numpy as np
 
 import prepare
 import train
+import fsd
 
 
 class TrainingTests(unittest.TestCase):
+    def test_wav_length_and_train_validation_pcm_separation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            (work / 'audio').mkdir()
+            for n, split in enumerate(('tune', 'eval', 'train')):
+                (work / split).mkdir()
+                part = 'eval' if split == 'eval' else 'dev'
+                item = {'id': f'fsd50k-{part}:{n}'}
+                (work / split / 'items.json').write_text(json.dumps({'items': [item]}))
+                with wave.open(str(work / 'audio' / f'{n}.wav'), 'wb') as wav:
+                    wav.setparams((1, 2, 44100, 441, 'NONE', 'not compressed'))
+                    wav.writeframes(bytes([n % 2, 0]) * 441)
+            with self.assertRaisesRegex(ValueError, 'identical PCM'):
+                fsd.check_waveforms(work, train_only=True)
+            self.assertEqual(json.loads((work / 'train/durations.json').read_text()), {'fsd50k-dev:2': .01})
+            path = work / 'audio/2.wav'
+            path.write_bytes(path.read_bytes()[:-8])
+            with self.assertRaisesRegex(ValueError, 'Truncated'):
+                fsd.inspect_wav(path)
+
     def test_selection_respects_all_exclusions_and_is_order_independent(self):
         rows = [{'fname': str(i), 'split': 'val' if i == 9 else 'train', 'labels': 'Laughter'} for i in range(10)]
         info = {r['fname']: dict(uploader='artist' + r['fname'], license=sorted(prepare.LICENSES)[0]) for r in rows}

@@ -102,3 +102,18 @@ The drums classifier alone fired on 14 of the 512 NSynth validation note crops i
 All 19 passed the standalone validation thresholds. Machine ambience reached the 70% precision floor exactly. Organ lost precision and mallet instrument lost recall compared with the original classifiers. Several labels have fewer than 25 training positives, which makes the independent checks especially important.
 
 The NSynth validation controls show why the standalone scores cannot establish performance on an instrument library. On 512 cropped notes, guitar produced 25 true positives and 51 false positives. Organ produced 16 and 57, bass guitar 25 and 23, and piano 9 and 11. Percussion fired on 31 of 480 known negatives. On 192 repeated riffs, guitar produced 8 true positives and 14 false positives, and organ 11 and 22. These counts precede the app's agreement rules.
+
+## Isolated instruments
+
+The second experiment trains the app's one-shot classifiers on the same frozen encoder. Follow the duration-control setup to create the NSynth validation notes, then score `valid-hit` in addition to `tune`. The FSD loader checks WAV lengths, hashes decoded samples for cross-split duplicates and saves durations for selecting negatives. Use the original short-clip coefficients as the comparison.
+
+```sh
+python scripts/upload-tags/note_training_data.py "$W"
+THREADS=1 node scripts/embed-clap.mjs "$W/train-notes/manifest.json" "$W/train-notes/embeddings.jsonl"
+git show 0470ead1faa719bd32bbab74557cfc873f837622:public/sound-model/short-clip.json > "$W/base-short.json"
+OPENBLAS_NUM_THREADS=1 python scripts/upload-tags/short_instruments.py "$W" --base "$W/base-short.json"
+```
+
+[NSynth](https://magenta.tensorflow.org/datasets/nsynth) by Google Inc. (2017), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), supplied 1,470 training notes from 685 instruments. The loader checks a pinned 768 MiB prefix of the training archive, excludes reserved instrument families and gives each note one duration of 0.75, 1.5 or 2.25 seconds with a 10 ms fade at the cut. The bounded selection and the small number of distinct bass guitars limit generalization. Keep the attribution in `train-notes/items.json` with the clips.
+
+Use only the training split for fitting. Among 937 short FSD50K training clips the negative filter excludes music and ambiguous sources except for isolated percussion. The voice filter also excludes vocal sounds. The classifier uses the existing feature normalization. Its class-balanced logistic fits use C values 0.003, 0.03, 0.3 and 1. The cutoff search checks 512 validation notes from separate instruments, along with the short FSD validation clips. Each candidate needs at least 75% note precision, 30% recall, eight correct detections and coverage of two instruments when available. It must preserve true positives in aggregate and stay within 1% false alarms on known non-target FSD examples. The screen also checks the merged bass-hit alias. The resulting `train-notes/short-clip.json` is a candidate for display replay.

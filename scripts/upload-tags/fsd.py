@@ -6,6 +6,7 @@ independently selected dev-training manifest from prepare.py. No upload.
 """
 import argparse
 import concurrent.futures
+import hashlib
 import json
 import subprocess
 import sys
@@ -67,7 +68,7 @@ def verify_splits(work, sets):
         seen_uploaders.update(uploaders)
 
 
-def download(work, name):
+def download(work, name, *, cached_only=False):
     items = json.loads((work / name / 'items.json').read_text())['items']
     part = 'eval' if name == 'eval' else 'dev'
 
@@ -76,15 +77,39 @@ def download(work, name):
         if prefix != 'fsd50k-' + part or not key.isdigit():
             raise ValueError('Invalid FSD50K clip ID')
         path = work / 'audio' / (key + '.wav')
-        fetch(f'clips/{part}/{key}.wav', path)
-        with wave.open(str(path)) as f:
-            if not f.getnframes() or f.getparams()[:3] != (1, 2, 44100):
-                raise ValueError(f'Unexpected WAV format for {key}')
+        if not cached_only:
+            fetch(f'clips/{part}/{key}.wav', path)
+        return inspect_wav(path)
 
+    durations, hashes = {}, set()
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
-        for i, _ in enumerate(pool.map(get, items), 1):
+        for i, (duration, digest) in enumerate(pool.map(get, items), 1):
+            key = items[i - 1]['id']
+            durations[key] = duration
+            hashes.add(digest)
             if i % 100 == 0 or i == len(items):
                 print(name, i, '/', len(items), flush=True)
+    (work / name / 'durations.json').write_text(json.dumps(durations))
+    return hashes
+
+
+def inspect_wav(path):
+    with wave.open(str(path)) as f:
+        if not f.getnframes() or f.getparams()[:3] != (1, 2, 44100):
+            raise ValueError(f'Unexpected WAV format for {path}')
+        pcm = f.readframes(f.getnframes())
+        if len(pcm) != f.getnframes() * 2:
+            raise ValueError(f'Truncated WAV for {path}')
+        return f.getnframes() / f.getframerate(), hashlib.sha256(pcm).hexdigest()
+
+
+def check_waveforms(work, train_only):
+    seen = set()
+    for name in ['tune', 'eval'] + (['train'] if train_only else []):
+        digests = download(work, name, cached_only=train_only and name != 'train')
+        if digests & seen:
+            raise ValueError(f'{name}: identical PCM shared between splits')
+        seen.update(digests)
 
 
 if __name__ == '__main__':
@@ -96,5 +121,4 @@ if __name__ == '__main__':
         make_sets(args.work)
     verify_splits(args.work, ['tune', 'eval'] + (['train'] if args.train_only else []))
     (args.work / 'audio').mkdir(exist_ok=True, parents=True)
-    for name in ['train'] if args.train_only else ['tune', 'eval']:
-        download(args.work, name)
+    check_waveforms(args.work, args.train_only)
