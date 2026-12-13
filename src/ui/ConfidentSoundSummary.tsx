@@ -1,13 +1,13 @@
 import './ConfidentSoundSummary.css';
 import { displayedCharacterWords, displayedSounds, soundConfidence } from '../audio/soundFilterTags';
 import type { DocNode } from '../model/types';
-import { HIDDEN_UNTIL_TESTED, SOUND_DISPLAY_POLICY } from '../audio/confidentSoundSummary';
+import { SOUND_DISPLAY_POLICY } from '../audio/confidentSoundSummary';
 import type { MusicAnalysis } from '../audio/musicTypes';
-import { DJ_HIDDEN_LABELS, soundLabelText } from '../audio/djTags';
+import { soundLabelText } from '../audio/djTags';
 import { likelyExtraSounds } from './MainSoundAttributes';
 import { TIMBRE_DEFINITIONS } from '../audio/timbreDescriptions';
 import { soundReviewKey } from '../audio/soundReviewIdentity';
-import { needsFixChip, soundFixPermission, soundTagFixState, type SoundTagFix } from '../audio/soundTagFixes';
+import { needsFixChip, type SoundTagFix } from '../audio/soundTagFixes';
 import { useState } from 'react';
 import SoundTagFixer from './SoundTagFixer';
 import { activeAstraResult, useAstraTags } from '../store/astraTags';
@@ -38,25 +38,11 @@ export default function ConfidentSoundSummary({audio,mode,node,onFix}:{audio:Mus
   const astra = useAstraTags(s => node?.id ? activeAstraResult(s, node.id, audio) : undefined);
   const { scored, hints } = displayedSounds(audio, node, mode, astra?.primary);
   const local = [...scored, ...hints.map(item => ({ ...item, scores: undefined }))];
-  // Keep the identity of a checked tag even when Astra drops it. An alias or a
-  // raw model suggestion must not restore it under a second name.
-  const seen = new Set(local.flatMap(l => [l.label, soundReviewKey(l.dimension, l.label)]));
-  const canAdd = astra && soundFixPermission(audio);
-  const fixed = astra && soundTagFixState(audio.soundTagFixes);
-  const labels = applyAstraTags(local, astra)
-    .filter(row => {
-      if (!canAdd || seen.has(row.label)) return true;
-      // New Astra suggestions also obey the current reviews, snapshots and
-      // single-tag corrections, including those saved after Astra listened.
-      const key = soundReviewKey(row.dimension, row.label);
-      const group = row.dimension === 'effect' ? 'production' : row.dimension;
-      if (seen.has(key) || fixed?.has(key) || !canAdd(row) || HIDDEN_UNTIL_TESTED.has(row.label)
-        || (!showHidden && DJ_HIDDEN_LABELS.has(`${group}:${row.label}`))) return false;
-      seen.add(key);
-      seen.add(row.label);
-      return true;
-    })
+  const labels = applyAstraTags(local, astra, { audio, showHidden })
     .sort((a,b)=>ORDER.indexOf(a.dimension as typeof ORDER[number])-ORDER.indexOf(b.dimension as typeof ORDER[number]));
+  // Untested suggestions cannot restore a rejected tag or duplicate an Astra addition.
+  const reviewed = labels === local ? local : [...local, ...labels];
+  const seen = new Set(reviewed.flatMap(l => [l.label, soundReviewKey(l.dimension, l.label)]));
   // Separate, dimmed group: untested but probability-like model scores >= 0.5. Only in the real music panel (node given).
   const extras = node ? likelyExtraSounds(audio, node, seen)
     .filter(row => !astra?.primary || !inPrimaryScope(row.dimension, row.label)) : [];

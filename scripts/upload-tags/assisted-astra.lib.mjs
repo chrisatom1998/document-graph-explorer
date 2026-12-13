@@ -74,7 +74,7 @@ export function localTask(clip, audio, vocabulary) {
   const code = 'C' + hash('assisted-v1|' + clip.sha256).slice(0, 12);
   const prompt = astraPrompt(tags, candidates(tags));
   const prediction = { id: clip.id, status: 'complete', labels: displayKeys(rows, vocabulary) };
-  return { code, clip, tags, rows, prompt, prediction };
+  return { code, clip, tags, rows, audio, prompt, prediction };
 }
 
 export function benchmark(setDir, runDir) {
@@ -243,9 +243,11 @@ function metrics(labels) {
 export function compareRows(manifest, local, entries, records) {
   const changes = { falsePositivesRemoved: 0, falsePositivesAdded: 0, truePositivesRemoved: 0, truePositivesAdded: 0 };
   const coverage = { asked: 0, answered: 0, extrasAccepted: 0, noLocalTags: 0 };
-  const predictions = entries.map(({ clip, code, rows, prediction, tags }) => {
+  const predictions = entries.map(({ clip, code, rows, audio, prediction, tags }) => {
     const { verdict } = records.get(code);
-    const updated = applyAstraTags(rows, { ...verdict, model: ASTRA_MODEL, at: 1 });
+    // Each checkout uses its own inspector policy. Upstream's two-argument
+    // implementation ignores the release's review and visibility options.
+    const updated = applyAstraTags(rows, { ...verdict, model: ASTRA_MODEL, at: 1 }, { audio, showHidden: true });
     coverage.asked += asked(tags);
     coverage.answered += Object.keys(verdict.checked).length;
     coverage.extrasAccepted += updated.filter(row => !tags.includes(row.label)).length;

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { applyAstraTags, ASTRA_SCORE } from './astraSoundSummary';
 import { loadAstraState } from '../store/astraTags';
+import type { MusicAnalysis } from './musicTypes';
+import type { Dimension } from './recognition';
 
-const row = (label: string, origin = 'model estimate', dimension = 'source') => ({ dimension, label, origin, scores: [{ model: 'tagger', score: 0.7 }] });
+const row = (label: string, origin = 'model estimate', dimension: Dimension = 'source') => ({ dimension, label, origin, scores: [{ model: 'tagger', score: 0.7 }] });
 
 describe('applyAstraTags', () => {
   it('leaves tags alone without an Astra result', () => {
@@ -15,6 +17,15 @@ describe('applyAstraTags', () => {
     expect(out.map(r => r.label)).toEqual(['kick', 'piano', 'clap', 'vocal chant']);
     expect(out[0].scores?.[0]).toEqual({ model: ASTRA_SCORE, score: 0.9 });
     expect(out[3]).toMatchObject({ dimension: 'effect', origin: 'model estimate', astra: 0.8 });
+  });
+  it('keeps rejected aliases and newly hidden or corrected extras out of the review', () => {
+    const audio: MusicAnalysis = { version: 2, durationSeconds: 8, analyzedSeconds: 8, instruments: [], notes: [],
+      soundTagFixes: [{ at: '2026-12-13T00:00:00Z', action: 'remove', dimension: 'source', label: 'harp' }] };
+    const answer = { at: 1, model: 'm', checked: { cymbals: .1 },
+      extras: { cymbal: .95, distorted: .94, harp: .93, cowbell: .92, flute: .91 } };
+    const show = (showHidden: boolean) => applyAstraTags([row('cymbals')], answer, { audio, showHidden }).map(r => r.label);
+    expect(show(true)).toEqual(['cowbell', 'flute']);
+    expect(show(false)).toEqual(['flute']);
   });
 });
 

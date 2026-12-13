@@ -1,5 +1,9 @@
 import type { Dimension } from './recognition';
-import { DJ_PICKER_LABELS, type DjGroup } from './djTags';
+import type { MusicAnalysis } from './musicTypes';
+import { HIDDEN_UNTIL_TESTED } from './confidentSoundSummary';
+import { DJ_HIDDEN_LABELS, DJ_PICKER_LABELS, type DjGroup } from './djTags';
+import { soundReviewKey } from './soundReviewIdentity';
+import { soundFixPermission, soundTagFixState } from './soundTagFixes';
 import { ASTRA_YES } from '../ai/astraTagCheck';
 import type { AstraResult } from '../store/astraTags';
 
@@ -8,14 +12,15 @@ const DIMENSION_OF: Record<DjGroup, Dimension> = { source: 'source', production:
 const GROUP_OF_LABEL = new Map<string, DjGroup>();
 for (const group of ['source', 'production', 'character'] as const) for (const label of DJ_PICKER_LABELS[group]) if (!GROUP_OF_LABEL.has(label)) GROUP_OF_LABEL.set(label, group);
 
-interface Row { dimension: string; label: string; origin: string; scores?: { model: string; score: number }[] }
+interface Row { dimension: Dimension; label: string; origin: string; scores?: { model: string; score: number }[] }
 export type AstraRow<T extends Row> = T & { astra?: number };
 
 /**
  * Optional review of local suggestions. Preserve the listener's confirmations
  * and any unanswered tags. Direct audio-only tagging is handled by primarySounds.
  */
-export function applyAstraTags<T extends Row>(labels: T[], result: AstraResult | undefined): AstraRow<T>[] {
+export function applyAstraTags<T extends Row>(labels: T[], result: AstraResult | undefined,
+  options?: { audio: MusicAnalysis; showHidden: boolean }): AstraRow<T>[] {
   if (!result || result.primary !== undefined) return labels;
   const kept: AstraRow<T>[] = labels.flatMap(row => {
     if (row.origin === 'confirmed by you') return [row];
@@ -23,11 +28,23 @@ export function applyAstraTags<T extends Row>(labels: T[], result: AstraResult |
     if (p === undefined) return [row];
     return p >= ASTRA_YES ? [{ ...row, astra: p, scores: [{ model: ASTRA_SCORE, score: p }, ...(row.scores ?? [])] }] : [];
   });
-  const present = new Set(labels.map(l => l.label));
+  // Even a dropped tag reserves its identity. An extra cannot restore it
+  // through an alias, and edits made after Astra listened still apply.
+  const present = new Set(labels.flatMap(l => [l.label, soundReviewKey(l.dimension, l.label)]));
+  const canAdd = options && soundFixPermission(options.audio);
+  const fixed = soundTagFixState(options?.audio.soundTagFixes);
   const added = Object.entries(result.extras)
     .filter(([label, p]) => p >= ASTRA_YES && !present.has(label) && GROUP_OF_LABEL.has(label))
     .sort((a, b) => b[1] - a[1])
-    .map(([label, p]) => ({ dimension: DIMENSION_OF[GROUP_OF_LABEL.get(label)!], label, origin: 'model estimate', astra: p,
-      scores: [{ model: ASTRA_SCORE, score: p }] }) as unknown as AstraRow<T>);
+    .flatMap(([label, p]) => {
+      const group = GROUP_OF_LABEL.get(label)!;
+      const dimension = DIMENSION_OF[group];
+      const key = soundReviewKey(dimension, label);
+      if (present.has(key) || fixed.has(key) || (canAdd && !canAdd({ dimension, label })) || HIDDEN_UNTIL_TESTED.has(label)
+        || (options?.showHidden === false && DJ_HIDDEN_LABELS.has(`${group}:${label}`))) return [];
+      present.add(key);
+      return [{ dimension, label, origin: 'model estimate', astra: p,
+        scores: [{ model: ASTRA_SCORE, score: p }] } as unknown as AstraRow<T>];
+    });
   return [...kept, ...added];
 }

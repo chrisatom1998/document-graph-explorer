@@ -45,6 +45,20 @@ assert.equal(result.coverage.asked, 2);
 assert.equal(result.coverage.answered, 1);
 assert.equal(JSON.stringify(result).includes(clip.id), false);
 
+// The local tagger shows source:cymbals. The assisted inspector blocks the
+// equivalent effect:cymbal if the review already rejected the first spelling.
+const cymbalClip = { ...clip, truth: { 'effect:cymbal': 0 } };
+const cymbalManifest = { ...manifest, labels: ['effect:cymbal'], clips: [cymbalClip] };
+const cymbalEntry = localTask(cymbalClip, { ...audio, soundProfile: undefined,
+  tagger: { ...audio.tagger, scores: { 'cat:cymbal': .95 } } }, cymbalManifest.labels);
+assert.deepEqual(cymbalEntry.tags, ['cymbals']);
+const rejected = parseAnswer('{"checked":{"cymbals":0.1},"extras":{"cymbal":0.95}}', cymbalEntry.tags);
+assert.equal(rejected.extras.cymbal, .95);
+const revised = compareRows(cymbalManifest, scoreClips(cymbalManifest, [cymbalEntry.prediction]),
+  [cymbalEntry], new Map([[cymbalEntry.code, { verdict: rejected }]]));
+assert.equal(revised.coverage.extrasAccepted, 0);
+assert.equal(revised.changes.falsePositivesRemoved, 1);
+
 const short = Buffer.from(copilotWave(new Float32Array(800).fill(.25)));
 const padded = playback(short, .05);
 assert.equal(padded.frames, 800);
