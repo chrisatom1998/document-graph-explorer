@@ -221,7 +221,7 @@ describe('Astra check in the Sounds row', () => {
   const sounds = () => within(screen.getByRole('region', { name: 'Sound identification' }));
   const at = '2026-10-03T00:00:00Z';
   afterEach(() => {
-    useAstraTags.setState({ consent: 'unset', mode: 'primary', localShort: false, results: {} });
+    useAstraTags.setState({ consent: 'unset', mode: 'primary', localShort: false, allLabels: false, results: {} });
     useSettingsStore.setState({ openRouterKey: '' });
   });
 
@@ -268,30 +268,36 @@ describe('Astra check in the Sounds row', () => {
     expect(sounds().queryByText('flute')).toBeNull();
   });
 
-  it('shows an Astra catalog hi-hat once and honors removals across suggestion lists', () => {
+  it.each(['catalog', 'primary', 'review'] as const)('shows a %s hi-hat once and honors listener decisions across suggestion lists', mode => {
     useGraphStore.getState().setPhase('ready');
-    useAstraTags.setState({ consent: 'on', mode: 'catalog', results: {
-      [clip.id]: { ...result({}, {})[clip.id], catalog: ['hi-hat'] },
+    const answer = mode === 'review' ? { extras: { 'hi-hat': .95 } } : { [mode]: ['hi-hat'] };
+    useAstraTags.setState({ consent: 'on', mode, allLabels: true, results: {
+      [clip.id]: { ...result({}, {})[clip.id], ...answer },
     } });
     // AudioSet calls this instrument source:hi-hat. The DJ picker uses effect:hi-hat.
-    const audio = { ...clip.audio!, instruments: [{ label: 'hi-hat', score: .91 }, { label: 'harp', score: .78 }] };
+    const audio = { ...clip.audio!, instruments: [{ label: 'hi-hat', score: .91 }, { label: 'flute', score: .78 }] };
     const view = render(<MusicFeatures node={{ ...clip, audio }} />);
-    fireEvent.click(sounds().getByText('Astra suggestions (1)'));
+    if (mode === 'catalog') {
+      fireEvent.click(sounds().getByText('Astra suggestions (1)'));
+      expect(sounds().getByRole('button', { name: 'Review hi-hat' })).toBeVisible();
+    }
     expect(sounds().getAllByText('hi-hat')).toHaveLength(1);
-    expect(sounds().getByRole('button', { name: 'Review hi-hat' })).toBeVisible();
-    expect(sounds().getByText('harp')).toBeVisible();
+    expect(sounds().getByText('flute')).toBeVisible();
 
     view.rerender(<MusicFeatures node={{ ...clip, audio: { ...audio,
       soundTagFixes: [{ dimension: 'effect', label: 'hi-hat', action: 'remove', at }],
     } }} />);
     expect(sounds().queryByText('hi-hat')).toBeNull();
-    expect(sounds().getByText('harp')).toBeVisible();
+    expect(sounds().getByText('flute')).toBeVisible();
 
     view.rerender(<MusicFeatures node={{ ...clip, audio: { ...audio,
       soundReviews: [{ dimension: 'source', labelId: 'hi-hat', decision: 'rejected', at, scope: 'track', evidenceRunId: 'r' }],
     } }} />);
     expect(sounds().queryByText('hi-hat')).toBeNull();
-    expect(sounds().getByText('harp')).toBeVisible();
+    expect(sounds().getByText('flute')).toBeVisible();
+
+    view.rerender(<MusicFeatures node={{ ...clip, audio: { ...audio, confirmedInstruments: ['hi-hat'] } }} />);
+    expect(sounds().getByText('hi-hat').closest('li')).toHaveClass('sound-tag--confirmed');
   });
 
   it('honors later removals, replacements, equivalent spellings and rejected or uncertain reviews', () => {

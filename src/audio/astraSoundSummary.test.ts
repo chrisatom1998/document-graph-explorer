@@ -40,6 +40,23 @@ describe('applyAstraTags', () => {
     expect(show(true)).toEqual(['cowbell', 'flute']);
     expect(show(false)).toEqual(['flute']);
   });
+  it('respects listener choices when a suggestion has the same name in another dimension', () => {
+    const at = '2026-12-13T00:00:00Z';
+    const audio: MusicAnalysis = {
+      version: 2, durationSeconds: 8, analyzedSeconds: 8, instruments: [], notes: [],
+      confirmedInstruments: ['hi-hat'],
+      soundTagFixes: [{ at, action: 'remove', dimension: 'source', label: 'bongo' }],
+      soundReviews: [
+        { dimension: 'vocal', labelId: 'choir', decision: 'rejected', scope: 'track', at, evidenceRunId: 'r' },
+        { dimension: 'vocal', labelId: 'vocal chops', decision: 'uncertain', scope: 'track', at, evidenceRunId: 'r' },
+      ],
+    };
+    const extras = { 'hi-hat': .9, bongo: .9, choir: .9, 'vocal chops': .9, kick: .9 };
+    const answer = { at: 1, model: 'm', checked: {}, extras };
+    const rows = applyAstraTags([], answer, { audio, showHidden: true });
+    expect(rows).toEqual([expect.objectContaining({ dimension: 'effect', label: 'kick' })]);
+    expect(catalogSuggestions(audio, Object.keys(extras), new Set(), true)).toEqual([{ dimension: 'effect', label: 'kick' }]);
+  });
 });
 
 describe('loadAstraState', () => {

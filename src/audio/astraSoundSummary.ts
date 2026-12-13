@@ -3,7 +3,7 @@ import type { MusicAnalysis } from './musicTypes';
 import { HIDDEN_UNTIL_TESTED } from './confidentSoundSummary';
 import { DJ_HIDDEN_LABELS, DJ_PICKER_LABELS, type DjGroup } from './djTags';
 import { soundReviewKey } from './soundReviewIdentity';
-import { soundFixPermission, soundTagFixState } from './soundTagFixes';
+import { listenerSoundNames, soundFixPermission, soundTagFixState } from './soundTagFixes';
 import { ASTRA_YES } from '../ai/astraTagCheck';
 import { isRuleDescribedLabel } from './timbreDescriptions';
 import type { AstraResult } from '../store/astraTags';
@@ -24,6 +24,7 @@ export function catalogSuggestions(audio: MusicAnalysis, answer: string[] | unde
   const allowed = soundFixPermission(audio);
   const fixed = soundTagFixState(audio.soundTagFixes);
   const present = new Set(seen);
+  for (const label of listenerSoundNames(audio, fixed)) present.add(label);
   return answer.flatMap(label => {
     const group = GROUP_OF_LABEL.get(label);
     if (!group || isRuleDescribedLabel(label) || HIDDEN_UNTIL_TESTED.has(label) ||
@@ -54,6 +55,7 @@ export function applyAstraTags<T extends Row>(labels: T[], result: AstraResult |
   const present = new Set(labels.flatMap(l => [l.label, soundReviewKey(l.dimension, l.label)]));
   const canAdd = options && soundFixPermission(options.audio);
   const fixed = soundTagFixState(options?.audio.soundTagFixes);
+  if (options) for (const label of listenerSoundNames(options.audio, fixed)) present.add(label);
   const added = Object.entries(result.extras)
     .filter(([label, p]) => p >= ASTRA_YES && !present.has(label) && GROUP_OF_LABEL.has(label))
     .sort((a, b) => b[1] - a[1])

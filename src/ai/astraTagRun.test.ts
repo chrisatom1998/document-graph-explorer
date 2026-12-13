@@ -318,13 +318,16 @@ describe('Astra request safeguards', () => {
     const audio: MusicAnalysis = { ...node.audio!, soundTagFixes: [
       { dimension: 'source', label: 'piano', action: 'remove', at },
       { dimension: 'source', label: 'voice', action: 'keep', at },
-    ], soundReviews: [{ labelId: 'guitar', dimension: 'source', scope: 'track', decision: 'rejected', evidenceRunId: 'r', at }] };
+    ], soundReviews: [
+      { labelId: 'guitar', dimension: 'source', scope: 'track', decision: 'rejected', evidenceRunId: 'r', at },
+      { labelId: 'hi-hat', dimension: 'source', scope: 'track', decision: 'rejected', evidenceRunId: 'r', at },
+    ] };
     useGraphStore.getState().patchNodes(new Map([[node.id, { audio }]]));
     expect(localShownTags(audio, node)).toEqual(['voice']);
     await runAstraForNode(node, key);
     const prompt = JSON.parse(send.mock.calls[0][1].body).input[0].content[0].text;
     expect(prompt).toContain('["voice"]');
-    for (const word of ['"piano"', '"guitar"', 'private']) expect(prompt).not.toContain(word);
+    for (const word of ['"piano"', '"guitar"', '"hi-hat"', 'private']) expect(prompt).not.toContain(word);
     useGraphStore.getState().patchNodes(new Map([[node.id, { audio: { ...audio, confirmedDjTags: { source: [], production: [], character: [] } } }]]));
     expect(localShownTags(useGraphStore.getState().nodes[0].audio!, node)).toEqual([]);
   });

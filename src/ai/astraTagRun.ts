@@ -8,7 +8,7 @@ import { displayedSounds } from '../audio/soundFilterTags';
 import { HIDDEN_UNTIL_TESTED } from '../audio/confidentSoundSummary';
 import { isRuleDescribedLabel } from '../audio/timbreDescriptions';
 import { isAstraEligible } from '../audio/astraEligibility';
-import { soundFixPermission, soundTagFixState } from '../audio/soundTagFixes';
+import { listenerSoundNames, soundFixPermission, soundTagFixState } from '../audio/soundTagFixes';
 import { soundReviewKey } from '../audio/soundReviewIdentity';
 import { DJ_HIDDEN_LABELS, DJ_PICKER_LABELS } from '../audio/djTags';
 import { ASTRA_MODEL, ASTRA_SAMPLE_RATE, ASTRA_SECONDS, astraClip, checkTagsWithAstra } from './astraTagCheck';
@@ -111,10 +111,11 @@ function reviewTags(node: AudioNode, audio: MusicAnalysis, samples: Float32Array
   const tags = localShownTags(audio, node);
   const allowed = soundFixPermission(audio);
   const fixed = soundTagFixState(audio.soundTagFixes);
+  const reserved = listenerSoundNames(audio, fixed);
   const candidates = ASTRA_CANDIDATES.filter(label => {
     const dimension = DJ_PICKER_LABELS.source.includes(label) ? 'source'
       : DJ_PICKER_LABELS.production.includes(label) ? 'effect' : 'character';
-    return !tags.includes(label) && allowed({ dimension, label }) && !fixed.has(soundReviewKey(dimension, label));
+    return !tags.includes(label) && !reserved.has(label) && allowed({ dimension, label }) && !fixed.has(soundReviewKey(dimension, label));
   });
   return checkTagsWithAstra({ apiKey, wavBase64: astraClip(samples), tags, candidates, signal });
 }

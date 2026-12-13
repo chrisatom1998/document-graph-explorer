@@ -5,7 +5,7 @@
  * via saveAudioGraph.
  */
 
-import { DJ_LABELS, mergedDjLabel, sanitizeConfirmedDjTags, type ConfirmedDjTags } from '../audio/djTags';
+import { DJ_LABELS, DJ_PICKER_LABELS, mergedDjLabel, sanitizeConfirmedDjTags, type ConfirmedDjTags } from '../audio/djTags';
 import { confirmedInstrumentList, djTagForInstrument, sourceReviewAllows } from '../audio/instrumentEvidence';
 import { INSTRUMENT_LABELS } from '../audio/instrumentLabels';
 import type { MusicAnalysis } from '../audio/musicTypes';
@@ -218,20 +218,17 @@ export function setAudioDjTags(id: string, labels?: ConfirmedDjTags, removeInstr
     }
     const reviewedLabels = new Map<string, SnapshotLabel>();
     for (const review of audio.soundReviews ?? []) {
-      let dimension = review.dimension;
-      let labelId = canonicalReviewLabel(dimension, review.labelId);
-      if (dimension === 'source' && !djTagForInstrument(labelId) && !remove.has(labelId)) continue;
-      if (dimension === 'effect' || dimension === 'source') {
-        // Keep historical source-to-effect identities governed by the surviving production snapshot.
-        const merged = mergedDjLabel(dimension === 'effect' ? 'production' : 'source', labelId);
-        // Ordinary effect reviews remain independent. A source-equivalent such as
-        // cymbal is covered by the snapshot regardless of the old review's dimension.
-        if (dimension === 'effect' && merged.group === 'production' &&
-          soundReviewKey('effect', labelId) !== soundReviewKey('source', labelId)) continue;
-        dimension = merged.group === 'production' ? 'effect' : merged.group;
-        labelId = merged.label;
-      }
-      if (dimension !== 'source' && dimension !== 'character' && dimension !== 'effect') continue;
+      const raw = review.dimension;
+      if (raw !== 'source' && raw !== 'character' && raw !== 'effect') continue;
+      const label = canonicalReviewLabel(raw, review.labelId);
+      const merged = mergedDjLabel(raw === 'effect' ? 'production' : raw, label);
+      // A listener can supersede an older decision on any picker entry,
+      // including siren and merged effects. Preserve reviews outside the picker.
+      if (raw === 'source') {
+        if (!djTagForInstrument(label) && !remove.has(label)) continue;
+      } else if (!DJ_PICKER_LABELS[merged.group].includes(merged.label)) continue;
+      const dimension = merged.group === 'production' ? 'effect' : merged.group;
+      const labelId = merged.label;
       const key = soundReviewKey(dimension, labelId);
       reviewedLabels.set(key, { labelId, dimension });
     }

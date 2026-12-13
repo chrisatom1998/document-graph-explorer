@@ -6,7 +6,7 @@ import { areHiddenSoundTagsShown } from './hiddenSoundTagsSwitch';
 import type { MusicAnalysis } from './musicTypes';
 import type { Dimension } from './recognition';
 import { soundReviewKey } from './soundReviewIdentity';
-import { soundFixPermission, soundTagFixState } from './soundTagFixes';
+import { listenerSoundNames, soundFixPermission, soundTagFixState } from './soundTagFixes';
 
 export type ScoredSound = DisplaySound & { astraPrimary?: true };
 
@@ -40,6 +40,7 @@ export function primarySounds(audio: MusicAnalysis, local: DisplaySound[], label
   const allowed = soundFixPermission(audio);
   const fixed = soundTagFixState(audio.soundTagFixes);
   const protectedKeys = new Set(fixed.keys());
+  const protectedNames = listenerSoundNames(audio, fixed);
   const reliable = new Map<string, DisplaySound>();
   const result: ScoredSound[] = [];
   for (const sound of local) {
@@ -47,13 +48,14 @@ export function primarySounds(audio: MusicAnalysis, local: DisplaySound[], label
     if (!keys.has(key) || sound.origin === 'confirmed by you' || !allowed(sound)) {
       result.push(sound);
       protectedKeys.add(key);
+      if (sound.origin === 'confirmed by you') protectedNames.add(sound.label);
     } else if (isReliableSound(sound)) {
       reliable.set(key, sound);
     }
   }
   for (const label of labels) {
     const item = catalog.get(label)!;
-    if (!keys.has(item.key) || protectedKeys.has(item.key) || !allowed(item)) continue;
+    if (!keys.has(item.key) || protectedKeys.has(item.key) || protectedNames.has(label) || !allowed(item)) continue;
     const group = item.dimension === 'source' ? 'source' : 'production';
     if (!areHiddenSoundTagsShown() && DJ_HIDDEN_LABELS.has(`${group}:${label}`)) continue;
     const evidence = reliable.get(item.key);

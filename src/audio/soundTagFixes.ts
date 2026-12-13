@@ -84,6 +84,17 @@ export function soundTagFixState(fixes: readonly SoundTagFix[] | undefined): Map
   return state;
 }
 
+/** Suggestions arrive as plain names. If the listener already decided on
+ * "hi-hat" as an instrument, do not suggest it again as a production tag.
+ * Keep the original dimensions intact for corrections and model evidence. */
+export function listenerSoundNames(audio: MusicAnalysis, fixed = soundTagFixState(audio.soundTagFixes)): Set<string> {
+  const names = new Set(audio.confirmedInstruments);
+  for (const { label } of fixed.values()) names.add(label);
+  const latest = new Map(audio.soundReviews?.map(r => [key(r.dimension, r.labelId), r]));
+  for (const { labelId } of latest.values()) names.add(labelId);
+  return names;
+}
+
 /** Apply the listener's fixes to the Sounds row: removed tags go, kept and picked tags show as "confirmed by you". */
 export function applySoundTagFixes<T extends DisplaySound>(sounds: readonly T[], fixes: readonly SoundTagFix[] | undefined, audio?: MusicAnalysis): (T | DisplaySound)[] {
   if (!fixes?.length) return [...sounds];

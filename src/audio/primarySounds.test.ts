@@ -77,4 +77,21 @@ describe('direct Astra tag selection', () => {
     expect(displayedSounds(audio, node, undefined, []).hints.some(s => s.label === 'piano')).toBe(true);
     expect(displayedSounds(audio, node, undefined, [], true).hints.some(s => s.label === 'piano')).toBe(false);
   });
+
+  it('respects decisions on a same-name instrument in the 44-label mode', () => {
+    const show = (updates: Partial<MusicAnalysis>) => displayedSounds(
+      { ...audio, ...updates }, undefined, undefined, ['hi-hat', 'kick'], true,
+    ).scored;
+    const native = { dimension: 'source', label: 'hi-hat', at } as const;
+    expect(show({}).map(r => r.label)).toEqual(['hi-hat', 'kick']);
+    for (const decision of ['rejected', 'uncertain'] as const) {
+      const soundReviews = [{ dimension: native.dimension, labelId: native.label, decision, at, scope: 'track' as const, evidenceRunId: 'r' }];
+      expect(show({ soundReviews }).map(r => r.label)).toEqual(['kick']);
+    }
+    expect(show({ soundTagFixes: [{ ...native, action: 'remove' }] }).map(r => r.label)).toEqual(['kick']);
+    expect(show({ confirmedInstruments: ['hi-hat'] })).toEqual([
+      { dimension: 'source', label: 'hi-hat', origin: 'confirmed by you' },
+      expect.objectContaining({ label: 'kick', astraPrimary: true }),
+    ]);
+  });
 });

@@ -1366,6 +1366,28 @@ describe('WAV music ingestion', () => {
     await setAudioDjTags(node.id);
     expect(useGraphStore.getState().nodes.find(n => n.id === node.id)?.audio?.soundReviews).toEqual(updated.soundReviews);
   });
+  it('reconciles siren across DJ edits and reloads without changing reviews outside the picker', async () => {
+    await ingestFiles([wav('siren-review.wav')]);
+    const node = useGraphStore.getState().nodes.find(n => n.fileType === 'audio')!;
+    useGraphStore.getState().patchNodes(new Map([[node.id, { audio: { ...node.audio!, recognition: createRecognition(node.audio!.durationSeconds, 'full') } }]]));
+    const current = () => useGraphStore.getState().nodes.find(n => n.id === node.id)!.audio!;
+    const restored = () => sanitizeMusicAnalysis(JSON.parse(JSON.stringify(current())))!;
+    await setAudioReview(node.id, 'siren', 'effect', 'rejected');
+    await setAudioReview(node.id, 'atmosphere', 'effect', 'confirmed');
+    await setAudioReview(node.id, 'rhythmic stabs', 'character', 'confirmed');
+    const original = current().soundReviews!;
+    const selected = { source: [], production: ['siren'], character: [] };
+    await setAudioDjTags(node.id, selected);
+    const saved = restored();
+    expect(saved.soundReviews).toEqual([...original, expect.objectContaining({ dimension: 'effect', labelId: 'siren', decision: 'confirmed' })]);
+    expect(confidentSoundSummary(saved)).toContainEqual({ dimension: 'effect', label: 'siren', origin: 'confirmed by you' });
+    await setAudioDjTags(node.id, selected);
+    expect(current().soundReviews).toEqual(saved.soundReviews);
+    await setAudioDjTags(node.id, { ...selected, production: [] });
+    const cleared = restored();
+    expect(cleared.soundReviews).toEqual([...saved.soundReviews!, expect.objectContaining({ dimension: 'effect', labelId: 'siren', decision: 'rejected' })]);
+    expect(confidentSoundSummary(cleared).some(s => s.label === 'siren')).toBe(false);
+  });
   it('lets saved character corrections supersede older reviews while later individual reviews still win', async () => {
     await ingestFiles([wav('character-review.wav')]);
     const node = useGraphStore.getState().nodes.find(n => n.fileType === 'audio')!;
