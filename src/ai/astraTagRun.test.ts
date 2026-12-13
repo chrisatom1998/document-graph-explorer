@@ -78,7 +78,7 @@ describe('Astra request safeguards', () => {
     const result = await runAstraForNode(node, key);
     expect(result).toEqual({ checked: {}, extras: {}, primary, model: ASTRA_MODEL, at: expect.any(Number),
       audioFingerprint: node.audio!.recognition!.audioFingerprint });
-    expect(mocks.read).toHaveBeenCalledWith(0, 30, 44100);
+    expect(mocks.read).toHaveBeenCalledWith(0, 30 + 1 / 44100, 44100);
     const body = JSON.parse(send.mock.calls[0][1].body);
     const wav = body.input[0].content[2].input_audio.data;
     expect(Buffer.from(wav, 'base64').readUInt32LE(24)).toEqual(44100);
@@ -95,7 +95,7 @@ describe('Astra request safeguards', () => {
     const result = await runAstraForNode(node, key);
     expect(result.catalog).toEqual(catalog);
     expect(result.primary).toBeUndefined();
-    expect(mocks.read).toHaveBeenCalledWith(0, 30, 44100);
+    expect(mocks.read).toHaveBeenCalledWith(0, 30 + 1 / 44100, 44100);
     const body = JSON.parse(send.mock.calls[0][1].body);
     expect(body).toEqual(astraPrimaryRequestBody(body.input[0].content[2].input_audio.data, true));
     expect(JSON.stringify(body)).not.toContain('private_piano');
@@ -231,6 +231,24 @@ describe('Astra request safeguards', () => {
     await expect(runAstraForNode(node, key)).rejects.toThrow('duration');
     expect(mocks.close).toHaveBeenCalledOnce();
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it.each(['primary', 'catalog'] as const)('rejects truncated %s recordings before charging, accepting exactly 30 seconds', async mode => {
+    useAstraTags.setState({ mode });
+    mocks.duration = 30;
+    useGraphStore.getState().patchNodes(new Map([[node.id, { audio: { ...node.audio!, durationSeconds: mocks.duration } }]]));
+    let frames = 30 * 44100 + 1;
+    mocks.read.mockImplementation((_start: number, seconds: number, rate: number) =>
+      new Float32Array(Math.min(frames, Math.round(seconds * rate))));
+    await expect(runAstraForNode(node, key)).rejects.toThrow('decoded audio');
+    expect(send).not.toHaveBeenCalled();
+    expect(useAstraTags.getState().results[node.id]).toBeUndefined();
+
+    frames--;
+    send.mockResolvedValueOnce(review('{"A0001":[]}'));
+    expect((await runAstraForNode(node, key))[mode]).toEqual([]);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(mocks.close).toHaveBeenCalledTimes(2);
   });
 
   it('keeps a short decode local even when the container duration crosses the threshold', async () => {

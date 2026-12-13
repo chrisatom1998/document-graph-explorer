@@ -68,13 +68,17 @@ async function checkFile(node: AudioNode, apiKey: string, mode: AstraMode, signa
     if (primary && !isAstraEligible(decoder.durationSeconds, mode, useAstraTags.getState().localShort)) {
       throw Error('The original duration is outside the selected Astra range.');
     }
-    samples = await decoder.read(0, ASTRA_SECONDS, primary ? ASTRA_PRIMARY_RATE : ASTRA_SAMPLE_RATE);
+    // A rounded container duration can hide a longer file. Read one frame
+    // past the direct limit so a truncated excerpt cannot pass as a full clip.
+    samples = primary
+      ? await decoder.read(0, ASTRA_SECONDS + 1 / ASTRA_PRIMARY_RATE, ASTRA_PRIMARY_RATE)
+      : await decoder.read(0, ASTRA_SECONDS, ASTRA_SAMPLE_RATE);
   } finally { decoder.close(); }
   const send = async (): Promise<AstraResult> => {
     refreshAstraStorage();
     const live = currentNode(node, apiKey, mode, signal);
     const state = useAstraTags.getState();
-    // A container may report a longer duration than the decoded recording.
+    // Recheck both duration bounds against the actual samples before reserving a slot.
     if (primary && !isAstraEligible(samples.length / ASTRA_PRIMARY_RATE, mode, state.localShort)) {
       throw Error('The decoded audio is outside the selected Astra range.');
     }
