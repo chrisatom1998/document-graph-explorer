@@ -7,7 +7,8 @@ import { DJ_HIDDEN_LABELS, DJ_PICKER_LABELS, soundLabelText } from '../audio/djT
 import { ASTRA_SAMPLE_RATE, ASTRA_SECONDS, ASTRA_YES, astraClip, checkTagsWithAstra, estimateAstraCost, formatCost, type AstraVerdict } from '../ai/astraTagCheck';
 
 /** Every tag a person can pick, minus hidden ones: the only words Astra may suggest. */
-export const ASTRA_CANDIDATES: readonly string[] = [...new Set(Object.values(DJ_PICKER_LABELS).flat())].filter(label => !DJ_HIDDEN_LABELS.has(label));
+export const ASTRA_CANDIDATES: readonly string[] = [...new Set((Object.entries(DJ_PICKER_LABELS) as [string, readonly string[]][])
+  .flatMap(([group, labels]) => labels.filter(label => !DJ_HIDDEN_LABELS.has(`${group}:${label}`))))];
 
 const NOTE = 'Opt-in. Sends only the first 30 seconds of this file’s audio (no name or path) to OpenAI gpt-6.3-astra through OpenRouter, using your OpenRouter key. Display only: it does not change your tags or links.';
 
