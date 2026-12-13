@@ -154,11 +154,12 @@ def inventory_keys(work):
     return inventory, keys
 
 
-def read_answers(work, cohort, keys):
+def read_answers(work, cohort, keys, *, repeat_sha=None):
     folder = work / 'catalog-listening' / cohort
     session = load(ARCHIVE / 'sessions.json')[cohort]
     lock = load(folder / 'lock.json', session['lockSha256'])
-    values = load(folder / 'answers.json', load(ARCHIVE / 'answers.json')[cohort])
+    expected = load(ARCHIVE / 'answers.json')[cohort] if repeat_sha is None else repeat_sha
+    values = load(folder / 'answers.json', expected)
     require(lock['cohort'] == cohort and lock['prompt'] == PROMPT and len(lock['parts']) == session['groups']
             and len(values) == len(lock['clips']) == session['clips']
             and values.keys() == {r['uid'] for r in lock['clips'].values()}, 'Unmatched listening set')
@@ -227,7 +228,7 @@ def score_rows(dataset, rows, decisions, original):
     return result, {arm: d['tags'] for arm, d in data.items()}
 
 
-def load_decisions(work, dataset, records, inventory, keys, listeners, selected=None):
+def load_decisions(work, dataset, records, inventory, keys, listeners, selected=None, *, direct_only=False):
     source = source_rows(work, dataset, records, keys)
     require(source and all(r['labels'].keys() <= set(keys.values()) for r in source), 'Unknown label')
     decisions, hashes = local(work, dataset, source, inventory)
@@ -240,7 +241,7 @@ def load_decisions(work, dataset, records, inventory, keys, listeners, selected=
     if public:
         require(public == ids, 'Mixed listening permissions')
         pred['catalog'] = {uid: listeners[uid] for uid in ids}
-    if dataset in FSD:
+    if dataset in FSD and not direct_only:
         old = prior(work, dataset, keys, ids)
         pred['incumbent'] = {uid: combine(pred['release'][uid], old[uid], INCUMBENT) for uid in ids}
         if dataset == 'tune' and selected is None:

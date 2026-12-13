@@ -1,15 +1,16 @@
 # Evaluating tags on uploaded audio
 
-The [results](../../docs/evaluations/upload-accuracy-2026-12-13/) include a [selection rule](release.md), the frozen comparison, a revised release and an additional uploader cohort. You can verify the model decision offline using Python and NumPy. No credentials, audio or model downloads are needed for these three checks.
+The [results](../../docs/evaluations/upload-accuracy-2026-12-13/) include a [selection rule](release.md), the frozen comparison, a revised release and an additional uploader cohort. See the [full 172-tag comparison](catalog.md) for the expanded vocabulary, matched controls and fresh listening runs. You can verify the model decision offline using Python and NumPy. No credentials, audio or model downloads are needed for these checks.
 
 ```sh
 R=docs/evaluations/upload-accuracy-2026-12-13
 python scripts/upload-tags/verify_astra.py "$R/frozen"
 python scripts/upload-tags/verify_astra.py "$R" --extra-run release --checkout .
 python scripts/upload-tags/verify_routing.py "$R" --checkout .
+python scripts/upload-tags/verify_catalog.py "$R/catalog" --checkout .
 ```
 
-The last command also recomputes the choices from the development counts, checks both strategies against the paired tag tables and repeats the comparison without 18 labels flagged for possible historical exposure. Omit `--checkout .` if the model files or app defaults have changed since this release.
+The catalog verifier reconstructs the per-label table and the expanded model decision. The routing verifier recomputes the choices from the development counts, checks both strategies against the paired tag tables and repeats the comparison without 18 labels flagged for possible historical exposure. Omit `--checkout .` if the model files or app defaults have changed since this release.
 
 The benchmark separates the audio-only result from the optional reliable filter, title hints, and the fast scan. The local benchmarks keep all recordings on the machine. A separate, optional [Astra comparison](#blind-astra-comparison) sends public test audio to OpenAI. Keep the work directory outside the checkout. The public examples have their own license terms, including restrictions on redistribution and commercial use. Evaluation audio is never a training input.
 
@@ -41,7 +42,7 @@ Keep the absolute work directory and cached audio fixed between revisions. Use t
 | `before` | `5f86805` | Original local decisions with the paired measurement code |
 | `phase4` | `b21ab93` | Duration and agreement rules with the previous weights |
 | `phase5` | `d4ffaa9` | First frozen trained candidate |
-| `release` | `8f8f89b` | Revised classifiers after withholding regressions |
+| `release` | `0674f6e` | Revised classifiers with the corrected short-clip cutoffs |
 
 ```sh
 bash scripts/upload-tags/replay.sh "$W" tune phase4 --decide-only
@@ -149,7 +150,7 @@ cp src/audio/taggerPolicy.json "$W/browser-before/tagger-policy.json"
 # After the second import and scorecard
 cp src/audio/taggerPolicy.json "$W/browser-after/tagger-policy.json"
 node_modules/.bin/vite-node scripts/upload-tags/browser-report.mjs \
-  "$W/browser-before" "$W/browser-after" "$W/paired-browser.json"
+  "$W/browser-before" "$W/browser-after" "$W/browser-after/pair.json"
 ```
 
 The pairing check requires full scans, matching hardware, browser and manifest, complete CLAP and AST jobs, and matching audio fingerprints. It checks native model versions, full-mix windows, fusion qualification, the trained tagger's revision and every expected whole window, output and overlap. The summary uses the same duration cutoffs as the CLI. A kind such as “sample” describes content and does not determine those durations. The orchestral probes credit a displayed violin under the catalog label “violin / fiddle” in both evaluators.
@@ -271,6 +272,9 @@ done
 for option in --one-shots --endings --music; do
   python scripts/upload-tags/compare_astra.py "$W" "$W/reports" --source agents --runs before phase4 phase5 release "$option"
 done
+python scripts/upload-tags/astra.py "$W" collect --source agents
+python scripts/upload-tags/astra.py "$W" collect --source agents --transfer
+python scripts/upload-tags/sensitivity.py "$W" "$W/reports"
 python scripts/upload-tags/verify_routing.py "$W/reports" --checkout .
 ```
 
@@ -291,6 +295,21 @@ node_modules/.bin/vite-node --script scripts/upload-tags/primary-browser.mjs \
 
 The last argument is optional and pins the exact second set of responses. This check compares tag sets regardless of order. It also reports the change in raw Astra results and in the app's displayed results. A later run may differ. Keep new answers separate from the two sealed sets. Neither run measures the live provider.
 
+### More drums and sirens
+
+After preparing the original browser set and the anonymous Astra task for `eval`, run the following in the candidate checkout.
+
+```sh
+python scripts/upload-tags/focused_browser.py "$W"
+```
+
+Repeat the production import and pairing commands above, replacing `browser-set` with `browser-focused-set` and the run directories with `browser-focused-before` and `browser-focused-after`. Keep the resulting `pair.json` in the latter directory. This second panel uses 20 recordings for each of the two selected tags, plus 40 controls. It excludes clips from the 36-file test. All 20 sirens are included, so three uploaders occur in both panels. The 60 other recordings use different uploaders from the 36-file test and the siren group. Both panels remain part of the larger FSD50K experiment.
+
+```sh
+node_modules/.bin/vite-node --script scripts/upload-tags/primary-browser.mjs \
+  "$W/browser-focused-set" "$W/browser-focused-after" "$W/astra/agents-predictions.json" "$W/reports/primary-focused.json"
+```
+
 ### Assisted review diagnostic
 
 Run this test separately in the upstream and candidate checkouts with their own `src`, `public` and matching browser runs. Use the current benchmark scripts and copy `assisted-astra.mjs` and `assisted-astra.lib.mjs` to the upstream measurement worktree after building. The `prepare` command writes one prompt and a 16 kHz WAV per clip. A listener uses each pair together and saves its JSON verdict under the same code. Seal each job before scoring. All commands use new directories or report filenames.
@@ -303,4 +322,4 @@ review seal "$JOB" "$TASK_SHA"
 review score "$SET" "$RUN" "$JOB" "$TASK_SHA" "$ANSWERS_SHA" "$REPORT"
 ```
 
-For the candidate job, append the upstream job path, task digest and answer digest to `prepare`. This reuses an answer only if the prompt **and** audio match exactly. Repeat with `browser-controls-set` in a separate job. Never compare the assisted review directly with a blinded yes/no pilot or pool either result with the primary experiment.
+The candidate offers 127 eligible additions to the assisted checker, down from 138 upstream. Use fresh listeners for both jobs. Do not carry over answers from another prompt. Repeat with `browser-controls-set` in a separate job. Never compare the assisted review directly with a blinded yes/no pilot or pool either result with the primary experiment.

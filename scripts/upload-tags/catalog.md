@@ -2,9 +2,9 @@
 
 ## What this test covers
 
-Document Graph Explorer has **172 selectable DJ tags**. The editor merges 44 of the 216 raw names into other entries. Of the 172 choices, 46 describe sources, 96 production and 30 character. Search can reveal 34 choices that the picker initially hides. The instrument picker, style and role labels overlap this list. They do not form a single flat set of independent tags.
+Document Graph Explorer has **172 selectable DJ tags**. The editor merges 44 of the 216 raw names into other entries. Of the 172 choices, 46 describe sources, 96 production and 30 character. Search can reveal 34 choices that the picker initially hides. The instrument vocabulary, style and role labels overlap this list. They do not form a single flat set of independent tags.
 
-The [first comparison](release.md) restricted both the reference and the listening vocabulary to 44 labels. The 47-label isolated-sound check and the 138 possible additions in the assisted checker also use narrower vocabularies. None of those checks establishes performance over the entire catalog.
+The [first comparison](release.md) restricted both the reference and the listening vocabulary to 44 labels. The 47-label isolated-sound check and the 138 possible additions in the upstream assisted checker (127 after the change) also use narrower vocabularies. None of those checks establishes performance over the entire catalog.
 
 This is a new experiment requested after reading the narrower results. Keep all original decisions and their uncertainty visible. Freeze the following design before collecting new answers.
 
@@ -54,3 +54,91 @@ To check more of the labels for which only creator tags were available, add the 
 - [Steelpan, bowls and air horns](catalog_keys.py) contrasts recorded steel drum and kalimba at ten matching pitches, five singing bowl recordings and four gong recordings, then two gas horn signals and four electric buzzer sounds. The horns and the bowls share a recordist. Two of the longer bowls use the opening 30 seconds.
 
 - [Voices](catalog_voices.py) compares eight unaccompanied sung phrases with the corresponding live jinghu recorded separately. This measures acapella and vocal phrase against instrument-only recordings. It cannot establish whether a detector distinguishes unaccompanied from accompanied singing. Three vocal shush recordings have mouth blows or a sigh as controls. Those six share the recordist of the gong, bowls and air horns.
+
+## Repeating or auditing the test
+
+For an offline audit after checkout, use Python with NumPy. No audio or API key is required.
+
+```sh
+R=docs/evaluations/upload-accuracy-2026-12-13/catalog
+python scripts/upload-tags/verify_catalog.py "$R" --checkout .
+```
+
+This checks the arithmetic, coverage, inventory, selection and current app choice against the committed counts. It cannot reproduce a model's listening decisions from a digest. To evaluate new answers, follow the preparation and repeat instructions below.
+
+### Prepare a separate work directory
+
+Follow [the local benchmark recipe](README.md) first, including the original and release replays, the original public set preparations, transfer and controls. Set `W` to its absolute working directory outside the checkout. Set `BASELINE` to the installed benchmark-only checkout at `5f86805`. Do not expose raw audio, annotations, uploader IDs or per-clip outputs in public build folders or version control. Observe each source's terms. Retain credit notices with recordings. Some controls are limited to local evaluation or noncommercial research.
+
+Use the same FFmpeg, NumPy, SciPy, PyArrow and soundfile versions as the preparation scripts where byte identity is required. Source availability, previews and metadata can change. A mismatch requires a separate experiment with new manifests. Never bypass a failed reference check.
+
+```sh
+P=scripts/upload-tags
+export OPENBLAS_NUM_THREADS=1
+node_modules/.bin/vite-node --script "$P/catalog.mjs" "$W/catalog.json" "$W/catalog-prompt.txt"
+python "$P/catalog_references.py" "$W"
+
+# Build additional sources as needed, in dependency order.
+python "$P/catalog_synthetic.py" "$W"
+python "$P/catalog_freesound.py" "$W" --download
+curl -fL 'https://huggingface.co/datasets/Chr0my/freesound.org/resolve/5c427d91b3d6a7624941149ece874850b222c838/freesound_parquet.parquet' \
+  -o "$W/meta/freesound_parquet.parquet"
+python "$P/catalog_extra.py" "$W" --download
+python "$P/catalog_freesound.py" "$W" --check-extra
+python "$P/catalog_orchestra.py" "$W" --download
+python "$P/catalog_rare.py" "$W" --download
+python "$P/short_check.py" "$W" --download
+for name in percussion strings winds melodies keys voices; do
+  python "$P/catalog_$name.py" "$W" --download
+done
+
+# Compute local decisions for the added FLAC panels. Start in the release checkout.
+for panel in synthetic-dev synthetic-test freesound-dev freesound-test extra-dev extra-test \
+    orchestra-test rare-test short-test percussion-test strings-test winds-test melodies-test keys-test voices-test; do
+  bash "$P/catalog_replay.sh" "$W" "$BASELINE" "$panel" 2
+done
+```
+
+For the repeated blind studies, prepare the original anonymous WAV tasks with `astra.py "$W" prepare`. The matching options are no flag for `eval`, `--development` for `tune`, `--transfer` for `transfer`, `--one-shots` for `hits` and `--music` for `music`. Reuse neither filenames nor source paths in a listening session. The task builder checks the input and reference digests.
+
+### Score a fresh listening run
+
+Choose one key from [sessions.json](../../docs/evaluations/upload-accuracy-2026-12-13/catalog/sessions.json). The added FLAC sets can be compared one at a time without the prior listening responses. For example, `percussion-test` uses 36 files. Start in a fresh work directory for each repetition. The commands do not contact any model provider.
+
+```sh
+panel=percussion-test
+python "$P/catalog_listen.py" "$W" prepare "$panel"
+# Record lockSha256 as TASK_SHA before the listening sessions.
+# After all batches have answers, check and seal them.
+python "$P/catalog_listen.py" "$W" seal "$panel" --lock "$TASK_SHA"
+# Use answersSha256 from that output as ANSWERS_SHA.
+python "$P/catalog_repeat.py" "$W" "$panel" "$ANSWERS_SHA" "$W/$panel-repeat.json"
+```
+
+Give a fresh GPT-6.3 Astra listener at medium reasoning only the contents of its `catalog-listening/PANEL/blind-NN` directory. Use `prompt.txt` and each group of files in `batches.json`, in order. Save one JSON object per batch named `batch-0.json`, `batch-1.json` and so on, mapping each exact recording code to a list of allowed tags. Preserve empty arrays. A missing response fails the run. The repeat scorer verifies the batches and local replay against the archive. It reports only direct comparisons, keeps creator recall separate from F1 and never changes the app's chosen model.
+
+### Recompute the archived selection
+
+These commands require all the original sealed answers, including the earlier narrow-prompt responses. The repository contains aggregate counts and digests only. Use a new output directory. The expanded selection first uses development recordings, then the two FSD50K cohorts, then all diagnostics. New answers cannot replace the archived answers.
+
+```sh
+out="$W/catalog-audit"
+mkdir -p "$out"
+python "$P/catalog_score.py" "$W" select "$out"
+python "$P/catalog_score.py" "$W" compare "$out"
+python "$P/catalog_score.py" "$W" all "$out"
+```
+
+### Compare production decisions
+
+After both [browser imports](README.md#browser-check), run `catalog-browser.mjs` with each build's matching source checkout, using the same scoring scripts as for assisted review. This creates `catalog-native.json` in a private run directory. Use the corresponding run directory for each import. Repeat for the focused set. The Python step runs in the candidate checkout and checks all 44 original counts before adding more references.
+
+```sh
+# Example for the upstream build. Repeat with browser-after in the candidate.
+node_modules/.bin/vite-node --script "$P/catalog-browser.mjs" "$W/browser-set" "$W/browser-before"
+# After both exports, with pair.json inside browser-after
+python "$P/browser_catalog.py" "$W" "$W/browser-set" "$W/browser-before" "$W/browser-after" \
+  "$W/reports/primary-browser.json" "$out/browser-mixed.json"
+python "$P/browser_catalog.py" "$W" "$W/browser-focused-set" "$W/browser-focused-before" "$W/browser-focused-after" \
+  "$W/reports/primary-focused.json" "$out/browser-focused.json"
+```
