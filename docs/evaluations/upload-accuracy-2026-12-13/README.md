@@ -13,6 +13,8 @@ The **172 choices** in the DJ editor cover sources, production and character. Th
 
 Values are micro F1. Both local scores round to 69.28%. The 61-label comparison has 1,620 correct tags and 424 extra tags. The corresponding counts for 44 labels are 1,318 and 287. The local rows use the audio-only replay. The optional switch uses the same two direct answers from the original prompt in both rows. The [expanded comparison](catalog/) includes a six-label alternative that scored 70.17% on 61 labels but fell below the two-label option on the original test. Across all recorded tests, **120 tags** have both positive and negative examples. For the remaining **52**, we report how many creator-supplied tags were recovered. There is no single accuracy figure for all 172.
 
+One caveat concerns splashes and impacts. [Adding the project's extra references](catalog/#when-splashes-and-impacts-count) kept the primary improvement on 61 labels, with local F1 rising from 64.81% to 68.63%. On the additional 1,193 recordings, that interpretation changed a small gain into a small loss, from 66.70% to 66.59%. The updated local release missed all 21 newly credited water sounds across the two sets.
+
 ## Original comparison on 44 tags
 
 Across **1,402 original recordings from 744 uploaders**, the local release found 51 additional annotated sounds and produced 222 fewer unmatched tags than the original. F1 rose **5.54 percentage points**, calculated from the unrounded scores. The revised release is a follow-up. We saw the first comparison before deciding which changes to keep.

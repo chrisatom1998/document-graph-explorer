@@ -65,6 +65,17 @@ There are 1,193 recordings, 660 different uploaders and 1,921 positive annotatio
 
 Here, the local release cut extra tags by 182 but also lost 76 correct matches. Its F1 improvement is uncertain (−0.75 to +2.02 points). The two-label change is small (−0.11 to +0.20). The wider Astra prompt trailed local by 3.89 points (−6.46 to −1.37). The [original prompt](../astra-transfer.json) scored 71.04% on its 44 labels, well above the 62.51% the catalog prompt scored on the same 44. The prompt and allowed vocabulary matter.
 
+### When splashes and impacts count
+
+The reference definitions matter. The first 44 labels kept the project's original evaluation rules so we could measure changes on an identical test. The newer [training mappings](../../../../scripts/audio-model/fsd50k_extra.py) also call a splash water ambience and several impacts foley. The app explicitly describes splashing water. We repeated the 61-label calculation with those positives, their merged names and the ambience parent. We kept every prediction fixed and left the 792 unknown pairs unscored.
+
+| 61-label micro F1 with added positives | Before | Local release | Two labels | Astra alone |
+| --- | ---: | ---: | ---: | ---: |
+| Primary, 53 additions on 39 recordings | 64.81% | 68.63% | **69.38%** | 61.64% |
+| Additional, 33 additions on 25 recordings | **66.70%** | 66.59% | 66.63% | 63.89% |
+
+The primary gain holds. On the additional recordings the small local gain becomes a **0.12-point decline** using unrounded scores. The revised local system found none of the 21 newly credited water examples, compared with 14 before and 18 for Astra. Each also carries the ambience parent. Of the 44 newly credited foley examples, local found five, the earlier system 15 and Astra 28. These are additional interpretations of known labels on the same recordings. They are not an independent test. [Inspect the counts and checks](fsd-sensitivity.json).
+
 ### Why the six-label candidate stayed out
 
 Two of the 1,703 development files have identical audio and labels from the same uploader. Omitting either copy leaves both candidate lists unchanged. We kept the original development counts. The [development screen](selection.json) chose applause, clock, finger snap, thunder, typing and bass guitar. They improved expanded primary F1 by 0.13 points compared with the two-label system. Its interval ran from −0.35 to +0.61. On the additional set the difference was 0.11 points (−0.19 to +0.41). The six-label version also lowered the original primary 44-label score by 0.79 points. That failed the [predefined safeguard](../../../../scripts/upload-tags/catalog.md#choosing-defaults-after-consent). We kept the earlier pair intact.

@@ -1,0 +1,599 @@
+{
+  "inputs": {
+    "scope": "CLAP + tagger replay. Excludes AST, Jamendo, fusion, full-mix heads, event windows and fast drop selection.",
+    "referencesSha256": "93aac29d1683298baa7b7ece04a49af2e61f1f74ff5f8f6c2b24e2749d9e3622",
+    "fsdCsvSha256": "ef861a4619691783bfceb7f43e1a395dcf969150ba4ad34dcb36b93abd26b3d6",
+    "inventorySha256": "6a957ea4f3deb6ebc48b94cf22ae2a3c7ab36f04cb12ead56397655b9c2ccb31",
+    "promptSha256": "94162d6415fb2f16acc76d2df9860f09aaa89066028894c2814a8b30c15f1c59",
+    "optionalLabels": [
+      "effect:siren",
+      "source:drums"
+    ],
+    "cohorts": {
+      "eval": {
+        "localSha256": {
+          "before": "2a92a024dd67feee018d4bf711494874f89a583628f483dcd28b53141867e7c5",
+          "release": "9e4917a346fdf87fbd98ff196c3fa4dfdfa20e14e8fa4c7f5564a2b6a2670304"
+        },
+        "narrowAnswersSha256": "2aec83b9c946f3534fee99094e8ff5b542ca085f6e6f9aa73b072cf84bed94d5",
+        "catalogAnswersSha256": "36109dc04b2d9b676516668337110f85cac5f661d66fc907daed32f3006f9f84"
+      },
+      "transfer": {
+        "localSha256": {
+          "before": "da80d104350d810ba8a9ffc0bf66072e77d5bd69b908f1722c4d86997b7a7f98",
+          "release": "cb529b97c1a9c26cef7582048b7bfa2b3968bcd3c18ef8bc949b36576df2258a"
+        },
+        "narrowAnswersSha256": "c7d95e3a664a39b24461bfc603f03ecc33cf65df52c72f5f217be38ea5577794",
+        "catalogAnswersSha256": "65f65af90e80e08e7981f754ea18ebd6d1080f574efca215ee09f72a9f09ca4c"
+      }
+    }
+  },
+  "cohorts": {
+    "eval": {
+      "clips": 1402,
+      "labels": 61,
+      "knownPairs": 84913,
+      "unknownPairs": 609,
+      "changedClips": 39,
+      "changedReferences": 53,
+      "changes": {
+        "effect:ambience": {
+          "negativeToPositive": 13,
+          "scores": {
+            "before": {
+              "frozen": {
+                "tp": 160,
+                "fp": 81,
+                "fn": 70,
+                "exactF1": "320/471",
+                "f1": 0.6794055201698513
+              },
+              "alternative": {
+                "tp": 170,
+                "fp": 71,
+                "fn": 73,
+                "exactF1": "85/121",
+                "f1": 0.7024793388429752
+              }
+            },
+            "release": {
+              "frozen": {
+                "tp": 153,
+                "fp": 36,
+                "fn": 77,
+                "exactF1": "306/419",
+                "f1": 0.7303102625298329
+              },
+              "alternative": {
+                "tp": 153,
+                "fp": 36,
+                "fn": 90,
+                "exactF1": "17/24",
+                "f1": 0.7083333333333334
+              }
+            },
+            "incumbent": {
+              "frozen": {
+                "tp": 153,
+                "fp": 36,
+                "fn": 77,
+                "exactF1": "306/419",
+                "f1": 0.7303102625298329
+              },
+              "alternative": {
+                "tp": 153,
+                "fp": 36,
+                "fn": 90,
+                "exactF1": "17/24",
+                "f1": 0.7083333333333334
+              }
+            },
+            "catalog": {
+              "frozen": {
+                "tp": 214,
+                "fp": 211,
+                "fn": 16,
+                "exactF1": "428/655",
+                "f1": 0.6534351145038167
+              },
+              "alternative": {
+                "tp": 225,
+                "fp": 200,
+                "fn": 18,
+                "exactF1": "225/334",
+                "f1": 0.6736526946107785
+              }
+            }
+          }
+        },
+        "effect:water ambience": {
+          "negativeToPositive": 13,
+          "scores": {
+            "before": {
+              "frozen": {
+                "tp": 27,
+                "fp": 42,
+                "fn": 18,
+                "exactF1": "9/19",
+                "f1": 0.47368421052631576
+              },
+              "alternative": {
+                "tp": 37,
+                "fp": 32,
+                "fn": 21,
+                "exactF1": "74/127",
+                "f1": 0.5826771653543307
+              }
+            },
+            "release": {
+              "frozen": {
+                "tp": 23,
+                "fp": 15,
+                "fn": 22,
+                "exactF1": "46/83",
+                "f1": 0.5542168674698795
+              },
+              "alternative": {
+                "tp": 23,
+                "fp": 15,
+                "fn": 35,
+                "exactF1": "23/48",
+                "f1": 0.4791666666666667
+              }
+            },
+            "incumbent": {
+              "frozen": {
+                "tp": 23,
+                "fp": 15,
+                "fn": 22,
+                "exactF1": "46/83",
+                "f1": 0.5542168674698795
+              },
+              "alternative": {
+                "tp": 23,
+                "fp": 15,
+                "fn": 35,
+                "exactF1": "23/48",
+                "f1": 0.4791666666666667
+              }
+            },
+            "catalog": {
+              "frozen": {
+                "tp": 38,
+                "fp": 69,
+                "fn": 7,
+                "exactF1": "1/2",
+                "f1": 0.5
+              },
+              "alternative": {
+                "tp": 49,
+                "fp": 58,
+                "fn": 9,
+                "exactF1": "98/165",
+                "f1": 0.593939393939394
+              }
+            }
+          }
+        },
+        "source:foley": {
+          "negativeToPositive": 27,
+          "scores": {
+            "before": {
+              "frozen": {
+                "tp": 23,
+                "fp": 95,
+                "fn": 22,
+                "exactF1": "46/163",
+                "f1": 0.2822085889570552
+              },
+              "alternative": {
+                "tp": 32,
+                "fp": 86,
+                "fn": 40,
+                "exactF1": "32/95",
+                "f1": 0.3368421052631579
+              }
+            },
+            "release": {
+              "frozen": {
+                "tp": 18,
+                "fp": 21,
+                "fn": 27,
+                "exactF1": "3/7",
+                "f1": 0.42857142857142855
+              },
+              "alternative": {
+                "tp": 21,
+                "fp": 18,
+                "fn": 51,
+                "exactF1": "14/37",
+                "f1": 0.3783783783783784
+              }
+            },
+            "incumbent": {
+              "frozen": {
+                "tp": 18,
+                "fp": 21,
+                "fn": 27,
+                "exactF1": "3/7",
+                "f1": 0.42857142857142855
+              },
+              "alternative": {
+                "tp": 21,
+                "fp": 18,
+                "fn": 51,
+                "exactF1": "14/37",
+                "f1": 0.3783783783783784
+              }
+            },
+            "catalog": {
+              "frozen": {
+                "tp": 33,
+                "fp": 346,
+                "fn": 12,
+                "exactF1": "33/212",
+                "f1": 0.15566037735849056
+              },
+              "alternative": {
+                "tp": 48,
+                "fp": 331,
+                "fn": 24,
+                "exactF1": "96/451",
+                "f1": 0.21286031042128603
+              }
+            }
+          }
+        }
+      },
+      "overall": {
+        "before": {
+          "frozen": {
+            "tp": 1576,
+            "fp": 691,
+            "fn": 1057,
+            "exactF1": "788/1225",
+            "f1": 0.643265306122449
+          },
+          "alternative": {
+            "tp": 1605,
+            "fp": 662,
+            "fn": 1081,
+            "exactF1": "1070/1651",
+            "f1": 0.6480920654149
+          }
+        },
+        "release": {
+          "frozen": {
+            "tp": 1620,
+            "fp": 424,
+            "fn": 1013,
+            "exactF1": "1080/1559",
+            "f1": 0.6927517639512508
+          },
+          "alternative": {
+            "tp": 1623,
+            "fp": 421,
+            "fn": 1063,
+            "exactF1": "1623/2365",
+            "f1": 0.6862579281183933
+          }
+        },
+        "incumbent": {
+          "frozen": {
+            "tp": 1657,
+            "fp": 442,
+            "fn": 976,
+            "exactF1": "1657/2366",
+            "f1": 0.7003381234150465
+          },
+          "alternative": {
+            "tp": 1660,
+            "fp": 439,
+            "fn": 1026,
+            "exactF1": "664/957",
+            "f1": 0.6938349007314525
+          }
+        },
+        "catalog": {
+          "frozen": {
+            "tp": 1899,
+            "fp": 1697,
+            "fn": 734,
+            "exactF1": "3798/6229",
+            "f1": 0.6097286883930004
+          },
+          "alternative": {
+            "tp": 1936,
+            "fp": 1660,
+            "fn": 750,
+            "exactF1": "1936/3141",
+            "f1": 0.6163642152180834
+          }
+        }
+      }
+    },
+    "transfer": {
+      "clips": 1193,
+      "labels": 61,
+      "knownPairs": 72590,
+      "unknownPairs": 183,
+      "changedClips": 25,
+      "changedReferences": 33,
+      "changes": {
+        "effect:ambience": {
+          "negativeToPositive": 8,
+          "scores": {
+            "before": {
+              "frozen": {
+                "tp": 153,
+                "fp": 65,
+                "fn": 82,
+                "exactF1": "102/151",
+                "f1": 0.6754966887417219
+              },
+              "alternative": {
+                "tp": 157,
+                "fp": 61,
+                "fn": 86,
+                "exactF1": "314/461",
+                "f1": 0.6811279826464208
+              }
+            },
+            "release": {
+              "frozen": {
+                "tp": 146,
+                "fp": 40,
+                "fn": 89,
+                "exactF1": "292/421",
+                "f1": 0.6935866983372921
+              },
+              "alternative": {
+                "tp": 146,
+                "fp": 40,
+                "fn": 97,
+                "exactF1": "292/429",
+                "f1": 0.6806526806526807
+              }
+            },
+            "incumbent": {
+              "frozen": {
+                "tp": 146,
+                "fp": 40,
+                "fn": 89,
+                "exactF1": "292/421",
+                "f1": 0.6935866983372921
+              },
+              "alternative": {
+                "tp": 146,
+                "fp": 40,
+                "fn": 97,
+                "exactF1": "292/429",
+                "f1": 0.6806526806526807
+              }
+            },
+            "catalog": {
+              "frozen": {
+                "tp": 214,
+                "fp": 244,
+                "fn": 21,
+                "exactF1": "428/693",
+                "f1": 0.6176046176046176
+              },
+              "alternative": {
+                "tp": 221,
+                "fp": 237,
+                "fn": 22,
+                "exactF1": "442/701",
+                "f1": 0.630527817403709
+              }
+            }
+          }
+        },
+        "effect:water ambience": {
+          "negativeToPositive": 8,
+          "scores": {
+            "before": {
+              "frozen": {
+                "tp": 27,
+                "fp": 21,
+                "fn": 8,
+                "exactF1": "54/83",
+                "f1": 0.6506024096385542
+              },
+              "alternative": {
+                "tp": 31,
+                "fp": 17,
+                "fn": 12,
+                "exactF1": "62/91",
+                "f1": 0.6813186813186813
+              }
+            },
+            "release": {
+              "frozen": {
+                "tp": 29,
+                "fp": 9,
+                "fn": 6,
+                "exactF1": "58/73",
+                "f1": 0.7945205479452054
+              },
+              "alternative": {
+                "tp": 29,
+                "fp": 9,
+                "fn": 14,
+                "exactF1": "58/81",
+                "f1": 0.7160493827160493
+              }
+            },
+            "incumbent": {
+              "frozen": {
+                "tp": 29,
+                "fp": 9,
+                "fn": 6,
+                "exactF1": "58/73",
+                "f1": 0.7945205479452054
+              },
+              "alternative": {
+                "tp": 29,
+                "fp": 9,
+                "fn": 14,
+                "exactF1": "58/81",
+                "f1": 0.7160493827160493
+              }
+            },
+            "catalog": {
+              "frozen": {
+                "tp": 26,
+                "fp": 46,
+                "fn": 9,
+                "exactF1": "52/107",
+                "f1": 0.48598130841121495
+              },
+              "alternative": {
+                "tp": 33,
+                "fp": 39,
+                "fn": 10,
+                "exactF1": "66/115",
+                "f1": 0.5739130434782609
+              }
+            }
+          }
+        },
+        "source:foley": {
+          "negativeToPositive": 17,
+          "scores": {
+            "before": {
+              "frozen": {
+                "tp": 242,
+                "fp": 85,
+                "fn": 58,
+                "exactF1": "44/57",
+                "f1": 0.7719298245614035
+              },
+              "alternative": {
+                "tp": 248,
+                "fp": 79,
+                "fn": 69,
+                "exactF1": "124/161",
+                "f1": 0.7701863354037267
+              }
+            },
+            "release": {
+              "frozen": {
+                "tp": 173,
+                "fp": 22,
+                "fn": 127,
+                "exactF1": "346/495",
+                "f1": 0.6989898989898989
+              },
+              "alternative": {
+                "tp": 175,
+                "fp": 20,
+                "fn": 142,
+                "exactF1": "175/256",
+                "f1": 0.68359375
+              }
+            },
+            "incumbent": {
+              "frozen": {
+                "tp": 173,
+                "fp": 22,
+                "fn": 127,
+                "exactF1": "346/495",
+                "f1": 0.6989898989898989
+              },
+              "alternative": {
+                "tp": 175,
+                "fp": 20,
+                "fn": 142,
+                "exactF1": "175/256",
+                "f1": 0.68359375
+              }
+            },
+            "catalog": {
+              "frozen": {
+                "tp": 264,
+                "fp": 291,
+                "fn": 36,
+                "exactF1": "176/285",
+                "f1": 0.6175438596491228
+              },
+              "alternative": {
+                "tp": 277,
+                "fp": 278,
+                "fn": 40,
+                "exactF1": "277/436",
+                "f1": 0.6353211009174312
+              }
+            }
+          }
+        }
+      },
+      "overall": {
+        "before": {
+          "frozen": {
+            "tp": 1197,
+            "fp": 480,
+            "fn": 724,
+            "exactF1": "171/257",
+            "f1": 0.6653696498054474
+          },
+          "alternative": {
+            "tp": 1211,
+            "fp": 466,
+            "fn": 743,
+            "exactF1": "2422/3631",
+            "f1": 0.6670338749655742
+          }
+        },
+        "release": {
+          "frozen": {
+            "tp": 1121,
+            "fp": 298,
+            "fn": 800,
+            "exactF1": "1121/1670",
+            "f1": 0.6712574850299401
+          },
+          "alternative": {
+            "tp": 1123,
+            "fp": 296,
+            "fn": 831,
+            "exactF1": "2246/3373",
+            "f1": 0.6658760747109398
+          }
+        },
+        "incumbent": {
+          "frozen": {
+            "tp": 1124,
+            "fp": 302,
+            "fn": 797,
+            "exactF1": "2248/3347",
+            "f1": 0.6716462503734688
+          },
+          "alternative": {
+            "tp": 1126,
+            "fp": 300,
+            "fn": 828,
+            "exactF1": "563/845",
+            "f1": 0.6662721893491125
+          }
+        },
+        "catalog": {
+          "frozen": {
+            "tp": 1605,
+            "fp": 1550,
+            "fn": 316,
+            "exactF1": "535/846",
+            "f1": 0.6323877068557919
+          },
+          "alternative": {
+            "tp": 1632,
+            "fp": 1523,
+            "fn": 322,
+            "exactF1": "1088/1703",
+            "f1": 0.6388725778038755
+          }
+        }
+      }
+    }
+  }
+}
