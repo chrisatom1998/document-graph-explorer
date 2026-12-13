@@ -28,6 +28,7 @@ PUBLIC_LOCK_SHA256 = '80f3a9bbbfbe4f52489a6857bc37475d2bb5c9229974a6b84bdff4a18c
 # cover the complete agents-predictions.json files. The browser supplement
 # keys its 18 additional answers by blind code. API reproductions are separate.
 AGENT_SHA256 = {
+    'astra-extra': '17cd5d7adbdee9608ebad82a15ea7f45ddc09e70826a4f228ffbd86ddba7f468',
     'astra-tune': 'e61cfb95062c592cf5f4a6a728412cd48707d1129778a4013c10ccf73cc98411',
     'astra-transfer': 'c7d95e3a664a39b24461bfc603f03ecc33cf65df52c72f5f217be38ea5577794',
     'astra': '2aec83b9c946f3534fee99094e8ff5b542ca085f6e6f9aa73b072cf84bed94d5',
