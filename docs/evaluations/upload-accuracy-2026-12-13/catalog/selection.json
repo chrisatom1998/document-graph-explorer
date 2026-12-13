@@ -1,0 +1,2914 @@
+{
+  "support": {
+    "split": "dev",
+    "clips": 1703,
+    "groups": 1064,
+    "creatorTags": false,
+    "scores": {
+      "before": {
+        "tp": 1910,
+        "fp": 927,
+        "fn": 742,
+        "positives": 2652,
+        "negatives": 100549,
+        "precision": 0.6732463870285513,
+        "recall": 0.720211161387632,
+        "falseAlarmRate": 0.009219385573203115,
+        "f1": 0.6959373292038623,
+        "macroF1": 0.6770652559217495,
+        "measured": 59,
+        "outputTags": 8273,
+        "unknownPredictions": 5436
+      },
+      "release": {
+        "tp": 2034,
+        "fp": 634,
+        "fn": 618,
+        "positives": 2652,
+        "negatives": 100549,
+        "precision": 0.7623688155922039,
+        "recall": 0.7669683257918553,
+        "falseAlarmRate": 0.006305383444887567,
+        "f1": 0.7646616541353384,
+        "macroF1": 0.7186205074081736,
+        "measured": 59,
+        "outputTags": 7878,
+        "unknownPredictions": 5210
+      },
+      "catalog": {
+        "tp": 1881,
+        "fp": 2186,
+        "fn": 771,
+        "positives": 2652,
+        "negatives": 100549,
+        "precision": 0.46250307351856407,
+        "recall": 0.7092760180995475,
+        "falseAlarmRate": 0.02174064386518016,
+        "f1": 0.5599047477303171,
+        "macroF1": 0.55925995450698,
+        "measured": 59,
+        "outputTags": 9104,
+        "unknownPredictions": 5037
+      },
+      "incumbent": {
+        "tp": 2078,
+        "fp": 662,
+        "fn": 574,
+        "positives": 2652,
+        "negatives": 100549,
+        "precision": 0.7583941605839416,
+        "recall": 0.7835595776772247,
+        "falseAlarmRate": 0.006583854638037176,
+        "f1": 0.7707715133531158,
+        "macroF1": 0.7203960964043306,
+        "measured": 59,
+        "outputTags": 7950,
+        "unknownPredictions": 5210
+      },
+      "selected": {
+        "tp": 2036,
+        "fp": 605,
+        "fn": 616,
+        "positives": 2652,
+        "negatives": 100549,
+        "precision": 0.7709201060204468,
+        "recall": 0.7677224736048266,
+        "falseAlarmRate": 0.006016966851982616,
+        "f1": 0.7693179671263933,
+        "macroF1": 0.7258353386769196,
+        "measured": 59,
+        "outputTags": 7844,
+        "unknownPredictions": 5203
+      }
+    },
+    "paired": {
+      "release-before": {
+        "groups": 1064,
+        "draws": 2000,
+        "seed": 1729,
+        "difference95": {
+          "precision": [
+            0.07567493059124536,
+            0.10324402166328284
+          ],
+          "recall": [
+            0.030169762318947288,
+            0.06261367580701141
+          ],
+          "f1": [
+            0.055922786601390335,
+            0.0810960638504624
+          ],
+          "falseAlarmRate": [
+            -0.0034199751822513703,
+            -0.0024279268500193344
+          ]
+        }
+      },
+      "catalog-release": {
+        "groups": 1064,
+        "draws": 2000,
+        "seed": 1729,
+        "difference95": {
+          "precision": [
+            -0.3222468637764305,
+            -0.27864910999463394
+          ],
+          "recall": [
+            -0.09054288474098214,
+            -0.025965086280233626
+          ],
+          "f1": [
+            -0.22733157560459458,
+            -0.18248365677176515
+          ],
+          "falseAlarmRate": [
+            0.014026933253945138,
+            0.016855688927716155
+          ]
+        }
+      },
+      "selected-release": {
+        "groups": 1064,
+        "draws": 2000,
+        "seed": 1729,
+        "difference95": {
+          "precision": [
+            0.0038003063757216767,
+            0.013119087324449706
+          ],
+          "recall": [
+            -0.0028456153151274755,
+            0.004391101622372821
+          ],
+          "f1": [
+            0.0013087153876966962,
+            0.007816350208129527
+          ],
+          "falseAlarmRate": [
+            -0.0004507629656677601,
+            -0.00012875644470294263
+          ]
+        }
+      },
+      "incumbent-release": {
+        "groups": 1064,
+        "draws": 2000,
+        "seed": 1729,
+        "difference95": {
+          "precision": [
+            -0.008005537405297755,
+            3.314205720384361e-05
+          ],
+          "recall": [
+            0.007974364583667837,
+            0.02611792993452467
+          ],
+          "f1": [
+            0.0007300981328643458,
+            0.01240880288909854
+          ],
+          "falseAlarmRate": [
+            0.0001684905376835628,
+            0.00040130691968341616
+          ]
+        }
+      },
+      "catalog-incumbent": {
+        "groups": 1064,
+        "draws": 2000,
+        "seed": 1729,
+        "difference95": {
+          "precision": [
+            -0.31755873006622476,
+            -0.27492127454942483
+          ],
+          "recall": [
+            -0.10594752896792277,
+            -0.0417228102257402
+          ],
+          "f1": [
+            -0.23260718981618206,
+            -0.18933176051455192
+          ],
+          "falseAlarmRate": [
+            0.013753693285274685,
+            0.0165721272583072
+          ]
+        }
+      },
+      "selected-incumbent": {
+        "groups": 1064,
+        "draws": 2000,
+        "seed": 1729,
+        "difference95": {
+          "precision": [
+            0.006223418017786625,
+            0.018901678138340944
+          ],
+          "recall": [
+            -0.026439501219963364,
+            -0.006743248142039005
+          ],
+          "f1": [
+            -0.008637218016309497,
+            0.005052049205672818
+          ],
+          "falseAlarmRate": [
+            -0.0007970294763778321,
+            -0.00035659825243288044
+          ]
+        }
+      }
+    },
+    "original44": {
+      "before": {
+        "tp": 1491,
+        "fp": 692,
+        "fn": 648,
+        "positives": 2139,
+        "negatives": 72793,
+        "precision": 0.6830050389372423,
+        "recall": 0.697054698457223,
+        "falseAlarmRate": 0.009506408583242894,
+        "f1": 0.6899583526145303,
+        "macroF1": 0.6797676602529884,
+        "measured": 44,
+        "outputTags": 2183,
+        "unknownPredictions": 0
+      },
+      "release": {
+        "tp": 1604,
+        "fp": 446,
+        "fn": 535,
+        "positives": 2139,
+        "negatives": 72793,
+        "precision": 0.7824390243902439,
+        "recall": 0.7498831229546518,
+        "falseAlarmRate": 0.006126962757407993,
+        "f1": 0.7658152303652423,
+        "macroF1": 0.7335418459656747,
+        "measured": 44,
+        "outputTags": 2050,
+        "unknownPredictions": 0
+      },
+      "catalog": {
+        "tp": 1472,
+        "fp": 1801,
+        "fn": 667,
+        "positives": 2139,
+        "negatives": 72793,
+        "precision": 0.44974029941949284,
+        "recall": 0.6881720430107527,
+        "falseAlarmRate": 0.024741389968815683,
+        "f1": 0.5439763488543976,
+        "macroF1": 0.538905885533987,
+        "measured": 44,
+        "outputTags": 3273,
+        "unknownPredictions": 0
+      },
+      "incumbent": {
+        "tp": 1648,
+        "fp": 474,
+        "fn": 491,
+        "positives": 2139,
+        "negatives": 72793,
+        "precision": 0.7766258246936852,
+        "recall": 0.7704534829359514,
+        "falseAlarmRate": 0.0065116151278282255,
+        "f1": 0.7735273409997653,
+        "macroF1": 0.7359227493923396,
+        "measured": 44,
+        "outputTags": 2122,
+        "unknownPredictions": 0
+      },
+      "selected": {
+        "tp": 1609,
+        "fp": 448,
+        "fn": 530,
+        "positives": 2139,
+        "negatives": 72793,
+        "precision": 0.7822070977151191,
+        "recall": 0.7522206638616176,
+        "falseAlarmRate": 0.006154437926723723,
+        "f1": 0.7669208770257387,
+        "macroF1": 0.735755442491665,
+        "measured": 44,
+        "outputTags": 2057,
+        "unknownPredictions": 0
+      }
+    },
+    "original44Paired": {
+      "release-before": {
+        "groups": 1064,
+        "draws": 2000,
+        "seed": 1729,
+        "difference95": {
+          "precision": [
+            0.08488225025362876,
+            0.11462860464251211
+          ],
+          "recall": [
+            0.03664217315005182,
+            0.06921337217088518
+          ],
+          "f1": [
+            0.06255244659897483,
+            0.08885587617846988
+          ],
+          "falseAlarmRate": [
+            -0.0039299137137859584,
+            -0.0028309575136199606
+          ]
+        }
+      },
+      "catalog-release": {
+        "groups": 1064,
+        "draws": 2000,
+        "seed": 1729,
+        "difference95": {
+          "precision": [
+            -0.3579265770692098,
+            -0.30881550387365336
+          ],
+          "recall": [
+            -0.09914263639584368,
+            -0.02669856656433315
+          ],
+          "f1": [
+            -0.2473181649293917,
+            -0.1972279252604351
+          ],
+          "falseAlarmRate": [
+            0.017036205693875213,
+            0.02020644167820332
+          ]
+        }
+      },
+      "selected-release": {
+        "groups": 1064,
+        "draws": 2000,
+        "seed": 1729,
+        "difference95": {
+          "precision": [
+            -0.0038561895984819657,
+            0.003090492454616783
+          ],
+          "recall": [
+            -0.000935979354999783,
+            0.006129910209671595
+          ],
+          "f1": [
+            -0.0016204876959149766,
+            0.003938152331870611
+          ],
+          "falseAlarmRate": [
+            -8.715441036010393e-05,
+            0.000150752977854463
+          ]
+        }
+      },
+      "incumbent-release": {
+        "groups": 1064,
+        "draws": 2000,
+        "seed": 1729,
+        "difference95": {
+          "precision": [
+            -0.011044533050458081,
+            -0.000810948126637093
+          ],
+          "recall": [
+            0.010075266564914809,
+            0.032102375947076274
+          ],
+          "f1": [
+            0.0009057962258589208,
+            0.015748294706086127
+          ],
+          "falseAlarmRate": [
+            0.00023267336327227213,
+            0.0005541794827295634
+          ]
+        }
+      },
+      "catalog-incumbent": {
+        "groups": 1064,
+        "draws": 2000,
+        "seed": 1729,
+        "difference95": {
+          "precision": [
+            -0.3509522385608533,
+            -0.3040590420667991
+          ],
+          "recall": [
+            -0.11714829363733273,
+            -0.04599262354384455
+          ],
+          "f1": [
+            -0.25312434691289604,
+            -0.20629576762965465
+          ],
+          "falseAlarmRate": [
+            0.016647564658828308,
+            0.019818610203475116
+          ]
+        }
+      },
+      "selected-incumbent": {
+        "groups": 1064,
+        "draws": 2000,
+        "seed": 1729,
+        "difference95": {
+          "precision": [
+            -0.000981955160828432,
+            0.012139031840189949
+          ],
+          "recall": [
+            -0.030289869744212765,
+            -0.007226849274181063
+          ],
+          "f1": [
+            -0.014998230619123773,
+            0.0010360090192087401
+          ],
+          "falseAlarmRate": [
+            -0.0005856200463260345,
+            -0.00013810822252354786
+          ]
+        }
+      }
+    }
+  },
+  "local": {
+    "input": "bf7bebae485af20b9a09b3d6c97e2cc1cd1a9433b5172117360fd88d1092df37",
+    "annotations": "303c95042b87eef0922036d9a2d8a11695dc5625df022610dec3c3a08ccfc706",
+    "displaySha256": {
+      "before": "5ecaa6ac8c45c9638c91613a60e53c8bb036f7c618b0f44bf0b142cebebca677",
+      "release": "d5ba35607c29ddddfee33940065d4e4dbc29279e119f26b6d8395e97dbf6ff5c"
+    },
+    "timbreSha256": null
+  },
+  "tags": {
+    "before": {
+      "effect:ambience": {
+        "tp": 213,
+        "fp": 105,
+        "fn": 63,
+        "positives": 276,
+        "negatives": 1427,
+        "positiveGroups": 222
+      },
+      "effect:applause": {
+        "tp": 36,
+        "fp": 13,
+        "fn": 0,
+        "positives": 36,
+        "negatives": 1630,
+        "positiveGroups": 26
+      },
+      "effect:bird ambience": {
+        "tp": 18,
+        "fp": 14,
+        "fn": 14,
+        "positives": 32,
+        "negatives": 1671,
+        "positiveGroups": 27
+      },
+      "effect:cat meow": {
+        "tp": 3,
+        "fp": 5,
+        "fn": 0,
+        "positives": 3,
+        "negatives": 1699,
+        "positiveGroups": 3
+      },
+      "effect:chimes": {
+        "tp": 8,
+        "fp": 4,
+        "fn": 0,
+        "positives": 8,
+        "negatives": 1695,
+        "positiveGroups": 6
+      },
+      "effect:clap": {
+        "tp": 30,
+        "fp": 13,
+        "fn": 19,
+        "positives": 49,
+        "negatives": 1654,
+        "positiveGroups": 46
+      },
+      "effect:clock": {
+        "tp": 8,
+        "fp": 3,
+        "fn": 0,
+        "positives": 8,
+        "negatives": 1688,
+        "positiveGroups": 8
+      },
+      "effect:cowbell": {
+        "tp": 8,
+        "fp": 2,
+        "fn": 2,
+        "positives": 10,
+        "negatives": 1693,
+        "positiveGroups": 6
+      },
+      "effect:crash cymbal": {
+        "tp": 20,
+        "fp": 4,
+        "fn": 6,
+        "positives": 26,
+        "negatives": 1677,
+        "positiveGroups": 15
+      },
+      "effect:crowd ambience": {
+        "tp": 28,
+        "fp": 3,
+        "fn": 27,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 44
+      },
+      "effect:cymbal": {
+        "tp": 58,
+        "fp": 32,
+        "fn": 10,
+        "positives": 68,
+        "negatives": 1635,
+        "positiveGroups": 30
+      },
+      "effect:door": {
+        "tp": 9,
+        "fp": 17,
+        "fn": 5,
+        "positives": 14,
+        "negatives": 1689,
+        "positiveGroups": 12
+      },
+      "effect:explosion": {
+        "tp": 34,
+        "fp": 25,
+        "fn": 3,
+        "positives": 37,
+        "negatives": 1646,
+        "positiveGroups": 33
+      },
+      "effect:female vocal": {
+        "tp": 0,
+        "fp": 3,
+        "fn": 0,
+        "positives": 0,
+        "negatives": 1703,
+        "positiveGroups": 0
+      },
+      "effect:finger snap": {
+        "tp": 11,
+        "fp": 0,
+        "fn": 8,
+        "positives": 19,
+        "negatives": 1684,
+        "positiveGroups": 14
+      },
+      "effect:footsteps": {
+        "tp": 10,
+        "fp": 9,
+        "fn": 5,
+        "positives": 15,
+        "negatives": 1678,
+        "positiveGroups": 15
+      },
+      "effect:gunshot": {
+        "tp": 19,
+        "fp": 15,
+        "fn": 1,
+        "positives": 20,
+        "negatives": 1683,
+        "positiveGroups": 17
+      },
+      "effect:hi-hat": {
+        "tp": 25,
+        "fp": 29,
+        "fn": 18,
+        "positives": 43,
+        "negatives": 1660,
+        "positiveGroups": 22
+      },
+      "effect:kick": {
+        "tp": 26,
+        "fp": 46,
+        "fn": 4,
+        "positives": 30,
+        "negatives": 1673,
+        "positiveGroups": 17
+      },
+      "effect:knock": {
+        "tp": 4,
+        "fp": 5,
+        "fn": 1,
+        "positives": 5,
+        "negatives": 1698,
+        "positiveGroups": 4
+      },
+      "effect:machine ambience": {
+        "tp": 41,
+        "fp": 37,
+        "fn": 14,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 44
+      },
+      "effect:male vocal": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "positives": 0,
+        "negatives": 1703,
+        "positiveGroups": 0
+      },
+      "effect:phone ring": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 3,
+        "positives": 6,
+        "negatives": 1696,
+        "positiveGroups": 5
+      },
+      "effect:rain ambience": {
+        "tp": 48,
+        "fp": 14,
+        "fn": 7,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 52
+      },
+      "effect:siren": {
+        "tp": 8,
+        "fp": 3,
+        "fn": 2,
+        "positives": 10,
+        "negatives": 1693,
+        "positiveGroups": 10
+      },
+      "effect:snare": {
+        "tp": 42,
+        "fp": 20,
+        "fn": 10,
+        "positives": 52,
+        "negatives": 1651,
+        "positiveGroups": 33
+      },
+      "effect:spoken phrase": {
+        "tp": 28,
+        "fp": 31,
+        "fn": 27,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 38
+      },
+      "effect:tambourine": {
+        "tp": 13,
+        "fp": 0,
+        "fn": 3,
+        "positives": 16,
+        "negatives": 1687,
+        "positiveGroups": 8
+      },
+      "effect:thunder": {
+        "tp": 39,
+        "fp": 16,
+        "fn": 4,
+        "positives": 43,
+        "negatives": 1660,
+        "positiveGroups": 40
+      },
+      "effect:train": {
+        "tp": 20,
+        "fp": 5,
+        "fn": 4,
+        "positives": 24,
+        "negatives": 1665,
+        "positiveGroups": 23
+      },
+      "effect:typing": {
+        "tp": 12,
+        "fp": 6,
+        "fn": 4,
+        "positives": 16,
+        "negatives": 1687,
+        "positiveGroups": 13
+      },
+      "effect:vinyl scratch": {
+        "tp": 16,
+        "fp": 4,
+        "fn": 3,
+        "positives": 19,
+        "negatives": 1684,
+        "positiveGroups": 12
+      },
+      "effect:vocal laugh": {
+        "tp": 27,
+        "fp": 11,
+        "fn": 5,
+        "positives": 32,
+        "negatives": 1671,
+        "positiveGroups": 20
+      },
+      "effect:vocal scream": {
+        "tp": 25,
+        "fp": 3,
+        "fn": 8,
+        "positives": 33,
+        "negatives": 1670,
+        "positiveGroups": 23
+      },
+      "effect:vocal shout": {
+        "tp": 35,
+        "fp": 10,
+        "fn": 20,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 40
+      },
+      "effect:water ambience": {
+        "tp": 47,
+        "fp": 36,
+        "fn": 8,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 40
+      },
+      "effect:whisper": {
+        "tp": 15,
+        "fp": 2,
+        "fn": 7,
+        "positives": 22,
+        "negatives": 1681,
+        "positiveGroups": 14
+      },
+      "effect:whoosh": {
+        "tp": 26,
+        "fp": 1,
+        "fn": 5,
+        "positives": 31,
+        "negatives": 1672,
+        "positiveGroups": 21
+      },
+      "effect:wind ambience": {
+        "tp": 24,
+        "fp": 41,
+        "fn": 15,
+        "positives": 39,
+        "negatives": 1664,
+        "positiveGroups": 34
+      },
+      "source:accordion": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 1,
+        "positives": 6,
+        "negatives": 1697,
+        "positiveGroups": 5
+      },
+      "source:animal sound": {
+        "tp": 26,
+        "fp": 28,
+        "fn": 29,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 47
+      },
+      "source:bass guitar": {
+        "tp": 15,
+        "fp": 7,
+        "fn": 17,
+        "positives": 32,
+        "negatives": 1671,
+        "positiveGroups": 15
+      },
+      "source:bell": {
+        "tp": 36,
+        "fp": 15,
+        "fn": 19,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 38
+      },
+      "source:breath": {
+        "tp": 15,
+        "fp": 14,
+        "fn": 7,
+        "positives": 22,
+        "negatives": 1681,
+        "positiveGroups": 20
+      },
+      "source:drums": {
+        "tp": 69,
+        "fp": 7,
+        "fn": 105,
+        "positives": 174,
+        "negatives": 1529,
+        "positiveGroups": 90
+      },
+      "source:environmental sound": {
+        "tp": 102,
+        "fp": 16,
+        "fn": 32,
+        "positives": 134,
+        "negatives": 1569,
+        "positiveGroups": 116
+      },
+      "source:foley": {
+        "tp": 45,
+        "fp": 117,
+        "fn": 10,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 53
+      },
+      "source:glockenspiel": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 2,
+        "positives": 6,
+        "negatives": 1697,
+        "positiveGroups": 2
+      },
+      "source:gong": {
+        "tp": 15,
+        "fp": 5,
+        "fn": 12,
+        "positives": 27,
+        "negatives": 1676,
+        "positiveGroups": 18
+      },
+      "source:guitar": {
+        "tp": 88,
+        "fp": 30,
+        "fn": 19,
+        "positives": 107,
+        "negatives": 1596,
+        "positiveGroups": 42
+      },
+      "source:harmonica": {
+        "tp": 10,
+        "fp": 6,
+        "fn": 0,
+        "positives": 10,
+        "negatives": 1693,
+        "positiveGroups": 8
+      },
+      "source:harp": {
+        "tp": 18,
+        "fp": 3,
+        "fn": 3,
+        "positives": 21,
+        "negatives": 1682,
+        "positiveGroups": 10
+      },
+      "source:mallet instrument": {
+        "tp": 19,
+        "fp": 21,
+        "fn": 3,
+        "positives": 22,
+        "negatives": 1681,
+        "positiveGroups": 10
+      },
+      "source:organ": {
+        "tp": 15,
+        "fp": 2,
+        "fn": 24,
+        "positives": 39,
+        "negatives": 1664,
+        "positiveGroups": 34
+      },
+      "source:percussion": {
+        "tp": 189,
+        "fp": 36,
+        "fn": 51,
+        "positives": 240,
+        "negatives": 1463,
+        "positiveGroups": 119
+      },
+      "source:piano": {
+        "tp": 44,
+        "fp": 10,
+        "fn": 10,
+        "positives": 54,
+        "negatives": 1649,
+        "positiveGroups": 42
+      },
+      "source:strings": {
+        "tp": 44,
+        "fp": 6,
+        "fn": 6,
+        "positives": 50,
+        "negatives": 1653,
+        "positiveGroups": 32
+      },
+      "source:tabla": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 4,
+        "positives": 4,
+        "negatives": 1699,
+        "positiveGroups": 2
+      },
+      "source:trumpet": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 6,
+        "positives": 15,
+        "negatives": 1688,
+        "positiveGroups": 8
+      },
+      "source:voice": {
+        "tp": 104,
+        "fp": 7,
+        "fn": 46,
+        "positives": 150,
+        "negatives": 1553,
+        "positiveGroups": 92
+      },
+      "effect:shaker": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 1,
+        "positives": 2,
+        "negatives": 1109,
+        "positiveGroups": 2
+      }
+    },
+    "release": {
+      "effect:ambience": {
+        "tp": 224,
+        "fp": 58,
+        "fn": 52,
+        "positives": 276,
+        "negatives": 1427,
+        "positiveGroups": 222
+      },
+      "effect:applause": {
+        "tp": 36,
+        "fp": 13,
+        "fn": 0,
+        "positives": 36,
+        "negatives": 1630,
+        "positiveGroups": 26
+      },
+      "effect:bird ambience": {
+        "tp": 18,
+        "fp": 14,
+        "fn": 14,
+        "positives": 32,
+        "negatives": 1671,
+        "positiveGroups": 27
+      },
+      "effect:cat meow": {
+        "tp": 3,
+        "fp": 5,
+        "fn": 0,
+        "positives": 3,
+        "negatives": 1699,
+        "positiveGroups": 3
+      },
+      "effect:chimes": {
+        "tp": 8,
+        "fp": 4,
+        "fn": 0,
+        "positives": 8,
+        "negatives": 1695,
+        "positiveGroups": 6
+      },
+      "effect:clap": {
+        "tp": 33,
+        "fp": 16,
+        "fn": 16,
+        "positives": 49,
+        "negatives": 1654,
+        "positiveGroups": 46
+      },
+      "effect:clock": {
+        "tp": 8,
+        "fp": 3,
+        "fn": 0,
+        "positives": 8,
+        "negatives": 1688,
+        "positiveGroups": 8
+      },
+      "effect:cowbell": {
+        "tp": 8,
+        "fp": 2,
+        "fn": 2,
+        "positives": 10,
+        "negatives": 1693,
+        "positiveGroups": 6
+      },
+      "effect:crash cymbal": {
+        "tp": 21,
+        "fp": 4,
+        "fn": 5,
+        "positives": 26,
+        "negatives": 1677,
+        "positiveGroups": 15
+      },
+      "effect:crowd ambience": {
+        "tp": 52,
+        "fp": 7,
+        "fn": 3,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 44
+      },
+      "effect:cymbal": {
+        "tp": 55,
+        "fp": 14,
+        "fn": 13,
+        "positives": 68,
+        "negatives": 1635,
+        "positiveGroups": 30
+      },
+      "effect:door": {
+        "tp": 9,
+        "fp": 17,
+        "fn": 5,
+        "positives": 14,
+        "negatives": 1689,
+        "positiveGroups": 12
+      },
+      "effect:explosion": {
+        "tp": 34,
+        "fp": 25,
+        "fn": 3,
+        "positives": 37,
+        "negatives": 1646,
+        "positiveGroups": 33
+      },
+      "effect:female vocal": {
+        "tp": 0,
+        "fp": 3,
+        "fn": 0,
+        "positives": 0,
+        "negatives": 1703,
+        "positiveGroups": 0
+      },
+      "effect:finger snap": {
+        "tp": 14,
+        "fp": 2,
+        "fn": 5,
+        "positives": 19,
+        "negatives": 1684,
+        "positiveGroups": 14
+      },
+      "effect:footsteps": {
+        "tp": 10,
+        "fp": 9,
+        "fn": 5,
+        "positives": 15,
+        "negatives": 1678,
+        "positiveGroups": 15
+      },
+      "effect:gunshot": {
+        "tp": 19,
+        "fp": 15,
+        "fn": 1,
+        "positives": 20,
+        "negatives": 1683,
+        "positiveGroups": 17
+      },
+      "effect:hi-hat": {
+        "tp": 20,
+        "fp": 27,
+        "fn": 23,
+        "positives": 43,
+        "negatives": 1660,
+        "positiveGroups": 22
+      },
+      "effect:kick": {
+        "tp": 23,
+        "fp": 44,
+        "fn": 7,
+        "positives": 30,
+        "negatives": 1673,
+        "positiveGroups": 17
+      },
+      "effect:knock": {
+        "tp": 4,
+        "fp": 5,
+        "fn": 1,
+        "positives": 5,
+        "negatives": 1698,
+        "positiveGroups": 4
+      },
+      "effect:machine ambience": {
+        "tp": 36,
+        "fp": 24,
+        "fn": 19,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 44
+      },
+      "effect:male vocal": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "positives": 0,
+        "negatives": 1703,
+        "positiveGroups": 0
+      },
+      "effect:phone ring": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 3,
+        "positives": 6,
+        "negatives": 1696,
+        "positiveGroups": 5
+      },
+      "effect:rain ambience": {
+        "tp": 46,
+        "fp": 5,
+        "fn": 9,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 52
+      },
+      "effect:siren": {
+        "tp": 8,
+        "fp": 3,
+        "fn": 2,
+        "positives": 10,
+        "negatives": 1693,
+        "positiveGroups": 10
+      },
+      "effect:snare": {
+        "tp": 41,
+        "fp": 17,
+        "fn": 11,
+        "positives": 52,
+        "negatives": 1651,
+        "positiveGroups": 33
+      },
+      "effect:spoken phrase": {
+        "tp": 28,
+        "fp": 31,
+        "fn": 27,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 38
+      },
+      "effect:tambourine": {
+        "tp": 15,
+        "fp": 2,
+        "fn": 1,
+        "positives": 16,
+        "negatives": 1687,
+        "positiveGroups": 8
+      },
+      "effect:thunder": {
+        "tp": 39,
+        "fp": 16,
+        "fn": 4,
+        "positives": 43,
+        "negatives": 1660,
+        "positiveGroups": 40
+      },
+      "effect:train": {
+        "tp": 20,
+        "fp": 5,
+        "fn": 4,
+        "positives": 24,
+        "negatives": 1665,
+        "positiveGroups": 23
+      },
+      "effect:typing": {
+        "tp": 12,
+        "fp": 6,
+        "fn": 4,
+        "positives": 16,
+        "negatives": 1687,
+        "positiveGroups": 13
+      },
+      "effect:vinyl scratch": {
+        "tp": 16,
+        "fp": 4,
+        "fn": 3,
+        "positives": 19,
+        "negatives": 1684,
+        "positiveGroups": 12
+      },
+      "effect:vocal laugh": {
+        "tp": 27,
+        "fp": 1,
+        "fn": 5,
+        "positives": 32,
+        "negatives": 1671,
+        "positiveGroups": 20
+      },
+      "effect:vocal scream": {
+        "tp": 30,
+        "fp": 1,
+        "fn": 3,
+        "positives": 33,
+        "negatives": 1670,
+        "positiveGroups": 23
+      },
+      "effect:vocal shout": {
+        "tp": 47,
+        "fp": 8,
+        "fn": 8,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 40
+      },
+      "effect:water ambience": {
+        "tp": 50,
+        "fp": 10,
+        "fn": 5,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 40
+      },
+      "effect:whisper": {
+        "tp": 18,
+        "fp": 1,
+        "fn": 4,
+        "positives": 22,
+        "negatives": 1681,
+        "positiveGroups": 14
+      },
+      "effect:whoosh": {
+        "tp": 26,
+        "fp": 1,
+        "fn": 5,
+        "positives": 31,
+        "negatives": 1672,
+        "positiveGroups": 21
+      },
+      "effect:wind ambience": {
+        "tp": 21,
+        "fp": 10,
+        "fn": 18,
+        "positives": 39,
+        "negatives": 1664,
+        "positiveGroups": 34
+      },
+      "source:accordion": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 1,
+        "positives": 6,
+        "negatives": 1697,
+        "positiveGroups": 5
+      },
+      "source:animal sound": {
+        "tp": 31,
+        "fp": 3,
+        "fn": 24,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 47
+      },
+      "source:bass guitar": {
+        "tp": 15,
+        "fp": 10,
+        "fn": 17,
+        "positives": 32,
+        "negatives": 1671,
+        "positiveGroups": 15
+      },
+      "source:bell": {
+        "tp": 37,
+        "fp": 4,
+        "fn": 18,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 38
+      },
+      "source:breath": {
+        "tp": 13,
+        "fp": 3,
+        "fn": 9,
+        "positives": 22,
+        "negatives": 1681,
+        "positiveGroups": 20
+      },
+      "source:drums": {
+        "tp": 117,
+        "fp": 6,
+        "fn": 57,
+        "positives": 174,
+        "negatives": 1529,
+        "positiveGroups": 90
+      },
+      "source:environmental sound": {
+        "tp": 108,
+        "fp": 22,
+        "fn": 26,
+        "positives": 134,
+        "negatives": 1569,
+        "positiveGroups": 116
+      },
+      "source:foley": {
+        "tp": 34,
+        "fp": 36,
+        "fn": 21,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 53
+      },
+      "source:glockenspiel": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 2,
+        "positives": 6,
+        "negatives": 1697,
+        "positiveGroups": 2
+      },
+      "source:gong": {
+        "tp": 16,
+        "fp": 6,
+        "fn": 11,
+        "positives": 27,
+        "negatives": 1676,
+        "positiveGroups": 18
+      },
+      "source:guitar": {
+        "tp": 93,
+        "fp": 8,
+        "fn": 14,
+        "positives": 107,
+        "negatives": 1596,
+        "positiveGroups": 42
+      },
+      "source:harmonica": {
+        "tp": 10,
+        "fp": 6,
+        "fn": 0,
+        "positives": 10,
+        "negatives": 1693,
+        "positiveGroups": 8
+      },
+      "source:harp": {
+        "tp": 19,
+        "fp": 3,
+        "fn": 2,
+        "positives": 21,
+        "negatives": 1682,
+        "positiveGroups": 10
+      },
+      "source:mallet instrument": {
+        "tp": 21,
+        "fp": 12,
+        "fn": 1,
+        "positives": 22,
+        "negatives": 1681,
+        "positiveGroups": 10
+      },
+      "source:organ": {
+        "tp": 21,
+        "fp": 11,
+        "fn": 18,
+        "positives": 39,
+        "negatives": 1664,
+        "positiveGroups": 34
+      },
+      "source:percussion": {
+        "tp": 193,
+        "fp": 22,
+        "fn": 47,
+        "positives": 240,
+        "negatives": 1463,
+        "positiveGroups": 119
+      },
+      "source:piano": {
+        "tp": 42,
+        "fp": 11,
+        "fn": 12,
+        "positives": 54,
+        "negatives": 1649,
+        "positiveGroups": 42
+      },
+      "source:strings": {
+        "tp": 43,
+        "fp": 8,
+        "fn": 7,
+        "positives": 50,
+        "negatives": 1653,
+        "positiveGroups": 32
+      },
+      "source:tabla": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 4,
+        "positives": 4,
+        "negatives": 1699,
+        "positiveGroups": 2
+      },
+      "source:trumpet": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 6,
+        "positives": 15,
+        "negatives": 1688,
+        "positiveGroups": 8
+      },
+      "source:voice": {
+        "tp": 120,
+        "fp": 21,
+        "fn": 30,
+        "positives": 150,
+        "negatives": 1553,
+        "positiveGroups": 92
+      },
+      "effect:shaker": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 1,
+        "positives": 2,
+        "negatives": 1109,
+        "positiveGroups": 2
+      }
+    },
+    "catalog": {
+      "effect:ambience": {
+        "tp": 246,
+        "fp": 259,
+        "fn": 30,
+        "positives": 276,
+        "negatives": 1427,
+        "positiveGroups": 222
+      },
+      "effect:applause": {
+        "tp": 34,
+        "fp": 2,
+        "fn": 2,
+        "positives": 36,
+        "negatives": 1630,
+        "positiveGroups": 26
+      },
+      "effect:bird ambience": {
+        "tp": 28,
+        "fp": 40,
+        "fn": 4,
+        "positives": 32,
+        "negatives": 1671,
+        "positiveGroups": 27
+      },
+      "effect:cat meow": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "positives": 3,
+        "negatives": 1699,
+        "positiveGroups": 3
+      },
+      "effect:chimes": {
+        "tp": 8,
+        "fp": 19,
+        "fn": 0,
+        "positives": 8,
+        "negatives": 1695,
+        "positiveGroups": 6
+      },
+      "effect:clap": {
+        "tp": 28,
+        "fp": 24,
+        "fn": 21,
+        "positives": 49,
+        "negatives": 1654,
+        "positiveGroups": 46
+      },
+      "effect:clock": {
+        "tp": 7,
+        "fp": 1,
+        "fn": 1,
+        "positives": 8,
+        "negatives": 1688,
+        "positiveGroups": 8
+      },
+      "effect:cowbell": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 5,
+        "positives": 10,
+        "negatives": 1693,
+        "positiveGroups": 6
+      },
+      "effect:crash cymbal": {
+        "tp": 18,
+        "fp": 13,
+        "fn": 8,
+        "positives": 26,
+        "negatives": 1677,
+        "positiveGroups": 15
+      },
+      "effect:crowd ambience": {
+        "tp": 52,
+        "fp": 32,
+        "fn": 3,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 44
+      },
+      "effect:cymbal": {
+        "tp": 27,
+        "fp": 17,
+        "fn": 41,
+        "positives": 68,
+        "negatives": 1635,
+        "positiveGroups": 30
+      },
+      "effect:door": {
+        "tp": 7,
+        "fp": 25,
+        "fn": 7,
+        "positives": 14,
+        "negatives": 1689,
+        "positiveGroups": 12
+      },
+      "effect:explosion": {
+        "tp": 9,
+        "fp": 4,
+        "fn": 28,
+        "positives": 37,
+        "negatives": 1646,
+        "positiveGroups": 33
+      },
+      "effect:female vocal": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "positives": 0,
+        "negatives": 1703,
+        "positiveGroups": 0
+      },
+      "effect:finger snap": {
+        "tp": 15,
+        "fp": 3,
+        "fn": 4,
+        "positives": 19,
+        "negatives": 1684,
+        "positiveGroups": 14
+      },
+      "effect:footsteps": {
+        "tp": 9,
+        "fp": 23,
+        "fn": 6,
+        "positives": 15,
+        "negatives": 1678,
+        "positiveGroups": 15
+      },
+      "effect:gunshot": {
+        "tp": 16,
+        "fp": 19,
+        "fn": 4,
+        "positives": 20,
+        "negatives": 1683,
+        "positiveGroups": 17
+      },
+      "effect:hi-hat": {
+        "tp": 31,
+        "fp": 37,
+        "fn": 12,
+        "positives": 43,
+        "negatives": 1660,
+        "positiveGroups": 22
+      },
+      "effect:kick": {
+        "tp": 25,
+        "fp": 57,
+        "fn": 5,
+        "positives": 30,
+        "negatives": 1673,
+        "positiveGroups": 17
+      },
+      "effect:knock": {
+        "tp": 5,
+        "fp": 21,
+        "fn": 0,
+        "positives": 5,
+        "negatives": 1698,
+        "positiveGroups": 4
+      },
+      "effect:machine ambience": {
+        "tp": 45,
+        "fp": 103,
+        "fn": 10,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 44
+      },
+      "effect:male vocal": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "positives": 0,
+        "negatives": 1703,
+        "positiveGroups": 0
+      },
+      "effect:phone ring": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 3,
+        "positives": 6,
+        "negatives": 1696,
+        "positiveGroups": 5
+      },
+      "effect:rain ambience": {
+        "tp": 29,
+        "fp": 8,
+        "fn": 26,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 52
+      },
+      "effect:siren": {
+        "tp": 7,
+        "fp": 4,
+        "fn": 3,
+        "positives": 10,
+        "negatives": 1693,
+        "positiveGroups": 10
+      },
+      "effect:snare": {
+        "tp": 46,
+        "fp": 47,
+        "fn": 6,
+        "positives": 52,
+        "negatives": 1651,
+        "positiveGroups": 33
+      },
+      "effect:spoken phrase": {
+        "tp": 52,
+        "fp": 93,
+        "fn": 3,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 38
+      },
+      "effect:tambourine": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 9,
+        "positives": 16,
+        "negatives": 1687,
+        "positiveGroups": 8
+      },
+      "effect:thunder": {
+        "tp": 40,
+        "fp": 2,
+        "fn": 3,
+        "positives": 43,
+        "negatives": 1660,
+        "positiveGroups": 40
+      },
+      "effect:train": {
+        "tp": 9,
+        "fp": 2,
+        "fn": 15,
+        "positives": 24,
+        "negatives": 1665,
+        "positiveGroups": 23
+      },
+      "effect:typing": {
+        "tp": 11,
+        "fp": 2,
+        "fn": 5,
+        "positives": 16,
+        "negatives": 1687,
+        "positiveGroups": 13
+      },
+      "effect:vinyl scratch": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 14,
+        "positives": 19,
+        "negatives": 1684,
+        "positiveGroups": 12
+      },
+      "effect:vocal laugh": {
+        "tp": 29,
+        "fp": 16,
+        "fn": 3,
+        "positives": 32,
+        "negatives": 1671,
+        "positiveGroups": 20
+      },
+      "effect:vocal scream": {
+        "tp": 25,
+        "fp": 4,
+        "fn": 8,
+        "positives": 33,
+        "negatives": 1670,
+        "positiveGroups": 23
+      },
+      "effect:vocal shout": {
+        "tp": 49,
+        "fp": 16,
+        "fn": 6,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 40
+      },
+      "effect:water ambience": {
+        "tp": 52,
+        "fp": 76,
+        "fn": 3,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 40
+      },
+      "effect:whisper": {
+        "tp": 19,
+        "fp": 3,
+        "fn": 3,
+        "positives": 22,
+        "negatives": 1681,
+        "positiveGroups": 14
+      },
+      "effect:whoosh": {
+        "tp": 22,
+        "fp": 29,
+        "fn": 9,
+        "positives": 31,
+        "negatives": 1672,
+        "positiveGroups": 21
+      },
+      "effect:wind ambience": {
+        "tp": 24,
+        "fp": 37,
+        "fn": 15,
+        "positives": 39,
+        "negatives": 1664,
+        "positiveGroups": 34
+      },
+      "source:accordion": {
+        "tp": 3,
+        "fp": 6,
+        "fn": 3,
+        "positives": 6,
+        "negatives": 1697,
+        "positiveGroups": 5
+      },
+      "source:animal sound": {
+        "tp": 47,
+        "fp": 42,
+        "fn": 8,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 47
+      },
+      "source:bass guitar": {
+        "tp": 19,
+        "fp": 11,
+        "fn": 13,
+        "positives": 32,
+        "negatives": 1671,
+        "positiveGroups": 15
+      },
+      "source:bell": {
+        "tp": 49,
+        "fp": 38,
+        "fn": 6,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 38
+      },
+      "source:breath": {
+        "tp": 21,
+        "fp": 88,
+        "fn": 1,
+        "positives": 22,
+        "negatives": 1681,
+        "positiveGroups": 20
+      },
+      "source:drums": {
+        "tp": 148,
+        "fp": 21,
+        "fn": 26,
+        "positives": 174,
+        "negatives": 1529,
+        "positiveGroups": 90
+      },
+      "source:environmental sound": {
+        "tp": 116,
+        "fp": 333,
+        "fn": 18,
+        "positives": 134,
+        "negatives": 1569,
+        "positiveGroups": 116
+      },
+      "source:foley": {
+        "tp": 45,
+        "fp": 382,
+        "fn": 10,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 53
+      },
+      "source:glockenspiel": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 6,
+        "positives": 6,
+        "negatives": 1697,
+        "positiveGroups": 2
+      },
+      "source:gong": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 23,
+        "positives": 27,
+        "negatives": 1676,
+        "positiveGroups": 18
+      },
+      "source:guitar": {
+        "tp": 52,
+        "fp": 13,
+        "fn": 55,
+        "positives": 107,
+        "negatives": 1596,
+        "positiveGroups": 42
+      },
+      "source:harmonica": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 5,
+        "positives": 10,
+        "negatives": 1693,
+        "positiveGroups": 8
+      },
+      "source:harp": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 16,
+        "positives": 21,
+        "negatives": 1682,
+        "positiveGroups": 10
+      },
+      "source:mallet instrument": {
+        "tp": 10,
+        "fp": 5,
+        "fn": 12,
+        "positives": 22,
+        "negatives": 1681,
+        "positiveGroups": 10
+      },
+      "source:organ": {
+        "tp": 6,
+        "fp": 1,
+        "fn": 33,
+        "positives": 39,
+        "negatives": 1664,
+        "positiveGroups": 34
+      },
+      "source:percussion": {
+        "tp": 111,
+        "fp": 41,
+        "fn": 129,
+        "positives": 240,
+        "negatives": 1463,
+        "positiveGroups": 119
+      },
+      "source:piano": {
+        "tp": 25,
+        "fp": 2,
+        "fn": 29,
+        "positives": 54,
+        "negatives": 1649,
+        "positiveGroups": 42
+      },
+      "source:strings": {
+        "tp": 14,
+        "fp": 11,
+        "fn": 36,
+        "positives": 50,
+        "negatives": 1653,
+        "positiveGroups": 32
+      },
+      "source:tabla": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "positives": 4,
+        "negatives": 1699,
+        "positiveGroups": 2
+      },
+      "source:trumpet": {
+        "tp": 9,
+        "fp": 5,
+        "fn": 6,
+        "positives": 15,
+        "negatives": 1688,
+        "positiveGroups": 8
+      },
+      "source:voice": {
+        "tp": 143,
+        "fp": 135,
+        "fn": 7,
+        "positives": 150,
+        "negatives": 1553,
+        "positiveGroups": 92
+      },
+      "effect:shaker": {
+        "tp": 2,
+        "fp": 2,
+        "fn": 0,
+        "positives": 2,
+        "negatives": 1109,
+        "positiveGroups": 2
+      }
+    },
+    "incumbent": {
+      "effect:ambience": {
+        "tp": 224,
+        "fp": 58,
+        "fn": 52,
+        "positives": 276,
+        "negatives": 1427,
+        "positiveGroups": 222
+      },
+      "effect:applause": {
+        "tp": 36,
+        "fp": 13,
+        "fn": 0,
+        "positives": 36,
+        "negatives": 1630,
+        "positiveGroups": 26
+      },
+      "effect:bird ambience": {
+        "tp": 18,
+        "fp": 14,
+        "fn": 14,
+        "positives": 32,
+        "negatives": 1671,
+        "positiveGroups": 27
+      },
+      "effect:cat meow": {
+        "tp": 3,
+        "fp": 5,
+        "fn": 0,
+        "positives": 3,
+        "negatives": 1699,
+        "positiveGroups": 3
+      },
+      "effect:chimes": {
+        "tp": 8,
+        "fp": 4,
+        "fn": 0,
+        "positives": 8,
+        "negatives": 1695,
+        "positiveGroups": 6
+      },
+      "effect:clap": {
+        "tp": 33,
+        "fp": 16,
+        "fn": 16,
+        "positives": 49,
+        "negatives": 1654,
+        "positiveGroups": 46
+      },
+      "effect:clock": {
+        "tp": 8,
+        "fp": 3,
+        "fn": 0,
+        "positives": 8,
+        "negatives": 1688,
+        "positiveGroups": 8
+      },
+      "effect:cowbell": {
+        "tp": 8,
+        "fp": 2,
+        "fn": 2,
+        "positives": 10,
+        "negatives": 1693,
+        "positiveGroups": 6
+      },
+      "effect:crash cymbal": {
+        "tp": 21,
+        "fp": 4,
+        "fn": 5,
+        "positives": 26,
+        "negatives": 1677,
+        "positiveGroups": 15
+      },
+      "effect:crowd ambience": {
+        "tp": 52,
+        "fp": 7,
+        "fn": 3,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 44
+      },
+      "effect:cymbal": {
+        "tp": 55,
+        "fp": 14,
+        "fn": 13,
+        "positives": 68,
+        "negatives": 1635,
+        "positiveGroups": 30
+      },
+      "effect:door": {
+        "tp": 9,
+        "fp": 17,
+        "fn": 5,
+        "positives": 14,
+        "negatives": 1689,
+        "positiveGroups": 12
+      },
+      "effect:explosion": {
+        "tp": 34,
+        "fp": 25,
+        "fn": 3,
+        "positives": 37,
+        "negatives": 1646,
+        "positiveGroups": 33
+      },
+      "effect:female vocal": {
+        "tp": 0,
+        "fp": 3,
+        "fn": 0,
+        "positives": 0,
+        "negatives": 1703,
+        "positiveGroups": 0
+      },
+      "effect:finger snap": {
+        "tp": 14,
+        "fp": 2,
+        "fn": 5,
+        "positives": 19,
+        "negatives": 1684,
+        "positiveGroups": 14
+      },
+      "effect:footsteps": {
+        "tp": 10,
+        "fp": 9,
+        "fn": 5,
+        "positives": 15,
+        "negatives": 1678,
+        "positiveGroups": 15
+      },
+      "effect:gunshot": {
+        "tp": 19,
+        "fp": 15,
+        "fn": 1,
+        "positives": 20,
+        "negatives": 1683,
+        "positiveGroups": 17
+      },
+      "effect:hi-hat": {
+        "tp": 20,
+        "fp": 27,
+        "fn": 23,
+        "positives": 43,
+        "negatives": 1660,
+        "positiveGroups": 22
+      },
+      "effect:kick": {
+        "tp": 23,
+        "fp": 44,
+        "fn": 7,
+        "positives": 30,
+        "negatives": 1673,
+        "positiveGroups": 17
+      },
+      "effect:knock": {
+        "tp": 4,
+        "fp": 5,
+        "fn": 1,
+        "positives": 5,
+        "negatives": 1698,
+        "positiveGroups": 4
+      },
+      "effect:machine ambience": {
+        "tp": 36,
+        "fp": 24,
+        "fn": 19,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 44
+      },
+      "effect:male vocal": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "positives": 0,
+        "negatives": 1703,
+        "positiveGroups": 0
+      },
+      "effect:phone ring": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 3,
+        "positives": 6,
+        "negatives": 1696,
+        "positiveGroups": 5
+      },
+      "effect:rain ambience": {
+        "tp": 46,
+        "fp": 5,
+        "fn": 9,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 52
+      },
+      "effect:siren": {
+        "tp": 9,
+        "fp": 4,
+        "fn": 1,
+        "positives": 10,
+        "negatives": 1693,
+        "positiveGroups": 10
+      },
+      "effect:snare": {
+        "tp": 41,
+        "fp": 17,
+        "fn": 11,
+        "positives": 52,
+        "negatives": 1651,
+        "positiveGroups": 33
+      },
+      "effect:spoken phrase": {
+        "tp": 28,
+        "fp": 31,
+        "fn": 27,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 38
+      },
+      "effect:tambourine": {
+        "tp": 15,
+        "fp": 2,
+        "fn": 1,
+        "positives": 16,
+        "negatives": 1687,
+        "positiveGroups": 8
+      },
+      "effect:thunder": {
+        "tp": 39,
+        "fp": 16,
+        "fn": 4,
+        "positives": 43,
+        "negatives": 1660,
+        "positiveGroups": 40
+      },
+      "effect:train": {
+        "tp": 20,
+        "fp": 5,
+        "fn": 4,
+        "positives": 24,
+        "negatives": 1665,
+        "positiveGroups": 23
+      },
+      "effect:typing": {
+        "tp": 12,
+        "fp": 6,
+        "fn": 4,
+        "positives": 16,
+        "negatives": 1687,
+        "positiveGroups": 13
+      },
+      "effect:vinyl scratch": {
+        "tp": 16,
+        "fp": 4,
+        "fn": 3,
+        "positives": 19,
+        "negatives": 1684,
+        "positiveGroups": 12
+      },
+      "effect:vocal laugh": {
+        "tp": 27,
+        "fp": 1,
+        "fn": 5,
+        "positives": 32,
+        "negatives": 1671,
+        "positiveGroups": 20
+      },
+      "effect:vocal scream": {
+        "tp": 30,
+        "fp": 1,
+        "fn": 3,
+        "positives": 33,
+        "negatives": 1670,
+        "positiveGroups": 23
+      },
+      "effect:vocal shout": {
+        "tp": 47,
+        "fp": 8,
+        "fn": 8,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 40
+      },
+      "effect:water ambience": {
+        "tp": 50,
+        "fp": 10,
+        "fn": 5,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 40
+      },
+      "effect:whisper": {
+        "tp": 18,
+        "fp": 1,
+        "fn": 4,
+        "positives": 22,
+        "negatives": 1681,
+        "positiveGroups": 14
+      },
+      "effect:whoosh": {
+        "tp": 26,
+        "fp": 1,
+        "fn": 5,
+        "positives": 31,
+        "negatives": 1672,
+        "positiveGroups": 21
+      },
+      "effect:wind ambience": {
+        "tp": 21,
+        "fp": 10,
+        "fn": 18,
+        "positives": 39,
+        "negatives": 1664,
+        "positiveGroups": 34
+      },
+      "source:accordion": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 1,
+        "positives": 6,
+        "negatives": 1697,
+        "positiveGroups": 5
+      },
+      "source:animal sound": {
+        "tp": 31,
+        "fp": 3,
+        "fn": 24,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 47
+      },
+      "source:bass guitar": {
+        "tp": 15,
+        "fp": 10,
+        "fn": 17,
+        "positives": 32,
+        "negatives": 1671,
+        "positiveGroups": 15
+      },
+      "source:bell": {
+        "tp": 37,
+        "fp": 4,
+        "fn": 18,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 38
+      },
+      "source:breath": {
+        "tp": 13,
+        "fp": 3,
+        "fn": 9,
+        "positives": 22,
+        "negatives": 1681,
+        "positiveGroups": 20
+      },
+      "source:drums": {
+        "tp": 160,
+        "fp": 33,
+        "fn": 14,
+        "positives": 174,
+        "negatives": 1529,
+        "positiveGroups": 90
+      },
+      "source:environmental sound": {
+        "tp": 108,
+        "fp": 22,
+        "fn": 26,
+        "positives": 134,
+        "negatives": 1569,
+        "positiveGroups": 116
+      },
+      "source:foley": {
+        "tp": 34,
+        "fp": 36,
+        "fn": 21,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 53
+      },
+      "source:glockenspiel": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 2,
+        "positives": 6,
+        "negatives": 1697,
+        "positiveGroups": 2
+      },
+      "source:gong": {
+        "tp": 16,
+        "fp": 6,
+        "fn": 11,
+        "positives": 27,
+        "negatives": 1676,
+        "positiveGroups": 18
+      },
+      "source:guitar": {
+        "tp": 93,
+        "fp": 8,
+        "fn": 14,
+        "positives": 107,
+        "negatives": 1596,
+        "positiveGroups": 42
+      },
+      "source:harmonica": {
+        "tp": 10,
+        "fp": 6,
+        "fn": 0,
+        "positives": 10,
+        "negatives": 1693,
+        "positiveGroups": 8
+      },
+      "source:harp": {
+        "tp": 19,
+        "fp": 3,
+        "fn": 2,
+        "positives": 21,
+        "negatives": 1682,
+        "positiveGroups": 10
+      },
+      "source:mallet instrument": {
+        "tp": 21,
+        "fp": 12,
+        "fn": 1,
+        "positives": 22,
+        "negatives": 1681,
+        "positiveGroups": 10
+      },
+      "source:organ": {
+        "tp": 21,
+        "fp": 11,
+        "fn": 18,
+        "positives": 39,
+        "negatives": 1664,
+        "positiveGroups": 34
+      },
+      "source:percussion": {
+        "tp": 193,
+        "fp": 22,
+        "fn": 47,
+        "positives": 240,
+        "negatives": 1463,
+        "positiveGroups": 119
+      },
+      "source:piano": {
+        "tp": 42,
+        "fp": 11,
+        "fn": 12,
+        "positives": 54,
+        "negatives": 1649,
+        "positiveGroups": 42
+      },
+      "source:strings": {
+        "tp": 43,
+        "fp": 8,
+        "fn": 7,
+        "positives": 50,
+        "negatives": 1653,
+        "positiveGroups": 32
+      },
+      "source:tabla": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 4,
+        "positives": 4,
+        "negatives": 1699,
+        "positiveGroups": 2
+      },
+      "source:trumpet": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 6,
+        "positives": 15,
+        "negatives": 1688,
+        "positiveGroups": 8
+      },
+      "source:voice": {
+        "tp": 120,
+        "fp": 21,
+        "fn": 30,
+        "positives": 150,
+        "negatives": 1553,
+        "positiveGroups": 92
+      },
+      "effect:shaker": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 1,
+        "positives": 2,
+        "negatives": 1109,
+        "positiveGroups": 2
+      }
+    },
+    "selected": {
+      "effect:ambience": {
+        "tp": 224,
+        "fp": 58,
+        "fn": 52,
+        "positives": 276,
+        "negatives": 1427,
+        "positiveGroups": 222
+      },
+      "effect:applause": {
+        "tp": 34,
+        "fp": 2,
+        "fn": 2,
+        "positives": 36,
+        "negatives": 1630,
+        "positiveGroups": 26
+      },
+      "effect:bird ambience": {
+        "tp": 18,
+        "fp": 14,
+        "fn": 14,
+        "positives": 32,
+        "negatives": 1671,
+        "positiveGroups": 27
+      },
+      "effect:cat meow": {
+        "tp": 3,
+        "fp": 5,
+        "fn": 0,
+        "positives": 3,
+        "negatives": 1699,
+        "positiveGroups": 3
+      },
+      "effect:chimes": {
+        "tp": 8,
+        "fp": 4,
+        "fn": 0,
+        "positives": 8,
+        "negatives": 1695,
+        "positiveGroups": 6
+      },
+      "effect:clap": {
+        "tp": 33,
+        "fp": 16,
+        "fn": 16,
+        "positives": 49,
+        "negatives": 1654,
+        "positiveGroups": 46
+      },
+      "effect:clock": {
+        "tp": 7,
+        "fp": 1,
+        "fn": 1,
+        "positives": 8,
+        "negatives": 1688,
+        "positiveGroups": 8
+      },
+      "effect:cowbell": {
+        "tp": 8,
+        "fp": 2,
+        "fn": 2,
+        "positives": 10,
+        "negatives": 1693,
+        "positiveGroups": 6
+      },
+      "effect:crash cymbal": {
+        "tp": 21,
+        "fp": 4,
+        "fn": 5,
+        "positives": 26,
+        "negatives": 1677,
+        "positiveGroups": 15
+      },
+      "effect:crowd ambience": {
+        "tp": 52,
+        "fp": 7,
+        "fn": 3,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 44
+      },
+      "effect:cymbal": {
+        "tp": 55,
+        "fp": 14,
+        "fn": 13,
+        "positives": 68,
+        "negatives": 1635,
+        "positiveGroups": 30
+      },
+      "effect:door": {
+        "tp": 9,
+        "fp": 17,
+        "fn": 5,
+        "positives": 14,
+        "negatives": 1689,
+        "positiveGroups": 12
+      },
+      "effect:explosion": {
+        "tp": 34,
+        "fp": 25,
+        "fn": 3,
+        "positives": 37,
+        "negatives": 1646,
+        "positiveGroups": 33
+      },
+      "effect:female vocal": {
+        "tp": 0,
+        "fp": 3,
+        "fn": 0,
+        "positives": 0,
+        "negatives": 1703,
+        "positiveGroups": 0
+      },
+      "effect:finger snap": {
+        "tp": 15,
+        "fp": 3,
+        "fn": 4,
+        "positives": 19,
+        "negatives": 1684,
+        "positiveGroups": 14
+      },
+      "effect:footsteps": {
+        "tp": 10,
+        "fp": 9,
+        "fn": 5,
+        "positives": 15,
+        "negatives": 1678,
+        "positiveGroups": 15
+      },
+      "effect:gunshot": {
+        "tp": 19,
+        "fp": 15,
+        "fn": 1,
+        "positives": 20,
+        "negatives": 1683,
+        "positiveGroups": 17
+      },
+      "effect:hi-hat": {
+        "tp": 20,
+        "fp": 27,
+        "fn": 23,
+        "positives": 43,
+        "negatives": 1660,
+        "positiveGroups": 22
+      },
+      "effect:kick": {
+        "tp": 23,
+        "fp": 44,
+        "fn": 7,
+        "positives": 30,
+        "negatives": 1673,
+        "positiveGroups": 17
+      },
+      "effect:knock": {
+        "tp": 4,
+        "fp": 5,
+        "fn": 1,
+        "positives": 5,
+        "negatives": 1698,
+        "positiveGroups": 4
+      },
+      "effect:machine ambience": {
+        "tp": 36,
+        "fp": 24,
+        "fn": 19,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 44
+      },
+      "effect:male vocal": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "positives": 0,
+        "negatives": 1703,
+        "positiveGroups": 0
+      },
+      "effect:phone ring": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 3,
+        "positives": 6,
+        "negatives": 1696,
+        "positiveGroups": 5
+      },
+      "effect:rain ambience": {
+        "tp": 46,
+        "fp": 5,
+        "fn": 9,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 52
+      },
+      "effect:siren": {
+        "tp": 8,
+        "fp": 3,
+        "fn": 2,
+        "positives": 10,
+        "negatives": 1693,
+        "positiveGroups": 10
+      },
+      "effect:snare": {
+        "tp": 41,
+        "fp": 17,
+        "fn": 11,
+        "positives": 52,
+        "negatives": 1651,
+        "positiveGroups": 33
+      },
+      "effect:spoken phrase": {
+        "tp": 28,
+        "fp": 31,
+        "fn": 27,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 38
+      },
+      "effect:tambourine": {
+        "tp": 15,
+        "fp": 2,
+        "fn": 1,
+        "positives": 16,
+        "negatives": 1687,
+        "positiveGroups": 8
+      },
+      "effect:thunder": {
+        "tp": 40,
+        "fp": 2,
+        "fn": 3,
+        "positives": 43,
+        "negatives": 1660,
+        "positiveGroups": 40
+      },
+      "effect:train": {
+        "tp": 20,
+        "fp": 5,
+        "fn": 4,
+        "positives": 24,
+        "negatives": 1665,
+        "positiveGroups": 23
+      },
+      "effect:typing": {
+        "tp": 11,
+        "fp": 2,
+        "fn": 5,
+        "positives": 16,
+        "negatives": 1687,
+        "positiveGroups": 13
+      },
+      "effect:vinyl scratch": {
+        "tp": 16,
+        "fp": 4,
+        "fn": 3,
+        "positives": 19,
+        "negatives": 1684,
+        "positiveGroups": 12
+      },
+      "effect:vocal laugh": {
+        "tp": 27,
+        "fp": 1,
+        "fn": 5,
+        "positives": 32,
+        "negatives": 1671,
+        "positiveGroups": 20
+      },
+      "effect:vocal scream": {
+        "tp": 30,
+        "fp": 1,
+        "fn": 3,
+        "positives": 33,
+        "negatives": 1670,
+        "positiveGroups": 23
+      },
+      "effect:vocal shout": {
+        "tp": 47,
+        "fp": 8,
+        "fn": 8,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 40
+      },
+      "effect:water ambience": {
+        "tp": 50,
+        "fp": 10,
+        "fn": 5,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 40
+      },
+      "effect:whisper": {
+        "tp": 18,
+        "fp": 1,
+        "fn": 4,
+        "positives": 22,
+        "negatives": 1681,
+        "positiveGroups": 14
+      },
+      "effect:whoosh": {
+        "tp": 26,
+        "fp": 1,
+        "fn": 5,
+        "positives": 31,
+        "negatives": 1672,
+        "positiveGroups": 21
+      },
+      "effect:wind ambience": {
+        "tp": 21,
+        "fp": 10,
+        "fn": 18,
+        "positives": 39,
+        "negatives": 1664,
+        "positiveGroups": 34
+      },
+      "source:accordion": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 1,
+        "positives": 6,
+        "negatives": 1697,
+        "positiveGroups": 5
+      },
+      "source:animal sound": {
+        "tp": 31,
+        "fp": 3,
+        "fn": 24,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 47
+      },
+      "source:bass guitar": {
+        "tp": 19,
+        "fp": 11,
+        "fn": 13,
+        "positives": 32,
+        "negatives": 1671,
+        "positiveGroups": 15
+      },
+      "source:bell": {
+        "tp": 37,
+        "fp": 4,
+        "fn": 18,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 38
+      },
+      "source:breath": {
+        "tp": 13,
+        "fp": 3,
+        "fn": 9,
+        "positives": 22,
+        "negatives": 1681,
+        "positiveGroups": 20
+      },
+      "source:drums": {
+        "tp": 117,
+        "fp": 6,
+        "fn": 57,
+        "positives": 174,
+        "negatives": 1529,
+        "positiveGroups": 90
+      },
+      "source:environmental sound": {
+        "tp": 108,
+        "fp": 22,
+        "fn": 26,
+        "positives": 134,
+        "negatives": 1569,
+        "positiveGroups": 116
+      },
+      "source:foley": {
+        "tp": 34,
+        "fp": 36,
+        "fn": 21,
+        "positives": 55,
+        "negatives": 1648,
+        "positiveGroups": 53
+      },
+      "source:glockenspiel": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 2,
+        "positives": 6,
+        "negatives": 1697,
+        "positiveGroups": 2
+      },
+      "source:gong": {
+        "tp": 16,
+        "fp": 6,
+        "fn": 11,
+        "positives": 27,
+        "negatives": 1676,
+        "positiveGroups": 18
+      },
+      "source:guitar": {
+        "tp": 93,
+        "fp": 8,
+        "fn": 14,
+        "positives": 107,
+        "negatives": 1596,
+        "positiveGroups": 42
+      },
+      "source:harmonica": {
+        "tp": 10,
+        "fp": 6,
+        "fn": 0,
+        "positives": 10,
+        "negatives": 1693,
+        "positiveGroups": 8
+      },
+      "source:harp": {
+        "tp": 19,
+        "fp": 3,
+        "fn": 2,
+        "positives": 21,
+        "negatives": 1682,
+        "positiveGroups": 10
+      },
+      "source:mallet instrument": {
+        "tp": 21,
+        "fp": 12,
+        "fn": 1,
+        "positives": 22,
+        "negatives": 1681,
+        "positiveGroups": 10
+      },
+      "source:organ": {
+        "tp": 21,
+        "fp": 11,
+        "fn": 18,
+        "positives": 39,
+        "negatives": 1664,
+        "positiveGroups": 34
+      },
+      "source:percussion": {
+        "tp": 193,
+        "fp": 22,
+        "fn": 47,
+        "positives": 240,
+        "negatives": 1463,
+        "positiveGroups": 119
+      },
+      "source:piano": {
+        "tp": 42,
+        "fp": 11,
+        "fn": 12,
+        "positives": 54,
+        "negatives": 1649,
+        "positiveGroups": 42
+      },
+      "source:strings": {
+        "tp": 43,
+        "fp": 8,
+        "fn": 7,
+        "positives": 50,
+        "negatives": 1653,
+        "positiveGroups": 32
+      },
+      "source:tabla": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 4,
+        "positives": 4,
+        "negatives": 1699,
+        "positiveGroups": 2
+      },
+      "source:trumpet": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 6,
+        "positives": 15,
+        "negatives": 1688,
+        "positiveGroups": 8
+      },
+      "source:voice": {
+        "tp": 120,
+        "fp": 21,
+        "fn": 30,
+        "positives": 150,
+        "negatives": 1553,
+        "positiveGroups": 92
+      },
+      "effect:shaker": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 1,
+        "positives": 2,
+        "negatives": 1109,
+        "positiveGroups": 2
+      }
+    }
+  },
+  "selected": [
+    "effect:applause",
+    "effect:clock",
+    "effect:finger snap",
+    "effect:thunder",
+    "effect:typing",
+    "source:bass guitar"
+  ],
+  "promptSha256": "94162d6415fb2f16acc76d2df9860f09aaa89066028894c2814a8b30c15f1c59",
+  "referenceSha256": "93aac29d1683298baa7b7ece04a49af2e61f1f74ff5f8f6c2b24e2749d9e3622",
+  "answersSha256": "f8f73744bb426999cd3c7cb962d74a03e84f5c6cc57d917c8f2679afa2a61a4f"
+}
