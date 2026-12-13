@@ -56,8 +56,11 @@ try {
   const result = fixture();
   assert.equal(result.manifestSha256, manifestSha256);
   assert.equal(result.buildSha256, buildSha256);
-  assert.deepEqual(result.labels.opaque, { sha256: clip.sha256, tags: ['source:drums'], timbre: ['character:airy'] });
+  assert.deepEqual(result.labels.opaque, { sha256: clip.sha256, tags: ['source:drums'], timbre: ['character:airy'], extras: [] });
   assert.ok(!JSON.stringify(result).includes(clip.file));
+  audio.instruments = [{ label: 'harpsichord', score: .92, status: 'likely' }];
+  assert.deepEqual(fixture().labels.opaque.extras, ['source:harpsichord']);
+  audio.instruments = [];
   delete audio.timbre;
   assert.deepEqual(fixture().labels.opaque.timbre, []);
   audio.confirmedInstruments = ['piano'];

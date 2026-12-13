@@ -8,8 +8,10 @@ import { hash, manifestDigest, scoreClips, soundClassifierHashes, stableJSON, va
 import { displayedPredictions, SOUND_DISPLAY_POLICY } from '../benchmarks/displayed-predictions.mjs';
 import { confidentSoundSummary } from '../../src/audio/confidentSoundSummary';
 import { DJ_PICKER_LABELS } from '../../src/audio/djTags';
+import { soundReviewKey } from '../../src/audio/soundReviewIdentity';
 import { TAGGER_POLICY } from '../../src/audio/tagger';
 import { timbreDescriptions } from '../../src/audio/timbreDescriptions';
+import { likelyExtraSounds } from '../../src/ui/MainSoundAttributes';
 
 const read = (dir, name) => readFileSync(join(dir, name));
 const json = (dir, name) => JSON.parse(read(dir, name));
@@ -65,7 +67,12 @@ export function extract(setDir, runDir) {
     const tags = [...new Set(rows.map(s => s.dimension + ':' + s.label))];
     const shown = new Set(rows.map(s => s.label));
     const timbre = timbreDescriptions(audio.timbre).filter(word => !shown.has(word)).map(word => 'character:' + word);
-    labels[clip.id] = { sha256: clip.sha256, tags, timbre };
+    // Count the secondary suggestions to document what a listener can see.
+    // The main label comparison deliberately excludes these untested scores.
+    const seen = new Set(rows.flatMap(s => [s.label, soundReviewKey(s.dimension, s.label)]));
+    const extras = likelyExtraSounds(audio, { path: clip.file, title: clip.file }, seen)
+      .map(s => s.dimension + ':' + s.label);
+    labels[clip.id] = { sha256: clip.sha256, tags, timbre, extras };
   }
   return { manifestSha256, buildSha256: run.buildSha256, graphSha256, taggerPolicySha256, classifiers, labels };
 }

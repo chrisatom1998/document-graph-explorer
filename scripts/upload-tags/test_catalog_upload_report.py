@@ -1,10 +1,20 @@
 """The browser subset cannot silently change the reference task."""
 import unittest
 
-from catalog_upload_report import BASE, check_inputs, group, primary_rows, rank, upload_answers
+from catalog_upload_report import BASE, check_inputs, group, other_suggestions, primary_rows, rank, upload_answers
 
 
 class UploadReport(unittest.TestCase):
+    def test_suggestions_are_counted_separately_and_match_aliases(self):
+        data = dict(a=dict(tags=['source:harpsichord'], extras=['source:violin', 'role:pad']),
+                    b=dict(tags=['source:violin / fiddle'], extras=[]))
+        aliases = {'source:violin': 'source:violin / fiddle'}
+        counts = other_suggestions(data, aliases, set(aliases.values()))
+        self.assertEqual(counts, dict(clips=2, clipsWithExtras=1, extras=2, extrasOutsidePicker=1, mainOutsidePicker=1))
+        data['b']['extras'] = ['source:violin'] * 7
+        with self.assertRaisesRegex(ValueError, 'untested suggestions'):
+            other_suggestions(data, aliases, set(aliases.values()))
+
     def test_projection_and_signal(self):
         metadata = dict(taggerPolicySha256=BASE['policy'], graphSha256='g', classifiers={
             k: BASE[k] for k in ('learned', 'shortClip')})

@@ -38,6 +38,20 @@ def upload_answers(bundle, paired, signature, policy, aliases, keys, signal):
     return result
 
 
+def other_suggestions(labels, aliases, keys):
+    """Audit the separate suggestion section without calling untested rows predictions."""
+    total = dict(clips=len(labels), clipsWithExtras=0, extras=0, extrasOutsidePicker=0, mainOutsidePicker=0)
+    for item in labels.values():
+        extras = item['extras']
+        require(isinstance(extras, list) and len(extras) <= 6 and all(isinstance(t, str) for t in extras),
+                'Invalid untested suggestions')
+        total['clipsWithExtras'] += bool(extras)
+        total['extras'] += len(extras)
+        total['extrasOutsidePicker'] += sum(aliases.get(t, t) not in keys for t in extras)
+        total['mainOutsidePicker'] += sum(aliases.get(t, t) not in keys for t in item['tags'])
+    return total
+
+
 def check_inputs(clips, rows, keys, bundles):
     ids = [rank(r, 'id') for r in rows]
     require(len(clips) == len(ids) == len(set(ids)) and all(b['labels'].keys() == set(ids) for b in bundles),
@@ -66,6 +80,7 @@ def panel_results(root, panel, keys, aliases, signal, baselines):
     manifest = read_manifest(root / name, signature)
     pair = load(root / 'after' / name / 'pair.json')
     evidence = {}
+    suggestions = {}
     answers, files = [], []
     for arm, policy in ARMS.items():
         folder = root / arm / name
@@ -75,12 +90,13 @@ def panel_results(root, panel, keys, aliases, signal, baselines):
                 and record['graphSha256'] == digest((folder / 'graph-export.json').read_bytes()),
                 'Wrong production build, count or graph')
         answers.append(upload_answers(bundle, record, signature, policy, aliases, keys, signal))
+        suggestions[arm] = other_suggestions(bundle['labels'], aliases, keys)
         files.append(bundle)
         evidence[arm] = record['graphSha256']
     check_inputs(manifest['clips'], panel['rows'], keys, files)
     require(pair['before']['coverageDigest'] == pair['after']['coverageDigest'], 'Unpaired model coverage')
     evidence['coverage'] = pair['before']['coverageDigest']
-    return answers, evidence
+    return answers, evidence, suggestions
 
 
 def score(work):
@@ -98,13 +114,16 @@ def score(work):
     direct = merged_answers(work, names, sorted(cohorts))
     builds = {arm: load(work / f'browser-{arm}/run.json')['buildSha256'] for arm in ARMS}
     rows, graphs = defaultdict(list), {}
+    supplementary = {arm: Counter() for arm in ARMS}
     outputs = defaultdict(lambda: {key: {} for key in MODELS})
     for panel, expected in zip(panels, plan['panels']):
         require({k: v for k, v in panel.items() if k != 'rows'} ==
                 {k: v for k, v in expected.items() if k != 'manifestSha256'}, 'Different panel')
         panel['manifestSha256'] = expected['manifestSha256']
         data = panel['dataset']
-        (before, after), evidence = panel_results(root, panel, keys, aliases, signal, builds)
+        (before, after), evidence, suggestions = panel_results(root, panel, keys, aliases, signal, builds)
+        for arm in ARMS:
+            supplementary[arm].update(suggestions[arm])
         graphs[panel['name']] = evidence
         for row in panel['rows']:
             uid, code = row['id'], rank(row, 'id')
@@ -118,7 +137,7 @@ def score(work):
         counts.extend(tag_rows(data, tags, info))
         datasets[data] = info
     return (dict(planSha256=PLAN, promptSha256=PROMPT, referencesSha256=REFERENCES,
-                 builds=builds, graphs=graphs, cohorts=datasets), counts)
+                 builds=builds, graphs=graphs, untested=supplementary, cohorts=datasets), counts)
 
 
 def index(counts, archive):
@@ -138,6 +157,12 @@ def verify(folder, archive=ARCHIVE):
         waveforms[panel['dataset']] += panel['clips']
     datasets = result['cohorts']
     require(waveforms == {k: v['clips'] for k, v in datasets.items()}, 'Wrong clip count')
+    for arm in ARMS:
+        other = result['untested'][arm]
+        require(other['clips'] == plan['clips'] and 0 <= other['clipsWithExtras'] <= plan['clips']
+                and other['clipsWithExtras'] <= other['extras'] <= 6 * other['clipsWithExtras']
+                and 0 <= other['extrasOutsidePicker'] <= other['extras'] and other['mainOutsidePicker'] >= 0,
+                'Invalid untested suggestion count')
     with (folder / 'upload-tags.csv').open() as f:
         counts = parse_counts(csv.DictReader(f), datasets, set(plan['labels']))
     for data, info in datasets.items():
