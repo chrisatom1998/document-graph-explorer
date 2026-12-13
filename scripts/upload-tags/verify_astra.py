@@ -118,8 +118,17 @@ def verify_cohort(folder, dataset, *, checkout=None, extra_run=None):
     if checkout:
         paths = dict(learned='public/sound-model/learned.json', shortClip='public/sound-model/short-clip.json',
                      policy='src/audio/taggerPolicy.json')
-        require(versions[runs[-1]]['policyFiles'] == {k: digest((checkout / p).read_bytes()) for k, p in paths.items()},
-                'Release files differ from checkout')
+        wanted = versions[runs[-1]]['policyFiles']
+        actual = {k: digest((checkout / p).read_bytes()) for k, p in paths.items()}
+        if wanted != actual and extra_run == 'release' and (folder / 'short-clips/replay.json').is_file():
+            # The later one-shot check has its own pinned policy. Accept it only
+            # with an identical full decision hash on both evaluation cohorts.
+            from release_replay import verify
+            replay = verify(folder, checkout)
+            require(replay['before'] == wanted and replay['after'] == actual,
+                    'Release files differ from checkout')
+        else:
+            require(wanted == actual, 'Release files differ from checkout')
 
     tags = table(folder / 'tags.csv', dataset, clips, tagged=True)
     paired = table(folder / (task.folder + '-tags.csv'), dataset, clips, paired=True, tagged=True)

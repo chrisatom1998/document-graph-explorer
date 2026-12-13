@@ -8,6 +8,7 @@ from catalog_listen import load
 from catalog_score import ARCHIVE
 from cymbal_trial import (ANSWERS as HAT_ANSWERS, PANELS, TASK as HAT_TASK, VETO, select, summarize, veto,
                           weights)
+from release_replay import verify
 from water_direct import DIRECT_PROMPT, TASKS
 from water_trial import (DIRECT_ANSWERS, TRIAL, WATER, check, direct_checks, picked)
 
@@ -45,6 +46,11 @@ class HatTrial(unittest.TestCase):
         rows = [row(target=1), row(target=1, release=False), row(), row(scores=(.3, .2, .1))]
         table = summarize(rows, 'release', 'simple')
         self.assertEqual([table[k] for k in ('tp', 'fp', 'fn', 'tn')], [0, 1, 2, 1])
+
+    def test_active_replay(self):
+        replay = verify(REPORT.parent, REPORT.parents[3])
+        self.assertEqual(len(replay['cohorts']), 34)
+        self.assertEqual(sum(row['recordings'] for row in replay['cohorts'].values()), 9348)
 
     def test_archived_results(self):
         report = load(REPORT / 'hi-hat.json')

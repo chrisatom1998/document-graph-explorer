@@ -1,0 +1,260 @@
+{
+  "before": {
+    "learned": "18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed",
+    "shortClip": "a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9",
+    "policy": "e35441a5b7cfa1a62d572122969b79813726fc0af034fff8be7575ac253f135b"
+  },
+  "after": {
+    "learned": "18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed",
+    "shortClip": "a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9",
+    "policy": "651c63c408f218078a6a0df8d34bfc8219090a359a72c02252bd4d2485cb99fa"
+  },
+  "cohorts": {
+    "tune": {
+      "recordings": 1704,
+      "decisions": "a568aafebf4e7b05d5cea751858a36b7db8711e520b781793d38236da1253058",
+      "removedExtras": {
+        "full": 1,
+        "fast": 1,
+        "with-names": 1,
+        "reliable-only": 1
+      }
+    },
+    "eval": {
+      "recordings": 1402,
+      "decisions": "9e4917a346fdf87fbd98ff196c3fa4dfdfa20e14e8fa4c7f5564a2b6a2670304",
+      "removedExtras": {
+        "full": 0,
+        "fast": 0,
+        "with-names": 0,
+        "reliable-only": 0
+      }
+    },
+    "transfer": {
+      "recordings": 1193,
+      "decisions": "cb529b97c1a9c26cef7582048b7bfa2b3968bcd3c18ef8bc949b36576df2258a",
+      "removedExtras": {
+        "full": 0,
+        "fast": 0,
+        "reliable-only": 0
+      }
+    },
+    "valid-hit": {
+      "recordings": 512,
+      "decisions": "54d9bca4799159e408296d3aa0af8641a8f2b5e18e2b7ee3f90806a0258aed7d",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "test-hit": {
+      "recordings": 502,
+      "decisions": "56b288fb3375f6f73fc88292d23afea236710e1e37bc86184f2f8c5852772405",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "valid-note": {
+      "recordings": 384,
+      "decisions": "9f79b2e7c3cf55f5bac6690e44b2e709b7b977a9b050b99e5c53390edbca6852",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "test-note": {
+      "recordings": 382,
+      "decisions": "6dc5e162e1bc6806c5d04af5e07bccf6721a9ac2a538d8c6bc8d7d5fbbe3f3c2",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "valid-solo": {
+      "recordings": 252,
+      "decisions": "6b5674660a845940af5817b4dbcf8f8b6ff5e4dd5fb71a264d2888a13aa960f8",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "test-solo": {
+      "recordings": 312,
+      "decisions": "7425e6550925f13e7f2b03ae23cee9705c208f3dc58ee920021308ac002b0f20",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "valid-drums": {
+      "recordings": 90,
+      "decisions": "f5f647ef80e229f44c43320436867aea504128437a1f5081044d3e6c0f212c80",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "drum-hit": {
+      "recordings": 250,
+      "decisions": "6db2f2c474c5754389d07ff9b7e7449433561f86d8cb35dd7c46e5b01946a7d5",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "bass-hit": {
+      "recordings": 262,
+      "decisions": "02c45220bb31ee3800194af05712481017b0f7144e4f23f50c324869735bde34",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "music-clips": {
+      "recordings": 90,
+      "decisions": "acf937992da53b7ebdae4e5cd6e774ba4cb1655eed0342ac5822defa2974b1d8",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "freesound-dev": {
+      "recordings": 377,
+      "decisions": "8cf51dab46b3f690ceff0b6f98b8fdf0e83ab4c7835ead88cd85674892f00d3f",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "extra-dev": {
+      "recordings": 182,
+      "decisions": "e72415a763d6f435e003740234c753b254ee29798ba2cfa80adc61ddfc805172",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "synthetic-dev": {
+      "recordings": 195,
+      "decisions": "779aad118e955da0e846dc0643347a1d938bcbb00516ab79126d5292be0eaad1",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "freesound-test": {
+      "recordings": 393,
+      "decisions": "aad9ec2140c078b091addea34de95e4e1d9da72e54fd7041fe7a8e74583d57b7",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "extra-test": {
+      "recordings": 130,
+      "decisions": "2ca5cffb0b3dd55ee5e778e2ccf108d95b474a98377011a8880acaac11c4d2ba",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "synthetic-test": {
+      "recordings": 195,
+      "decisions": "778b0c90496653d3ed9d0db26363007075a8aad3e3cb792449feead2508de8b5",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "orchestra-test": {
+      "recordings": 100,
+      "decisions": "837f33b0cd52361a8b6e594698739cf9996f5855acf39aa25390c2d1b72fbdc6",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "rare-test": {
+      "recordings": 31,
+      "decisions": "d82ae1b69fced2580b8981ce0e1cb3f0e1fad03e526fdd7232f2015411337cec",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "short-test": {
+      "recordings": 78,
+      "decisions": "857e570c57fa24663513d67a6f4ff5372f8442d4e8609fd99b549e97b7e8d112",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "percussion-test": {
+      "recordings": 36,
+      "decisions": "93906effc78471b11caeda0313caa393cef699f1d0a25e510b59c21e71cde947",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "strings-test": {
+      "recordings": 45,
+      "decisions": "2b03dbc0cddde6332c5bf98a8e2a6d1eb651477703406c8d1123a05a934f8ac7",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "winds-test": {
+      "recordings": 40,
+      "decisions": "4c3e3ad4e752a259f16884a9fa58cdb7a237cb2d541ba3840c6f739e06c3484e",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "melodies-test": {
+      "recordings": 18,
+      "decisions": "523af1bb5380580431eb2a1e29f545d09443be4c2156ca84d92d6177c1038ac9",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "keys-test": {
+      "recordings": 35,
+      "decisions": "9fffb0d6ae7cbc95a7702eadca2e58a914e351068c832f356c56e0825295e522",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "voices-test": {
+      "recordings": 22,
+      "decisions": "2558ce620dd14966e915e1d5b59c0ce1a4a71651ed85033a495dc90ed562df29",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "media-test": {
+      "recordings": 10,
+      "decisions": "0259301bbd7e7e28a2e297b24de429334d239dcbfdfa6a83d58e45f3ff8e38b1",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "solos-test": {
+      "recordings": 14,
+      "decisions": "6fd6c4cb0c53c4ffdb821c97da22d444a8faf3e8c8434e883d76f8975df60917",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "hits-test": {
+      "recordings": 25,
+      "decisions": "6f211cc0991bb9b0850d0f6fd7fa6979b5bb25e11a81cdedc200104532f8edb5",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "ensemble-test": {
+      "recordings": 26,
+      "decisions": "15d5636b8da3b161524103a2ece7055ccef53054f31cb76fafab3620408f10cf",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "pedals-test": {
+      "recordings": 19,
+      "decisions": "ca3744c16b05c728103091cc9dcba25a95f04d6cc8cb05c703b76d1e08d66885",
+      "removedExtras": {
+        "full": 0
+      }
+    },
+    "producer-test": {
+      "recordings": 42,
+      "decisions": "2168fd1064a6dc801cfdb8f440b645bc4cc19f5a8a7886a85924f8d72e74ee38",
+      "removedExtras": {
+        "full": 0
+      }
+    }
+  }
+}
