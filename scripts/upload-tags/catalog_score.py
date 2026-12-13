@@ -312,16 +312,21 @@ def tag_rows(dataset, tags, info):
     return rows
 
 
-def short_subset(rows, decisions, original):
-    """Keep a nested diagnostic subset out of the session and tag totals."""
-    require(all(type(r.get('strict')) is bool and 0 < r['seconds'] <= 2.25 for r in rows),
-            'Invalid short test scope')
-    subset = [r for r in rows if r['strict']]
-    require(0 < len(subset) < len(rows), 'Missing or invalid strict subset')
+def short_subset(rows, decisions, original, dataset='short-test'):
+    """Use exact durations and keep nested diagnostics out of the session and tag totals."""
+    if dataset == 'short-test':
+        require(all(type(r.get('strict')) is bool and 0 < r['seconds'] <= 2.25 for r in rows),
+                'Invalid short test scope')
+        subset = [r for r in rows if r['strict']]
+    else:
+        require(dataset in ('eval', 'transfer') and all(0 < r['seconds'] <= 30 for r in rows),
+                'Invalid mixed test scope')
+        subset = [r for r in rows if r['seconds'] <= 2.25]
+    require(0 < len(subset) < len(rows), 'Missing or invalid short subset')
     ids = {r['id'] for r in subset}
     estimates = {arm: {i: v for i, v in labels.items() if i in ids} for arm, labels in decisions.items()}
-    result, tags = score_rows('short-test', subset, estimates, original)
-    result['labels'] = tag_rows('short-test', tags, result)
+    result, tags = score_rows(dataset, subset, estimates, original)
+    result['labels'] = tag_rows(dataset, tags, result)
     return result
 
 
@@ -382,6 +387,8 @@ def all_scores(work, short):
             require(len(tags['before']) == 61, 'Incomplete FSD references')
         if dataset == 'short-test':
             result['strict'] = short_subset(rows, pred, original)
+        if dataset in ('eval', 'transfer'):
+            result['oneShots'] = short_subset(rows, pred, original, dataset)
         results[dataset] = result
         labels.extend(tag_rows(dataset, tags, result))
         for r in rows:

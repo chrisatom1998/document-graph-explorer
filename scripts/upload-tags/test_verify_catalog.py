@@ -26,12 +26,31 @@ class TestVerifyCatalog(unittest.TestCase):
     def test_archived_evidence_and_application_choice(self):
         result = verify(CATALOG, ROOT)
         self.assertEqual(result, dict(choice='incumbent', labels=['effect:siren', 'source:drums'],
-                                      vocabulary=172, cohorts=33))
+                                      vocabulary=172, cohorts=34))
         with (CATALOG / 'coverage.csv').open(newline='') as f:
             counts = list(csv.DictReader(f))
         self.assertEqual(len(counts), 172)
         for row in counts:
             self.assertTrue(any(int(row['test_' + k]) for k in ('recorded', 'creator')), row['key'])
+
+    def test_short_slices_and_producer_comparisons_remain_separate(self):
+        cohorts = load(CATALOG / 'results.json')['cohorts']
+        for panel, size in (('eval', 72), ('transfer', 98)):
+            shots = cohorts[panel]['oneShots']
+            self.assertEqual(shots['clips'], size)
+            self.assertLessEqual(shots['groups'], size)
+            self.assertEqual(len(shots['labels']), 61)
+            for intervals in (shots['paired'], shots['original44Paired']):
+                entry = intervals['release-before']
+                self.assertEqual(entry['groups'], shots['groups'])
+                self.assertEqual(entry['draws'], 2000)
+                low, high = entry['difference95']['recall']
+                self.assertTrue(-1 <= low <= high <= 1)
+        controls = cohorts['producer-test']
+        self.assertEqual((controls['groups'], controls['clips']), (4, 42))
+        self.assertTrue(all(interval is None for interval in controls['paired'].values()))
+        self.assertEqual(controls['scores']['release']['positives'], 20)
+        self.assertEqual(controls['scores']['release']['negatives'], 22)
 
     def test_no_reassigning_or_omitting_sessions(self):
         datasets = load(CATALOG / 'results.json')['cohorts']

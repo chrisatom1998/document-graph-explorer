@@ -101,12 +101,11 @@ def check_narrower(info, tags, primary):
     require(all(row['unknownPredictions'] == 0 for row in original.values()), 'Incomplete primary labels')
 
 
-def check_short(info, tags, primary):
-    check_narrower(info, tags, primary)
-    subset = info['strict']
+def check_short(info, tags, primary, dataset='short-test'):
+    subset = info['strict' if dataset == 'short-test' else 'oneShots']
     require(0 < subset['groups'] <= subset['clips'] < info['clips'] and subset['groups'] <= info['groups']
             and subset['split'] == 'test' and not subset['creatorTags'], 'Invalid short subset')
-    rows = parse_counts(subset['labels'], {'short-test': subset}, tags['release'])
+    rows = parse_counts(subset['labels'], {dataset: subset}, tags['release'])
     grouped = {arm: recover(rows, arm) for arm in tags}
     check_table(subset['scores'], grouped)
     check_narrower(subset, grouped, primary)
@@ -162,6 +161,7 @@ def verify(directory, checkout=None, *, main_only=False):
         counts[name] = per_arm
     selected = verify_selection(directory, answers, counts['tune'], result)
     if not main_only:
+        check_narrower(datasets['short-test'], counts['short-test'], primary)
         check_short(datasets['short-test'], counts['short-test'], primary)
     for name in FSD:
         tags = counts[name]
@@ -173,8 +173,15 @@ def verify(directory, checkout=None, *, main_only=False):
                 require(tags['incumbent'][key] == tags['release'][key], 'Changed incumbent')
         original = datasets[name]['original44']
         if name != 'tune':
+            check_short(datasets[name], tags, primary, name)
+            shots = datasets[name]['oneShots']
+            narrow = load(directory.parent / ('astra.json' if name == 'eval' else 'astra-transfer.json'))
+            require(shots['clips'] == {'eval': 72, 'transfer': 98}[name], 'Different one-shot sample')
             for arm in ('before', 'release', 'incumbent'):
                 check_metrics(original[arm], prior['cohorts'][name]['scores']['bySound' if arm == 'incumbent' else arm])
+                reference = (narrow['bySound']['parts']['oneShots']['after'] if arm == 'incumbent' else
+                             narrow['comparisons'][arm]['parts']['oneShots']['before'])
+                check_metrics(shots['original44'][arm], reference)
     verdict = choose_policy(*(datasets[ds] for ds in FSD))
     labels = (INCUMBENT if verdict == 'incumbent' else selected if verdict == 'selected' else
               {k for k, r in counts['tune']['catalog'].items()

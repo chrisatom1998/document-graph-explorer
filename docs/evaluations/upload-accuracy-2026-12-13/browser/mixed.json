@@ -1,0 +1,281 @@
+{
+  "before": {
+    "manifest": "438a89b34de85f68b7bb0d3e665c589cebe34c0dbb39a09692b84eb1aa45e701",
+    "build": "097d20e93b3d63ce8f4ab8ef3517d4795851ceb5be078b968b2bc1b289e96c0f",
+    "policy": "tested-models-tiers-v16",
+    "classifiers": {
+      "learned": "d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11",
+      "shortClip": "403ecf67e2daedbc461c05ffc9e41c5e343b931c1db3f4fbac0f9415ec5aa351",
+      "fullMix": "7ef3f82a8937f601ff68595cff2ec71d7bd2537257ad123d0814f004ee0c3c99",
+      "prompts": "28ca205e45e6d1fb20380093c0da4369ac1746f29c3986665e2505047b3abea6"
+    },
+    "graphSha256": "5665397fb90b36004813f4d9de291b02c1e7bb4e9fd89735b440486337258398",
+    "taggerPolicySha256": "a9283b2a58cee3e539a67ba1f8b3fc738eeb94930efbba8bdb8ff72a21ec2ad1",
+    "tagger": "all-tags-2026-11-11+ep-bright+tail+cymbal+shout-r31+synthbass-r31+laugh-r32+drums-2026-11-13+thunder-r33",
+    "browser": "156.0.8078.79",
+    "hardware": {
+      "cores": 5,
+      "deviceMemoryGiB": 16,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "isolated": true
+    },
+    "identityOnnx": true,
+    "clips": 36,
+    "seconds": 580.680092147,
+    "coverageDigest": "673f10c6ba40e2c02c9c14f30a099b09f6c7f959f0c6c4052c1a606197e93ae5",
+    "taggerWindows": 43,
+    "tails": 12,
+    "fullMix": 12,
+    "fusion": 25,
+    "fullMixWindows": 43,
+    "fusionWindows": 56,
+    "emptyFusionWindows": 0,
+    "jamendo": 25,
+    "all": {
+      "overall": {
+        "tp": 27,
+        "fp": 16,
+        "fn": 12,
+        "tn": 1529,
+        "unknown": 0,
+        "precision": 0.627906976744186,
+        "recall": 0.6923076923076923,
+        "f1": 0.6585365853658537,
+        "macroF1": 0.6737213403880071,
+        "measured": 27
+      },
+      "oneShots": {
+        "clips": 12,
+        "tp": 7,
+        "fp": 1,
+        "fn": 6,
+        "tn": 514,
+        "unknown": 0,
+        "precision": 0.875,
+        "recall": 0.5384615384615384,
+        "f1": 0.6666666666666666,
+        "macroF1": 0.5151515151515151,
+        "measured": 11
+      },
+      "shortSamples": {
+        "clips": 12,
+        "tp": 12,
+        "fp": 5,
+        "fn": 2,
+        "tn": 509,
+        "unknown": 0,
+        "precision": 0.7058823529411765,
+        "recall": 0.8571428571428571,
+        "f1": 0.7741935483870968,
+        "macroF1": 0.8472222222222222,
+        "measured": 12
+      },
+      "medium": {
+        "clips": 12,
+        "tp": 8,
+        "fp": 10,
+        "fn": 4,
+        "tn": 506,
+        "unknown": 0,
+        "precision": 0.4444444444444444,
+        "recall": 0.6666666666666666,
+        "f1": 0.5333333333333333,
+        "macroF1": 0.6363636363636364,
+        "measured": 11
+      }
+    },
+    "likely": {
+      "overall": {
+        "tp": 25,
+        "fp": 15,
+        "fn": 14,
+        "tn": 1530,
+        "unknown": 0,
+        "precision": 0.625,
+        "recall": 0.6410256410256411,
+        "f1": 0.6329113924050633,
+        "macroF1": 0.5996472663139331,
+        "measured": 27
+      },
+      "oneShots": {
+        "clips": 12,
+        "tp": 7,
+        "fp": 1,
+        "fn": 6,
+        "tn": 514,
+        "unknown": 0,
+        "precision": 0.875,
+        "recall": 0.5384615384615384,
+        "f1": 0.6666666666666666,
+        "macroF1": 0.5151515151515151,
+        "measured": 11
+      },
+      "shortSamples": {
+        "clips": 12,
+        "tp": 12,
+        "fp": 4,
+        "fn": 2,
+        "tn": 510,
+        "unknown": 0,
+        "precision": 0.75,
+        "recall": 0.8571428571428571,
+        "f1": 0.8,
+        "macroF1": 0.8472222222222222,
+        "measured": 12
+      },
+      "medium": {
+        "clips": 12,
+        "tp": 6,
+        "fp": 10,
+        "fn": 6,
+        "tn": 506,
+        "unknown": 0,
+        "precision": 0.375,
+        "recall": 0.5,
+        "f1": 0.42857142857142855,
+        "macroF1": 0.45454545454545453,
+        "measured": 11
+      }
+    }
+  },
+  "after": {
+    "manifest": "438a89b34de85f68b7bb0d3e665c589cebe34c0dbb39a09692b84eb1aa45e701",
+    "build": "f13f0a844361d49c39811815c9c8f92d341594a8c1df4d18566cfde29c78ac4c",
+    "policy": "tested-models-tiers-v20",
+    "classifiers": {
+      "learned": "18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed",
+      "shortClip": "a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9",
+      "fullMix": "7ef3f82a8937f601ff68595cff2ec71d7bd2537257ad123d0814f004ee0c3c99",
+      "prompts": "28ca205e45e6d1fb20380093c0da4369ac1746f29c3986665e2505047b3abea6"
+    },
+    "graphSha256": "a59c087851bf79c25fa72c5505849839cc768608fe2a6a86b9facd1e2e471bcc",
+    "taggerPolicySha256": "e35441a5b7cfa1a62d572122969b79813726fc0af034fff8be7575ac253f135b",
+    "tagger": "all-tags-2026-11-11+ep-bright+tail+cymbal+shout-r31+synthbass-r31+laugh-r32+drums-2026-11-13+thunder-r33",
+    "browser": "156.0.8078.79",
+    "hardware": {
+      "cores": 5,
+      "deviceMemoryGiB": 16,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "isolated": true
+    },
+    "identityOnnx": true,
+    "clips": 36,
+    "seconds": 574.3252682250001,
+    "coverageDigest": "673f10c6ba40e2c02c9c14f30a099b09f6c7f959f0c6c4052c1a606197e93ae5",
+    "taggerWindows": 43,
+    "tails": 12,
+    "fullMix": 12,
+    "fusion": 25,
+    "fullMixWindows": 43,
+    "fusionWindows": 56,
+    "emptyFusionWindows": 0,
+    "jamendo": 25,
+    "all": {
+      "overall": {
+        "tp": 28,
+        "fp": 10,
+        "fn": 11,
+        "tn": 1535,
+        "unknown": 0,
+        "precision": 0.7368421052631579,
+        "recall": 0.717948717948718,
+        "f1": 0.7272727272727273,
+        "macroF1": 0.7490299823633157,
+        "measured": 27
+      },
+      "oneShots": {
+        "clips": 12,
+        "tp": 10,
+        "fp": 0,
+        "fn": 3,
+        "tn": 515,
+        "unknown": 0,
+        "precision": 1,
+        "recall": 0.7692307692307693,
+        "f1": 0.8695652173913043,
+        "macroF1": 0.7272727272727273,
+        "measured": 11
+      },
+      "shortSamples": {
+        "clips": 12,
+        "tp": 11,
+        "fp": 4,
+        "fn": 3,
+        "tn": 510,
+        "unknown": 0,
+        "precision": 0.7333333333333333,
+        "recall": 0.7857142857142857,
+        "f1": 0.7586206896551724,
+        "macroF1": 0.8055555555555555,
+        "measured": 12
+      },
+      "medium": {
+        "clips": 12,
+        "tp": 7,
+        "fp": 6,
+        "fn": 5,
+        "tn": 510,
+        "unknown": 0,
+        "precision": 0.5384615384615384,
+        "recall": 0.5833333333333334,
+        "f1": 0.56,
+        "macroF1": 0.6060606060606061,
+        "measured": 11
+      }
+    },
+    "likely": {
+      "overall": {
+        "tp": 25,
+        "fp": 8,
+        "fn": 14,
+        "tn": 1537,
+        "unknown": 0,
+        "precision": 0.7575757575757576,
+        "recall": 0.6410256410256411,
+        "f1": 0.6944444444444444,
+        "macroF1": 0.6601410934744268,
+        "measured": 27
+      },
+      "oneShots": {
+        "clips": 12,
+        "tp": 10,
+        "fp": 0,
+        "fn": 3,
+        "tn": 515,
+        "unknown": 0,
+        "precision": 1,
+        "recall": 0.7692307692307693,
+        "f1": 0.8695652173913043,
+        "macroF1": 0.7272727272727273,
+        "measured": 11
+      },
+      "shortSamples": {
+        "clips": 12,
+        "tp": 11,
+        "fp": 2,
+        "fn": 3,
+        "tn": 512,
+        "unknown": 0,
+        "precision": 0.8461538461538461,
+        "recall": 0.7857142857142857,
+        "f1": 0.8148148148148148,
+        "macroF1": 0.8055555555555555,
+        "measured": 12
+      },
+      "medium": {
+        "clips": 12,
+        "tp": 4,
+        "fp": 6,
+        "fn": 8,
+        "tn": 510,
+        "unknown": 0,
+        "precision": 0.4,
+        "recall": 0.3333333333333333,
+        "f1": 0.36363636363636365,
+        "macroF1": 0.36363636363636365,
+        "measured": 11
+      }
+    }
+  },
+  "relativeTimeChange": -0.010943760614392062
+}

@@ -1,0 +1,670 @@
+{
+  "diagnostic": "Blind audio answers replayed on full browser evidence. No live provider requests.",
+  "cohort": "focused",
+  "manifestSha256": "4241d4ece27ef63b14c87242966290b3c09ccb1807684e85b115c4ded807d428",
+  "buildSha256": "f13f0a844361d49c39811815c9c8f92d341594a8c1df4d18566cfde29c78ac4c",
+  "graphSha256": "ac20470e1229d522683368c4902e427625ef3631c2708ca2f9feb2d146cd2dce",
+  "scorecardSha256": "b317bb2cf0baf1a372e5d185f47b6346b7f1494ce884a067f0725c1a199bc9c9",
+  "taggerPolicySha256": "e35441a5b7cfa1a62d572122969b79813726fc0af034fff8be7575ac253f135b",
+  "displayPolicy": "tested-models-tiers-v20",
+  "classifiers": {
+    "learned": "18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed",
+    "shortClip": "a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9",
+    "fullMix": "7ef3f82a8937f601ff68595cff2ec71d7bd2537257ad123d0814f004ee0c3c99",
+    "prompts": "28ca205e45e6d1fb20380093c0da4369ac1746f29c3986665e2505047b3abea6"
+  },
+  "sourceSha256": {
+    "ai/astraTagRun.ts": "5b77e0a3ee42d25837b6133e1b6c4966928f6e416b8c9cba4c3096cd6f1d0fd8",
+    "ai/astraTagCheck.ts": "1fadcf87317d5a1671af5674e4f50471962d8c5faa899daf56eb009a99b22d81",
+    "audio/astraSoundSummary.ts": "04a22f3b0501d6a268562826bee2398dc479344a689dfda0fb71438810ad003b",
+    "audio/confidentSoundSummary.ts": "7aec7aff6309267d36c126ee7c727cab5f07dcb1fa22e666a6a6a04578a715cb",
+    "audio/djTags.ts": "bd283b76d0a06c8667836ae3515c1bbbb5561f9a5a64098fbef78836fb5557fe",
+    "audio/copilotWave.ts": "938723ef5f04d3e5cd635fa79302d0087662cf6ba0150107045d96cea07a4970",
+    "audio/soundFilterTags.ts": "5fbde8d0083666fd5d8e2c9a95a4ec6ce0f8f5d8016382c80c3a4e5d008565c6",
+    "audio/astraEligibility.ts": "573c589854e304ecec170fe4a6198930002d61d25b9f639d359916923287a77f",
+    "audio/astraPolicy.json": "904be4a2dd17a5154acd40a858be66dab1420ed7a7c057ad9c7a6d13fb15485c",
+    "audio/primarySounds.ts": "ad41e7677152179ba814ae32d6de5dd6015306fbe90cc61fcb3303e42955d51f",
+    "ai/astraPrimary.ts": "06f837b536798812d3941d5a37e12f5ce860b5fa3445f9c5b2bb979f21161f6b"
+  },
+  "model": "openai/gpt-6.3-astra",
+  "source": "agents",
+  "promptSha256": "df6956cdd8a34a2cdbfdd5da7e202905165bf54f7c84d9ffd3d476f9a77076d4",
+  "answersSha256": "2aec83b9c946f3534fee99094e8ff5b542ca085f6e6f9aa73b072cf84bed94d5",
+  "labels": 44,
+  "primaryScope": [
+    "source:drums",
+    "effect:siren"
+  ],
+  "comparisons": {
+    "local": {
+      "coverage": {
+        "clips": 80,
+        "astra": 0,
+        "emptyAnswers": 0,
+        "localOnly": 80
+      },
+      "all": {
+        "tp": 114,
+        "fp": 34,
+        "fn": 91,
+        "tn": 3281,
+        "precision": 0.7702702702702703,
+        "recall": 0.5560975609756098,
+        "f1": 0.6458923512747875,
+        "macroF1": 0.5463229151309648,
+        "measured": 38,
+        "parts": {
+          "oneShots": {
+            "clips": 5,
+            "tp": 10,
+            "fp": 2,
+            "fn": 2,
+            "tn": 206,
+            "precision": 0.8333333333333334,
+            "recall": 0.8333333333333334,
+            "f1": 0.8333333333333334,
+            "macroF1": 0.7083333333333333,
+            "measured": 8
+          },
+          "shortSamples": {
+            "clips": 41,
+            "tp": 57,
+            "fp": 17,
+            "fn": 43,
+            "tn": 1687,
+            "precision": 0.7702702702702703,
+            "recall": 0.57,
+            "f1": 0.6551724137931034,
+            "macroF1": 0.5378382034632034,
+            "measured": 32
+          },
+          "medium": {
+            "clips": 34,
+            "tp": 47,
+            "fp": 15,
+            "fn": 46,
+            "tn": 1388,
+            "precision": 0.7580645161290323,
+            "recall": 0.5053763440860215,
+            "f1": 0.6064516129032258,
+            "macroF1": 0.4807987711213517,
+            "measured": 31
+          }
+        }
+      },
+      "selectedLabels": {
+        "source:drums": {
+          "tp": 14,
+          "fp": 1,
+          "fn": 6,
+          "tn": 59,
+          "precision": 0.9333333333333333,
+          "recall": 0.7,
+          "f1": 0.8
+        },
+        "effect:siren": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 7,
+          "tn": 60,
+          "precision": 1,
+          "recall": 0.65,
+          "f1": 0.7878787878787878
+        }
+      },
+      "reliableOnly": {
+        "tp": 109,
+        "fp": 30,
+        "fn": 96,
+        "tn": 3285,
+        "precision": 0.7841726618705036,
+        "recall": 0.5317073170731708,
+        "f1": 0.6337209302325582,
+        "macroF1": 0.5048024472947074,
+        "measured": 38,
+        "parts": {
+          "oneShots": {
+            "clips": 5,
+            "tp": 10,
+            "fp": 2,
+            "fn": 2,
+            "tn": 206,
+            "precision": 0.8333333333333334,
+            "recall": 0.8333333333333334,
+            "f1": 0.8333333333333334,
+            "macroF1": 0.7083333333333333,
+            "measured": 8
+          },
+          "shortSamples": {
+            "clips": 41,
+            "tp": 55,
+            "fp": 14,
+            "fn": 45,
+            "tn": 1690,
+            "precision": 0.7971014492753623,
+            "recall": 0.55,
+            "f1": 0.650887573964497,
+            "macroF1": 0.5170048701298702,
+            "measured": 32
+          },
+          "medium": {
+            "clips": 34,
+            "tp": 44,
+            "fp": 14,
+            "fn": 49,
+            "tn": 1389,
+            "precision": 0.7586206896551724,
+            "recall": 0.4731182795698925,
+            "f1": 0.5827814569536424,
+            "macroF1": 0.43241167434715816,
+            "measured": 31
+          }
+        }
+      }
+    },
+    "primary": {
+      "coverage": {
+        "clips": 80,
+        "astra": 80,
+        "emptyAnswers": 5,
+        "localOnly": 0
+      },
+      "all": {
+        "tp": 121,
+        "fp": 34,
+        "fn": 84,
+        "tn": 3281,
+        "precision": 0.7806451612903226,
+        "recall": 0.5902439024390244,
+        "f1": 0.6722222222222223,
+        "macroF1": 0.5520930222168614,
+        "measured": 38,
+        "parts": {
+          "oneShots": {
+            "clips": 5,
+            "tp": 9,
+            "fp": 2,
+            "fn": 3,
+            "tn": 206,
+            "precision": 0.8181818181818182,
+            "recall": 0.75,
+            "f1": 0.782608695652174,
+            "macroF1": 0.5833333333333333,
+            "measured": 8
+          },
+          "shortSamples": {
+            "clips": 41,
+            "tp": 60,
+            "fp": 17,
+            "fn": 40,
+            "tn": 1687,
+            "precision": 0.7792207792207793,
+            "recall": 0.6,
+            "f1": 0.6779661016949152,
+            "macroF1": 0.542674512987013,
+            "measured": 32
+          },
+          "medium": {
+            "clips": 34,
+            "tp": 52,
+            "fp": 15,
+            "fn": 41,
+            "tn": 1388,
+            "precision": 0.7761194029850746,
+            "recall": 0.5591397849462365,
+            "f1": 0.65,
+            "macroF1": 0.49334357398873524,
+            "measured": 31
+          }
+        }
+      },
+      "selectedLabels": {
+        "source:drums": {
+          "tp": 19,
+          "fp": 1,
+          "fn": 1,
+          "tn": 59,
+          "precision": 0.95,
+          "recall": 0.95,
+          "f1": 0.95
+        },
+        "effect:siren": {
+          "tp": 15,
+          "fp": 0,
+          "fn": 5,
+          "tn": 60,
+          "precision": 1,
+          "recall": 0.75,
+          "f1": 0.8571428571428571
+        }
+      },
+      "reliableOnly": {
+        "tp": 108,
+        "fp": 30,
+        "fn": 97,
+        "tn": 3285,
+        "precision": 0.782608695652174,
+        "recall": 0.526829268292683,
+        "f1": 0.6297376093294461,
+        "macroF1": 0.5038056370873709,
+        "measured": 38,
+        "parts": {
+          "oneShots": {
+            "clips": 5,
+            "tp": 9,
+            "fp": 2,
+            "fn": 3,
+            "tn": 206,
+            "precision": 0.8181818181818182,
+            "recall": 0.75,
+            "f1": 0.782608695652174,
+            "macroF1": 0.5833333333333333,
+            "measured": 8
+          },
+          "shortSamples": {
+            "clips": 41,
+            "tp": 55,
+            "fp": 14,
+            "fn": 45,
+            "tn": 1690,
+            "precision": 0.7971014492753623,
+            "recall": 0.55,
+            "f1": 0.650887573964497,
+            "macroF1": 0.5170048701298702,
+            "measured": 32
+          },
+          "medium": {
+            "clips": 34,
+            "tp": 44,
+            "fp": 14,
+            "fn": 49,
+            "tn": 1389,
+            "precision": 0.7586206896551724,
+            "recall": 0.4731182795698925,
+            "f1": 0.5827814569536424,
+            "macroF1": 0.43241167434715816,
+            "measured": 31
+          }
+        }
+      }
+    },
+    "allLabels": {
+      "coverage": {
+        "clips": 80,
+        "astra": 80,
+        "emptyAnswers": 5,
+        "localOnly": 0
+      },
+      "all": {
+        "tp": 157,
+        "fp": 61,
+        "fn": 48,
+        "tn": 3254,
+        "precision": 0.7201834862385321,
+        "recall": 0.7658536585365854,
+        "f1": 0.7423167848699763,
+        "macroF1": 0.6222016134065997,
+        "measured": 38,
+        "parts": {
+          "oneShots": {
+            "clips": 5,
+            "tp": 11,
+            "fp": 4,
+            "fn": 1,
+            "tn": 204,
+            "precision": 0.7333333333333333,
+            "recall": 0.9166666666666666,
+            "f1": 0.8148148148148148,
+            "macroF1": 0.8333333333333333,
+            "measured": 8
+          },
+          "shortSamples": {
+            "clips": 41,
+            "tp": 71,
+            "fp": 25,
+            "fn": 29,
+            "tn": 1679,
+            "precision": 0.7395833333333334,
+            "recall": 0.71,
+            "f1": 0.7244897959183674,
+            "macroF1": 0.6263788295038295,
+            "measured": 32
+          },
+          "medium": {
+            "clips": 34,
+            "tp": 75,
+            "fp": 32,
+            "fn": 18,
+            "tn": 1371,
+            "precision": 0.7009345794392523,
+            "recall": 0.8064516129032258,
+            "f1": 0.75,
+            "macroF1": 0.6575184827639247,
+            "measured": 31
+          }
+        }
+      },
+      "selectedLabels": {
+        "source:drums": {
+          "tp": 19,
+          "fp": 1,
+          "fn": 1,
+          "tn": 59,
+          "precision": 0.95,
+          "recall": 0.95,
+          "f1": 0.95
+        },
+        "effect:siren": {
+          "tp": 15,
+          "fp": 0,
+          "fn": 5,
+          "tn": 60,
+          "precision": 1,
+          "recall": 0.75,
+          "f1": 0.8571428571428571
+        }
+      },
+      "reliableOnly": {
+        "tp": 99,
+        "fp": 18,
+        "fn": 106,
+        "tn": 3297,
+        "precision": 0.8461538461538461,
+        "recall": 0.48292682926829267,
+        "f1": 0.6149068322981367,
+        "macroF1": 0.4129586898337522,
+        "measured": 38,
+        "parts": {
+          "oneShots": {
+            "clips": 5,
+            "tp": 9,
+            "fp": 2,
+            "fn": 3,
+            "tn": 206,
+            "precision": 0.8181818181818182,
+            "recall": 0.75,
+            "f1": 0.782608695652174,
+            "macroF1": 0.5833333333333333,
+            "measured": 8
+          },
+          "shortSamples": {
+            "clips": 41,
+            "tp": 50,
+            "fp": 11,
+            "fn": 50,
+            "tn": 1693,
+            "precision": 0.819672131147541,
+            "recall": 0.5,
+            "f1": 0.6211180124223602,
+            "macroF1": 0.46166923354423356,
+            "measured": 32
+          },
+          "medium": {
+            "clips": 34,
+            "tp": 40,
+            "fp": 5,
+            "fn": 53,
+            "tn": 1398,
+            "precision": 0.8888888888888888,
+            "recall": 0.43010752688172044,
+            "f1": 0.5797101449275363,
+            "macroF1": 0.3488223246287762,
+            "measured": 31
+          }
+        }
+      }
+    },
+    "selectedKeepUnder10Local": {
+      "coverage": {
+        "clips": 80,
+        "astra": 34,
+        "emptyAnswers": 0,
+        "localOnly": 46
+      },
+      "all": {
+        "tp": 119,
+        "fp": 34,
+        "fn": 86,
+        "tn": 3281,
+        "precision": 0.7777777777777778,
+        "recall": 0.5804878048780487,
+        "f1": 0.664804469273743,
+        "macroF1": 0.5506880458118849,
+        "measured": 38,
+        "parts": {
+          "oneShots": {
+            "clips": 5,
+            "tp": 10,
+            "fp": 2,
+            "fn": 2,
+            "tn": 206,
+            "precision": 0.8333333333333334,
+            "recall": 0.8333333333333334,
+            "f1": 0.8333333333333334,
+            "macroF1": 0.7083333333333333,
+            "measured": 8
+          },
+          "shortSamples": {
+            "clips": 41,
+            "tp": 57,
+            "fp": 17,
+            "fn": 43,
+            "tn": 1687,
+            "precision": 0.7702702702702703,
+            "recall": 0.57,
+            "f1": 0.6551724137931034,
+            "macroF1": 0.5378382034632034,
+            "measured": 32
+          },
+          "medium": {
+            "clips": 34,
+            "tp": 52,
+            "fp": 15,
+            "fn": 41,
+            "tn": 1388,
+            "precision": 0.7761194029850746,
+            "recall": 0.5591397849462365,
+            "f1": 0.65,
+            "macroF1": 0.49334357398873524,
+            "measured": 31
+          }
+        }
+      },
+      "selectedLabels": {
+        "source:drums": {
+          "tp": 16,
+          "fp": 1,
+          "fn": 4,
+          "tn": 59,
+          "precision": 0.9411764705882353,
+          "recall": 0.8,
+          "f1": 0.8648648648648649
+        },
+        "effect:siren": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 4,
+          "tn": 60,
+          "precision": 1,
+          "recall": 0.8,
+          "f1": 0.8888888888888888
+        }
+      },
+      "reliableOnly": {
+        "tp": 109,
+        "fp": 30,
+        "fn": 96,
+        "tn": 3285,
+        "precision": 0.7841726618705036,
+        "recall": 0.5317073170731708,
+        "f1": 0.6337209302325582,
+        "macroF1": 0.5048024472947074,
+        "measured": 38,
+        "parts": {
+          "oneShots": {
+            "clips": 5,
+            "tp": 10,
+            "fp": 2,
+            "fn": 2,
+            "tn": 206,
+            "precision": 0.8333333333333334,
+            "recall": 0.8333333333333334,
+            "f1": 0.8333333333333334,
+            "macroF1": 0.7083333333333333,
+            "measured": 8
+          },
+          "shortSamples": {
+            "clips": 41,
+            "tp": 55,
+            "fp": 14,
+            "fn": 45,
+            "tn": 1690,
+            "precision": 0.7971014492753623,
+            "recall": 0.55,
+            "f1": 0.650887573964497,
+            "macroF1": 0.5170048701298702,
+            "measured": 32
+          },
+          "medium": {
+            "clips": 34,
+            "tp": 44,
+            "fp": 14,
+            "fn": 49,
+            "tn": 1389,
+            "precision": 0.7586206896551724,
+            "recall": 0.4731182795698925,
+            "f1": 0.5827814569536424,
+            "macroF1": 0.43241167434715816,
+            "measured": 31
+          }
+        }
+      }
+    },
+    "keepUnder10Local": {
+      "coverage": {
+        "clips": 80,
+        "astra": 34,
+        "emptyAnswers": 0,
+        "localOnly": 46
+      },
+      "all": {
+        "tp": 142,
+        "fp": 51,
+        "fn": 63,
+        "tn": 3264,
+        "precision": 0.7357512953367875,
+        "recall": 0.6926829268292682,
+        "f1": 0.7135678391959799,
+        "macroF1": 0.5649718785452859,
+        "measured": 38,
+        "parts": {
+          "oneShots": {
+            "clips": 5,
+            "tp": 10,
+            "fp": 2,
+            "fn": 2,
+            "tn": 206,
+            "precision": 0.8333333333333334,
+            "recall": 0.8333333333333334,
+            "f1": 0.8333333333333334,
+            "macroF1": 0.7083333333333333,
+            "measured": 8
+          },
+          "shortSamples": {
+            "clips": 41,
+            "tp": 57,
+            "fp": 17,
+            "fn": 43,
+            "tn": 1687,
+            "precision": 0.7702702702702703,
+            "recall": 0.57,
+            "f1": 0.6551724137931034,
+            "macroF1": 0.5378382034632034,
+            "measured": 32
+          },
+          "medium": {
+            "clips": 34,
+            "tp": 75,
+            "fp": 32,
+            "fn": 18,
+            "tn": 1371,
+            "precision": 0.7009345794392523,
+            "recall": 0.8064516129032258,
+            "f1": 0.75,
+            "macroF1": 0.6575184827639247,
+            "measured": 31
+          }
+        }
+      },
+      "selectedLabels": {
+        "source:drums": {
+          "tp": 16,
+          "fp": 1,
+          "fn": 4,
+          "tn": 59,
+          "precision": 0.9411764705882353,
+          "recall": 0.8,
+          "f1": 0.8648648648648649
+        },
+        "effect:siren": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 4,
+          "tn": 60,
+          "precision": 1,
+          "recall": 0.8,
+          "f1": 0.8888888888888888
+        }
+      },
+      "reliableOnly": {
+        "tp": 105,
+        "fp": 21,
+        "fn": 100,
+        "tn": 3294,
+        "precision": 0.8333333333333334,
+        "recall": 0.5121951219512195,
+        "f1": 0.6344410876132931,
+        "macroF1": 0.45147998930893674,
+        "measured": 38,
+        "parts": {
+          "oneShots": {
+            "clips": 5,
+            "tp": 10,
+            "fp": 2,
+            "fn": 2,
+            "tn": 206,
+            "precision": 0.8333333333333334,
+            "recall": 0.8333333333333334,
+            "f1": 0.8333333333333334,
+            "macroF1": 0.7083333333333333,
+            "measured": 8
+          },
+          "shortSamples": {
+            "clips": 41,
+            "tp": 55,
+            "fp": 14,
+            "fn": 45,
+            "tn": 1690,
+            "precision": 0.7971014492753623,
+            "recall": 0.55,
+            "f1": 0.650887573964497,
+            "macroF1": 0.5170048701298702,
+            "measured": 32
+          },
+          "medium": {
+            "clips": 34,
+            "tp": 40,
+            "fp": 5,
+            "fn": 53,
+            "tn": 1398,
+            "precision": 0.8888888888888888,
+            "recall": 0.43010752688172044,
+            "f1": 0.5797101449275363,
+            "macroF1": 0.3488223246287762,
+            "measured": 31
+          }
+        }
+      }
+    }
+  }
+}

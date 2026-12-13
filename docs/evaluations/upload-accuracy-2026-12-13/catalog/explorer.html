@@ -159,6 +159,7 @@ footer{padding-block:21px 42px;max-width:1190px}
  <summary id="otherTitle">Instrument and recognition names</summary>
  <p>The instrument editor has 67 choices. The recognition system uses 190 entries including all 67. A shared entry uses the same correction as its DJ tag. A score for a broader tag like brass cannot tell us how well the app recognizes a tuba. Separate entries have no DJ score.</p>
  <p>Use the search box above to find names in both lists. Category, evidence and score filters apply only to the results below.</p>
+ <p id="appearances" hidden>For separate entries, the counts show how many of the 775 uploads used the exact name before and after the update. Main tags and untested suggestions appear separately. These counts measure frequency, so they cannot tell you whether a tag was correct.</p>
  <div class="options">
   <label><input id="instruments" type="checkbox">Instrument choices only</label>
   <label><input id="separate" type="checkbox">No shared DJ tag</label>
@@ -231,7 +232,7 @@ footer{padding-block:21px 42px;max-width:1190px}
 {"key":"source:double bass","name":"double bass","group":"Sound sources","aliases":[],"description":"A double bass playing low resonant plucked or bowed notes.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Acoustic controls","replay":[16,24,1,4,0,4,0,9,5],"browser":null},
 {"key":"character:falling","name":"downlifter","group":"Character","aliases":["downer","downsweep","falling"],"description":"A sound falling in pitch over time.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[12,0,9,3,null,3,null,0,null],"browser":null},
 {"key":"effect:drum fill","name":"drum fill","group":"Production","aliases":["fill"],"description":"A short drum flourish or rolling pattern leading into a transition.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[1,0,1,1,null,1,null,1,null],"browser":null},
-{"key":"effect:drum loop","name":"drum loop","group":"Production","aliases":["drum groove"],"description":"A rhythmic drum loop with kick, snare and hi hats.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[10,0,8,5,null,5,null,6,null],"browser":null},
+{"key":"effect:drum loop","name":"drum loop","group":"Production","aliases":["drum groove"],"description":"A rhythmic drum loop with kick, snare and hi hats.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Producer recordings","replay":[9,11,1,9,0,9,0,9,0],"browser":null},
 {"key":"source:drums","name":"drums","group":"Sound sources","aliases":[],"description":"A drum kit or drum machine playing percussion.","route":"Local detection","hidden":false,"original":true,"optional":true,"reference":"FSD50K","replay":[100,1302,63,46,10,59,11,87,8],"browser":null},
 {"key":"character:dry","name":"dry","group":"Character","aliases":[],"description":"A close sound without audible reverberation or echo.","route":"Detector disabled","hidden":false,"original":false,"optional":false,"reference":"Guitar effects","replay":[1,1,1,0,0,0,0,1,1],"browser":null},
 {"key":"source:electric piano","name":"electric piano","group":"Sound sources","aliases":["rhodes","wurlitzer"],"description":"An electric piano playing soft bell-like keyboard notes.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Note crops","replay":[32,470,6,14,14,14,14,1,7],"browser":null},
@@ -243,7 +244,7 @@ footer{padding-block:21px 42px;max-width:1190px}
 {"key":"effect:finger snap","name":"finger snap","group":"Production","aliases":["snap"],"description":"A sharp short human finger snap.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[29,1373,28,21,3,22,7,23,5],"browser":null},
 {"key":"character:flanged","name":"flanged","group":"Character","aliases":["flanger"],"description":"A sound with moving comb-filter whooshing overtones.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Guitar effects","replay":[4,4,2,0,0,0,0,3,0],"browser":null},
 {"key":"source:flute","name":"flute","group":"Sound sources","aliases":[],"description":"A flute playing airy pitched musical notes.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Note crops","replay":[64,438,2,30,1,32,2,17,8],"browser":null},
-{"key":"effect:fm synth","name":"fm synth","group":"Production","aliases":["fm"],"description":"An electronic synth with bright clangorous metallic tones and complex overtones.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"New creators","replay":[5,0,2,2,null,2,null,0,null],"browser":null},
+{"key":"effect:fm synth","name":"fm synth","group":"Production","aliases":["fm"],"description":"An electronic synth with bright clangorous metallic tones and complex overtones.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Producer recordings","replay":[2,2,1,1,1,1,1,1,0],"browser":null},
 {"key":"effect:foghorn bass","name":"foghorn bass","group":"Production","aliases":["foghorn"],"description":"A low loud horn-like electronic bass blast.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Additional creator tags","replay":[1,0,1,0,null,0,null,0,null],"browser":null},
 {"key":"source:foley","name":"foley","group":"Sound sources","aliases":["foley hit","found sound"],"description":"Close recorded everyday object movements, contacts and handling sounds.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K additional","replay":[300,893,208,242,85,173,22,264,291],"browser":null},
 {"key":"effect:footsteps","name":"footsteps","group":"Production","aliases":["footstep","walking"],"description":"Footsteps of a person walking.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K additional","replay":[26,1154,24,13,3,13,3,18,10],"browser":null},
@@ -264,7 +265,7 @@ footer{padding-block:21px 42px;max-width:1190px}
 {"key":"source:kalimba","name":"kalimba","group":"Sound sources","aliases":["mbira"],"description":"A kalimba playing soft metallic plucked tine notes.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Steelpan, bowls and air horns","replay":[10,10,1,10,0,10,0,0,0],"browser":null},
 {"key":"effect:kick","name":"kick","group":"Production","aliases":["bass drum","kick drum"],"description":"A low thumping bass drum hit.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"Drum pack","replay":[50,200,1,50,6,50,4,28,5],"browser":null},
 {"key":"effect:knock","name":"knock","group":"Production","aliases":["door knock","knocking"],"description":"Knocking on a door or wooden surface.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K additional","replay":[31,1162,31,27,2,27,2,27,19],"browser":null},
-{"key":"effect:laser","name":"laser","group":"Production","aliases":["zap"],"description":"A short electronic laser zap with a rapid pitch sweep.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[12,0,11,5,null,5,null,5,null],"browser":null},
+{"key":"effect:laser","name":"laser","group":"Production","aliases":["zap"],"description":"A short electronic laser zap with a rapid pitch sweep.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Producer recordings","replay":[7,7,1,1,0,1,0,1,1],"browser":null},
 {"key":"effect:machine ambience","name":"machine ambience","group":"Production","aliases":["mechanical ambience"],"description":"Continuous mechanical whirring rattling or humming.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K additional","replay":[99,1094,81,53,17,42,12,88,78],"browser":null},
 {"key":"effect:male vocal","name":"male vocal","group":"Production","aliases":["male vocals","male vox"],"description":"A man singing.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K additional","replay":[10,1169,9,8,2,8,2,6,1],"browser":null},
 {"key":"source:mallet instrument","name":"mallet instrument","group":"Sound sources","aliases":["tuned percussion","xylophone"],"description":"A marimba, vibraphone or xylophone playing struck pitched notes.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[45,1357,26,36,14,35,7,18,7],"browser":null},
@@ -318,7 +319,7 @@ footer{padding-block:21px 42px;max-width:1190px}
 {"key":"effect:synth bass","name":"synth bass","group":"Production","aliases":["bass hit","bass one-shot","bass pluck","bass shot","rubbery bass"],"description":"A deep electronic synth bass line.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Note crops","replay":[32,470,7,20,19,12,4,11,53],"browser":null},
 {"key":"effect:synth chord","name":"synth chord","group":"Production","aliases":["synth chords"],"description":"A synthesizer playing several musical notes together as chords.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[4,0,4,1,null,1,null,2,null],"browser":null},
 {"key":"effect:synth hit","name":"synth hit","group":"Production","aliases":["chord stab","stab","synth one-shot","synth shot","synth stab"],"description":"A single synthesizer note or chord one-shot, such as a stab or pluck.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Note crops","replay":[64,246,8,49,12,49,12,39,22],"browser":null},
-{"key":"effect:synth lead","name":"synth lead","group":"Production","aliases":["lead"],"description":"A synthesizer playing a prominent lead melody.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[8,0,4,0,null,0,null,0,null],"browser":null},
+{"key":"effect:synth lead","name":"synth lead","group":"Production","aliases":["lead"],"description":"A synthesizer playing a prominent lead melody.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Producer recordings","replay":[2,2,1,0,0,0,0,1,0],"browser":null},
 {"key":"effect:synth pluck","name":"synth pluck","group":"Production","aliases":["pluck"],"description":"A short electronic synthesizer pluck with a sharp attack and quick decay.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Additional creator tags","replay":[10,0,10,1,null,1,null,2,null],"browser":null},
 {"key":"source:synthesizer","name":"synthesizer","group":"Sound sources","aliases":["synth"],"description":"Electronic synthesized musical tones.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Note crops","replay":[128,374,10,86,22,97,26,90,79],"browser":null},
 {"key":"source:tabla","name":"tabla","group":"Sound sources","aliases":[],"description":"A tabla playing resonant hand drum strokes with changing pitch.","route":"Local detection","hidden":true,"original":true,"optional":false,"reference":"FSD50K","replay":[6,1396,6,6,0,6,0,3,0],"browser":null},
@@ -656,6 +657,7 @@ function lookup(q, empty) {
     && (!instrumentOnly || e.instrument) && (!separate || !e.target));
   byId('otherTitle').textContent='Instrument and recognition names · '+matching.length+' of '+recognition.length;
   const destination=byId('native');
+  byId('appearances').hidden=!matching.some(e=>e.appearances);
   destination.replaceChildren();
   if (empty && q && matching.length) byId('dictionary').open=true;
   byId('noentry').hidden=!!matching.length;
@@ -666,7 +668,12 @@ function lookup(q, empty) {
     const name=element(tr,'td',entry.name);
     if (entry.name!==label) element(name,'small',label);
     element(tr,'td',dimensions[dimension]+(entry.instrument ? ' · Instrument editor' : ''));
-    element(tr,'td',entry.target ? namesByKey.get(entry.target) : 'Separate entry',entry.target?'local':'muted');
+    const identity=element(tr,'td',entry.target ? namesByKey.get(entry.target) : 'Separate entry',entry.target?'local':'muted');
+    if (entry.appearances) {
+      const [main,updated,extra,suggestions]=entry.appearances;
+      element(identity,'small','Main '+main+' → '+updated);
+      element(identity,'small','Untested '+extra+' → '+suggestions);
+    }
   }
 }
 function paint() {

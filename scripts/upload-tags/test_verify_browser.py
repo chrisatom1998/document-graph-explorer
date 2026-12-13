@@ -2,13 +2,25 @@
 from copy import deepcopy
 import unittest
 
-from verify_browser import (BASE, FIRST, PANELS, POLICY, SHARED, arithmetic, assisted,
-                            compare_first, matched, paired)
+from verify_browser import (BASE, CONTROL, FIRST, PANELS, POLICY, SHARED, arithmetic, assisted,
+                            compare_first, matched, paired, rejected_controls)
 
 COUNTS = dict(tp=3, fp=1, fn=2, precision=.75, recall=.6, f1=2 / 3, macroF1=.5)
 
 
 class BrowserAudit(unittest.TestCase):
+    def test_excluded_timing_still_records_the_warmup_failure(self):
+        run = dict(build='b', manifest=CONTROL, taggerPolicySha256='p', all=dict(overall=COUNTS))
+        trial = dict(COUNTS, build='b', manifest=CONTROL, policy='p', complete=54,
+                     graph='a' * 64, seconds=1, failed=[], requestCount=200)
+        earlier = dict(before=trial, after=dict(trial, seconds=2, failed=[dict(kind='warm', ms=21)]),
+                       relativeTimeChange=1)
+        repeat = dict(before=run, after=run)
+        rejected_controls(earlier, repeat)
+        for failure in ([], [dict(kind='inference', ms=21)], [dict(kind='warm', ms=2001)]):
+            with self.assertRaisesRegex(ValueError, 'warm-up'):
+                rejected_controls(dict(earlier, after=dict(earlier['after'], failed=failure)), repeat)
+
     def test_archived_pair_requires_the_same_baseline_and_finite_timings(self):
         def arm(model, duration):
             scores = dict(COUNTS, tn=1578, unknown=0)

@@ -14,9 +14,9 @@ Each label counts once in its row. The higher support subset requires at least f
 
 | Measure | Labels | Local above before | Tied | Below | Local above Astra | Tied | Below |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| F1, recorded positives and negatives | 116 | 28 | 78 | 10 | 60 | 8 | 48 |
+| F1, recorded positives and negatives | 120 | 28 | 82 | 10 | 61 | 9 | 50 |
 | F1, higher support subset | 68 | 22 | 37 | 9 | 43 | 0 | 25 |
-| Recall, creator positives only | 56 | 0 | 55 | 1 | 16 | 20 | 20 |
+| Recall, creator positives only | 52 | 0 | 51 | 1 | 15 | 18 | 19 |
 
 ## Sound sources (46)
 
@@ -101,12 +101,12 @@ Each label counts once in its row. The higher support subset requires at least f
 | cymbal | FSD50K | 62 | 44 | 1340 | 54.7% | 57.1% | 47.6% |
 | door | FSD50K additional | 71 | 64 | 1122 | 74.1% | 74.1% | 43.0% |
 | drum fill | Creator tags | 1 | 1 | — | 1/1 | 1/1 | 1/1 |
-| drum loop | Creator tags | 10 | 8 | — | 5/10 | 5/10 | 6/10 |
+| drum loop | Producer recordings | 9 | 1 | 11 | 100.0% | 100.0% | 100.0% |
 | explosion | FSD50K | 25 | 23 | 1364 | 67.7% | 67.7% | 61.1% |
 | female vocal | FSD50K | 7 | 7 | 1388 | 66.7% | 66.7% | 76.9% |
 | filter sweep | Creator tags | 12 | 9 | — | 7/12 | 7/12 | 4/12 |
 | finger snap | FSD50K | 29 | 28 | 1373 | 79.2% | 75.9% | 80.7% |
-| fm synth | New creators | 5 | 2 | — | 2/5 | 2/5 | 0/5 |
+| fm synth | Producer recordings | 2 | 1 | 2 | 50.0% | 50.0% | 66.7% |
 | foghorn bass | Additional creator tags | 1 | 1 | — | 0/1 | 0/1 | 0/1 |
 | footsteps | FSD50K additional | 26 | 24 | 1154 | 61.9% | 61.9% | 66.7% |
 | glitch effect | Creator tags | 25 | 10 | — | 9/25 | 9/25 | 6/25 |
@@ -115,7 +115,7 @@ Each label counts once in its row. The higher support subset requires at least f
 | impact | Creator tags | 14 | 12 | — | 13/14 | 13/14 | 2/14 |
 | kick | Drum pack | 50 | 1 | 200 | 94.3% | 96.2% | 67.5% |
 | knock | FSD50K additional | 31 | 31 | 1162 | 90.0% | 90.0% | 70.1% |
-| laser | Creator tags | 12 | 11 | — | 5/12 | 5/12 | 5/12 |
+| laser | Producer recordings | 7 | 1 | 7 | 25.0% | 25.0% | 22.2% |
 | machine ambience | FSD50K additional | 99 | 81 | 1094 | 62.7% | 54.9% | 66.4% |
 | male vocal | FSD50K additional | 10 | 9 | 1169 | 80.0% | 80.0% | 70.6% |
 | percussion loop | New creators | 6 | 6 | — | 3/6 | 3/6 | 2/6 |
@@ -143,7 +143,7 @@ Each label counts once in its row. The higher support subset requires at least f
 | synth bass | Note crops | 32 | 7 | 470 | 56.3% | 50.0% | 22.9% |
 | synth chord | New creators | 4 | 4 | — | 1/4 | 1/4 | 2/4 |
 | synth hit | Note crops | 64 | 8 | 246 | 78.4% | 78.4% | 62.4% |
-| synth lead | New creators | 8 | 4 | — | 0/8 | 0/8 | 0/8 |
+| synth lead | Producer recordings | 2 | 1 | 2 | 0.0% | 0.0% | 66.7% |
 | synth pluck | Additional creator tags | 10 | 10 | — | 1/10 | 1/10 | 2/10 |
 | tambourine | FSD50K | 15 | 12 | 1387 | 47.6% | 72.0% | 42.1% |
 | thunder | FSD50K | 19 | 15 | 1381 | 48.4% | 48.4% | 91.4% |

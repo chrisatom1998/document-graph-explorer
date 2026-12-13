@@ -31,6 +31,8 @@ Reapply the fixed selection rule after the [one-shot correction](release.md#corr
 
 ## Additional one-shot check
 
+Recompute the 72 primary and 98 additional one-shots as nested `oneShots` sections of the two FSD50K results. Use exact durations through 2.25 seconds, including the boundary. Reuse the same decisions, references and paired uploader resampling. Check the counts against the 44-label results and repeat with all 61 mapped labels. Do not include these subsets again in the totals or use them to choose cutoffs.
+
 Short sounds behaved differently on the two FSD50K evaluation cohorts. After choosing the release, use all remaining eligible short FSD50K development validation clips under the exclusions in [short_check.py](short_check.py). This depleted pool has few musical examples. It excludes all known matching clips, creators and titles from these comparisons. Also report the subgroup whose uploaders are absent from the entire FSD50K training and evaluation metadata. The subgroup belongs to the same test.
 
 Use the fixed 172-label prompt and report scores on known decisions for the expanded 61 labels and on the original 44. The latter is a subset of the same responses. Include all local decisions and empty answers. No new fitting, threshold or deployment decisions use these results. Earlier classifiers have seen this split in validation.
@@ -93,8 +95,11 @@ for name in percussion strings winds melodies keys voices; do
 done
 
 # Compute local decisions for the added FLAC panels. Start in the release checkout.
+# Prepare the later sources using the commands under each heading below before
+# including their corresponding panel here.
 for panel in synthetic-dev synthetic-test freesound-dev freesound-test extra-dev extra-test \
-    orchestra-test rare-test short-test percussion-test strings-test winds-test melodies-test keys-test voices-test; do
+    orchestra-test rare-test short-test percussion-test strings-test winds-test melodies-test keys-test voices-test \
+    media-test solos-test hits-test ensemble-test pedals-test producer-test; do
   bash "$P/catalog_replay.sh" "$W" "$BASELINE" "$panel" 2
 done
 ```

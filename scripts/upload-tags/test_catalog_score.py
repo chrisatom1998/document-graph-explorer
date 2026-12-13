@@ -76,6 +76,23 @@ class TestCatalogScore(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'scope'):
             short_subset([rows[0], dict(rows[1], seconds=2.251)], decisions, {'f'})
 
+    def test_one_shots_by_original_duration_and_uploader(self):
+        rows = [dict(id=str(i), seconds=sec, artist='a', split='test', labels={'f': 1, 't': 0})
+                for i, sec in enumerate((.05, 2.25, 2.25 + 1 / 48000))]
+        decisions = dict.fromkeys(('before', 'release', 'catalog'), {'0': set(), '1': {'f', 't'}, '2': {'f'}})
+        for name in ('eval', 'transfer'):
+            subset = short_subset(rows, decisions, {'f'}, name)
+            self.assertEqual((subset['clips'], subset['groups']), (2, 1))
+            self.assertEqual(subset['scores']['release']['recall'], .5)
+            self.assertEqual(subset['scores']['catalog']['fp'], 1)
+            self.assertEqual(subset['original44']['catalog']['fp'], 0)
+            self.assertEqual({r['dataset'] for r in subset['labels']}, {name})
+        for seconds in (0, -1, float('nan'), 31):
+            with self.assertRaisesRegex(ValueError, 'scope'):
+                short_subset([dict(rows[0], seconds=seconds), *rows[1:]], decisions, {'f'}, 'eval')
+        with self.assertRaisesRegex(ValueError, 'scope'):
+            short_subset(rows, decisions, {'f'}, 'tune')
+
     def test_guards_and_tie_break(self):
         d, a, b = cohort(), cohort(), cohort()
         self.assertEqual(choose_policy(d, a, b), 'selected')

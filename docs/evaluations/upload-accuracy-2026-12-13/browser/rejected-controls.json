@@ -1,0 +1,36 @@
+{
+  "before": {
+    "build": "097d20e93b3d63ce8f4ab8ef3517d4795851ceb5be078b968b2bc1b289e96c0f",
+    "manifest": "9824ff339699403f4e3aa9ac191c12e80d08e13694e04a99d14bb8ab22ccfb96",
+    "policy": "a9283b2a58cee3e539a67ba1f8b3fc738eeb94930efbba8bdb8ff72a21ec2ad1",
+    "graph": "79fde978b7f7813ea4aa6daacab5f39aab6456815e4522ec1d3ffa7ccd9a79a5",
+    "complete": 54,
+    "seconds": 877.9730844139999,
+    "failed": [],
+    "requestCount": 718,
+    "tp": 33,
+    "fp": 21,
+    "fn": 38,
+    "f1": 0.528
+  },
+  "after": {
+    "build": "f13f0a844361d49c39811815c9c8f92d341594a8c1df4d18566cfde29c78ac4c",
+    "manifest": "9824ff339699403f4e3aa9ac191c12e80d08e13694e04a99d14bb8ab22ccfb96",
+    "policy": "e35441a5b7cfa1a62d572122969b79813726fc0af034fff8be7575ac253f135b",
+    "graph": "e98645fd9dff6e70acc58a10bc6d9ef5b8ced249b17d9eb6d9fc4da1c5edb77f",
+    "complete": 54,
+    "seconds": 1213.685686679,
+    "failed": [
+      {
+        "kind": "warm",
+        "ms": 20583.269999995828
+      }
+    ],
+    "requestCount": 718,
+    "tp": 38,
+    "fp": 15,
+    "fn": 33,
+    "f1": 0.6129032258064516
+  },
+  "relativeTimeChange": 0.38237231667422944
+}

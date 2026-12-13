@@ -39,7 +39,9 @@ def pack(folder):
     inventory = load(folder / 'inventory.json')
     selected = set(load(folder / 'results.json')['labels'])
     replay = counts(folder, primary)
-    browser = counts(folder, primary, 'upload-') if (folder / 'upload-results.json').exists() else {}
+    uploads = folder / 'upload-results.json'
+    browser = counts(folder, primary, 'upload-') if uploads.exists() else {}
+    separate = load(uploads)['separateNames'] if browser else {}
     aliases = defaultdict(set)
     for row in inventory['raw']:
         aliases[row['pickerKey']].update([row['label'], *row['aliases']])
@@ -60,7 +62,11 @@ def pack(folder):
         key, target = row['key'], row['pickerKey']
         require(target is None or target in primary, 'Dangling catalog identity')
         require(instruments.get(key, row) == row, 'Different instrument spelling or key')
-        native.append(dict(key=key, name=row['shown'], target=target, instrument=key in instruments))
+        entry = dict(key=key, name=row['shown'], target=target, instrument=key in instruments)
+        if separate and not target:
+            entry['appearances'] = [separate[key][arm][section] for section in ('main', 'extra')
+                                    for arm in ('before', 'after')]
+        native.append(entry)
     unique = {r['key'] for r in native}
     require(instruments.keys() <= unique and len(unique) == len(native), 'Incomplete recognition vocabulary')
     return dict(tags=rows, recognition=native)

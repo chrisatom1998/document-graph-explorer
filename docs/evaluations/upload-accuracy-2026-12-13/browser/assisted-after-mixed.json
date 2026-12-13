@@ -1,0 +1,160 @@
+{
+  "diagnostic": "Opt-in checker on local tags, separate from blind model selection",
+  "source": "agents",
+  "cohort": "mixed",
+  "manifestSha256": "438a89b34de85f68b7bb0d3e665c589cebe34c0dbb39a09692b84eb1aa45e701",
+  "buildSha256": "f13f0a844361d49c39811815c9c8f92d341594a8c1df4d18566cfde29c78ac4c",
+  "graphSha256": "a59c087851bf79c25fa72c5505849839cc768608fe2a6a86b9facd1e2e471bcc",
+  "scorecardSha256": "79c99f8493ae13b1c039e6a15a60a1577d2ca033c0d74c9d1ef73bdc0eac57e2",
+  "taggerPolicySha256": "e35441a5b7cfa1a62d572122969b79813726fc0af034fff8be7575ac253f135b",
+  "displayPolicy": "tested-models-tiers-v20",
+  "classifiers": {
+    "learned": "18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed",
+    "shortClip": "a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9",
+    "fullMix": "7ef3f82a8937f601ff68595cff2ec71d7bd2537257ad123d0814f004ee0c3c99",
+    "prompts": "28ca205e45e6d1fb20380093c0da4369ac1746f29c3986665e2505047b3abea6"
+  },
+  "sourceSha256": {
+    "ai/astraTagRun.ts": "5b77e0a3ee42d25837b6133e1b6c4966928f6e416b8c9cba4c3096cd6f1d0fd8",
+    "ai/astraTagCheck.ts": "1fadcf87317d5a1671af5674e4f50471962d8c5faa899daf56eb009a99b22d81",
+    "audio/astraSoundSummary.ts": "04a22f3b0501d6a268562826bee2398dc479344a689dfda0fb71438810ad003b",
+    "audio/confidentSoundSummary.ts": "7aec7aff6309267d36c126ee7c727cab5f07dcb1fa22e666a6a6a04578a715cb",
+    "audio/djTags.ts": "bd283b76d0a06c8667836ae3515c1bbbb5561f9a5a64098fbef78836fb5557fe",
+    "audio/copilotWave.ts": "938723ef5f04d3e5cd635fa79302d0087662cf6ba0150107045d96cea07a4970"
+  },
+  "model": "openai/gpt-6.3-astra",
+  "threshold": 0.5,
+  "sampleRate": 16000,
+  "seconds": 30,
+  "candidatesSha256": "bc52115fe3af427ffde24aca2c1f951e9299588d25c90207b699d986229919ac",
+  "taskSha256": "32f031233c04da4f6fdba8f5e8be301547418394537e793660b191a454e8bb78",
+  "answersSha256": "22144bb371faabd66e3b64af3445761198bd37f31b39f9e784d70b35e0160967",
+  "priorTaskSha256": "0a71b168c86f8dc1f36ab47f6884b72821a936930be5b2b8ca9c53e959a231a3",
+  "priorAnswersSha256": "4da1ead512c55db89e4ac6458e0c21c56497aae01662da7ff8ef89253ddca2d0",
+  "reused": 36,
+  "padded": 0,
+  "paddingSeconds": 0,
+  "truncated": 0,
+  "parts": {
+    "all": {
+      "clips": 36,
+      "local": {
+        "tp": 28,
+        "fp": 10,
+        "fn": 11,
+        "tn": 1535,
+        "unknown": 0,
+        "precision": 0.7368421052631579,
+        "recall": 0.717948717948718,
+        "f1": 0.7272727272727273,
+        "macroF1": 0.7490299823633157,
+        "measured": 27
+      },
+      "assisted": {
+        "tp": 35,
+        "fp": 38,
+        "fn": 4,
+        "tn": 1507,
+        "unknown": 0,
+        "precision": 0.4794520547945205,
+        "recall": 0.8974358974358975,
+        "f1": 0.625,
+        "macroF1": 0.7627941908643664,
+        "measured": 27
+      }
+    },
+    "oneShots": {
+      "clips": 12,
+      "local": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 3,
+        "tn": 515,
+        "unknown": 0,
+        "precision": 1,
+        "recall": 0.7692307692307693,
+        "f1": 0.8695652173913043,
+        "macroF1": 0.7272727272727273,
+        "measured": 11
+      },
+      "assisted": {
+        "tp": 11,
+        "fp": 10,
+        "fn": 2,
+        "tn": 505,
+        "unknown": 0,
+        "precision": 0.5238095238095238,
+        "recall": 0.8461538461538461,
+        "f1": 0.6470588235294118,
+        "macroF1": 0.7575757575757577,
+        "measured": 11
+      }
+    },
+    "shortSamples": {
+      "clips": 12,
+      "local": {
+        "tp": 11,
+        "fp": 4,
+        "fn": 3,
+        "tn": 510,
+        "unknown": 0,
+        "precision": 0.7333333333333333,
+        "recall": 0.7857142857142857,
+        "f1": 0.7586206896551724,
+        "macroF1": 0.8055555555555555,
+        "measured": 12
+      },
+      "assisted": {
+        "tp": 13,
+        "fp": 10,
+        "fn": 1,
+        "tn": 504,
+        "unknown": 0,
+        "precision": 0.5652173913043478,
+        "recall": 0.9285714285714286,
+        "f1": 0.7027027027027027,
+        "macroF1": 0.8666666666666667,
+        "measured": 12
+      }
+    },
+    "medium": {
+      "clips": 12,
+      "local": {
+        "tp": 7,
+        "fp": 6,
+        "fn": 5,
+        "tn": 510,
+        "unknown": 0,
+        "precision": 0.5384615384615384,
+        "recall": 0.5833333333333334,
+        "f1": 0.56,
+        "macroF1": 0.6060606060606061,
+        "measured": 11
+      },
+      "assisted": {
+        "tp": 11,
+        "fp": 18,
+        "fn": 1,
+        "tn": 498,
+        "unknown": 0,
+        "precision": 0.3793103448275862,
+        "recall": 0.9166666666666666,
+        "f1": 0.5365853658536586,
+        "macroF1": 0.7636363636363637,
+        "measured": 11
+      }
+    }
+  },
+  "changes": {
+    "falsePositivesRemoved": 6,
+    "falsePositivesAdded": 34,
+    "truePositivesRemoved": 1,
+    "truePositivesAdded": 8
+  },
+  "coverage": {
+    "asked": 158,
+    "answered": 158,
+    "extrasAccepted": 145,
+    "noLocalTags": 1
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "diagnostic": "Opt-in checker on local tags, separate from blind model selection",
+  "source": "agents",
+  "cohort": "controls",
+  "manifestSha256": "9824ff339699403f4e3aa9ac191c12e80d08e13694e04a99d14bb8ab22ccfb96",
+  "buildSha256": "097d20e93b3d63ce8f4ab8ef3517d4795851ceb5be078b968b2bc1b289e96c0f",
+  "graphSha256": "bfb8466efaba404341636e25d7871a5b0cfd71753af8fb875c49e7fda0fc1be9",
+  "scorecardSha256": "f957a30348d4377b3289613f14355dc7f0601613a642928a8be0024eb98d2f5e",
+  "taggerPolicySha256": "a9283b2a58cee3e539a67ba1f8b3fc738eeb94930efbba8bdb8ff72a21ec2ad1",
+  "displayPolicy": "tested-models-tiers-v16",
+  "classifiers": {
+    "learned": "d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11",
+    "shortClip": "403ecf67e2daedbc461c05ffc9e41c5e343b931c1db3f4fbac0f9415ec5aa351",
+    "fullMix": "7ef3f82a8937f601ff68595cff2ec71d7bd2537257ad123d0814f004ee0c3c99",
+    "prompts": "28ca205e45e6d1fb20380093c0da4369ac1746f29c3986665e2505047b3abea6"
+  },
+  "sourceSha256": {
+    "ai/astraTagRun.ts": "d8036c9ae8a3c12011295e47c4337de9999cf1c7005986468143550d5d4dc6bd",
+    "ai/astraTagCheck.ts": "bc482dc0bd5b25f7e7880be70c84bd70f317b94317aaaa6feadc4eb337cdf58b",
+    "audio/astraSoundSummary.ts": "3ddea6c4c8c7601bc587eb0e90ff9cb93f224d4dfc158732f8857d73059479cf",
+    "audio/confidentSoundSummary.ts": "9a809b2bdf8832bd10636ef87db4f300d9d05592c2c90c537450d9bafd61315a",
+    "audio/djTags.ts": "bd283b76d0a06c8667836ae3515c1bbbb5561f9a5a64098fbef78836fb5557fe",
+    "audio/copilotWave.ts": "dd2859563df8afc15eabdb2db6fc7aa6d09e80224e2862493cee39eb4b0cb40e"
+  },
+  "model": "openai/gpt-6.3-astra",
+  "threshold": 0.5,
+  "sampleRate": 16000,
+  "seconds": 30,
+  "candidatesSha256": "70ad0893e95435357e4a06b4b8e9df8ebc64c8b4605c408a941be8047b0cb349",
+  "taskSha256": "ffc772153592c617adc25b2132d200bda32755e96501b4df3eb252d845b721ca",
+  "answersSha256": "035a74293c0b9a6aa0d723f83817f3103b56396f8709eee0f1071f8f487a52a0",
+  "priorTaskSha256": "b955932b5af38f8edb9cd0eb1e6b07285a419c18fb44ea0e9756dea7fb86f12f",
+  "priorAnswersSha256": "3d0bd8cd3c10db8f87eb8822928136b598e07993fab34b6bd8ac2c185e51cb07",
+  "reused": 54,
+  "padded": 1,
+  "paddingSeconds": 0.224875,
+  "truncated": 10,
+  "parts": {
+    "all": {
+      "clips": 54,
+      "local": {
+        "tp": 33,
+        "fp": 21,
+        "fn": 38,
+        "tn": 609,
+        "unknown": 811,
+        "precision": 0.6111111111111112,
+        "recall": 0.4647887323943662,
+        "f1": 0.528,
+        "macroF1": 0.39786324786324784,
+        "measured": 26
+      },
+      "assisted": {
+        "tp": 36,
+        "fp": 36,
+        "fn": 35,
+        "tn": 594,
+        "unknown": 811,
+        "precision": 0.5,
+        "recall": 0.5070422535211268,
+        "f1": 0.5034965034965035,
+        "macroF1": 0.4503663003663005,
+        "measured": 26
+      }
+    },
+    "oneShots": {
+      "clips": 36,
+      "local": {
+        "tp": 25,
+        "fp": 6,
+        "fn": 17,
+        "tn": 406,
+        "unknown": 554,
+        "precision": 0.8064516129032258,
+        "recall": 0.5952380952380952,
+        "f1": 0.684931506849315,
+        "macroF1": 0.6329004329004329,
+        "measured": 14
+      },
+      "assisted": {
+        "tp": 24,
+        "fp": 15,
+        "fn": 18,
+        "tn": 397,
+        "unknown": 554,
+        "precision": 0.6153846153846154,
+        "recall": 0.5714285714285714,
+        "f1": 0.5925925925925926,
+        "macroF1": 0.5200680272108844,
+        "measured": 14
+      }
+    },
+    "medium": {
+      "clips": 8,
+      "local": {
+        "tp": 1,
+        "fp": 9,
+        "fn": 10,
+        "tn": 99,
+        "unknown": 105,
+        "precision": 0.1,
+        "recall": 0.09090909090909091,
+        "f1": 0.09523809523809523,
+        "macroF1": 0.045454545454545456,
+        "measured": 11
+      },
+      "assisted": {
+        "tp": 2,
+        "fp": 10,
+        "fn": 9,
+        "tn": 98,
+        "unknown": 105,
+        "precision": 0.16666666666666666,
+        "recall": 0.18181818181818182,
+        "f1": 0.17391304347826086,
+        "macroF1": 0.18181818181818182,
+        "measured": 11
+      }
+    },
+    "longSamples": {
+      "clips": 8,
+      "local": {
+        "tp": 5,
+        "fp": 4,
+        "fn": 11,
+        "tn": 104,
+        "unknown": 100,
+        "precision": 0.5555555555555556,
+        "recall": 0.3125,
+        "f1": 0.4,
+        "macroF1": 0.28205128205128205,
+        "measured": 13
+      },
+      "assisted": {
+        "tp": 9,
+        "fp": 11,
+        "fn": 7,
+        "tn": 97,
+        "unknown": 100,
+        "precision": 0.45,
+        "recall": 0.5625,
+        "f1": 0.5,
+        "macroF1": 0.4897435897435897,
+        "measured": 13
+      }
+    },
+    "songs": {
+      "clips": 2,
+      "local": {
+        "tp": 2,
+        "fp": 2,
+        "fn": 0,
+        "tn": 0,
+        "unknown": 52,
+        "precision": 0.5,
+        "recall": 1,
+        "f1": 0.6666666666666666,
+        "macroF1": 0.6666666666666666,
+        "measured": 2
+      },
+      "assisted": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "tn": 2,
+        "unknown": 52,
+        "precision": 1,
+        "recall": 0.5,
+        "f1": 0.6666666666666666,
+        "macroF1": 0.5,
+        "measured": 2
+      }
+    }
+  },
+  "changes": {
+    "falsePositivesRemoved": 10,
+    "falsePositivesAdded": 25,
+    "truePositivesRemoved": 6,
+    "truePositivesAdded": 9
+  },
+  "coverage": {
+    "asked": 276,
+    "answered": 276,
+    "extrasAccepted": 330,
+    "noLocalTags": 0
+  }
+}

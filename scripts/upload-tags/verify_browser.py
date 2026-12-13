@@ -67,6 +67,22 @@ def compare_first(first, latest, panel):
             'Different fitted weights between rounds')
 
 
+def rejected_controls(rejected, repeat):
+    """Check the saved warm-up failure independently from the two clean runs."""
+    for arm in ('before', 'after'):
+        trial, control = rejected[arm], repeat[arm]
+        require(trial['build'] == control['build'] and trial['manifest'] == control['manifest'] == CONTROL
+                and trial['policy'] == control['taggerPolicySha256'] and trial['complete'] == SIZES['controls']
+                and re.fullmatch('[a-f0-9]{64}', trial['graph'])
+                and math.isfinite(trial['seconds']) and trial['seconds'] > 0, 'Wrong repeated control')
+        require(len(trial['failed']) == int(arm == 'after') < trial['requestCount']
+                and all(row['kind'] == 'warm' and 0 < row['ms'] <= 1000 * trial['seconds']
+                        for row in trial['failed']), 'Incorrect warm-up failure record')
+        check_metrics(trial, {k: control['all']['overall'][k] for k in ('tp', 'fp', 'fn', 'f1')})
+    ratio_time = rejected['after']['seconds'] / rejected['before']['seconds']
+    check_metrics(rejected, dict(relativeTimeChange=ratio_time - 1))
+
+
 def same_run(panel, source, row):
     require(source['cohort'] == panel and source['manifestSha256'] == row['manifest']
             and source['buildSha256'] == row['build'] and source['displayPolicy'] == row['policy']
@@ -118,6 +134,8 @@ def verify(root):
     for panel in SIZES:
         pair = load(browser / (panel + '.json'))
         paired(pair, panel)
+        if panel == 'controls' and (browser / 'rejected-controls.json').is_file():
+            rejected_controls(load(browser / 'rejected-controls.json'), pair)
         if (browser / 'first').exists():
             first = load(browser / 'first' / (panel + '.json'))
             compare_first(first, pair, panel)

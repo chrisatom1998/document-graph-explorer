@@ -19,7 +19,7 @@ class TestExplorer(unittest.TestCase):
         for row in rows:
             self.assertEqual(row['browser'] is not None, has_uploads)
         for key in ['replay', 'browser'] if has_uploads else ['replay']:
-            self.assertEqual(sum(bool(r[key][1]) for r in rows), 116)
+            self.assertEqual(sum(bool(r[key][1]) for r in rows), 120)
             for row in rows:
                 pos, neg, groups, *counts = row[key]
                 self.assertTrue(0 < groups <= pos)
@@ -41,6 +41,11 @@ class TestExplorer(unittest.TestCase):
         self.assertEqual(entries['source:hi-hat']['target'], 'effect:hi-hat')
         self.assertEqual(entries['source:tuba']['target'], 'source:horn')
         self.assertIsNone(entries['source:harpsichord']['target'])
+        self.assertNotIn('appearances', entries['source:tuba'])
+        if (ARCHIVE / 'upload-results.json').exists():
+            for row in separate:
+                self.assertEqual(len(row['appearances']), 4)
+                self.assertTrue(all(type(v) is int and 0 <= v <= 775 for v in row['appearances']))
 
     def test_script_breakout_and_idempotent_replacement(self):
         rows = {'tags': [{'name': '</script><script>bad()</script>', 'unicode': 'a < b & c\u2028'}]}
