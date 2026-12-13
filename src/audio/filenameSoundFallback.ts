@@ -4,7 +4,7 @@ import type { DisplaySound } from './confidentSoundSummary';
 import { DJ_CATALOG, DJ_HIDDEN_LABELS, mergedDjLabel, type DjGroup } from './djTags';
 import { musicNameHints } from './nameHints';
 import { confirmedInstrumentList, sourceReviewAllows } from './instrumentEvidence';
-import { latestSoundReview } from './soundReviewPolicy';
+import { latestSoundReview, soundReviewKey } from './soundReviewIdentity';
 import { areHiddenSoundTagsShown } from './hiddenSoundTagsSwitch';
 import { namedSounds } from './nameSoundLexicon';
 import { taggerClearlyAbsent } from './tagger';
@@ -23,8 +23,16 @@ export const NAME_TAGS_MAX_SECONDS = 60;
 export function filenameSoundFallback(audio: MusicAnalysis, node: Pick<DocNode, 'path' | 'title'>, displayed: DisplaySound[]): FilenameSound[] {
   const short = Number.isFinite(audio.durationSeconds) && audio.durationSeconds <= NAME_TAGS_MAX_SECONDS;
   const result = short ? nameSounds(audio, node, displayed) : songFilenameSounds(audio, node, displayed);
-  if (areHiddenSoundTagsShown()) return result;
-  return result.filter(s => !DJ_HIDDEN_LABELS.has(`${GROUP_OF[s.dimension]}:${s.label}`));
+  if (!result.length) return result;
+  // Link building also uses this evidence. Per-file display fixes belong in displayedSounds only.
+  const seen = new Set(displayed.map(s => soundReviewKey(s.dimension, s.label)));
+  return result.filter(s => {
+    if (!areHiddenSoundTagsShown() && DJ_HIDDEN_LABELS.has(`${GROUP_OF[s.dimension]}:${s.label}`)) return false;
+    const key = soundReviewKey(s.dimension, s.label);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 function nameSounds(audio: MusicAnalysis, node: Pick<DocNode, 'path' | 'title'>, displayed: DisplaySound[]): FilenameSound[] {

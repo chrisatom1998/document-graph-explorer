@@ -13,6 +13,7 @@
 
 import { create } from 'zustand';
 import { setHiddenSoundTagsShown } from '../audio/hiddenSoundTagsSwitch';
+import { useUiStore } from './uiStore';
 import {
   DEFAULT_OLLAMA_MODEL,
   DEFAULT_OPENROUTER_CHAT_MODEL,
@@ -93,8 +94,10 @@ setHiddenSoundTagsShown(useSettingsStore.getState().showHiddenSoundTags);
 // Persist on every change; the payload is small enough for a direct write.
 // Turning rememberOpenRouterKey off clears any previously stored key on the
 // next write.
-useSettingsStore.subscribe((s) => {
+useSettingsStore.subscribe((s, previous) => {
   setHiddenSoundTagsShown(s.showHiddenSoundTags);
+  // Invalidate memoized matches, parts and shelves across views without changing any filter picks.
+  if (s.showHiddenSoundTags !== previous.showHiddenSoundTags) useUiStore.getState().setFilter({});
   try {
     const persisted: PersistedSettings = {
       graphClarity: s.graphClarity,

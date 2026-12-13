@@ -26,7 +26,18 @@
     "threshold": 0.3
    },
    "tail": true,
-   "trust": "both"
+   "trust": "both",
+   "corroboration": {
+    "minScore": 0.15,
+    "by": [
+     "effect:kick",
+     "effect:snare",
+     "effect:hi-hat",
+     "effect:crash cymbal",
+     "effect:cymbal"
+    ]
+   },
+   "oneShotThreshold": 0.9
   },
   {
    "output": "piano",
@@ -41,7 +52,8 @@
    "long": {
     "rule": "detectors"
    },
-   "trust": "both"
+   "trust": "both",
+   "tail": true
   },
   {
    "output": "cat:electric piano",
@@ -74,7 +86,7 @@
    "output": "cat:cymbal",
    "label": "cymbals",
    "dimension": "source",
-   "threshold": 0.09,
+   "threshold": 0.3,
    "decides": [
     "cymbals",
     "cymbal"
@@ -89,7 +101,8 @@
    "long": {
     "rule": "detectors",
     "afterSeconds": 30
-   }
+   },
+   "oneShotThreshold": 0.09
   },
   {
    "output": "cat:violin / fiddle",
@@ -104,7 +117,8 @@
    "long": {
     "rule": "detectors",
     "afterSeconds": 30
-   }
+   },
+   "oneShotThreshold": 0.75
   },
   {
    "output": "trumpet",
@@ -160,34 +174,52 @@
    "tested": true,
    "minSeconds": 10,
    "long": {
-    "rule": "max"
-   }
+    "rule": "agree",
+    "afterSeconds": 30,
+    "throughSeconds": 60,
+    "threshold": 0.75
+   },
+   "tail": true,
+   "agreementThroughSeconds": 30
   },
   {
    "output": "cat:percussion",
    "label": "percussion",
    "dimension": "source",
-   "threshold": 0.249,
+   "threshold": 0.4,
    "decides": [
     "percussion"
    ],
    "tested": true,
    "long": {
-    "rule": "detectors"
+    "rule": "detectors",
+    "afterSeconds": 30
    },
-   "tail": true
+   "tail": true,
+   "corroboration": {
+    "minScore": 0.12,
+    "by": [
+     "effect:snare",
+     "effect:kick",
+     "effect:hi-hat",
+     "effect:crash cymbal",
+     "effect:cymbal"
+    ]
+   },
+   "oneShotThreshold": 0.55
   },
   {
    "output": "cat:animal sound",
    "label": "animal sound",
    "dimension": "source",
-   "threshold": 0.2411,
+   "threshold": 0.45,
    "decides": [
     "animal sound"
    ],
    "tested": true,
    "long": {
-    "rule": "detectors"
+    "rule": "detectors",
+    "afterSeconds": 30
    },
    "tail": true
   },
@@ -326,7 +358,8 @@
     "rain ambience"
    ],
    "tested": true,
-   "trust": "sole"
+   "trust": "sole",
+   "tail": true
   },
   {
    "output": "cat:vocal breath",
@@ -336,7 +369,8 @@
    "decides": [
     "vocal breath"
    ],
-   "tested": false
+   "tested": false,
+   "tail": true
   },
   {
    "output": "cat:tambourine",
@@ -354,8 +388,12 @@
    ],
    "tested": true,
    "long": {
-    "rule": "detectors"
-   }
+    "rule": "repeat",
+    "afterSeconds": 30,
+    "throughSeconds": 60,
+    "threshold": 0.1
+   },
+   "tail": true
   },
   {
    "output": "cat:vocal scream",
@@ -367,35 +405,49 @@
    ],
    "tested": true,
    "long": {
-    "rule": "detectors"
-   }
+    "rule": "detectors",
+    "afterSeconds": 30
+   },
+   "tail": true
   },
   {
    "output": "cat:environmental sound",
    "label": "environmental sound",
    "dimension": "source",
-   "threshold": 0.4549,
+   "threshold": 0.4,
    "decides": [
     "environmental sound"
    ],
    "tested": true,
    "long": {
-    "rule": "detectors",
-    "afterSeconds": 30
-   }
+    "rule": "repeat",
+    "afterSeconds": 30,
+    "throughSeconds": 60,
+    "threshold": 0.25
+   },
+   "tail": true
   },
   {
    "output": "cat:foley",
    "label": "foley",
    "dimension": "source",
-   "threshold": 0.15,
+   "threshold": 0.6,
    "decides": [
     "foley"
    ],
-   "tested": true,
+   "tested": false,
    "long": {
     "rule": "detectors",
     "afterSeconds": 30
+   },
+   "tail": true,
+   "corroboration": {
+    "minScore": 0.15,
+    "by": [
+     "effect:door",
+     "effect:knock",
+     "effect:footsteps"
+    ]
    }
   },
   {
@@ -416,7 +468,7 @@
    "output": "cat:finger snap",
    "label": "finger snap",
    "dimension": "effect",
-   "threshold": 0.175,
+   "threshold": 0.075,
    "decides": [
     "finger snap"
    ],
@@ -430,7 +482,7 @@
    "output": "cat:water ambience",
    "label": "water ambience",
    "dimension": "effect",
-   "threshold": 0.3239,
+   "threshold": 0.8,
    "decides": [
     "water ambience"
    ],
@@ -452,7 +504,8 @@
    "tested": true,
    "long": {
     "rule": "detectors"
-   }
+   },
+   "oneShotThreshold": 0.2
   },
   {
    "output": "cat:fm synth",
@@ -477,22 +530,29 @@
    ],
    "tested": true,
    "long": {
-    "rule": "detectors",
-    "afterSeconds": 30
-   }
+    "rule": "repeat",
+    "afterSeconds": 30,
+    "throughSeconds": 60,
+    "threshold": 0.25
+   },
+   "tail": true,
+   "oneShotThreshold": 0.25,
+   "risingTailThreshold": 0.075
   },
   {
    "output": "cat:machine ambience",
    "label": "machine ambience",
    "dimension": "effect",
-   "threshold": 0.2647,
+   "threshold": 0.4,
    "decides": [
     "machine ambience"
    ],
    "tested": true,
    "long": {
-    "rule": "detectors",
-    "afterSeconds": 30
+    "rule": "repeat",
+    "afterSeconds": 30,
+    "throughSeconds": 60,
+    "threshold": 0.35
    },
    "tail": true
   },
@@ -513,7 +573,7 @@
    "output": "cat:hi-hat",
    "label": "hi-hat",
    "dimension": "effect",
-   "threshold": 0.15,
+   "threshold": 0.7,
    "decides": [
     "hi-hat"
    ],
@@ -521,6 +581,13 @@
    "long": {
     "rule": "detectors",
     "afterSeconds": 30
+   },
+   "oneShotThreshold": 0.2,
+   "corroboration": {
+    "minScore": 0.02,
+    "by": [
+     "effect:hi-hat"
+    ]
    }
   },
   {
@@ -550,7 +617,9 @@
    "long": {
     "rule": "detectors",
     "afterSeconds": 30
-   }
+   },
+   "oneShotThreshold": 0.4,
+   "risingTailThreshold": 0.15
   },
   {
    "output": "cat:marimba",
@@ -584,7 +653,7 @@
    "output": "cat:crash cymbal",
    "label": "crash cymbal",
    "dimension": "effect",
-   "threshold": 0.1631,
+   "threshold": 0.15,
    "decides": [
     "crash cymbal"
    ],
@@ -599,7 +668,7 @@
    "output": "cat:whisper",
    "label": "whisper",
    "dimension": "effect",
-   "threshold": 0.1115,
+   "threshold": 0.15,
    "decides": [
     "whisper"
    ],
@@ -620,16 +689,29 @@
    ],
    "tested": true,
    "long": {
-    "rule": "detectors",
-    "afterSeconds": 30
+    "rule": "repeat",
+    "afterSeconds": 30,
+    "throughSeconds": 60,
+    "threshold": 0.15
    },
-   "tail": true
+   "tail": true,
+   "corroboration": {
+    "minScore": 0.3,
+    "by": [
+     "effect:whisper",
+     "effect:spoken phrase",
+     "effect:vocal scream",
+     "effect:vocal shout"
+    ]
+   },
+   "oneShotThreshold": 0.4,
+   "risingTailThreshold": 0.35
   },
   {
    "output": "cat:kick",
    "label": "kick",
    "dimension": "effect",
-   "threshold": 0.53,
+   "threshold": 0.8,
    "decides": [
     "kick"
    ],
@@ -637,13 +719,20 @@
    "long": {
     "rule": "detectors",
     "afterSeconds": 30
+   },
+   "oneShotThreshold": 0.6,
+   "corroboration": {
+    "minScore": 0.1,
+    "by": [
+     "effect:kick"
+    ]
    }
   },
   {
    "output": "cat:clap",
    "label": "clap",
    "dimension": "effect",
-   "threshold": 0.5,
+   "threshold": 0.35,
    "decides": [
     "clap"
    ],
@@ -652,28 +741,32 @@
     "rule": "detectors",
     "afterSeconds": 30
    },
-   "tail": true
+   "tail": true,
+   "oneShotThreshold": 0.25
   },
   {
    "output": "cat:organ",
    "label": "organ",
    "dimension": "source",
-   "threshold": 0.774,
+   "threshold": 0.3,
    "decides": [
     "organ"
    ],
    "tested": true,
    "long": {
-    "rule": "detectors",
-    "afterSeconds": 30
+    "rule": "repeat",
+    "afterSeconds": 30,
+    "throughSeconds": 60,
+    "threshold": 0.78
    },
-   "tail": true
+   "tail": true,
+   "oneShotThreshold": 0.75
   },
   {
    "output": "cat:gong",
    "label": "gong",
    "dimension": "source",
-   "threshold": 0.2,
+   "threshold": 0.175,
    "decides": [
     "gong"
    ],
@@ -682,7 +775,8 @@
     "rule": "detectors",
     "afterSeconds": 30
    },
-   "trust": "sole"
+   "trust": "sole",
+   "tail": true
   },
   {
    "output": "cat:laser",
@@ -876,30 +970,36 @@
    "output": "cat:wind ambience",
    "label": "wind ambience",
    "dimension": "effect",
-   "threshold": 0.05,
+   "threshold": 0.15,
    "decides": [
     "wind ambience"
    ],
-   "tested": true,
+   "tested": false,
    "long": {
-    "rule": "detectors",
-    "afterSeconds": 30
-   }
+    "rule": "repeat",
+    "afterSeconds": 30,
+    "throughSeconds": 60,
+    "threshold": 0.25
+   },
+   "tail": true
   },
   {
    "output": "cat:vocal shout",
    "label": "vocal shout",
    "dimension": "effect",
-   "threshold": 0.7752,
+   "threshold": 0.65,
    "decides": [
     "vocal shout"
    ],
    "tested": true,
    "long": {
-    "rule": "detectors",
-    "afterSeconds": 30
+    "rule": "repeat",
+    "afterSeconds": 30,
+    "throughSeconds": 60,
+    "threshold": 0.35
    },
-   "tail": true
+   "tail": true,
+   "oneShotThreshold": 0.6
   },
   {
    "output": "cat:synth bass",
@@ -911,15 +1011,19 @@
    ],
    "tested": true,
    "long": {
-    "rule": "detectors",
-    "afterSeconds": 30
-   }
+    "rule": "repeat",
+    "afterSeconds": 30,
+    "throughSeconds": 60,
+    "threshold": 0.7
+   },
+   "tail": true,
+   "oneShotThreshold": 0.92
   },
   {
    "output": "cat:vocal laugh",
    "label": "vocal laugh",
    "dimension": "effect",
-   "threshold": 0.9483,
+   "threshold": 0.85,
    "decides": [
     "vocal laugh"
    ],
@@ -927,7 +1031,8 @@
    "long": {
     "rule": "detectors",
     "afterSeconds": 30
-   }
+   },
+   "tail": true
   },
   {
    "output": "cat:staccato",
@@ -969,6 +1074,143 @@
    "long": {
     "rule": "detectors",
     "afterSeconds": 30
+   }
+  },
+  {
+   "output": "cat:crowd ambience",
+   "label": "crowd ambience",
+   "dimension": "effect",
+   "threshold": 0.35,
+   "decides": [
+    "crowd ambience"
+   ],
+   "tested": true,
+   "trust": "either",
+   "tail": true,
+   "long": {
+    "rule": "repeat",
+    "threshold": 0.1,
+    "afterSeconds": 30,
+    "throughSeconds": 60
+   }
+  },
+  {
+   "output": "cat:mallet instrument",
+   "label": "mallet instrument",
+   "dimension": "source",
+   "threshold": 0.02,
+   "decides": [
+    "mallet instrument"
+   ],
+   "tested": true,
+   "trust": "both",
+   "tail": true,
+   "long": {
+    "rule": "detectors",
+    "afterSeconds": 30
+   },
+   "oneShotThreshold": 0.15
+  },
+  {
+   "output": "cat:bassoon",
+   "label": "bassoon",
+   "dimension": "source",
+   "threshold": 0.05,
+   "decides": [
+    "bassoon"
+   ],
+   "tested": true,
+   "trust": "both",
+   "oneShotOnly": true
+  },
+  {
+   "output": "cat:clarinet",
+   "label": "clarinet",
+   "dimension": "source",
+   "threshold": 0.05,
+   "decides": [
+    "clarinet"
+   ],
+   "tested": false,
+   "trust": "both",
+   "oneShotOnly": true
+  },
+  {
+   "output": "cat:horn",
+   "label": "horn",
+   "dimension": "source",
+   "threshold": 0.08,
+   "decides": [
+    "horn"
+   ],
+   "tested": false,
+   "trust": "either",
+   "oneShotOnly": true
+  },
+  {
+   "output": "cat:harp",
+   "label": "harp",
+   "dimension": "source",
+   "threshold": 0.5,
+   "decides": [
+    "harp"
+   ],
+   "tested": true,
+   "trust": "either",
+   "tail": true,
+   "long": {
+    "rule": "detectors",
+    "afterSeconds": 30
+   }
+  },
+  {
+   "output": "cat:spoken phrase",
+   "label": "spoken phrase",
+   "dimension": "effect",
+   "threshold": 0.25,
+   "decides": [
+    "spoken phrase"
+   ],
+   "tested": true,
+   "tail": true,
+   "long": {
+    "rule": "detectors",
+    "afterSeconds": 30
+   }
+  },
+  {
+   "output": "cat:strings",
+   "label": "strings",
+   "dimension": "source",
+   "threshold": 0.6,
+   "decides": [
+    "strings"
+   ],
+   "tested": true,
+   "oneShotOnly": true,
+   "corroboration": {
+    "minScore": 0.02,
+    "by": [
+     "source:strings"
+    ]
+   },
+   "risingTailThreshold": 0.25
+  },
+  {
+   "output": "cat:snare",
+   "label": "snare",
+   "dimension": "effect",
+   "threshold": 0.05,
+   "decides": [
+    "snare"
+   ],
+   "tested": true,
+   "oneShotOnly": true,
+   "corroboration": {
+    "minScore": 0.03,
+    "by": [
+     "effect:snare"
+    ]
    }
   }
  ]

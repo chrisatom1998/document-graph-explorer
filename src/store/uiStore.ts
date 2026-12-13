@@ -76,46 +76,12 @@ export interface GraphFilter {
   style: string | null;
   /** Clips whose Sounds tags include any of these labels (voice OR synth); null = any sound. */
   sounds: string[] | null;
+  /** Require a confirmation or a likely estimate from a tested detector. */
+  reliableSounds?: boolean;
   /** Only loops or only one-shots (see clipShape); null = both. Optional for snapshots saved before it existed. */
   clipShape?: ClipShape | null;
   /** Clips whose sounds cover this stem (drums, bass, vocals, melody; see stemRole); null = any. */
   stem?: StemRole | null;
-}
-
-/**
- * Validates the audio facets from an untrusted source (saved views, collab
- * snapshots). Only keys that are present and valid are returned, so callers
- * can tell "absent" from "explicitly cleared" (null).
- */
-export function sanitizeAudioFacets(source: Record<string, unknown>): Partial<Pick<GraphFilter, 'bpmRange' | 'musicKey' | 'style' | 'sounds' | 'clipShape' | 'stem'>> {
-  const out: Partial<Pick<GraphFilter, 'bpmRange' | 'musicKey' | 'style' | 'sounds' | 'clipShape' | 'stem'>> = {};
-  if (Object.hasOwn(source, 'bpmRange')) {
-    const r = source.bpmRange;
-    if (r === null) out.bpmRange = null;
-    else if (Array.isArray(r) && r.length === 2 && r.every(v => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1000) && r[0] <= r[1]) out.bpmRange = [r[0], r[1]];
-  }
-  for (const key of ['musicKey', 'style'] as const) {
-    if (!Object.hasOwn(source, key)) continue;
-    const v = source[key];
-    if (v === null) out[key] = null;
-    else if (typeof v === 'string' && v.length > 0 && v.length <= 64) out[key] = v;
-  }
-  if (Object.hasOwn(source, 'sounds')) {
-    const v = source.sounds;
-    if (v === null) out.sounds = null;
-    else if (Array.isArray(v) && v.length > 0 && v.length <= 64 && v.every(x => typeof x === 'string' && x.length > 0 && x.length <= 64)) out.sounds = [...new Set(v as string[])];
-  }
-  if (Object.hasOwn(source, 'clipShape')) {
-    const v = source.clipShape;
-    if (v === null) out.clipShape = null;
-    else if (v === 'loop' || v === 'one-shot') out.clipShape = v;
-  }
-  if (Object.hasOwn(source, 'stem')) {
-    const v = source.stem;
-    if (v === null) out.stem = null;
-    else if (v === 'drums' || v === 'bass' || v === 'vocals' || v === 'melody') out.stem = v;
-  }
-  return out;
 }
 
 export const DEFAULT_FILTER: GraphFilter = {
@@ -129,6 +95,7 @@ export const DEFAULT_FILTER: GraphFilter = {
   musicKey: null,
   style: null,
   sounds: null,
+  reliableSounds: false,
   clipShape: null,
   stem: null,
 };

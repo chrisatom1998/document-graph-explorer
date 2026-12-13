@@ -150,6 +150,10 @@ describe('drums umbrella (Chris, 2026-10-31)',()=>{
   for(const label of ['cowbell','conga','bongo','shaker','tambourine','clave','finger snap','percussion hit','top loop','reverse cymbal'])
    expect(confidentSoundSummary(kit({label,score:.8,model:'Trained head'})).map(s=>s.label)).not.toContain('drums');
  });
+ it('retains the drum-kit fallback on a one-shot without a tagger result',()=>{
+  const shot={...kit({label:'kick',score:.9,model:'Trained head'}),durationSeconds:1,analyzedSeconds:1};
+  expect(confidentSoundSummary(shot).map(s=>s.label)).toEqual(expect.arrayContaining(['kick','drums']));
+ });
  it('takes the strongest kit tag and stays a maybe when only maybes back it',()=>{
   expect(confidentSoundSummary(kit({label:'snare',score:.9,model:'Trained head (maybe)'})).find(s=>s.label==='drums')).toMatchObject({dimension:'source',maybe:true});
   const both=confidentSoundSummary(kit({label:'snare',score:.9,model:'Trained head (maybe)'},{label:'kick',score:.6,model:'Trained head'})).filter(s=>s.label==='drums');

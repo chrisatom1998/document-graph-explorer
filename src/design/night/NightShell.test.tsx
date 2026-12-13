@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DocNode } from '../../model/types';
 import { layoutSetDims } from '../../layout/layoutBridge';
 import { useGraphStore } from '../../store/graphStore';
-import { useUiStore } from '../../store/uiStore';
+import { DEFAULT_FILTER, useUiStore } from '../../store/uiStore';
 import { resetPlayer, usePlayerStore } from '../music/player';
 
 const { connectedClipsSpy } = vi.hoisted(() => ({
@@ -61,7 +61,7 @@ describe('NightShell', () => {
     useGraphStore.getState().reset();
     useGraphStore.getState().addNodes([doc('a', 'Alpha notes'), doc('b', 'Beta notes')]);
     useGraphStore.setState({ phase: 'ready', graphUsable: true });
-    useUiStore.setState({ dims: 2 });
+    useUiStore.setState({ dims: 2, filter: { ...DEFAULT_FILTER } });
   });
 
   afterEach(() => {
@@ -99,6 +99,62 @@ describe('NightShell', () => {
     expect(shelves()).not.toContain('Loops');
     expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
     expect(within(library).getByRole('button', { name: /kick-one-shot/ })).toBeVisible();
+  });
+
+  it('steps only through reliable matches, including when the playing sample is filtered out', () => {
+    const clip = (id: string, confirmedInstruments?: string[]): DocNode => ({
+      ...doc(id, id), path: id, fileType: 'audio',
+      audio: { version: 2, durationSeconds: 2, analyzedSeconds: 2, instruments: [], notes: [], confirmedInstruments },
+    });
+    useGraphStore.getState().addNodes([clip('first.wav',['piano']), clip('piano.wav'), clip('last.wav',['piano'])]);
+    usePlayerStore.setState({ currentId: 'piano.wav' });
+    useUiStore.getState().setFilter({ reliableSounds: true, sounds: ['piano'] });
+    render(<NightShell graph={<div>Graph</div>} />);
+    const previous = screen.getByRole('button', { name: 'Previous sample' });
+    const next = screen.getByRole('button', { name: 'Next sample' });
+    fireEvent.click(previous);
+    expect(usePlayerStore.getState().currentId).toBe('last.wav');
+    fireEvent.click(next);
+    expect(usePlayerStore.getState().currentId).toBe('first.wav');
+    fireEvent.click(next);
+    expect(usePlayerStore.getState().currentId).toBe('last.wav');
+    act(() => useUiStore.getState().setFilter({ sounds: ['voice'] }));
+    expect(previous).toBeDisabled();
+    expect(next).toBeDisabled();
+  });
+
+  it('honors reliable sound and part filters in both library rows and sample tiles', () => {
+    const clip = (id: string, confirmedInstruments?: string[]): DocNode => ({
+      ...doc(id, id), path: id, fileType: 'audio',
+      audio: { version: 2, durationSeconds: 2, analyzedSeconds: 2, instruments: [], notes: [], confirmedInstruments },
+    });
+    useGraphStore.getState().addNodes([clip('piano.wav'), clip('live.wav', ['piano']), clip('other.wav', ['voice'])]);
+    useGraphStore.getState().setEdges([{ id: 'similar', kind: 'similar', source: 'live.wav', target: 'other.wav', weight: .9, evidence: [] }]);
+    useUiStore.setState({ selectedId: null });
+    useUiStore.getState().setFilter({ reliableSounds: true, sounds: ['piano'] });
+    render(<NightShell graph={<div>Graph</div>} />);
+    const library = within(screen.getByRole('complementary', { name: 'Your library' }));
+    expect(library.getByRole('button', { name: /live.wav/ })).toBeVisible();
+    expect(library.queryByRole('button', { name: /piano.wav/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Open piano.wav' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Open live.wav' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'live.wav', level: 1 })).toBeVisible();
+    expect(screen.getByText('0 similar sounds')).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Similar sounds' })).toBeNull();
+    act(() => useUiStore.getState().setFilter({ sounds: null, stem: 'vocals' }));
+    expect(library.queryByRole('button', { name: /live.wav/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Open other.wav' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'other.wav', level: 1 })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(usePlayerStore.getState().currentId).toBe('other.wav');
+    act(() => useUiStore.getState().setFilter({ stem: 'melody' }));
+    // Explicit playback stays in focus, even though the filtered list has changed.
+    expect(screen.getByRole('heading', { name: 'other.wav', level: 1 })).toBeVisible();
+    expect(screen.getByText('1 similar sound')).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Similar sounds' })).toHaveTextContent('live.wav');
+    act(() => useUiStore.getState().setSelected('piano.wav'));
+    expect(screen.getByRole('heading', { name: 'piano.wav', level: 1 })).toBeVisible();
+    act(() => useUiStore.getState().setSelected(null));
   });
 
   it('lets a library row pick a path endpoint or comparison slot instead of opening it', () => {

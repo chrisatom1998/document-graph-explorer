@@ -44,14 +44,14 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { DJ_CATALOG, DjTagEvidence, MERGED_DJ_LABELS, selectDjTags, type DjGroup } from '../src/audio/djTags';
 import { mergeDjTags } from '../src/audio/djClassification';
 import { combineSoundModels } from '../src/audio/ensemble';
-import { confidentSoundSummary, isReliableSound } from '../src/audio/confidentSoundSummary';
+import { CALIBRATED_LABELS, SAMPLE_ONLY_CALIBRATION, confidentSoundSummary, isReliableSound } from '../src/audio/confidentSoundSummary';
 import { DescriptionAccumulator, descriptionScores, type DescriptionPrompt, type DescriptionScore } from '../src/audio/profileDescriptions';
-import { learnedDjScores, oneShotClipScores, sanitizeLearnedDjModel, type LearnedDjModel } from '../src/audio/learnedDjModel';
+import { isShortClapWindow, learnedDjScores, oneShotClipScores, sanitizeLearnedDjModel, type LearnedDjModel } from '../src/audio/learnedDjModel';
 import { sanitizeShortClipModel, shortClipScores, SHORT_CLIP_MAX_SECONDS, type ShortClipModel } from '../src/audio/shortClipModel';
 import { descriptionStarts } from '../src/audio/analysisPlan';
 import { filenameSoundFallback } from '../src/audio/filenameSoundFallback';
 import { instrumentWindowStarts } from '../src/audio/instrumentEvidence';
-import { TAGGER_POLICY, TAGGER_SAMPLE_RATE, TAGGER_WINDOW_SAMPLES, TaggerEvidence, taggerWindow, taggerTailStart, taggerWindowStarts, TAGGER_TAIL_OUTPUTS, type TaggerTag } from '../src/audio/tagger';
+import { TAGGER_POLICY, TAGGER_SAMPLE_RATE, TAGGER_WINDOW_SAMPLES, TaggerEvidence, taggerWindow, taggerTailStart, taggerWindowStarts, TAGGER_TAIL_OUTPUTS, usesTaggerTail, type TaggerTag } from '../src/audio/tagger';
 import type { MusicAnalysis } from '../src/audio/musicTypes';
 import { inputCacheIdentity } from './eval-tag-input';
 import { isRuleDescribedLabel } from '../src/audio/timbreDescriptions';
@@ -109,10 +109,27 @@ if (opt('policy')) {
   TAGGER_POLICY.tags.splice(0, TAGGER_POLICY.tags.length, ...alt.tags);
   TAGGER_POLICY.revision = alt.revision;
   TAGGER_TAIL_OUTPUTS.clear();
-  for (const tag of alt.tags) if (tag.tail) TAGGER_TAIL_OUTPUTS.add(tag.output);
+  for (const tag of alt.tags) if (usesTaggerTail(tag)) TAGGER_TAIL_OUTPUTS.add(tag.output);
 }
 const learned = sanitizeLearnedDjModel(learnedRaw), shortClip = sanitizeShortClipModel(shortRaw);
 if (!learned || !shortClip) throw new Error('learned.json or short-clip.json did not pass the app\'s own sanitizer');
+if (opt('learned') || opt('short-clip')) {
+  // In the app this set is generated from the two shipped models. Apply the
+  // same rule to candidate files so an old raw fallback cannot boost a new head.
+  const calibrated = CALIBRATED_LABELS as Set<string>;
+  const limits = SAMPLE_ONLY_CALIBRATION as Map<string, number>;
+  const existing = new Set([...calibrated].filter(label => !limits.has(label)));
+  calibrated.clear();
+  limits.clear();
+  for (const head of learned.heads ?? []) {
+    calibrated.add(head.label);
+    if (head.longTrack === null && !existing.has(head.label)) limits.set(head.label, 60);
+  }
+  for (const head of shortClip.heads) {
+    if (!existing.has(head.label) && !calibrated.has(head.label)) limits.set(head.label, SHORT_CLIP_MAX_SECONDS);
+    calibrated.add(head.label);
+  }
+}
 if (shortClip.blocks.some(b => b !== 'clapRepeat')) throw new Error(`short-clip model uses blocks ${shortClip.blocks.join(', ')}; this evaluator only computes clapRepeat (the shipped model's one block)`);
 const taggerMeta = JSON.parse(readFileSync(join(PUBLIC, 'tagger-model/model.json'), 'utf8')) as { classes: string[]; sha256: Record<string, string> };
 const taggerClasses = taggerMeta.classes;
@@ -385,8 +402,8 @@ function decide(rec: CachedClip, o: Overrides): Map<string, Shown> {
         djEvidence.add([], w.start, w.end);
         continue;
       }
-      const shortRecording = Math.round((w.end - w.start) * 48000) < 48000 * 10 - 8;
-      let learnedScores = learnedDjScores(w.embedding, learnedModel, { shortRecording });
+      const shortRecording = isShortClapWindow(Math.round((w.end - w.start) * 48000));
+      let learnedScores = learnedDjScores(w.embedding, learnedModel, { shortRecording, durationSeconds: rec.duration });
       const short = w.start === 0 && w.end >= rec.duration - 1e-6 && rec.duration <= SHORT_CLIP_MAX_SECONDS && w.end - w.start <= shortModel.maxSeconds;
       const oneShot = short ? shortClipScores(shortModel, { clapRepeat: w.embedding }).scores : [];
       if (short) learnedScores = oneShotClipScores(learnedScores, learnedModel);
@@ -508,7 +525,14 @@ function decidePhase() {
     // moved rather than doubled by a synthetic one.
     const existing = t.names.flatMap(n => TAGGER_POLICY.tags.filter(p => (p.dimension === DIMENSION_OF[n.group] && p.decides.includes(n.label)) || p.alsoDecides?.some(a => a.dimension === DIMENSION_OF[n.group] && a.label === n.label)));
     const output = taggerClasses.includes(`cat:${t.label}`) ? `cat:${t.label}` : taggerClasses.includes(t.label) ? t.label : undefined;
-    if (existing.length) for (const p of existing) run(existing.length > 1 ? `tagger:${p.output}` : 'tagger', c => ({ taggerThreshold: { [p.output]: c } }), TAGGER_GRID, `move the shipped ${p.output} cutoff (today ${p.threshold})${p.label !== t.label ? `; shows as ${t.label}` : ''}`);
+    if (existing.length) for (const p of existing) {
+      const experiment = existing.length > 1 ? `tagger:${p.output}` : 'tagger';
+      const display = p.label !== t.label ? `; shows as ${t.label}` : '';
+      run(experiment, c => ({ taggerThreshold: { [p.output]: c } }), TAGGER_GRID,
+        `move the shipped ${p.output} cutoff (today ${p.threshold})${display}`);
+      if (p.oneShotThreshold !== undefined) run(`${experiment}:one-shot`, c => ({ taggerAdd: [{ ...p, oneShotThreshold: c }] }),
+        TAGGER_GRID, `move only the ${p.output} one-shot cutoff (today ${p.oneShotThreshold})${display}`);
+    }
     else if (output) run('tagger', c => ({ taggerAdd: [{ output, label: t.label, dimension: t.dimension, threshold: c, decides: [t.label], tested: true, long: { rule: 'detectors', afterSeconds: 30 } }] }), TAGGER_GRID, `let the tagger's ${output} output decide ${t.label} (clips up to 30 s), like finger snap`);
     for (const [i, n] of t.names.entries()) {
       const k = `${n.group}:${n.label}`, suffix = i === 0 ? '' : `:${k}`, shown = i === 0 ? '' : `; shows as ${t.label}`;

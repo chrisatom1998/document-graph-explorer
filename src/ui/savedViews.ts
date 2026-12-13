@@ -10,7 +10,8 @@ import { cameraPose } from '../scene/cameraPose';
 import { getCorpusRecord, updateCorpusViews } from '../persistence/corpusRepository';
 import type { SavedViewRecord } from '../persistence/db';
 import { useCorpusStore } from '../store/corpusStore';
-import { sanitizeAudioFacets, useUiStore } from '../store/uiStore';
+import { sanitizeAudioFacets } from '../store/audioFacets';
+import { useUiStore } from '../store/uiStore';
 
 const MAX_VIEWS_PER_CORPUS = 12;
 
@@ -54,6 +55,7 @@ export async function saveCurrentView(name: string): Promise<SavedViewRecord | n
       musicKey: ui.filter.musicKey,
       style: ui.filter.style,
       sounds: ui.filter.sounds ? [...ui.filter.sounds] : null,
+      reliableSounds: !!ui.filter.reliableSounds,
       clipShape: ui.filter.clipShape ?? null,
       stem: ui.filter.stem ?? null,
     },
@@ -85,6 +87,7 @@ export function applySavedView(view: SavedViewRecord): void {
     musicKey: null,
     style: null,
     sounds: null,
+    reliableSounds: false,
     clipShape: null,
     stem: null,
     ...sanitizeAudioFacets(view.filter as unknown as Record<string, unknown>),

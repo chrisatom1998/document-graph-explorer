@@ -16,9 +16,13 @@ const labelKey = (dimension: Dimension, label: string) => {
   return `${DIMENSION_OF[merged.group]}:${merged.label}`;
 };
 
-// Only explicit cross-dimension equivalents share listener decisions. A tagger's broader
-// replacement families (e.g. bass / bass guitar) must not merge distinct sound reviews.
-const sharedIdentities = new Map<string, string>();
+// The tagger calls the catalog's violin / fiddle "violin". They share listener decisions
+// even when the tagger did not run or deferred to the native detectors. Never infer
+// equivalence from a whole decides family (e.g. bass and double bass).
+const sharedIdentities = new Map<string, string>([
+  ['source:violin', 'source:violin / fiddle'],
+  ['source:violin / fiddle', 'source:violin / fiddle'],
+]);
 // Merged labels must also be recognized as reviewable shared sounds by consumer policies,
 // even when no trained tagger declares an alsoDecides relationship for them.
 for (const { group, label } of Object.values(MERGED_DJ_LABELS)) {

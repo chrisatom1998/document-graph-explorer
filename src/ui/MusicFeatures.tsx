@@ -9,12 +9,13 @@ import { useState } from 'react';
 import type { DocNode } from '../model/types';
 import { KEY_NAMES, keyName, type InstrumentEstimate } from '../audio/musicTypes';
 import { isBroadInstrument } from '../audio/instrumentLabels';
+import { DJ_HIDDEN_LABELS } from '../audio/djTags';
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { OtherModelGuesses, SoundExplanation } from './SoundIdentification';
-import { confidentSoundSummary } from '../audio/confidentSoundSummary';
-import { applySoundTagFixes, type SoundTagFix } from '../audio/soundTagFixes';
-import { filenameSoundFallback } from '../audio/filenameSoundFallback';
+import { nodeSoundTags } from '../audio/soundFilterTags';
+import { soundTagFixState, type SoundTagFix } from '../audio/soundTagFixes';
+import { soundReviewKey } from '../audio/soundReviewIdentity';
 import { RecognitionDiagnostics, type RecognitionEvidenceProps } from './RecognitionEvidence';
 import { clockTime as time } from './clockTime';
 import TrackStructure from './TrackStructure';
@@ -41,12 +42,16 @@ export default function MusicFeatures({ node, onSeek, onMessage, status }: { nod
   // Background analysis records a failure in node.warning without changing the
   // node's status, so the warning is shown here on its own merits.
   const statusText = [...new Set([feedback, node.warning].filter(Boolean))].join(' ');
-  useSettingsStore(s => s.showHiddenSoundTags); // re-render when the hidden-tags switch flips
+  const showHidden = useSettingsStore(s => s.showHiddenSoundTags);
   const analysis = node.audio;
   const confirmed = analysis ? confirmedInstrumentList(analysis) : undefined;
   const reviewedLabels = analysis ? resolvedNonSourceLabels(analysis) : [];
   // What the Sounds row already shows, so the untested guesses below it never repeat a tag.
-  const shownSounds = analysis ? (() => { const scored = applySoundTagFixes(confidentSoundSummary(analysis), analysis.soundTagFixes); return [...scored, ...filenameSoundFallback(analysis, node, scored)].map(s => s.label); })() : [];
+  const shownSounds = nodeSoundTags(node);
+  const fixed = soundTagFixState(analysis?.soundTagFixes);
+  const excludeGuesses = [...shownSounds, ...Array.from(fixed.values(), f => f.label)];
+  const showSourceGuess = (label: string) => (!analysis || sourceReviewAllows(analysis, label)) &&
+    !fixed.has(soundReviewKey('source', label)) && (showHidden || !DJ_HIDDEN_LABELS.has(`source:${label}`));
   // Keyed off `confirmed`, not off confirmedDjTags: a track confirmed through
   // the legacy confirmedInstruments field (or through a source review) has no
   // confirmedDjTags, and gating on that used to leave the chips empty and force
@@ -56,13 +61,13 @@ export default function MusicFeatures({ node, onSeek, onMessage, status }: { nod
     character:reviewedLabels.filter(t=>t.group==='character'&&t.source==='confirmed').map(t=>t.label)}:undefined;
   const profile = analysis ? reviewedSoundProfile(analysis) : undefined;
   const displayProfile=profile&&analysis?{...profile,
-    source:profile.source&&sourceReviewAllows(analysis,profile.source.label)?profile.source:undefined,
-    voice:sourceReviewAllows(analysis,'voice')?profile.voice:undefined,
-    djTags:profile.djTags?.filter(tag=>tag.group!=='source'||sourceReviewAllows(analysis,tag.label))}:undefined;
+    source:profile.source&&showSourceGuess(profile.source.label)?profile.source:undefined,
+    voice:showSourceGuess('voice')?profile.voice:undefined,
+    djTags:profile.djTags?.filter(tag=>tag.group!=='source'||showSourceGuess(tag.label))}:undefined;
 
   const resolved = resolveTempoKey(node);
   const rawHints = resolved.hints;
-  const allowedHints=rawHints.instruments?.value.filter(label=>!analysis||sourceReviewAllows(analysis,label));
+  const allowedHints=rawHints.instruments?.value.filter(showSourceGuess);
   const hints={...rawHints,instruments:allowedHints?.length?{...rawHints.instruments!,value:allowedHints}:undefined};
   // Use the filename's spelling when the model found the same musical key.
   // Keep genuinely different predictions visible instead of relabeling them.
@@ -80,16 +85,24 @@ export default function MusicFeatures({ node, onSeek, onMessage, status }: { nod
   };
   const saveFix = async (fix: Omit<SoundTagFix, 'at'>) => {
     const { setAudioTagFix } = await import('../pipeline/coordinatorLazy');
-    setMessage(await setAudioTagFix(node.id, fix) === 'Relationships saved on this device.' ? 'Your fix is saved.' : 'Fix applied. Export this graph to keep it.');
+    try {
+      setMessage(await setAudioTagFix(node.id, fix) === 'Relationships saved on this device.' ? 'Your fix is saved.' : 'Fix applied. Export this graph to keep it.');
+    } catch (error) {
+      // The optimistic patch can remove the chip (and its inline error) before the local write finishes.
+      const graph = useGraphStore.getState();
+      const current = graph.nodes[graph.nodeIndex[node.id]]?.audio?.soundTagFixes;
+      if ((current?.length ?? 0) > (analysis?.soundTagFixes?.length ?? 0)) setMessage('Your fix is visible but could not be saved. Export this graph to keep it.');
+      throw error;
+    }
   };
   const genre = genreFromScores(analysis?.genreScores?.scores), energy = energyFromScore(analysis?.energyScore);
   const list = (items: InstrumentEstimate[]) => <ul className="music-instruments">{items.map(i => <li key={i.label}>
     <span>{i.label}{isBroadInstrument(i.label) ? ' (family only)' : ''}</span>
     {i.segments?.[0] && <button type="button" disabled={!onSeek} onClick={() => onSeek?.(i.segments![0].start)} aria-label={`Listen for ${i.label} at ${time(i.segments[0].start)}`}>Listen at {time(i.segments[0].start)}</button>}
   </li>)}</ul>;
-  const likely = analysis?.instruments.filter(i => i.status === 'likely' && sourceReviewAllows(analysis,i.label)) ?? [];
-  const prediction = analysis?.instrumentPrediction && sourceReviewAllows(analysis,analysis.instrumentPrediction.label) ? analysis.instrumentPrediction : undefined;
-  const possible = analysis?.instruments.filter(i => i.status === 'possible' && i.label !== prediction?.label) ?? [];
+  const likely = analysis?.instruments.filter(i => i.status === 'likely' && showSourceGuess(i.label)) ?? [];
+  const prediction = analysis?.instrumentPrediction && showSourceGuess(analysis.instrumentPrediction.label) ? analysis.instrumentPrediction : undefined;
+  const possible = analysis?.instruments.filter(i => i.status === 'possible' && i.label !== prediction?.label && showSourceGuess(i.label)) ?? [];
   const recognitionProps: RecognitionEvidenceProps | undefined = analysis?.recognition ? {
     recognition: analysis.recognition, fusion: analysis.fusion, duration: analysis.durationSeconds, onSeek,
     reviews: analysis.soundReviews, confirmedInstruments: confirmed ?? []
@@ -125,7 +138,7 @@ export default function MusicFeatures({ node, onSeek, onMessage, status }: { nod
       </dl>
       {analysis.structure && <TrackStructure structure={analysis.structure} duration={analysis.durationSeconds} onSeek={onSeek} />}
       <TrackVersions node={node} />
-      <ConfidentSoundSummary audio={analysis} node={node} onFix={phase === 'ready' ? saveFix : undefined} />
+      <ConfidentSoundSummary key={node.id} audio={analysis} node={node} onFix={phase === 'ready' ? saveFix : undefined} />
       <SoundDescription audio={analysis} exclude={shownSounds} />
       <MusicNeighbours node={node} nodes={nodes} nodeIndex={nodeIndex} edges={edges} />
       <details className="music-analysis-details">
@@ -133,7 +146,7 @@ export default function MusicFeatures({ node, onSeek, onMessage, status }: { nod
         {/* Retry guidance from the analysis itself: a missing structure pass, a model or tagger that failed to load. */}
         {analysis.notes.length > 0 && <ul aria-label="Analysis notes">{analysis.notes.map((note, index) => <li key={index}>{note}</li>)}</ul>}
         <OtherModelGuesses profile={displayProfile} confirmedDjTags={analysis.confirmedDjTags ? confirmedTags : undefined} reviewedLabels={reviewedLabels}
-          skipSource={confirmed !== undefined || !!hints.instruments} exclude={shownSounds} />
+          skipSource={confirmed !== undefined || !!hints.instruments} exclude={excludeGuesses} />
         <MainSoundAttributes audio={analysis} node={node} />
         {recognitionProps && <RecognitionDiagnostics {...recognitionProps} />}
         {!!analysis.styles?.length && <p>Closest music styles: {analysis.styles.slice(0, 5).map(s => `${styleName(s.label)} ${Math.round(s.score * 100)}%`).join(', ')}.</p>}

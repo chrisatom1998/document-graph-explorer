@@ -81,6 +81,8 @@ describe('sanitizeSharedFilter', () => {
     expect(sanitizeSharedFilter({ bpmRange: [90, 128], musicKey: 'D minor', style: null })).toEqual({ bpmRange: [90, 128], musicKey: 'D minor', style: null });
     expect(sanitizeSharedFilter({ bpmRange: [140, 90], musicKey: 7, style: '' })).toBeUndefined();
     expect(sanitizeSharedFilter({ sounds: ['voice', 'synth', 'voice'] })).toEqual({ sounds: ['voice', 'synth'] });
+    expect(sanitizeSharedFilter({ reliableSounds: true })).toEqual({ reliableSounds: true });
+    expect(sanitizeSharedFilter({ reliableSounds: 'yes' })).toBeUndefined();
     expect(sanitizeSharedFilter({ sounds: null })).toEqual({ sounds: null });
     expect(sanitizeSharedFilter({ sounds: ['voice', 3] })).toBeUndefined();
     expect(sanitizeSharedFilter({ sounds: [] })).toBeUndefined();

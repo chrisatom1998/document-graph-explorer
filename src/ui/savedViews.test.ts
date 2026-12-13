@@ -53,6 +53,7 @@ describe('applySavedView', () => {
       musicKey: null,
       style: null,
       sounds: null,
+      reliableSounds: false,
       clipShape: null,
       stem: null,
     });
@@ -61,8 +62,9 @@ describe('applySavedView', () => {
   });
 
   it('restores saved audio facets', () => {
-    applySavedView(view({ filter: { fileTypes: null, clusters: null, minDegree: 0, minEdgeWeight: 0, bpmRange: [120, 130], musicKey: 'D minor', style: 'warm', sounds: ['voice', 'synth'] } }));
+    applySavedView(view({ filter: { fileTypes: null, clusters: null, minDegree: 0, minEdgeWeight: 0, bpmRange: [120, 130], musicKey: 'D minor', style: 'warm', sounds: ['voice', 'synth'], reliableSounds: true } }));
     const { filter } = useUiStore.getState();
+    expect(filter.reliableSounds).toBe(true);
     expect([filter.bpmRange, filter.musicKey, filter.style, filter.sounds]).toEqual([[120, 130], 'D minor', 'warm', ['voice', 'synth']]);
   });
 });

@@ -17,8 +17,9 @@ import { DJ_HIDDEN_LABELS, DJ_PICKER_LABELS, DjTagEvidence, mergedDjLabel, selec
 import { mergeDjTags } from './djClassification';
 import { combineSoundModels } from './ensemble';
 import { confidentSoundSummary } from './confidentSoundSummary';
+import { soundReviewKey } from './soundReviewIdentity';
 import { DescriptionAccumulator, type DescriptionScore } from './profileDescriptions';
-import { oneShotClipScores, sanitizeLearnedDjModel } from './learnedDjModel';
+import { learnedHeadsForDuration, oneShotClipScores, sanitizeLearnedDjModel } from './learnedDjModel';
 import { sanitizeShortClipModel, SHORT_CLIP_MAX_SECONDS } from './shortClipModel';
 import { instrumentWindowStarts } from './instrumentEvidence';
 import { descriptionStarts } from './analysisPlan';
@@ -33,7 +34,7 @@ const EXPECTED_PATH = 'src/audio/tagRouting.expected.json';
 type Dim = 'source' | 'effect' | 'character';
 const DIM: Record<DjGroup, Dim> = { source: 'source', production: 'effect', character: 'character' };
 const GROUP: Record<Dim, DjGroup> = { source: 'source', effect: 'production', character: 'character' };
-const shownAs = (group: DjGroup, label: string) => { const m = mergedDjLabel(group, label); return `${DIM[m.group]}:${m.label}`; };
+const shownAs = (group: DjGroup, label: string) => { const m = mergedDjLabel(group, label); return soundReviewKey(DIM[m.group], m.label); };
 
 /** One row of the matrix: scan mode, clip length (s), and where in the clip the sound is. */
 interface Case { name: string; mode: 'full' | 'fast'; seconds: number; at: 'all' | 'start' | 'end' }
@@ -48,8 +49,8 @@ const CASES: Case[] = [
 const EVENT_SECONDS = 4;
 
 interface Detectors { heads: { group: DjGroup; label: string; threshold: number; maybe?: boolean; minWindows?: number }[]; short: { group: DjGroup; label: string; threshold: number; maybe?: boolean }[]; tagger: string[] }
-function detectorsFor(key: string): Detectors {
-  const heads = [...(learned.heads ?? []).map(h => ({ group: h.group, label: h.label, threshold: h.threshold, maybe: h.maybe, minWindows: h.minWindows })),
+function detectorsFor(key: string, seconds?: number): Detectors {
+  const heads = [...learnedHeadsForDuration(learned, seconds).map(h => ({ group: h.group, label: h.label, threshold: h.threshold, maybe: h.maybe, minWindows: h.minWindows })),
     ...(learned.neighbours?.heads ?? []).map(h => ({ group: h.group, label: h.label, threshold: .5 }))].filter(h => shownAs(h.group, h.label) === key);
   const short = shortClip.heads.filter(h => shownAs(h.group, h.label) === key).map(h => ({ group: h.group, label: h.label, threshold: h.threshold, maybe: h.maybe }));
   const tagger = TAGGER_POLICY.tags.filter(t => [...t.decides.map(label => ({ dimension: t.dimension, label })), ...(t.alsoDecides ?? [])]
@@ -88,7 +89,12 @@ function shown(d: Detectors, c: Case): Map<string, boolean> {
   mergeDjTags(profile, dj.results(), average);
   const analysis: MusicAnalysis = { version: 2, durationSeconds: c.seconds, analyzedSeconds: c.seconds, instruments: [], notes: [], soundProfile: profile,
     tagger: tagger.results(), instrumentScan: { mode: c.mode, complete: true, analyzedSeconds: c.seconds, windows: starts.length } };
-  return new Map(confidentSoundSummary(analysis, c.mode).map(s => [`${s.dimension}:${s.label}`, !!s.maybe]));
+  const result = new Map<string, boolean>();
+  for (const s of confidentSoundSummary(analysis, c.mode)) {
+    const key = soundReviewKey(s.dimension, s.label);
+    if (result.get(key) !== false) result.set(key, !!s.maybe);
+  }
+  return result;
 }
 
 /** Every tag a user can pick, under the name it shows as; DSP-rule words (warm, airy, ...) are not model decisions. */
@@ -101,7 +107,8 @@ function matrix(): Record<string, string> {
   for (const key of TAGS) {
     const d = detectorsFor(key);
     if (!d.heads.length && !d.short.length && !d.tagger.length) { out[key] = 'no tested detector (raw CLAP prompt, file name or DSP rule only)'; continue; }
-    out[key] = CASES.map(c => { const s = shown(d, c); return `${c.name} ${s.has(key) ? s.get(key) ? 'm' : 'Y' : '.'}`; }).join(' · ');
+    const song = detectorsFor(key, 300);
+    out[key] = CASES.map(c => { const s = shown(c.seconds > 60 ? song : d, c); return `${c.name} ${s.has(key) ? s.get(key) ? 'm' : 'Y' : '.'}`; }).join(' · ');
   }
   return out;
 }

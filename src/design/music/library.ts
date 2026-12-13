@@ -3,11 +3,10 @@ import { keyName } from '../../audio/musicTypes';
 import { resolveTempoKey } from '../../audio/resolvedTempoKey';
 import { clipShape } from '../../audio/clipShape';
 import { hexFor } from '../../scene/palette';
-import { nodeSoundTagsWithOrigin } from '../../audio/soundFilterTags';
+import { displayedCharacterWords, nodeSoundTagsWithOrigin, soundFilterKey, type SoundConfidence } from '../../audio/soundFilterTags';
 import { soundLabelText } from '../../audio/djTags';
 import { styleTags } from '../../audio/styleTags';
 import { nodeStemRolesWithOrigin } from '../../audio/stemRole';
-import { timbreDescriptions } from '../../audio/timbreDescriptions';
 
 export interface ClipFacts {
   bpm: number | null;
@@ -104,23 +103,26 @@ export function shelvesFor(focus: DocNode | undefined, docs: DocNode[], neighbor
 
 export type TagGroup = 'Key' | 'Tempo' | 'Shape' | 'Part' | 'Genre' | 'Sound' | 'Character' | 'Type';
 /** fromName: the tag (or its value) comes from the file or folder name, not from the audio. Shown apart. */
-export interface ClipTag { group: TagGroup; label: string; fromName?: boolean }
+export interface ClipTag { group: TagGroup; label: string; fromName?: boolean; confidence?: SoundConfidence }
 
 const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Every tag and category the app holds for a clip, in reading order: key, tempo, shape, part, genre, sounds, character. */
-export function clipTags(node: DocNode): ClipTag[] {
+export function clipTags(node: DocNode, reliableOnly = false): ClipTag[] {
   const f = clipFacts(node);
   const tags: ClipTag[] = [];
   if (f.key) tags.push({ group: 'Key', label: f.key, ...(f.keyFromName ? { fromName: true } : {}) });
   if (f.bpm !== null) tags.push({ group: 'Tempo', label: `${f.bpm} BPM`, ...(f.bpmFromName ? { fromName: true } : {}) });
   if (f.shape) tags.push({ group: 'Shape', label: f.shape });
   if (node.fileType !== 'audio') tags.push({ group: 'Type', label: node.fileType.toUpperCase() });
-  const parts = nodeStemRolesWithOrigin(node);
+  const parts = nodeStemRolesWithOrigin(node, reliableOnly);
   for (const role of parts.roles) tags.push({ group: 'Part', label: title(role), ...(parts.fromName ? { fromName: true } : {}) });
   for (const genre of styleTags(node.audio)) tags.push({ group: 'Genre', label: soundLabelText(genre) });
-  for (const sound of nodeSoundTagsWithOrigin(node)) tags.push({ group: 'Sound', label: soundLabelText(sound.label), ...(sound.fromName ? { fromName: true } : {}) });
-  for (const word of timbreDescriptions(node.audio?.timbre)) tags.push({ group: 'Character', label: title(soundLabelText(word)) });
+  const sounds = nodeSoundTagsWithOrigin(node, reliableOnly);
+  for (const sound of sounds) tags.push({ group: 'Sound', label: soundLabelText(sound.label), confidence: sound.confidence, ...(sound.fromName ? { fromName: true } : {}) });
+  if (node.audio?.timbre) {
+    for (const word of displayedCharacterWords(node.audio, sounds.map(s => s.label))) tags.push({ group: 'Character', label: title(soundLabelText(word)) });
+  }
   if (node.fileType !== 'audio') for (const topic of node.topics.slice(0, 6)) tags.push({ group: 'Sound', label: topic });
   const seen = new Set<string>();
   return tags.filter(t => { const k = `${t.group}:${t.label.toLowerCase()}`; if (seen.has(k)) return false; seen.add(k); return true; });
@@ -140,7 +142,7 @@ const SHAPE_WORDS = new Set(['oneshot', 'oneshots', 'loop', 'loops']);
  * most common parts, genres, sounds and character words. Recomputed whenever
  * the nodes change, so labels appear as analysis results arrive.
  */
-export function libraryLabels(docs: readonly DocNode[], max = MAX_LIBRARY_LABELS): LibraryLabel[] {
+export function libraryLabels(docs: readonly DocNode[], max = MAX_LIBRARY_LABELS, reliableOnly = false): LibraryLabel[] {
   const found = new Map<string, { id: string; label: string; group: TagGroup; ids: Set<string> }>();
   const add = (group: TagGroup, id: string, label: string, nodeId: string) => {
     const entry = found.get(id) ?? { id, label, group, ids: new Set<string>() };
@@ -150,14 +152,15 @@ export function libraryLabels(docs: readonly DocNode[], max = MAX_LIBRARY_LABELS
     found.set(id, entry);
   };
   for (const node of docs) {
-    for (const tag of clipTags(node)) {
+    for (const tag of clipTags(node, reliableOnly)) {
       if (tag.group === 'Tempo') continue;
       if (tag.group === 'Key') { add('Key', 'key', 'In key', node.id); continue; }
       if (tag.group === 'Shape') { add('Shape', `shape:${tag.label.toLowerCase()}`, tag.label === 'Loop' ? 'Loops' : 'One-shots', node.id); continue; }
-      const word = tag.label.trim().toLowerCase();
+      const label = tag.group === 'Sound' && node.fileType === 'audio' ? soundFilterKey(tag.label) : tag.label;
+      const word = label.trim().toLowerCase();
       // Shape already has its own shelves; a sound tag saying "one shot" or "loop" would repeat them.
       if (!word || SHAPE_WORDS.has(word.replace(/[\s-]+/g, ''))) continue;
-      add(tag.group, `tag:${word}`, title(tag.label.trim()), node.id);
+      add(tag.group, `tag:${word}`, title(label.trim()), node.id);
     }
   }
   // A shelf holding every item filters nothing ("PDF" in an all-PDF library), so it is left out.
@@ -170,10 +173,10 @@ export function libraryLabels(docs: readonly DocNode[], max = MAX_LIBRARY_LABELS
 }
 
 /** One line under a library row, from the sound's own properties: part, shape, tempo, key. */
-export function rowDetail(node: DocNode): string {
+export function rowDetail(node: DocNode, reliableOnly = false): string {
   const f = clipFacts(node);
   if (node.fileType !== 'audio') return [f.kind, f.bpm !== null ? `${f.bpm} BPM` : null, f.key].filter(Boolean).join(' · ');
-  const tags = clipTags(node).filter(t => !SHAPE_WORDS.has(t.label.toLowerCase().replace(/[\s-]+/g, '')));
+  const tags = clipTags(node, reliableOnly).filter(t => !SHAPE_WORDS.has(t.label.toLowerCase().replace(/[\s-]+/g, '')));
   const lead = tags.find(t => t.group === 'Part') ?? tags.find(t => t.group === 'Sound') ?? tags.find(t => t.group === 'Genre');
   return [lead ? title(lead.label) : f.kind, f.shape, f.bpm !== null ? `${f.bpm} BPM` : null, f.key].filter(Boolean).join(' · ');
 }

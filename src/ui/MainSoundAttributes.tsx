@@ -6,11 +6,16 @@ import { musicNameHints } from '../audio/nameHints';
 import { resolveTempoKey } from '../audio/resolvedTempoKey';
 import { ONE_SHOT_MAX_SECONDS } from '../audio/clipShapeName';
 import { confirmedInstrumentList } from '../audio/instrumentEvidence';
-import { canonicalDjLabel, mergedDjLabel, sanitizeConfirmedDjTags, soundLabelText } from '../audio/djTags';
-import { latestSoundReview, projectedCopilotProperties } from '../audio/soundReviewPolicy';
+import { canonicalDjLabel, DJ_HIDDEN_LABELS, mergedDjLabel, sanitizeConfirmedDjTags, soundLabelText } from '../audio/djTags';
+import { areHiddenSoundTagsShown } from '../audio/hiddenSoundTagsSwitch';
+import { projectedCopilotProperties } from '../audio/soundReviewPolicy';
 import { fusionPresentation } from '../audio/fusionPresentation';
 import { isRuleDescribedLabel } from '../audio/timbreDescriptions';
+import { soundReviewKey } from '../audio/soundReviewIdentity';
+import { soundTagFixState } from '../audio/soundTagFixes';
 import { HIDDEN_UNTIL_TESTED } from '../audio/confidentSoundSummary';
+import { TAGGER_POLICY, TAGGER_REVISION, taggerDecisions } from '../audio/tagger';
+import { FULL_MIX_REVISION } from '../audio/fullMixHeads';
 import type { Dimension } from '../audio/recognition';
 import './MainSoundAttributes.css';
 
@@ -26,10 +31,17 @@ const score = (value: number | null | undefined) => typeof value === 'number' &&
 const canonical = (dimension: Dimension, label: string) => dimension === 'effect' ? canonicalDjLabel('production',label) ?? label : dimension === 'character' ? canonicalDjLabel('character',label) ?? label : label;
 
 /** All saved label evidence, visibly attributed. This does not decide the Sounds tags or mutate analysis. */
-export function soundAttributeRows(audio: MusicAnalysis, node: Pick<DocNode,'title'|'path'>): Attribute[] {
+export function soundAttributeRows(audio: MusicAnalysis, node: Pick<DocNode,'title'|'path'>, purpose: 'details' | 'suggestions' = 'details'): Attribute[] {
   const rows = new Map<string,Attribute>();
+  // Index the latest decision once for all detector outputs. A listener's chosen
+  // spelling and dimension own the row, even if a model used a different alias.
+  const reviews = new Map(audio.soundReviews?.map(r => [soundReviewKey(r.dimension, r.labelId), r]));
+  const fixed = soundTagFixState(audio.soundTagFixes);
   const confirmedTags = sanitizeConfirmedDjTags(audio.confirmedDjTags);
-  const confirmed = confirmedInstrumentList(confirmedTags ? {...audio,confirmedDjTags:confirmedTags,confirmedInstruments:confirmedTags.source} : audio);
+  // The native instrument picker can save labels (e.g. cymbal) outside the DJ source catalog.
+  // Resolve the same list as the Sounds row and compare identities after merging display names.
+  const confirmed = confirmedInstrumentList(confirmedTags ? { ...audio, confirmedDjTags: confirmedTags } : audio);
+  const sourceKeys = new Set(confirmed?.map(label => soundReviewKey('source', label)));
   const add = (dimension: Dimension, raw: string, evidence: string, evidenceScore?: number, probabilityLike = false) => {
     let label = canonical(dimension,raw);
     if (dimension === 'source' || dimension === 'effect' || dimension === 'character') {
@@ -37,27 +49,54 @@ export function soundAttributeRows(audio: MusicAnalysis, node: Pick<DocNode,'tit
       dimension = merged.group === 'production' ? 'effect' : merged.group;
       label = merged.label;
     }
-    const key = `${dimension}:${label}`;
-    const row = rows.get(key) ?? {dimension,label,evidence:new Set<string>()};
-    const review = latestSoundReview(audio.soundReviews,dimension,label);
-    row.review = review ? `${review.decision === 'uncertain' ? 'unsure' : review.decision} by you`
-      : dimension === 'source' && confirmed !== undefined ? confirmed.includes(label) ? 'confirmed by you' : 'superseded by your source corrections'
-      : dimension !== 'source' && confirmedTags !== undefined ? confirmedTags[dimension === 'character' ? 'character' : 'production'].includes(label) ? 'confirmed by you' : 'superseded by your sound corrections'
-      : undefined;
-    if (dimension === 'vocal' && !review) {
-      const voiceReview=latestSoundReview(audio.soundReviews,'source','voice');
-      if(voiceReview && voiceReview.decision!=='confirmed')row.review=`voice ${voiceReview.decision==='uncertain'?'unsure':voiceReview.decision} by you`;
-      else if(confirmed!==undefined&&!confirmed.includes('voice'))row.review='superseded by your source corrections';
-    }
+    const key = soundReviewKey(dimension, label);
+    const existing = rows.get(key);
+    const row = existing ?? {dimension,label,evidence:new Set<string>()};
     if (typeof evidenceScore === 'number' && Number.isFinite(evidenceScore)) {
       row.score = Math.max(row.score ?? 0, evidenceScore);
       if (probabilityLike) row.probabilityScore = Math.max(row.probabilityScore ?? 0, evidenceScore);
     }
-    row.evidence.add(evidence); rows.set(key,row);
+    row.evidence.add(evidence);
+    if (existing) return;
+    const review = reviews.get(key);
+    row.review = review ? `${review.decision === 'uncertain' ? 'unsure' : review.decision} by you`
+      : sourceKeys.has(key) ? 'confirmed by you'
+      : dimension === 'source' && confirmed !== undefined ? 'superseded by your source corrections'
+      : dimension !== 'source' && confirmedTags !== undefined ? confirmedTags[dimension === 'character' ? 'character' : 'production'].includes(label) ? 'confirmed by you' : 'superseded by your sound corrections'
+      : undefined;
+    if (dimension === 'vocal' && !review) {
+      const voiceReview=reviews.get(soundReviewKey('source','voice'));
+      if(voiceReview && voiceReview.decision!=='confirmed')row.review=`voice ${voiceReview.decision==='uncertain'?'unsure':voiceReview.decision} by you`;
+      else if(confirmed!==undefined&&!confirmed.includes('voice'))row.review='superseded by your source corrections';
+    }
+    const fix = fixed.get(key);
+    if (fix && !row.review) row.review = fix.show ? 'confirmed by you' : 'removed by you';
+    rows.set(key,row);
   };
   for (const label of confirmed ?? []) add('source',label,'Saved source correction');
-  for (const group of ['production','character'] as const) for (const label of audio.confirmedDjTags?.[group] ?? []) add(group === 'production' ? 'effect' : 'character',label,'Saved sound correction');
-  for (const review of audio.soundReviews ?? []) add(review.dimension,review.labelId,'Saved review; latest decision takes precedence');
+  for (const group of ['production','character'] as const) for (const label of confirmedTags?.[group] ?? []) add(group === 'production' ? 'effect' : 'character',label,'Saved sound correction');
+  for (const review of reviews.values()) add(review.dimension,review.labelId,'Saved review; latest decision takes precedence');
+  for (const fix of fixed.values()) add(fix.dimension, fix.label, 'Saved correction to this clip’s Sounds row');
+  // Raw scores are evidence only. Save the work of formatting all outputs when
+  // building the short list of suggestions, which cannot use them.
+  if (purpose === 'details') {
+    const { tagger, fullMix } = audio;
+    if (tagger) for (const { output, dimension, label } of TAGGER_POLICY.tags) {
+      const peak = tagger.scores[output];
+      if (!Number.isFinite(peak)) continue;
+      const current = tagger.revision === TAGGER_REVISION;
+      const windows = tagger.windowScores?.[output];
+      const tail = tagger.tail?.scores[output];
+      const parts = [current ? 'Trained tagger' : 'Earlier tagger', `raw peak score ${score(peak)}`];
+      if (windows && windows.length > 1) parts.push(`window scores ${windows.map(score).join(', ')}`);
+      if (tail !== undefined) parts.push(`tail score ${score(tail)}`);
+      add(dimension, label, parts.join(' · '), current ? Math.max(peak, tail ?? 0) : undefined);
+    }
+    if (fullMix) for (const { label, score: value } of fullMix.labels) {
+      const current = fullMix.revision === FULL_MIX_REVISION;
+      add('source', label, `${current ? 'Full-mix head' : 'Earlier full-mix head'} · score ${score(value)}`, current ? value : undefined);
+    }
+  }
   for (const item of audio.instruments) add('source',item.label,`Audio instrument model · ${item.status ?? 'estimate'} · score ${score(item.score)}`,item.score,true);
   if (audio.instrumentPrediction) { const p=audio.instrumentPrediction; add('source',p.label,`${p.model ?? 'Audio model'} · closest match, unconfirmed · score ${score(p.score)} · margin ${score(p.margin)}`,p.score); }
   const evidence = new Map(audio.recognition?.evidence.map(e=>[e.id,e]));
@@ -104,13 +143,34 @@ export function soundAttributeRows(audio: MusicAnalysis, node: Pick<DocNode,'tit
 
 /**
  * Unreviewed labels a probability-like model scores at LIKELY_SCORE or more, for the Sounds row's separate
- * "likely" group. Display only: these never become tags, links or corrections. `exclude` holds labels the
- * Sounds row already shows.
+ * untested suggestions. Display only. `exclude` holds labels and alias identities already in the Sounds row.
  */
 export function likelyExtraSounds(audio: MusicAnalysis, node: Pick<DocNode,'title'|'path'>, exclude: ReadonlySet<string>): Attribute[] {
-  return soundAttributeRows(audio,node)
-    .filter(row => !row.review && !HIDDEN_UNTIL_TESTED.has(row.label) && (row.probabilityScore ?? 0) >= LIKELY_SCORE && !exclude.has(row.label))
+  const seen = new Set(exclude);
+  // The display policy has already considered these detections, including its
+  // score and agreement gates. A raw score cannot undo a veto via another row.
+  // Keep all scores accessible in Technical details.
+  for (const tag of audio.soundProfile?.djTags ?? []) {
+    if (tag.model === 'Trained head' || tag.model === 'Trained head (maybe)') {
+      seen.add(soundReviewKey(tag.group === 'production' ? 'effect' : tag.group, tag.label));
+    }
+  }
+  for (const { tag } of taggerDecisions(audio.tagger, audio.durationSeconds) ?? []) {
+    for (const label of tag.decides) seen.add(soundReviewKey(tag.dimension, label));
+    for (const alias of tag.alsoDecides ?? []) seen.add(soundReviewKey(alias.dimension, alias.label));
+  }
+  return soundAttributeRows(audio,node,'suggestions')
+    .filter(row => !row.review && !HIDDEN_UNTIL_TESTED.has(row.label) && (row.probabilityScore ?? 0) >= LIKELY_SCORE)
     .sort((a,b) => (b.probabilityScore ?? 0) - (a.probabilityScore ?? 0))
+    .filter(({dimension, label}) => {
+      const key = soundReviewKey(dimension, label);
+      if (seen.has(label) || seen.has(key)) return false;
+      const group = dimension === 'effect' ? 'production' : dimension;
+      if (!areHiddenSoundTagsShown() && DJ_HIDDEN_LABELS.has(`${group}:${label}`)) return false;
+      seen.add(label);
+      seen.add(key);
+      return true;
+    })
     .slice(0, 6);
 }
 
@@ -150,7 +210,7 @@ export default function MainSoundAttributes({audio,node}:{audio:MusicAnalysis;no
     </dl>
     {unconfirmed.length>0&&<button type="button" className="main-sound-attributes__toggle" aria-pressed={showUnconfirmed} onClick={()=>setShowUnconfirmedSetting(!showUnconfirmed)}>{showUnconfirmed?'Hide':'Show'} unconfirmed ({unconfirmed.length})</button>}
     {shown.length>0&&<ul className="main-sound-attributes__labels">{shown.map(row=><li key={`${row.dimension}:${row.label}`}>
-      <strong>{soundLabelText(row.label)}</strong> <span>· {dimensionName[row.dimension]} · {row.review??(isLikely(row)?'likely · model score ≥ 50%':'unconfirmed evidence')}</span>
+      <strong>{soundLabelText(row.label)}</strong> <span>· {dimensionName[row.dimension]} · {row.review??(isLikely(row)?'model score ≥ 0.50':'unconfirmed evidence')}</span>
       <ul>{[...row.evidence].map(e=><li key={e}>{e}</li>)}</ul>
     </li>)}</ul>}
     {incomplete&&<p role="status">Some audio analysis is incomplete or unavailable.</p>}

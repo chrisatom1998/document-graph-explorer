@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { waitForGraphReady } from './resonance';
+import { showFilters, waitForGraphReady } from './resonance';
 
 // A real recording: the committed Iowa MIS flute fixture (see its LICENSE-ATTRIBUTION.md), with a fixed two-tap echo
 // added in the page (the same arithmetic as ffmpeg `aecho=0.8:0.8:300|600:0.6|0.4`). The dry clip's tags are all
@@ -100,4 +100,49 @@ test('"Not sure? Fix it" sits on low-confidence tags only, and a fix survives re
   await openTrack();
   await expectFixed();
   expect(errors).toEqual([]);
+});
+
+test('Reliable sounds only keeps corrections and likely tags while filtering out hints and uncertain estimates', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 950 });
+  const at = '2026-11-03T00:00:00Z';
+  const clip = (id: string, title: string, extra = {}) => ({
+    id, title, kind: 'document', fileType: 'audio', topics: [], entities: [], keywords: [],
+    wordCount: 0, degree: 0, cluster: 0, status: 'ok',
+    audio: { version: 2, durationSeconds: 8, analyzedSeconds: 8, instruments: [], notes: [], ...extra },
+  });
+  const estimate = (score: number) => ({
+    soundProfile: { version: 1, models: [], djTags: [{ group: 'production', label: 'kick', model: 'Trained head', score }] },
+  });
+  const nodes = [
+    clip('high', 'Take A', estimate(.93)),
+    clip('low', 'Take B', estimate(.45)),
+    clip('hint', 'kick.wav'),
+    clip('kept', 'Take C', { soundTagFixes: [{ dimension: 'effect', label: 'kick', action: 'keep', at }] }),
+    clip('removed', 'Take D', { ...estimate(.97), soundTagFixes: [{ dimension: 'effect', label: 'kick', action: 'remove', at }] }),
+  ];
+  const json = JSON.stringify({ version: 1, generator: 'knowledge-nebula', createdAt: at, includeEmbeddings: false, nodes, edges: [] });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Import a graph', exact: true }).click();
+  await page.locator('input[type="file"][accept*=".json"]').evaluate((input, text) => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([text], 'tags.json', { type: 'application/json' }));
+    Object.defineProperty(input, 'files', { configurable: true, value: transfer.files });
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, json);
+  await waitForGraphReady(page, 90_000);
+  await showFilters(page);
+  const sounds = page.getByRole('region', { name: 'Sounds', exact: true });
+  const rows = page.locator('.ns-row__text > strong');
+  const choose = (label: RegExp) => sounds.locator('label').filter({ hasText: label }).click();
+  await expect(rows).toHaveCount(5);
+  await choose(/kick/i);
+  await expect(rows).toHaveCount(4);
+  await expect(rows.filter({ hasText: 'Take D' })).toHaveCount(0);
+  await choose(/Reliable sounds only/);
+  await expect(rows).toHaveCount(2);
+  await expect(rows.filter({ hasText: 'Take A' })).toHaveCount(1);
+  await expect(rows.filter({ hasText: 'Take C' })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Clear audio filters' }).click();
+  await expect(rows).toHaveCount(5);
+  await expect(sounds.getByRole('checkbox', { name: 'Reliable sounds only' })).not.toBeChecked();
 });

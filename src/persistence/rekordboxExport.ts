@@ -17,8 +17,7 @@
  * caller supplies each picked folder's absolute location on disk.
  */
 
-import { confidentSoundSummary } from '../audio/confidentSoundSummary';
-import { filenameSoundFallback } from '../audio/filenameSoundFallback';
+import { nodeSoundTags } from '../audio/soundFilterTags';
 import { resolveTempoKey } from '../audio/resolvedTempoKey';
 import type { DocNode } from '../model/types';
 import { PRODUCT_NAME } from '../product/brand';
@@ -57,12 +56,7 @@ export function rekordboxTrackData(node: DocNode): RekordboxTrackData {
   // Same precedence as the track panel: a BPM or key written in the name wins when the audio backs it (resolveTempoKey).
   const bpm = resolved.tempo?.bpm;
   const key = hints.key?.value ?? (audio?.key ? { tonic: audio.key.tonic, mode: audio.key.mode } : undefined);
-  let tags: string[] = [];
-  if (audio) {
-    const scored = confidentSoundSummary(audio);
-    tags = [...new Set([...scored, ...filenameSoundFallback(audio, node, scored)].map(s => s.label))];
-  }
-  return { bpm, key, tags };
+  return { bpm, key, tags: [...nodeSoundTags(node)] };
 }
 
 /** Top-level folder of a node's ingest path ('' for files added on their own). */

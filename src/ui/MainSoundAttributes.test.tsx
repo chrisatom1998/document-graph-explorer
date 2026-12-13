@@ -3,14 +3,68 @@ import {afterEach,beforeEach,expect,it} from 'vitest';
 import {cleanup,fireEvent,render,screen,within} from '@testing-library/react';
 import MainSoundAttributes, {isLikely,likelyExtraSounds,setAttributesOpenSetting,setShowUnconfirmedSetting,soundAttributeRows} from './MainSoundAttributes';
 import MusicFeatures from './MusicFeatures';
-import type {MusicAnalysis} from '../audio/musicTypes';
+import {sanitizeMusicAnalysis, type MusicAnalysis} from '../audio/musicTypes';
 import type {DocNode} from '../model/types';
 import {createRecognition,recordEvidence} from '../audio/recognition';
 import {FUSION_LABELS} from '../audio/fusion';
+import { FULL_MIX_REVISION } from '../audio/fullMixHeads';
+import { TAGGER_REVISION } from '../audio/tagger';
 // Most tests inspect the expanded contents; the collapse itself has its own test below.
 beforeEach(()=>{setAttributesOpenSetting(true);});
 afterEach(()=>{cleanup();setShowUnconfirmedSetting(false);setAttributesOpenSetting(false);});
 const audio=():MusicAnalysis=>({version:2,durationSeconds:8,analyzedSeconds:8,instruments:[],notes:[]});
+it('retains the original trained tagger and full-mix scores after corrections without suggesting the labels again', () => {
+  const a = audio();
+  a.durationSeconds = a.analyzedSeconds = 15;
+  a.tagger = {
+    revision: TAGGER_REVISION, windows: 1, scores: { 'cat:electric piano': .42, 'cat:violin / fiddle': .62, 'cat:harp': .32 },
+    intervals: [{ start: 0, end: 10 }], tail: { start: 5, end: 15, scores: { 'cat:harp': .79 } },
+  };
+  a.fullMix = { revision: FULL_MIX_REVISION!, windows: 1, labels: [{ label: 'bass', score: .72, segments: [] }], decides: ['bass'] };
+  const at = '2026-10-31T12:00:00Z';
+  a.soundTagFixes = [
+    { dimension: 'source', label: 'electric piano', action: 'remove', at },
+    { dimension: 'source', label: 'violin / fiddle', action: 'keep', at },
+    { dimension: 'source', label: 'bass', action: 'remove', at },
+  ];
+  const before = structuredClone(a);
+  const node = { title: 'neutral.wav' };
+  render(<MainSoundAttributes audio={a} node={node} />);
+  const piano = screen.getByText('electric piano').closest('li');
+  expect(piano).toHaveTextContent('removed by you');
+  expect(piano).toHaveTextContent('Trained tagger · raw peak score 0.420');
+  const violin = screen.getByText('violin / fiddle').closest('li');
+  expect(violin).toHaveTextContent('confirmed by you');
+  expect(violin).toHaveTextContent('raw peak score 0.620');
+  expect(screen.queryByText('violin')).toBeNull();
+  expect(screen.getByText('harp').closest('li')).toHaveTextContent('raw peak score 0.320 · tail score 0.790');
+  expect(screen.getByText('bass').closest('li')).toHaveTextContent('Full-mix head · score 0.720');
+  expect(likelyExtraSounds(a, node, new Set())).toEqual([]);
+  expect(a).toEqual(before);
+});
+
+it('reports each window on a multi-window tagger run without promoting raw detector scores to suggestions', () => {
+  const a = audio();
+  a.durationSeconds = a.analyzedSeconds = 30;
+  a.tagger = { revision: TAGGER_REVISION, windows: 3, scores: { 'cat:guitar': .87 }, windowScores: { 'cat:guitar': [.12, .87, .36] } };
+  a.fullMix = { revision: FULL_MIX_REVISION!, windows: 3, labels: [{ label: 'bass', score: .73, segments: [] }], decides: ['bass'] };
+  const node = { title: 'neutral.wav' };
+  render(<MainSoundAttributes audio={a} node={node} />);
+  expect(screen.getByText(/window scores 0.120, 0.870, 0.360/)).toBeVisible();
+  expect(likelyExtraSounds(a, node, new Set())).toEqual([]);
+});
+
+it('keeps earlier detector versions available as historical evidence only', () => {
+  const a = audio();
+  a.tagger = { revision: 'old', windows: 1, scores: { 'cat:guitar': .93 } };
+  a.fullMix = { revision: 'old', windows: 1, labels: [{ label: 'bass', score: .96, segments: [] }], decides: [] };
+  render(<MainSoundAttributes audio={a} node={{ title: 'neutral.wav' }} />);
+  expect(screen.queryByText('guitar')).toBeNull();
+  expect(screen.queryByText('bass')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Show unconfirmed (2)' }));
+  expect(screen.getByText('Earlier tagger · raw peak score 0.930')).toBeVisible();
+  expect(screen.getByText('Earlier full-mix head · score 0.960')).toBeVisible();
+});
 it('makes weak native labels, roles, voice styles, and all candidates visible without changing tags or data',()=>{
  const a=audio();a.recognition=createRecognition(8,'full');recordEvidence(a.recognition,'ast',{start:0,end:8},[{dimension:'source',labelId:'piano',score:.23}]);
  a.soundProfile={version:1,disagreement:true,character:['bright'],roles:['melody'],voice:{basis:'Music CLAP',style:'vocal chops',corroborated:false},models:[{model:'Music CLAP',complete:false,candidates:['piano','flute','violin','cello','guitar'].map(label=>({label,score:.2}))}]};
@@ -24,6 +78,36 @@ it.each(['rejected','uncertain'] as const)('keeps %s labels explicitly subordina
 it('marks stale estimates superseded by explicit empty corrections',()=>{
  const a=audio();a.confirmedDjTags={source:[],production:[],character:[]};a.instruments=[{label:'piano',score:.9}];
  expect(soundAttributeRows(a,{title:'piano.wav'})[0].review).toBe('superseded by your source corrections');
+});
+it('retains a native instrument absent from the DJ source picker after a saved collection is restored', () => {
+  const a = audio();
+  a.confirmedInstruments = ['cymbal'];
+  a.confirmedDjTags = { source: ['cymbal'], production: [], character: [] };
+  const restored = sanitizeMusicAnalysis(JSON.parse(JSON.stringify(a)))!;
+  expect(restored.confirmedDjTags?.source).toEqual([]);
+  expect(restored.confirmedInstruments).toEqual(['cymbal']);
+  expect(soundAttributeRows(restored, { title: 'neutral.wav' })).toEqual([
+    expect.objectContaining({ dimension: 'source', label: 'cymbal', review: 'confirmed by you' }),
+  ]);
+});
+it('preserves the same confirmation under a merged instrument name before and after restoring a collection', () => {
+  const a = audio();
+  a.confirmedInstruments = ['acoustic guitar'];
+  a.instruments = [{ label: 'guitar', score: .72, status: 'possible' }, { label: 'bass guitar', score: .81, status: 'possible' }];
+  for (const current of [a, sanitizeMusicAnalysis(JSON.parse(JSON.stringify(a)))!]) {
+    const rows = soundAttributeRows(current, { title: 'neutral.wav' });
+    expect(rows).toEqual([
+      expect.objectContaining({ label: 'guitar', score: .72, review: 'confirmed by you' }),
+      expect.objectContaining({ label: 'bass guitar', score: .81, review: 'superseded by your source corrections' }),
+    ]);
+  }
+});
+it('includes saved DJ sources that have since moved to production', () => {
+  const a = audio();
+  a.confirmedDjTags = { source: ['turntable'], production: [], character: [] };
+  expect(soundAttributeRows(a, { title: 'neutral.wav' })).toEqual([
+    expect.objectContaining({ dimension: 'effect', label: 'vinyl scratch', review: 'confirmed by you' }),
+  ]);
 });
 it('preserves a rejected voice source on its dependent style',()=>{
  const a=audio();a.soundProfile={version:1,character:[],roles:[],models:[],disagreement:false,voice:{basis:'Music CLAP',style:'vocal chops',corroborated:false}};
@@ -75,10 +159,10 @@ it('folds unconfirmed evidence behind a toggle while keeping reviewed labels vis
  fireEvent.click(screen.getByRole('button',{name:'Hide unconfirmed (1)'}));expect(screen.queryByText('bright')).toBeNull();
 });
 
-it('lists unreviewed labels scored 50% or higher as likely and folds weaker ones',()=>{
+it('displays stronger model scores without treating them as probabilities and folds weaker ones',()=>{
  const a=audio();a.soundProfile={version:1,character:[],roles:[],disagreement:false,models:[{model:'Music CLAP',complete:true,candidates:[{label:'bright',score:.62},{label:'dark',score:.31}]}]};
  render(<MainSoundAttributes audio={a} node={{title:'neutral.wav'}}/>);
- expect(screen.getByText('bright')).toBeVisible();expect(screen.getByText(/likely · model score ≥ 50%/)).toBeVisible();expect(screen.queryByText('dark')).toBeNull();
+ expect(screen.getByText('bright')).toBeVisible();expect(screen.getByText(/model score ≥ 0\.50/)).toBeVisible();expect(screen.queryByText('dark')).toBeNull();
  expect(screen.getByRole('button',{name:'Show unconfirmed (1)'})).toBeVisible();
 });
 
@@ -113,13 +197,13 @@ it('offers only probability-like, unreviewed scores of 0.5+ as likely extras',()
 });
 it('never offers labels hidden until they pass real clips as likely extras',()=>{
  const a=audio();a.soundProfile={version:1,character:[],roles:[],models:[],disagreement:false,djTags:[
-  {group:'production',label:'reverse effect',score:.95,model:'Trained head'},{group:'character',label:'distorted',score:.95,model:'Trained head'},{group:'production',label:'riser',score:.9,model:'Trained head'}]};
+  {group:'production',label:'reverse effect',score:.95,model:'AudioSet AST'},{group:'character',label:'distorted',score:.95,model:'AudioSet AST'},{group:'production',label:'riser',score:.9,model:'AudioSet AST'}]};
  expect(likelyExtraSounds(a,{title:'neutral.wav'},new Set()).map(r=>r.label)).toEqual(['riser']);
  expect(soundAttributeRows(a,{title:'neutral.wav'}).filter(isLikely).map(r=>r.label)).toEqual(['riser']);
 });
 
 it('projects downlifter attribute evidence and likely extras to one falling character row',()=>{
- const a=audio();a.soundProfile={version:1,character:[],roles:[],models:[],disagreement:false,djTags:[{group:'production',label:'downlifter',score:.9,model:'Trained head'},{group:'character',label:'falling',score:.8,model:'Trained head'}]};
+ const a=audio();a.soundProfile={version:1,character:[],roles:[],models:[],disagreement:false,djTags:[{group:'production',label:'downlifter',score:.9,model:'AudioSet AST'},{group:'character',label:'falling',score:.8,model:'AudioSet AST'}]};
  const before=structuredClone(a),node={title:'neutral.wav'};
  expect(soundAttributeRows(a,node)).toHaveLength(1);
  expect(soundAttributeRows(a,node)[0]).toMatchObject({dimension:'character',label:'falling',probabilityScore:.9});

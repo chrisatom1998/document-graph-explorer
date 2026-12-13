@@ -6,16 +6,18 @@ import type { MusicAnalysis } from './musicTypes';
 import { dimensionLabels, type Dimension, type Interval } from './recognition';
 import { SHORT_CLIP_MAX_SECONDS } from './shortClipModel';
 import calibratedLabelList from './calibratedLabels.json';
+import sampleOnlyLimits from './sampleOnlyCalibration.json';
 import unverifiedBlocked from './unverifiedBlocked.json';
 import { djReviewAllows, latestSoundReview, resolvedNonSourceLabels } from './soundReviewPolicy';
+import { soundReviewKey } from './soundReviewIdentity';
 import { FULL_MIX_FAMILY, FULL_MIX_REVISION } from './fullMixHeads';
-import { TAGGER_MAX_WINDOWS, TAGGER_MAYBE_SCORE, TAGGER_POLICY, TAGGER_REVISION, TAGGER_SCORE, TAGGER_WINDOW_SECONDS, taggerDecisions, taggerIntervals, type TaggerTag } from './tagger';
+import { TAGGER_MAX_WINDOWS, TAGGER_MAYBE_SCORE, TAGGER_POLICY, TAGGER_REVISION, TAGGER_SCORE, TAGGER_WINDOW_SECONDS, requiresKeyboardAgreement, taggerCutoff, taggerDecisions, taggerIntervals, taggerTail, taggerTrust, type TaggerTag } from './tagger';
 import { nativeScoreOutside, type NativeWindowEvidence } from './nativeWindowEvidence';
 import { isRuleDescribedLabel } from './timbreDescriptions';
 
 /** Display policy: does not change stored evidence, acceptance or cache identity. Graph links read these tags (soundMatchLabels,
  * musicLinks), so a display change also changes which instrument links a track can form, by design. */
-export const SOUND_DISPLAY_POLICY = 'tested-models-tiers-v16';
+export const SOUND_DISPLAY_POLICY = 'tested-models-tiers-v17';
 /** The shipping bar (Chris, 2026-10-10): a detector shows as a normal tag when its held-out precision AND recall on clips and
  * samples are both at least this; below it, a useful detector shows as a faded "maybe". Full songs are a no-regression check
  * only. scripts/head-scorecard.py and scripts/dj-effects/ship.py use the same bar; the tagger's `tested` flags use the 60/30
@@ -43,6 +45,10 @@ export function isReliableSound(sound: DisplaySound): boolean {
 
 /** Labels that have a held-out-tested detector (learned.json / short-clip.json); kept in sync by add-maybe-heads.py and a test. */
 export const CALIBRATED_LABELS: ReadonlySet<string> = new Set(calibratedLabelList as string[]);
+/** A detector introduced only for samples cannot replace a raw prompt on a full song. */
+export const SAMPLE_ONLY_CALIBRATION: ReadonlyMap<string, number> = new Map(Object.entries<number>(sampleOnlyLimits));
+const calibratedForDuration = (label: string, seconds: number) =>
+  CALIBRATED_LABELS.has(label) && seconds <= (SAMPLE_ONLY_CALIBRATION.get(label) ?? Infinity) + 1e-6;
 /** Raw-CLAP fallback floor. Measured on 9,000 clips: at 0.40 only 23% of fallback tags agreed with the clip's own
  * labels, at 0.50 41% (docs/evaluations/open-vocab-2026-10-05/unverified-fallback-cost.json), so the floor is raised. */
 export const UNVERIFIED_SOUND_FLOOR = .5;
@@ -94,12 +100,18 @@ export const FULL_MIX_MIN_TESTED_SCORE:Record<string,number>={trumpet:.5,cello:.
 export const OPENMIC_HEAD_SCORE='Full-mix head score';
 TESTED_SCORES.add(OPENMIC_HEAD_SCORE);
 const nativeNames={ast:'AST score',jamendo:'Jamendo score',clap:'CLAP similarity',rhythm:'Tempo score',tonal:'Key score'};
-export function confidentSoundSummary(audio:MusicAnalysis, fusionMode?:string):DisplaySound[] {
+export function confidentSoundSummary(audio: MusicAnalysis, fusionMode?: string): DisplaySound[] {
+  return shortHeadVetoes(detectorSummary(audio, fusionMode), audio);
+}
+
+/** Agreement must inspect the native evidence before applying any veto that depends on the tagger. */
+function detectorSummary(audio: MusicAnalysis, fusionMode?: string): DisplaySound[] {
   const result=new Map<string,DisplaySound>();
   const tagger=taggerDecisions(audio.tagger,audio.durationSeconds);
   const coverage=taggerIntervals(audio.tagger,audio.durationSeconds);
   // A tag marked `tail` also heard the extra window over a short clip's tail (taggerTailStart).
-  const tailCoverage=audio.tagger?.tail&&coverage.length?[...coverage,{start:audio.tagger.tail.start,end:audio.tagger.tail.end}]:coverage;
+  const extra = taggerTail(audio.tagger, audio.durationSeconds);
+  const tailCoverage=extra&&coverage.length?[...coverage,{start:extra.start,end:extra.end}]:coverage;
   const coveredBy=(list:Interval[])=>({start,end}:Interval)=>{
     if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>audio.durationSeconds+1e-6)return false;
     let through=start;
@@ -132,7 +144,13 @@ export function confidentSoundSummary(audio:MusicAnalysis, fusionMode?:string):D
       const survivor=merged?`${DIMENSION_OF[merged.group]}:${merged.label}`:undefined;
       return [`${dimension}:${name}`,...(survivor?[survivor,...(mergedInto().get(survivor)??[])]:[])];
     });
-  const tailKeys=new Set(TAGGER_POLICY.tags.filter(t=>t.tail&&audio.tagger?.tail?.scores[t.output]!==undefined).flatMap(tagKeys));
+  const tailKeys=new Set(TAGGER_POLICY.tags.filter(t=>t.tail&&extra?.scores[t.output]!==undefined).flatMap(tagKeys));
+  // When two detectors disagree on a loop, a repeated copy of the same
+  // observation outside the excerpt cannot break the tie. A sound that
+  // starts or grows stronger outside it still has independent evidence.
+  const disputedLoops = new Set((tagger ?? []).flatMap(d =>
+    d.needsAgreement && !d.shown && d.tag.long?.rule === 'agree' && d.tag.long.throughSeconds
+      ? tagKeys(d.tag) : []));
   const allowed=(dimension:Dimension,label:string)=>{
     if(dimension==='source')return sourceReviewAllows(audio,label);
     if(dimension==='character')return djReviewAllows(audio,'character',label);
@@ -157,8 +175,11 @@ export function confidentSoundSummary(audio:MusicAnalysis, fusionMode?:string):D
     model=profileNames[model]??model;
     const tail=tailKeys.has(key);
     if(tagger?.length&&!(tail?coversRecordingTail:coversRecording)&&model!==TAGGER_SCORE&&model!==TAGGER_MAYBE_SCORE){
-      const outside=nativeScoreOutside(windowEvidence,tail?coveredTail:covered);
-      if(validScore(outside.score)){
+      const isCovered = tail ? coveredTail : covered;
+      const outside = nativeScoreOutside(windowEvidence, isCovered);
+      const inside = disputedLoops.has(key) && windowEvidence?.complete && validScore(outside.score)
+        ? nativeScoreOutside(windowEvidence, w => !isCovered(w)).score : undefined;
+      if(validScore(outside.score) && (inside === undefined || outside.score > inside)){
         const scores=outsideTagger.get(key)??new Map<string,number>();
         scores.set(model,Math.max(scores.get(model)??0,outside.score));outsideTagger.set(key,scores);
       }
@@ -204,27 +225,48 @@ export function confidentSoundSummary(audio:MusicAnalysis, fusionMode?:string):D
   // The trained tagger replaces evidence inside its excerpt. Native positives from unscored sections remain;
   // a recording-wide negative would claim the tagger listened to audio it never received.
   // An 'agree' rule (long recordings) also needs the existing detectors to show the tag: they are asked without the tagger.
-  let detectors:Set<string>|undefined;
-  const detectorsShow=(tag:TaggerTag)=>{
-    detectors??=new Set(confidentSoundSummary({...audio,tagger:undefined},fusionMode).map(s=>`${s.dimension}:${s.label}`));
-    return tagKeys(tag).some(key=>detectors!.has(key));};
+  // Compute native-only decisions lazily, once. A proposed parent cannot corroborate itself.
+  let native: Map<string, DisplaySound> | undefined;
+  const detectors = () => native ??= new Map(detectorSummary({ ...audio, tagger: undefined }, fusionMode)
+    .map(s => [`${s.dimension}:${s.label}`, s]));
+  const corroborates = (key: string, proposal: TaggerTag) => {
+    const item = detectors().get(key);
+    if (item?.origin !== 'model estimate' || !isReliableSound(item)) return false;
+    // The independent CLAP head can support the same label. For related labels
+    // honor explicit negatives, e.g. a rejected kick cannot rescue weak drums.
+    // A hit that already has its own reliable head and enough matching tagger
+    // evidence can support the drum family. Never recurse into other parents.
+    return !tagger?.some(d => d.tag !== proposal && !d.shown && tagKeys(d.tag).includes(key)
+      && !d.needsCorroboration?.includes(key));
+  };
   const taggerShown=new Set<string>();
-  if(tagger)for(const{tag,shown,score,needsAgreement}of tagger){
+  if(tagger)for(const{tag,shown,score,additive,needsAgreement,needsCorroboration}of tagger){
     const keys=new Set(tagKeys(tag)),primary=`${tag.dimension}:${canonical(tag.dimension,tag.label)}`;
-    // The latest listener decision applies to the same sound even when an older detector used another dimension.
-    const review=audio.soundReviews?.filter(r=>keys.has(`${r.dimension}:${canonical(r.dimension,r.labelId)}`)).at(-1);
-    if(review&&review.decision!=='confirmed'){for(const key of keys)result.delete(key);continue;}
+    // A model can replace an entire family of estimates. A listener's decision only
+    // covers the sound they reviewed and its aliases (bass and double bass are distinct).
+    const review = latestSoundReview(audio.soundReviews, tag.dimension, tag.label);
+    if (review && review.decision !== 'confirmed') { result.delete(primary); continue; }
     const confirmedAlias=[...keys].some(key=>result.get(key)?.origin==='confirmed by you');
-    const agreed=shown&&!confirmedAlias&&(!needsAgreement||detectorsShow(tag));
+    const agreed = !confirmedAlias && (shown || needsCorroboration?.some(key => corroborates(key, tag)))
+      && (!needsAgreement || [...keys].some(key => detectors().has(key)));
     // 'sole' (taggerPolicy trust) covers recordings up to the tagger's 30 s reach, the lengths it was picked on; on a
     // longer one the tagger hears only the middle, so native positives outside it still stand.
     const sole=tag.trust==='sole'&&audio.durationSeconds<=TAGGER_MAX_WINDOWS*TAGGER_WINDOW_SECONDS+1e-6;
-    // 'both' is an intersection: a tagger "no" also stands for sections it did not hear, at any length.
+    // 'both' requires an intersection even for the parts that the tagger did not hear.
     const whole=sole||tag.trust==='both';
     // 'either' (taggerPolicy trust): a tagger "no" leaves the other detectors' positives in place.
     if(tag.trust==='either'&&!agreed&&!confirmedAlias)continue;
     for(const key of keys){
       const item=result.get(key);if(item?.origin!=='model estimate')continue;
+      if (additive && agreed) {
+        // Keep the best score from each native model when a repeated sound is
+        // also stored under a merged name, e.g. acoustic guitar -> guitar.
+        if (key !== primary && soundReviewKey(item.dimension, item.label) === soundReviewKey(tag.dimension, tag.label)) {
+          for (const s of item.scores ?? []) estimate(tag.dimension, tag.label, s.score, s.model);
+          if (result.has(primary)) result.delete(key);
+        }
+        continue;
+      }
       if(confirmedAlias||(agreed&&key!==primary)){result.delete(key);continue;}
       // 'sole': the tagger's answer stands for the whole recording, including sections it did not score.
       const outside=whole?undefined:outsideTagger.get(key);
@@ -238,7 +280,7 @@ export function confidentSoundSummary(audio:MusicAnalysis, fusionMode?:string):D
   // In particular, a long-recording 'detectors' rule or unavailable tagger cannot revive a rejected cymbal alias.
   for(const tag of TAGGER_POLICY.tags.filter(t=>t.alsoDecides?.length)){
     const keys=new Set(tagKeys(tag));
-    const review=audio.soundReviews?.filter(r=>keys.has(`${r.dimension}:${canonical(r.dimension,r.labelId)}`)).at(-1);
+    const review=latestSoundReview(audio.soundReviews,tag.dimension,tag.label);
     if(review&&review.decision!=='confirmed'){for(const key of keys)result.delete(key);}
     else if([...keys].some(key=>result.get(key)?.origin==='confirmed by you'))for(const key of keys)if(result.get(key)?.origin==='model estimate')result.delete(key);
   }
@@ -250,18 +292,18 @@ export function confidentSoundSummary(audio:MusicAnalysis, fusionMode?:string):D
   if(voiceHeads.length&&Math.max(...voiceHeads)<FULL_MIX_VOICE_VETO&&!taggerShown.has('source:voice')&&result.get('source:voice')?.origin==='model estimate')result.delete('source:voice');
   const testedBest=(s:DisplaySound)=>Math.max(...s.scores!.filter(x=>TESTED_SCORES.has(x.model)).map(x=>x.score));
   const raised=(s:DisplaySound)=>fullMix&&s.dimension==='source'&&FULL_MIX_MIN_TESTED_SCORE[s.label]!==undefined&&testedBest(s)<FULL_MIX_MIN_TESTED_SCORE[s.label];
-  return withoutHiddenTags(shortHeadVetoes(drumsUmbrella(ambienceUmbrella(foldMerged([...result.values()].flatMap(s=>s.origin==='confirmed by you'?[s]
+  return withoutHiddenTags(drumsUmbrella(ambienceUmbrella(foldMerged([...result.values()].flatMap(s=>s.origin==='confirmed by you'?[s]
     :HIDDEN_UNTIL_TESTED.has(s.label)?[]
     :s.coverageUnknown?[s]
     :s.scores?.some(x=>TESTED_SCORES.has(x.model))?raised(s)?[]:[tiered(s,m=>TESTED_SCORES.has(m))]
     :s.scores?.some(x=>MAYBE_SCORES.has(x.model))?[{...tiered(s,m=>MAYBE_SCORES.has(m)),maybe:true}]
-    :long&&!CALIBRATED_LABELS.has(s.label)&&!UNVERIFIED_BLOCKED.has(s.label)&&catalogClap.has(`${s.dimension}:${s.label}`)&&s.scores?.some(x=>x.model==='CLAP similarity'&&x.score>=UNVERIFIED_SOUND_FLOOR)?[{...s,tier:'possible' as const,uncalibrated:true}]:[]),
+    :long&&!calibratedForDuration(s.label,audio.durationSeconds)&&!UNVERIFIED_BLOCKED.has(s.label)&&catalogClap.has(`${s.dimension}:${s.label}`)&&s.scores?.some(x=>x.model==='CLAP similarity'&&x.score>=UNVERIFIED_SOUND_FLOOR)?[{...s,tier:'possible' as const,uncalibrated:true}]:[]),
     // Merged estimates obey the destination's hidden-label policy and listener choices.
     (dimension,label)=>!HIDDEN_UNTIL_TESTED.has(label)&&allowed(dimension,label)&&(dimension==='source'?confirmed===undefined:audio.confirmedDjTags===undefined)),
     // The umbrella is an estimate under ambience, so it obeys the same rules as any effect estimate.
     ()=>!HIDDEN_UNTIL_TESTED.has(AMBIENCE_UMBRELLA.label)&&allowed(DIMENSION_OF[AMBIENCE_UMBRELLA.group],AMBIENCE_UMBRELLA.label)&&audio.confirmedDjTags===undefined),
     // The umbrella is an estimate under drums, so it obeys the same rules as any source estimate.
-    ()=>!HIDDEN_UNTIL_TESTED.has(DRUMS_UMBRELLA.label)&&allowed('source',DRUMS_UMBRELLA.label)&&confirmed===undefined,audio), audio));
+    ()=>!HIDDEN_UNTIL_TESTED.has(DRUMS_UMBRELLA.label)&&allowed('source',DRUMS_UMBRELLA.label)&&confirmed===undefined,audio));
 }
 /** With the hidden-tags switch off, model estimates of a DJ_HIDDEN_LABELS tag are dropped; hand-confirmed tags stay. */
 function withoutHiddenTags(sounds:DisplaySound[]):DisplaySound[]{
@@ -306,32 +348,31 @@ function drumsUmbrella(sounds:DisplaySound[],canEstimate:()=>boolean,audio:Music
   const at=sounds.findIndex(s=>key(s)===drums);
   return at<0?[...sounds,best!]:sounds.map((s,i)=>i===at?best!:s);
 }
-/** Between a one-shot and the tagger's 10 s piano handoff, the CLAP piano head is the only decider and it fires on
- *  keyboards that are not pianos (NSynth test: precision 0.37). The tagger's existing piano cutoff, already used
- *  from 10 s up, has to agree. A missing or older tagger result leaves the head alone. Piano backed by any other
- *  evidence (reviewed examples, baseline fallback) is not touched. */
+/** Below the keyboard handoff, require the CLAP head and the tagger to agree
+ * when both are available. For one-shots enabled on the strength of agreement,
+ * a missing or invalid tagger cannot qualify a head by itself. Reviewed examples
+ * and previously supported longer clips retain their existing fallback. */
 function shortHeadVetoes(sounds: DisplaySound[], audio: MusicAnalysis): DisplaySound[] {
-  return shortHeadVeto(shortHeadVeto(sounds, audio, 'piano', SHORT_CLIP_MAX_SECONDS), audio, 'synthesizer', SYNTH_VETO_FROM_SECONDS);
-}
-/** Synthesizer gets the same rule as piano below the tagger's 10 s handoff: the CLAP synthesizer head alone fired on
- *  2.4% of IDMT bass guitar notes (cap 1%); with the tagger's shipped synthesizer cutoff agreeing, 0.64%. Unlike piano
- *  it also covers one-shots, where no short-clip head decides synthesizer (docs/evaluations/synth-short-veto-2026-11-09). */
-const SYNTH_VETO_FROM_SECONDS = 0;
-function shortHeadVeto(sounds: DisplaySound[], audio: MusicAnalysis, label: string, fromSeconds: number): DisplaySound[] {
-  const policy = TAGGER_POLICY.tags.find(tag => tag.output === label);
-  const min = policy?.minSeconds;
-  if (!policy || !min || !(audio.durationSeconds > fromSeconds) || !(audio.durationSeconds < min - 1e-6)) return sounds;
-  const tagger = audio.tagger;
-  if (!tagger || tagger.revision !== TAGGER_REVISION) return sounds;
-  const score = tagger.scores[label];
-  if (typeof score !== 'number' || score >= policy.threshold) return sounds;
-  // Only the trained head's tag is vetoed. The tag from reviewed examples or any other model keeps its own rules.
-  // Untested scores (AST, Jamendo, CLAP similarity) ride along on the row but never decided it, so they do not count.
-  const headOnly = (s: DisplaySound) => {
+  const { durationSeconds, tagger } = audio;
+  if (!(durationSeconds > 0) || durationSeconds >= FULL_MIX_MIN_SECONDS) return sounds;
+  const oneShot = durationSeconds <= SHORT_CLIP_MAX_SECONDS;
+  return sounds.filter(s => {
+    if (s.origin === 'confirmed by you' || s.dimension !== 'source') return true;
+    // Drums already went through the tagger when it was available. A kit
+    // fallback carries the hit's score, not the score of a new drums head.
+    if (s.label === DRUMS_UMBRELLA.label) return true;
+    const policy = TAGGER_POLICY.tags.find(t => t.dimension === 'source' && t.label === s.label);
+    if (!policy) return true;
+    const keyboard = requiresKeyboardAgreement(policy, durationSeconds);
+    const gatedHit = oneShot && taggerTrust(policy, durationSeconds) === 'both' && (policy.oneShotOnly || policy.oneShotThreshold !== undefined);
+    if (!keyboard && !gatedHit) return true;
+    // Untested scores may accompany a head without having decided the label.
     const deciding = (s.scores ?? []).filter(x => TESTED_SCORES.has(x.model) || MAYBE_SCORES.has(x.model));
-    return deciding.length > 0 && deciding.every(x => TRAINED_HEAD_SCORES.has(x.model));
-  };
-  return sounds.filter(s => s.origin === 'confirmed by you' || s.dimension !== 'source' || s.label !== label || !headOnly(s));
+    if (!deciding.length || !deciding.every(x => TRAINED_HEAD_SCORES.has(x.model))) return true;
+    const score = tagger?.revision === TAGGER_REVISION ? tagger.scores[policy.output] : undefined;
+    if (score === undefined || !Number.isFinite(score) || score < 0 || score > 1) return !oneShot;
+    return score >= taggerCutoff(policy, durationSeconds);
+  });
 }
 const GROUP_OF:Partial<Record<Dimension,DjGroup>>={source:'source',effect:'production',character:'character'};
 const DIMENSION_OF:Record<DjGroup,Dimension>={source:'source',production:'effect',character:'character'};

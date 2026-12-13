@@ -1,4 +1,5 @@
 import type { DescriptionScore } from './profileDescriptions';
+import { SHORT_CLIP_MAX_SECONDS } from './shortClipModel';
 
 export type ReviewedGroup = 'source' | 'production' | 'character';
 export interface LearnedDjExample {
@@ -101,8 +102,30 @@ export interface LearnedDjHead {
   /** Sustained sounds (instruments, ambiences): on a recording scored in at least this many CLAP windows, the head's tag
    *  needs this many firing windows, so one spike in a long recording does not tag it. Chosen per tag on held-out halves. */
   minWindows?: number;
+  /** Above 60 s use the original classifier. Also retain it for one-shots
+   * if the replacement was only validated on longer samples. A null fallback
+   * disables a sample-only head. Omitted on classifiers shared by both durations. */
+  longTrack?: Omit<LearnedDjHead, 'longTrack'> | null;
 }
 const groups: ReviewedGroup[] = ['source', 'production', 'character'];
+function validHead(h: LearnedDjHead): boolean {
+  return !!h && groups.includes(h.group) && typeof h.label === 'string' && !!h.label && h.label.length <= 80
+    && Array.isArray(h.weights) && h.weights.length === VECTOR && h.weights.every(Number.isFinite)
+    && Number.isFinite(h.bias) && Number.isFinite(h.threshold) && h.threshold >= .5 && h.threshold <= 1
+    && (h.maybe === undefined || typeof h.maybe === 'boolean') && (h.oneShot === undefined || typeof h.oneShot === 'boolean')
+    && (h.minWindows === undefined || (Number.isInteger(h.minWindows) && h.minWindows >= 2 && h.minWindows <= 4));
+}
+/** Use the whole recording length, never the length of an individual CLAP window. */
+export function learnedHeadsForDuration(model: LearnedDjModel, durationSeconds?: number): LearnedDjHead[] {
+  const heads = model.heads ?? [];
+  if (durationSeconds !== undefined && durationSeconds > 0 && durationSeconds <= SHORT_CLIP_MAX_SECONDS) {
+    return heads.map(h => !h.oneShot && h.longTrack?.oneShot ? h.longTrack : h);
+  }
+  if (durationSeconds === undefined || durationSeconds <= 60 + 1e-6) return heads;
+  return heads.flatMap(h => h.longTrack === null ? [] : [h.longTrack ?? h]);
+}
+/** Use the actual 48 kHz input length with the worker's eight-sample decoder tolerance. */
+export const isShortClapWindow = (samples: number) => samples < 48000 * 10 - 8;
 interface ReviewedIndex { group: ReviewedGroup; label: string; decisions: Int8Array }
 // Published models are immutable snapshots. A newly loaded model gets its own
 // index, and WeakMap lets the old index go when the worker releases the model.
@@ -142,9 +165,8 @@ export function sanitizeLearnedDjModel(raw: unknown): LearnedDjModel | undefined
     examples.push({...example, vector:example.vector.map(v => v / norm)});
   }
   if (model.heads !== undefined && (!Array.isArray(model.heads) || model.heads.length > 2000 || model.heads.some(h =>
-    !h || !groups.includes(h.group) || typeof h.label !== 'string' || !h.label || h.label.length > 80 ||
-    !Array.isArray(h.weights) || h.weights.length !== 512 || !h.weights.every(Number.isFinite) ||
-    !Number.isFinite(h.bias) || !Number.isFinite(h.threshold) || h.threshold < .5 || h.threshold > 1 || (h.maybe !== undefined && typeof h.maybe !== 'boolean') || (h.oneShot !== undefined && typeof h.oneShot !== 'boolean') || (h.minWindows !== undefined && (!Number.isInteger(h.minWindows) || h.minWindows < 2 || h.minWindows > 4))))) return;
+    !validHead(h) || (h.longTrack != null && (!validHead(h.longTrack) || 'longTrack' in h.longTrack
+      || h.longTrack.group !== h.group || h.longTrack.label !== h.label))))) return;
   const neighbours = sanitizeNeighbours(model.neighbours);
   if (neighbours === null) return;
   return {version:1,encoder:model.encoder,revision:model.revision,examples,...(model.heads ? {heads:model.heads} : {}),...(neighbours ? {neighbours} : {})};
@@ -153,7 +175,8 @@ export function sanitizeLearnedDjModel(raw: unknown): LearnedDjModel | undefined
  *  one-shots (several misfired, e.g. loop tags), so only heads marked oneShot keep their positives. Reviewed-example matches
  *  still apply. The worker, scripts/eval-tag.ts and tagRouting.test.ts all route through this one function. */
 export function oneShotClipScores(scores: DescriptionScore[], model: LearnedDjModel | undefined): DescriptionScore[] {
-  const oneShotHeads = new Set(model?.heads?.filter(h => h.oneShot).map(h => `${h.group}:${h.label}`));
+  const heads = model ? learnedHeadsForDuration(model, SHORT_CLIP_MAX_SECONDS) : [];
+  const oneShotHeads = new Set(heads.filter(h => h.oneShot).map(h => `${h.group}:${h.label}`));
   return scores.filter(s => s.basis !== 'head' || oneShotHeads.has(`${s.learnedGroup}:${s.label}`));
 }
 /** On a recording shorter than the 10 s CLAP window, these heads stay quiet unless they outscore the sibling
@@ -167,7 +190,7 @@ export const SHORT_RECORDING_HEAD_GATES: { group: ReviewedGroup; label: string; 
 /** Conservative exemplar classifier over frozen CLAP features; not base-model fine-tuning.
  * Positive and negative evidence compete independently for each reviewed label.
  * `shortRecording` applies SHORT_RECORDING_HEAD_GATES. Omit it for a 10 s window. */
-export function learnedDjScores(embedding: ArrayLike<number>, model: LearnedDjModel, options?: { shortRecording?: boolean }): DescriptionScore[] {
+export function learnedDjScores(embedding: ArrayLike<number>, model: LearnedDjModel, options?: { shortRecording?: boolean; durationSeconds?: number }): DescriptionScore[] {
   if (embedding.length !== 512) return [];
   const vector = Array.from(embedding); const norm = Math.hypot(...vector);
   if (!norm || !Number.isFinite(norm)) return [];
@@ -194,7 +217,7 @@ export function learnedDjScores(embedding: ArrayLike<number>, model: LearnedDjMo
   // Validated supervised heads generalize beyond nearest-example matches.
   // Direct reviewed evidence wins; heads only add a positive classification.
   const pending: { head: LearnedDjHead; score: number }[] = [];
-  for (const head of model.heads ?? []) {
+  for (const head of learnedHeadsForDuration(model, options?.durationSeconds)) {
     if (results.some(r => r.learnedGroup === head.group && r.label === head.label)) continue;
     const logit = head.bias + head.weights.reduce((sum,w,i) => sum + w * vector[i] / norm, 0);
     const score = 1 / (1 + Math.exp(-Math.max(-35,Math.min(35,logit))));

@@ -76,4 +76,27 @@ describe('music design library helpers', () => {
     const pdf: DocNode = { ...kick, id: 'n.pdf', fileType: 'pdf', audio: undefined };
     expect(rowDetail(pdf)).toBe('PDF');
   });
+  it('uses only reliable parts and sounds in filtered shelves and row descriptions', () => {
+    const withHint = clip('kick.wav', 1);
+    expect(clipTags(withHint)).toEqual(expect.arrayContaining([expect.objectContaining({ group: 'Sound', label: 'kick', confidence: 'filename' })]));
+    expect(rowDetail(withHint, true)).not.toContain('Drums');
+    const mixed = clip('clip.wav', 5);
+    mixed.audio!.soundProfile = { version: 1, character: [], roles: [], models: [], disagreement: false,
+      djTags: [{ group: 'source', label: 'drums', score: .9, model: 'Trained head (maybe)' }, { group: 'source', label: 'voice', score: .8, model: 'Trained head' }] };
+    expect(rowDetail(mixed)).toMatch(/^Drums/);
+    expect(rowDetail(mixed, true)).toMatch(/^Vocals/);
+    const labels = libraryLabels([withHint, mixed], 20, true).map(l => l.label);
+    expect(labels).toContain('Vocals');
+    expect(labels).not.toContain('Drums');
+    expect(labels).not.toContain('Kick');
+  });
+  it('files equivalent sound names under a single library shelf without changing the clip label', () => {
+    const a = clip('a.wav', 4), b = clip('b.wav', 4);
+    a.audio!.confirmedInstruments = ['violin', 'cymbals'];
+    b.audio!.confirmedInstruments = ['violin / fiddle', 'cymbal'];
+    const shelves = libraryLabels([a, b, clip('c.wav', 4)], 20, true).filter(t => t.group === 'Sound');
+    expect(shelves.map(t => t.label)).toEqual(['Cymbal', 'Violin']);
+    for (const shelf of shelves) expect(shelf.ids).toEqual(new Set([a.id, b.id]));
+    expect(clipTags(b).find(t => t.label === 'violin / fiddle')?.confidence).toBe('confirmed');
+  });
 });

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useGraphStore } from '../../store/graphStore';
 import { useUiStore } from '../../store/uiStore';
+import { nodesMatchingFilter } from '../../scene/emphasis';
 import { usePlayerStore, loadDemo } from './player';
 import { neighborsOf } from './library';
 
@@ -14,13 +15,20 @@ export function useLibrary() {
   const playingId = usePlayerStore(s => s.currentId);
   const docs = useMemo(() => nodes.filter(n => n.kind === 'document'), [nodes]);
   const audio = useMemo(() => docs.filter(n => n.fileType === 'audio'), [docs]);
+  const filter = useUiStore(s => s.filter);
+  const matching = useMemo(() => nodesMatchingFilter(docs, edges, filter), [docs, edges, filter]);
+  const visible = useMemo(() => matching ? docs.filter(n => matching.has(n.id)) : docs, [docs, matching]);
+  const samples = useMemo(() => matching ? audio.filter(n => matching.has(n.id)) : audio, [audio, matching]);
   const selected = selectedId !== null ? nodes[nodeIndex[selectedId]] : undefined;
   const playing = playingId !== null ? nodes[nodeIndex[playingId]] : undefined;
-  // With nothing picked yet, the first sample stands in as the featured one.
-  const focus = selected ?? playing ?? audio[0] ?? docs[0];
-  const neighbors = useMemo(() => (focus ? neighborsOf(focus.id, nodes, nodeIndex, edges) : []), [focus, nodes, nodeIndex, edges]);
+  // A selection or current track stays in focus. Otherwise feature the first matching sample.
+  const focus = selected ?? playing ?? samples[0] ?? visible[0];
+  const neighbors = useMemo(() => {
+    const nearby = focus ? neighborsOf(focus.id, nodes, nodeIndex, edges) : [];
+    return matching ? nearby.filter(n => matching.has(n.node.id)) : nearby;
+  }, [focus, nodes, nodeIndex, edges, matching]);
   return {
-    docs, audio, selected, playing, focus, neighbors, phase, edges,
+    docs, audio, selected, playing, focus, neighbors, phase, edges, filter, matching, visible, samples,
     empty: docs.length === 0 && phase === 'idle',
     ready: phase === 'ready',
   };

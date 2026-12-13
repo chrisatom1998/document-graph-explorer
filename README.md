@@ -145,15 +145,18 @@ stop. **Settings → Music analysis mode** chooses between **Full — whole trac
 Reanalyze a single track from **Full details → Track actions**, or a whole library from
 **Settings → Data** (**Update older tracks**, **Re-analyze all tracks**).
 
-**What the track panel shows.** Length; tempo and key, marking values that came from the file or
-folder name and showing the audio estimate when it differs; genre and energy; mix points with
-play-from buttons; same recording and other versions of the song; detected sounds marked likely,
-maybe or possible; compatible tracks to mix with; and, under technical details, each model's guesses,
-scan coverage and **Listen at** buttons that jump to the strongest passage for each instrument.
+**Track details.** The panel shows length, tempo, key, genre, energy, mix points, other versions of
+the recording and compatible tracks. **Technical details** lists each model's scores, scan coverage
+and **Listen at** buttons that jump to the strongest passage for each instrument.
 
-**Name clues win.** Tags in file or folder names such as `Dm`, `140bpm`, `Dm_140` or `Synths` take
-precedence over audio estimates, and confirmed labels take precedence over both. The evidence always
-says which source a value came from.
+**Finding sounds.** Choose **Filters → Sounds → Reliable sounds only** to match tags you confirmed
+and likely estimates from tested detectors. Leave it off to include uncertain matches and hints from
+file and folder names too. The inspector labels each source. The app uses tempo and key hints such
+as `Dm_140` when the audio supports them.
+
+**Fixing one tag.** Choose **Not sure? Fix it** on a possible or maybe tag to keep, remove or replace
+it for that file. The library, sound filters and Rekordbox export reflect the fix. See
+[Correcting tags](docs/audio-analysis.md#correcting-tags) for full corrections that also affect links.
 
 **Sample assistant.** Opens from the top bar once audio is loaded. **My library** filters by labels
 or filename phrases, BPM range, maximum length and confirmed labels; **Find similar sounds** compares

@@ -40,7 +40,11 @@ function DjTagEditor({node}:{node:DocNode}) {
     try {
       const { setAudioDjTags } = await import('../pipeline/coordinatorLazy');
       const saved = await setAudioDjTags(node.id, reset ? undefined : labels);
-      if (reset) setLabels(mergedTags(automaticTags(node)));
+      if (reset) {
+        const { nodes, nodeIndex } = useGraphStore.getState();
+        const updated = nodes[nodeIndex[node.id]];
+        if (updated) setLabels(mergedTags(automaticTags(updated)));
+      }
       setMessage(saved ? reset ? 'Automatic DJ tags restored.' : 'Your DJ tags are saved.' : 'Tags updated. Export this graph to keep the changes.');
     } catch {
       setMessage('Could not save tags. Try again.');

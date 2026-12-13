@@ -371,6 +371,18 @@ describe('sounds filter', () => {
     });
   const nodes = [clip('v', ['voice']), clip('s', ['synth', 'drums']), clip('d', ['drums']), mkNode({ id: 'doc' })];
 
+  it('applies reliable-only to selected sounds and to clips without a sound pick', () => {
+    const hint = clip('hint', []);
+    hint.audio!.confirmedInstruments = undefined;
+    hint.path = 'piano.wav';
+    const library = [...nodes, hint];
+    const strict = { ...NO_FILTER, reliableSounds: true };
+    expect(isFilterActive(strict)).toBe(true);
+    expect(nodesMatchingFilter(library, [], strict)).toEqual(new Set(['s', 'v', 'd']));
+    expect(nodesMatchingFilter(library, [], { ...strict, sounds: ['piano', 'voice'] })).toEqual(new Set(['v']));
+    expect(nodesMatchingFilter(library, [], { ...NO_FILTER, sounds: ['piano'] })).toEqual(new Set(['hint']));
+  });
+
   it('matches clips with any of the picked sounds', () => {
     const matched = nodesMatchingFilter(nodes, [], { ...NO_FILTER, sounds: ['voice', 'synth'] });
     expect([...(matched ?? [])].sort()).toEqual(['s', 'v']);

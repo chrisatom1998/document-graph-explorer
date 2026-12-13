@@ -53,12 +53,12 @@ export function playClip(id: string): void {
   send('play');
 }
 
-export function togglePlayback(): void {
+export function togglePlayback(firstMatchingId?: string): void {
   const { currentId } = usePlayerStore.getState();
   // A selected document is not playable: only a selected sample is a fallback.
   const clips = audioClips();
   const selectedId = useUiStore.getState().selectedId;
-  const fallback = currentId ?? clips.find(c => c.id === selectedId)?.id ?? clips[0]?.id;
+  const fallback = currentId ?? clips.find(c => c.id === selectedId)?.id ?? firstMatchingId ?? clips[0]?.id;
   if (fallback) playClip(fallback);
 }
 
@@ -68,13 +68,13 @@ export function audioClips() {
   return useGraphStore.getState().nodes.filter(n => n.kind === 'document' && n.fileType === 'audio');
 }
 
-/** Step through the library order from the clip now playing (or selected). */
-export function skip(step: 1 | -1): void {
-  const clips = audioClips();
+/** Step through the visible samples, starting at an end if the current clip is filtered out. */
+export function skip(step: 1 | -1, clips = audioClips()): void {
   if (!clips.length) return;
   const from = usePlayerStore.getState().currentId ?? useUiStore.getState().selectedId;
   const index = clips.findIndex(c => c.id === from);
-  const next = clips[(index + step + clips.length) % clips.length];
+  const start = index < 0 && step < 0 ? 0 : index;
+  const next = clips[(start + step + clips.length) % clips.length];
   selectClip(next.id);
   playClip(next.id);
 }

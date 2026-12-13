@@ -122,6 +122,17 @@ describe('Rekordbox file locations', () => {
 });
 
 describe('buildRekordboxXml', () => {
+  it('exports a local correction instead of the old audio estimate or a matching filename hint', () => {
+    const corrected = audioNode('DJ/piano.wav', {
+      durationSeconds: 8, analyzedSeconds: 8,
+      soundProfile: { version: 1, character: [], roles: [], models: [], disagreement: false,
+        djTags: [{ group: 'source', label: 'piano', score: .45, model: 'Trained head' }] },
+      soundTagFixes: [{ dimension: 'source', label: 'piano', action: 'replace', to: { dimension: 'source', label: 'organ' }, at: '2026-11-01T00:00:00Z' }],
+    });
+    const [track] = parseAndValidate(buildRekordboxXml([corrected], { folderPaths: { DJ: '/x/DJ' } }).xml);
+    expect(track.Comments).toContain('organ');
+    expect(track.Comments).not.toContain('piano');
+  });
   const nodes = [
     audioNode('DJ/Bass "Line" <1>.wav', {
       tempo: { bpm: 174, confidence: 0.9 },

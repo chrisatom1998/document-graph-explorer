@@ -2,7 +2,7 @@ import { loadSongMusicModel } from './songMusicModel';
 import { instrumentScores } from '../audio/instrumentLabels';
 import { songInstrumentCandidates, songInstrumentTags, songMusicEvidence, type SongInstrumentCandidate } from '../audio/songRecognition';
 import { songReviewStarts } from '../audio/analysisPlan';
-import { learnedDjScores, sanitizeLearnedDjModel } from '../audio/learnedDjModel';
+import { isShortClapWindow, learnedDjScores, sanitizeLearnedDjModel } from '../audio/learnedDjModel';
 /** Run the app's category selector on local audio, without filename prompts or uploads.
  * Usage: npx vite-node src/dev/classifyDjAudio.ts -- <audio files>
  */
@@ -47,7 +47,7 @@ try {
     const samples = new Float32Array(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
     const energy = samples.reduce((sum,x)=>sum+x*x,0)/Math.max(1,samples.length);
     const embedding = energy > 1e-8 ? Array.from((await model(await processor(samples))).audio_embeds.data) as number[] : [];
-    const tags = selectDjTags([...descriptionScores(embedding,prompts), ...(learned && learned.encoder === `${manifest.repository}@${manifest.revision}` ? learnedDjScores(embedding,learned) : [])]);
+    const tags = selectDjTags([...descriptionScores(embedding,prompts), ...(learned && learned.encoder === `${manifest.repository}@${manifest.revision}` ? learnedDjScores(embedding, learned, { durationSeconds: duration, shortRecording: isShortClapWindow(samples.length) }) : [])]);
     let instrumentCandidates:SongInstrumentCandidate[]=[];
     if(instruments && instrumentProcessor && energy>1e-8){
       const pcm=execFileSync('ffmpeg',['-v','error','-ss',String(start),'-i',path,'-t','10','-ac','1','-ar','16000','-f','f32le','pipe:1'],{maxBuffer:1_000_000});

@@ -1,5 +1,6 @@
 import type { ResolvedDjLabel } from '../audio/soundReviewPolicy';
-import { DJ_TYPE_SOURCE, soundLabelText, type ConfirmedDjTags, type DjGroup } from '../audio/djTags';
+import { DJ_HIDDEN_LABELS, DJ_TYPE_SOURCE, soundLabelText, type ConfirmedDjTags, type DjGroup } from '../audio/djTags';
+import { areHiddenSoundTagsShown } from '../audio/hiddenSoundTagsSwitch';
 import type { SoundProfile } from '../audio/soundProfile';
 import { otherModelGuessGroups } from '../audio/soundMatchLabels';
 type SoundProps = { reviewedLabels?: ResolvedDjLabel[]; confirmedDjTags?: ConfirmedDjTags; preliminary?: boolean; profile: SoundProfile; sourceOverride?: { label: string; origin: string; allowVoice?: boolean } };
@@ -38,7 +39,9 @@ export function OtherModelGuesses({ profile, confirmedDjTags, reviewedLabels, ex
   profile?: SoundProfile; confirmedDjTags?: ConfirmedDjTags; reviewedLabels?: ResolvedDjLabel[];
   /** Labels the Sounds row already shows. */ exclude: Iterable<string>; /** Instruments are confirmed or named, so source guesses are moot. */ skipSource?: boolean;
 }) {
-  const groups = otherModelGuessGroups({ profile, confirmedDjTags, reviewedLabels, exclude, skipSource });
+  const groups = otherModelGuessGroups({ profile, confirmedDjTags, reviewedLabels, exclude, skipSource })
+    .map(({ group, values }) => ({ group, values: areHiddenSoundTagsShown() ? values : values.filter(label => !DJ_HIDDEN_LABELS.has(`${group}:${label}`)) }))
+    .filter(g => g.values.length);
   if (!groups.length) return null;
   return <section className="sound-guesses" aria-label="Other model guesses">
     <h4 className="sound-tags__title">Other model guesses</h4>

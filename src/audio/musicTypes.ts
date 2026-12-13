@@ -96,7 +96,8 @@ export const TEMPO_ANALYSIS_REVISION = 5;
 // heads (passed the fresh set, missed FSD50K eval); docs/evaluations/sfx-tags-2026-11-06.
 // 163/164: trained door head (same recipe, oneShot; FSD50K Door class, cutoff on dev val, judged once on FSD50K eval + 2,048
 // NSynth-valid notes; docs/evaluations/ui-sounds-2026-11-10).
-export const INSTRUMENT_ANALYSIS_REVISION = installedFusionIdentity() ? 164 : 163;
+// 165/166: extra stored tail outputs and one-shot classifiers for uploaded samples.
+export const INSTRUMENT_ANALYSIS_REVISION = installedFusionIdentity() ? 166 : 165;
 export interface InstrumentEstimate {
   label: string;
   score: number;

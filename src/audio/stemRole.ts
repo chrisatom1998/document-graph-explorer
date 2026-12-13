@@ -1,7 +1,6 @@
 import type { DocNode } from '../model/types';
 import { DJ_CATALOG } from './djTags';
-import { confidentSoundSummary } from './confidentSoundSummary';
-import { nodeSoundTags } from './soundFilterTags';
+import { nodeSoundTagsWithOrigin } from './soundFilterTags';
 
 /** The four parts DJ stem players (Rekordbox, Serato) and mix sessions split a track into. */
 export type StemRole = 'drums' | 'bass' | 'vocals' | 'melody';
@@ -38,24 +37,25 @@ for (const [labels, role] of [[DRUMS, 'drums'], [BASS, 'bass'], [VOCALS, 'vocals
 
 export const stemRoleOf = (label: string): StemRole | undefined => ROLE.get(label);
 
-const cache = new WeakMap<DocNode, { roles: StemRole[]; fromName: boolean }>();
+const cache = new WeakMap<ReturnType<typeof nodeSoundTagsWithOrigin>, { roles: StemRole[]; fromName: boolean }>();
 
 /** The stems the clip covers, in stem order, and whether they came from the name. A full mix can cover all four; a
  * riser covers none. What the audio models found (or you confirmed) decides the Part. File-name tags are hints: they
  * only give a Part when the audio found none, and are then marked as coming from the name. They can never add to or
  * flip an audio Part — the live bug hunt's spoken "hello" renamed "..._kick_drum_808_hihat..." went Vocals -> Drums. */
-export function nodeStemRolesWithOrigin(node: DocNode): { roles: StemRole[]; fromName: boolean } {
-  const hit = cache.get(node);
+export function nodeStemRolesWithOrigin(node: DocNode, reliableOnly = false): { roles: StemRole[]; fromName: boolean } {
+  const tags = nodeSoundTagsWithOrigin(node, reliableOnly);
+  const hit = cache.get(tags);
   if (hit) return hit;
   const ordered = (labels: string[]) => { const found = new Set(labels.map(stemRoleOf)); return STEM_ROLES.filter(role => found.has(role)); };
-  const heard = node.audio ? ordered(confidentSoundSummary(node.audio).map(s => s.label)) : [];
-  const result = heard.length ? { roles: heard, fromName: false } : { roles: ordered(nodeSoundTags(node)), fromName: true };
+  const heard = ordered(tags.filter(s => !s.fromName).map(s => s.label));
+  const result = heard.length ? { roles: heard, fromName: false } : { roles: ordered(tags.map(s => s.label)), fromName: true };
   if (!result.roles.length) result.fromName = false;
-  cache.set(node, result);
+  cache.set(tags, result);
   return result;
 }
 
 /** The stems a clip covers, in stem order (see nodeStemRolesWithOrigin). */
-export function nodeStemRoles(node: DocNode): StemRole[] {
-  return nodeStemRolesWithOrigin(node).roles;
+export function nodeStemRoles(node: DocNode, reliableOnly = false): StemRole[] {
+  return nodeStemRolesWithOrigin(node, reliableOnly).roles;
 }

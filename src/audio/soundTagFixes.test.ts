@@ -78,6 +78,13 @@ describe('applySoundTagFixes', () => {
       { dimension: 'source', label: 'synthesizer', action: 'replace', to: { dimension: 'source', label: 'guitar' }, at }]);
     expect(out).toEqual([{ dimension: 'source', label: 'guitar', origin: 'confirmed by you' }]);
   });
+  it('retains the chosen alias across reanalysis and gives a subsequent review precedence', () => {
+    const model = est('cymbals');
+    const keep: SoundTagFix = { dimension: 'effect', label: 'cymbal', action: 'keep', at };
+    expect(applySoundTagFixes([model], [keep])).toEqual([{ dimension: 'effect', label: 'cymbal', origin: 'confirmed by you' }]);
+    const confirmed: DisplaySound = { dimension: 'source', label: 'cymbal', origin: 'confirmed by you' };
+    expect(applySoundTagFixes([model, confirmed], [keep])).toEqual([confirmed]);
+  });
 });
 
 it('offers picker tags grouped by dimension, each valid as a fix', () => {

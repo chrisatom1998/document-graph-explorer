@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { EdgeKind, FileType } from '../../model/types';
+import { useSettingsStore } from '../../store/settingsStore';
 import { useGraphStore } from '../../store/graphStore';
 import { DEFAULT_FILTER, useUiStore } from '../../store/uiStore';
 import { isFilterActive } from '../../scene/emphasis';
 import { matchesKeyName, resolveTempoKey } from '../../audio/resolvedTempoKey';
 import { styleTags } from '../../audio/styleTags';
-import { nodeSoundTags } from '../../audio/soundFilterTags';
+import { nodeSoundFilterKeys, soundFilterKey } from '../../audio/soundFilterTags';
 import { soundLabelText } from '../../audio/djTags';
 import { clipShape, type ClipShape } from '../../audio/clipShape';
 import { nodeStemRoles, STEM_ROLES, type StemRole } from '../../audio/stemRole';
@@ -63,14 +64,17 @@ export default function ResonanceFilters() {
     return () => document.querySelector('.app-root')?.classList.remove('rs-side-collapsed');
   }, [collapsed]);
 
-  const docs = useMemo(() => nodes.filter(n => n.kind === 'document'), [nodes]);
+  const showHidden = useSettingsStore(s => s.showHiddenSoundTags);
+  // Both sound and part counts depend on the external hidden-tag setting read by the audio modules.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const docs = useMemo(() => nodes.filter(n => n.kind === 'document'), [nodes, showHidden]);
   const audioCount = docs.filter(n => n.fileType === 'audio').length;
   const audio = audioCount > 0;
   // A saved view, or removing the last clip, can leave an audio facet active in a
   // document-only library. Keep its value and a way to clear it on screen, or the
   // remaining files fail the audio facets with nothing to show why.
   const audioFilterActive = filter.bpmRange !== null || filter.musicKey !== null
-    || filter.style !== null || !!filter.sounds?.length || !!filter.clipShape || !!filter.stem;
+    || filter.style !== null || !!filter.sounds?.length || !!filter.reliableSounds || !!filter.clipShape || !!filter.stem;
   const kindsPresent = useMemo(() => new Set(edges.map(e => e.kind)), [edges]);
   const similarity = SIMILARITY.filter(s => kindsPresent.has(s.kind));
   const tempoKeys = useMemo(() => docs.filter(n => n.fileType === 'audio').map(resolveTempoKey), [docs]);
@@ -88,9 +92,9 @@ export default function ResonanceFilters() {
   }, [docs]);
   const stemCounts = useMemo(() => {
     const counts: Record<StemRole, number> = { drums: 0, bass: 0, vocals: 0, melody: 0 };
-    for (const n of docs) for (const role of nodeStemRoles(n)) counts[role]++;
+    for (const n of docs) for (const role of nodeStemRoles(n, filter.reliableSounds)) counts[role]++;
     return counts;
-  }, [docs]);
+  }, [docs, filter.reliableSounds]);
   const styles = useMemo(() => [...new Set(docs.flatMap(n => styleTags(n.audio)))].sort(), [docs]);
   // File types present, most common first; a type kept by a saved view but absent from the corpus still lists so it can be unticked.
   const typeCounts = useMemo(() => {
@@ -104,19 +108,24 @@ export default function ResonanceFilters() {
     const next = pickedTypes.includes(type) ? pickedTypes.filter(t => t !== type) : [...pickedTypes, type];
     setFilter({ fileTypes: next.length ? next : null });
   };
-  // Every label shown in a clip's Sounds row, most common first.
+  // Use the same confidence policy as graph matching, including the hidden-tags preference.
   const soundCounts = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const n of docs) for (const tag of nodeSoundTags(n)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    for (const n of docs) for (const tag of nodeSoundFilterKeys(n, filter.reliableSounds)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
     return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  }, [docs]);
-  const pickedSounds = filter.sounds ?? [];
+  }, [docs, filter.reliableSounds]);
+  const storedPicks = filter.sounds ?? [];
+  // A saved alias keeps its original spelling and remains removable even when both spellings were picked.
+  const pickedSounds = new Map(storedPicks.map(label => [soundFilterKey(label), label]));
   // Picked sounds stay visible even outside the short list, or at zero clips after a
   // rejection or removal, so they can always be unticked.
-  const soundRows = [...soundCounts, ...pickedSounds.filter(tag => !soundCounts.some(([t]) => t === tag)).map(tag => [tag, 0] as [string, number])];
-  const listedSounds = allSounds ? soundRows : soundRows.filter(([tag], i) => i < SOUNDS_SHOWN || pickedSounds.includes(tag));
+  const soundRows = [...soundCounts];
+  for (const tag of pickedSounds.keys()) {
+    if (!soundCounts.some(([t]) => t === tag)) soundRows.push([tag, 0]);
+  }
+  const listedSounds = allSounds ? soundRows : soundRows.filter(([tag], i) => i < SOUNDS_SHOWN || pickedSounds.has(tag));
   const toggleSound = (tag: string) => {
-    const next = pickedSounds.includes(tag) ? pickedSounds.filter(t => t !== tag) : [...pickedSounds, tag];
+    const next = pickedSounds.has(tag) ? storedPicks.filter(t => soundFilterKey(t) !== tag) : [...storedPicks, tag];
     setFilter({ sounds: next.length ? next : null });
   };
 
@@ -191,7 +200,7 @@ export default function ResonanceFilters() {
       </section>
 
       {(audio || audioFilterActive) && <>
-      {audioFilterActive && <button type="button" className="rs-show-more" onClick={() => setFilter({ bpmRange: null, musicKey: null, style: null, sounds: null, clipShape: null, stem: null })}>Clear audio filters</button>}
+      {audioFilterActive && <button type="button" className="rs-show-more" onClick={() => setFilter({ bpmRange: null, musicKey: null, style: null, sounds: null, reliableSounds: false, clipShape: null, stem: null })}>Clear audio filters</button>}
       <section className="rs-group rs-group--rule">
         <h3>Tempo (BPM)</h3>
         <div className="rs-range" style={{ '--lo': `${((range[0] - bpmMin) / Math.max(1, bpmMax - bpmMin)) * 100}%`, '--hi': `${((range[1] - bpmMin) / Math.max(1, bpmMax - bpmMin)) * 100}%` } as React.CSSProperties}>
@@ -238,20 +247,29 @@ export default function ResonanceFilters() {
       </section>
 
       <section className="rs-group" aria-label="Sounds">
-        <h3 title="Show clips with any of the picked sounds. Includes maybe and possible tags.">Sounds{pickedSounds.length > 1 ? ' (any of)' : ''}</h3>
+        <h3 title="Show clips with any of the picked sounds.">Sounds{pickedSounds.size > 1 ? ' (any of)' : ''}</h3>
+        <div className="rs-checks">
+          <label>
+            <input type="checkbox" checked={!!filter.reliableSounds} onChange={e => setFilter({ reliableSounds: e.target.checked })}
+              aria-describedby="rs-reliable-help" />
+            <span className="rs-check" aria-hidden="true" />
+            Reliable sounds only
+          </label>
+        </div>
+        <p className="rs-empty" id="rs-reliable-help">Match only tags you confirmed or a tested model marked likely. Ignore name hints and uncertain tags.</p>
         {soundRows.length ? (
           <ul className="rs-checks">
             {listedSounds.map(([tag, count]) => (
               <li key={tag}>
                 <label>
-                  <input type="checkbox" checked={pickedSounds.includes(tag)} onChange={() => toggleSound(tag)} />
+                  <input type="checkbox" checked={pickedSounds.has(tag)} onChange={() => toggleSound(tag)} />
                   <span className="rs-check" aria-hidden="true" />
-                  {soundLabelText(tag)} <span className="rs-checks__count">{count}</span>
+                  {soundLabelText(pickedSounds.get(tag) ?? tag)} <span className="rs-checks__count">{count}</span>
                 </label>
               </li>
             ))}
           </ul>
-        ) : <p className="rs-empty">No sounds identified yet</p>}
+        ) : <p className="rs-empty">{filter.reliableSounds ? 'No confirmed or likely sounds yet' : 'No sounds identified yet'}</p>}
         {soundCounts.length > SOUNDS_SHOWN && (
           <button type="button" className="rs-show-more" aria-expanded={allSounds} onClick={() => setAllSounds(v => !v)}>
             {allSounds ? 'Show fewer' : `Show all ${soundCounts.length}`}

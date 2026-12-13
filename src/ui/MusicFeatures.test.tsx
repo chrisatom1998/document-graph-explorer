@@ -7,6 +7,7 @@ import { createRecognition, recordEvidence } from '../audio/recognition';
 import { beginMusicJob, finishMusicJob } from '../store/musicJobs';
 import { useSettingsStore } from '../store/settingsStore';
 import { useGraphStore } from '../store/graphStore';
+import { TAGGER_REVISION } from '../audio/tagger';
 function renderExpanded(ui: Parameters<typeof render>[0]) {
   const view = render(ui);
   const details = screen.queryByText('Technical details');
@@ -169,6 +170,33 @@ it('keeps explanations collapsed while showing the main musical values', () => {
   expect(screen.getByRole('button', { name: 'Reanalyze musical features' })).toHaveTextContent('Reanalyze');
 });
 
+it('keeps removed and rejected sounds out of filename hints, extra guesses and legacy instrument lists', () => {
+  const at = '2026-11-01T00:00:00Z';
+  renderExpanded(<MusicFeatures node={{ ...node, path: 'trumpet.wav', audio: { ...node.audio!,
+    soundProfile: { version: 1, character: [], roles: [], models: [], disagreement: false,
+      djTags: [{ group: 'source', label: 'trumpet', score: .45, model: 'Trained head' }] },
+    soundTagFixes: [{ dimension: 'source', label: 'trumpet', action: 'remove', at }],
+    soundReviews: [{ dimension: 'source', labelId: 'cello', decision: 'rejected', at, scope: 'track', evidenceRunId: 'r' }],
+  } }} />);
+  expect(screen.getByRole('region', { name: 'Sound identification' })).not.toHaveTextContent(/trumpet|cello/);
+  expect(screen.queryByRole('region', { name: 'Other model guesses' })).toBeNull();
+  expect(document.querySelector('.music-instruments')).toBeNull();
+  expect(screen.getByRole('region', { name: 'All sound attributes' })).toHaveTextContent('removed by you');
+});
+
+it('closes a pending correction when switching to another clip with the same uncertain estimate', () => {
+  useGraphStore.getState().setPhase('ready');
+  const clip: DocNode = { ...node, audio: { ...node.audio!, soundProfile: {
+    version: 1, character: [], roles: [], models: [], disagreement: false,
+    djTags: [{ group: 'source', label: 'organ', score: .45, model: 'Trained head' }],
+  } } };
+  const { rerender } = render(<MusicFeatures node={clip} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Not sure? Fix organ' }));
+  expect(screen.getByRole('group', { name: 'Fix organ' })).toBeVisible();
+  rerender(<MusicFeatures node={{ ...clip, id: 'another' }} />);
+  expect(screen.queryByRole('group', { name: 'Fix organ' })).toBeNull();
+});
+
 it.each(['source','character','vocal'] as const)('keeps saved labels while removing correction actions after a %s review',dimension=>{
  renderExpanded(<MusicFeatures node={{...node,audio:{...node.audio!,soundReviews:[{labelId:dimension==='source'?'oboe':dimension==='vocal'?'singing':'bright',dimension,decision:'confirmed',scope:'track',at:'2026-10-03T00:00:00Z',evidenceRunId:'run'}]}}}/>);
  expect(screen.queryByText('Correct the instrument')).toBeNull();
@@ -185,9 +213,11 @@ it('keeps duration, sound possibilities and corrections visible while diagnostic
   recordEvidence(recognition, 'jamendo', { start: 10, end: 20 }, [{ dimension: 'source', labelId: 'oboe', score: .8 }]);
   render(<MusicFeatures node={{ ...node, audio: { ...node.audio!, recognition } }} />);
   expect(screen.getByText('3:00', { selector: 'dd' })).toBeVisible();
-  // An untested model score never becomes a tested tag; it only appears in the separate, display-only "likely" group.
+  // An untested model score appears only as a suggestion, with a distinct visible label.
   expect(screen.queryByText('oboe', { selector: '.sound-tag:not(.sound-tag--likely-extra) > span:not(.sr-only):not(.sound-tag__mark):not(.sound-tag__note)' })).toBeNull();
-  expect(within(screen.getByRole('list',{name:'Likely, not yet tested'})).getByText('oboe')).toBeVisible();
+  const suggestions = within(screen.getByRole('list', { name: 'Untested model suggestions' }));
+  expect(suggestions.getByText('oboe').closest('li')).toHaveTextContent('untested');
+  expect(suggestions.queryByText('likely')).toBeNull();
   expect(screen.queryByText('Correct the instrument')).toBeNull();
   expect(screen.queryByText('Correct DJ tags')).toBeNull();
   expect(screen.getByText('Coverage by component')).not.toBeVisible();
@@ -236,4 +266,15 @@ it('shows a stored warning on an ok node and leaves the notes list out when ther
   render(<MusicFeatures node={{ ...node, warning: 'Audio analysis failed. Reanalyze this track to retry.' }} />);
   expect(screen.getByRole('status')).toHaveTextContent('Audio analysis failed. Reanalyze this track to retry.');
   expect(screen.queryByRole('list', { name: 'Analysis notes', hidden: true })).toBeNull();
+});
+
+it.each([undefined, .01])('does not promote a vetoed one-shot synthesizer via untested suggestions (tagger %s)', score => {
+  renderExpanded(<MusicFeatures node={{ ...node, title: 'neutral', path: 'neutral.wav', audio: {
+    version: 2, durationSeconds: 1, analyzedSeconds: 1, instruments: [], notes: [],
+    soundProfile: { version: 1, character: [], roles: [], models: [], disagreement: false,
+      djTags: [{ group: 'source', label: 'synthesizer', score: .92, model: 'Trained head' }] },
+    tagger: score === undefined ? undefined : { revision: TAGGER_REVISION, windows: 1, scores: { synthesizer: score } },
+  } }} />);
+  expect(screen.getByRole('region', { name: 'Sound identification' })).not.toHaveTextContent(/synthesizer/i);
+  expect(screen.getByRole('region', { name: 'All sound attributes' })).toHaveTextContent(/Trained head.*0\.920/i);
 });

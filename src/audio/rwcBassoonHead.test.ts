@@ -26,7 +26,8 @@ describe('RWC woodwind refit', () => {
     const h = head('bassoon'), r = report.heads.find(x => x.label === 'bassoon')!;
     expect(h).toMatchObject({ group: 'source', threshold: r.threshold });
     expect(h.maybe).toBeUndefined();
-    expect(h.oneShot).toBeUndefined();
+    // Uploads also use these same coefficients on short notes with tagger agreement.
+    expect(h.oneShot).toBe(true);
     expect(coefficientDigest(h)).toBe(r.coefficientDigest);
   });
 

@@ -6,9 +6,11 @@
  */
 
 import { mergedDjLabel, sanitizeConfirmedDjTags, type ConfirmedDjTags } from '../audio/djTags';
+import { sourceReviewAllows } from '../audio/instrumentEvidence';
 import { INSTRUMENT_LABELS } from '../audio/instrumentLabels';
+import type { MusicAnalysis } from '../audio/musicTypes';
 import { sanitizeSoundReviews, type SoundReview } from '../audio/recognition';
-import { canonicalReviewLabel, latestSoundReview } from '../audio/soundReviewIdentity';
+import { canonicalReviewLabel, latestSoundReview, soundReviewKey } from '../audio/soundReviewIdentity';
 import {
   sanitizeSoundTagFixes,
   SOUND_TAG_FIX_LIMIT,
@@ -21,6 +23,9 @@ import { refreshMusicEdges } from './audioPipeline';
 import { documentNodes, toLinkInput } from './coordinatorState';
 import { enqueueRun } from './runQueue';
 
+/** The instrument picker stores the native detector's spelling of these two tagger labels. */
+const instrumentLabel = (label: string) => label === 'violin' ? 'violin / fiddle' : label === 'cymbals' ? 'cymbal' : label;
+
 /** Save explicit corrections separately from model evidence and immediately refresh links. */
 export function setAudioInstruments(
   ids: string[],
@@ -29,7 +34,8 @@ export function setAudioInstruments(
   const confirmed =
     labels === undefined
       ? undefined
-      : [...new Set(labels.filter((label) => INSTRUMENT_LABELS.includes(label)))];
+      : [...new Set(labels.map(instrumentLabel).filter((label) => INSTRUMENT_LABELS.includes(label)))];
+  const picked = new Map(confirmed?.map(label => [soundReviewKey('source', label), label]));
   return enqueueRun(async () => {
     const { saveAudioGraph } = await import('../audio/saveAudioGraph');
     const { useCorpusStore } = await import('../store/corpusStore');
@@ -41,20 +47,28 @@ export function setAudioInstruments(
     if (targets.length === 0) throw new Error('No analyzed audio tracks are available to correct.');
     const patches = targets.map((node) => {
       const audio = node.audio!;
-      const sourceLabels = [
-        ...new Set(audio.soundReviews?.filter((r) => r.dimension === 'source').map((r) => r.labelId)),
-      ];
-      const reconciliations: SoundReview[] =
-        confirmed === undefined
-          ? []
-          : sourceLabels.map((labelId) => ({
-              labelId,
-              dimension: 'source',
-              scope: 'track',
-              at: new Date().toISOString(),
-              evidenceRunId: audio.recognition?.runId ?? 'unknown',
-              decision: confirmed.includes(labelId) ? 'confirmed' : 'rejected',
-            }));
+      // Resolve aliases before checking the category. A newer production correction
+      // supersedes an old instrument review unless the user explicitly picks it here.
+      const latest = new Map<string, SoundReview>();
+      for (const review of audio.soundReviews ?? []) {
+        latest.set(soundReviewKey(review.dimension, review.labelId), review);
+      }
+      const reconciliations: SoundReview[] = [];
+      if (confirmed !== undefined) for (const [key, previous] of latest) {
+        const chosen = picked.get(key);
+        if (previous.dimension !== 'source' && !chosen) continue;
+        const labelId = chosen ?? previous.labelId;
+        const decision = chosen ? 'confirmed' : 'rejected';
+        if (previous.dimension === 'source' && previous.labelId === labelId && previous.decision === decision) continue;
+        reconciliations.push({
+          labelId,
+          dimension: 'source',
+          scope: 'track',
+          at: new Date().toISOString(),
+          evidenceRunId: audio.recognition?.runId ?? 'unknown',
+          decision,
+        });
+      }
       if ((audio.soundReviews?.length ?? 0) + reconciliations.length > 500) {
         throw new Error('Review history limit reached. Export this graph before adding more reviews.');
       }
@@ -65,7 +79,14 @@ export function setAudioInstruments(
             ...audio,
             confirmedInstruments: confirmed,
             ...(confirmed !== undefined && audio.confirmedDjTags
-              ? { confirmedDjTags: { ...audio.confirmedDjTags, source: confirmed } }
+              ? {
+                  confirmedDjTags: {
+                    ...audio.confirmedDjTags,
+                    source: confirmed,
+                    // Move a picked alias out of production even if it has no individual review.
+                    production: audio.confirmedDjTags.production.filter(label => !picked.has(soundReviewKey('effect', label))),
+                  },
+                }
               : {}),
             ...(audio.soundReviews ? { soundReviews: [...audio.soundReviews, ...reconciliations] } : {}),
           },
@@ -114,15 +135,10 @@ export function setAudioReview(
       throw new Error('Review history limit reached. Export this graph before adding more reviews.');
     }
     const soundReviews = [...history, review];
-    const confirmedInstruments =
-      node.audio.confirmedInstruments === undefined || review.dimension !== 'source'
-        ? node.audio.confirmedInstruments
-        : node.audio.confirmedInstruments.filter((label) => {
-            const latest = soundReviews
-              .filter((r) => r.dimension === 'source' && r.labelId === label)
-              .at(-1);
-            return !latest || latest.decision === 'confirmed';
-          });
+    const confirmedInstruments = node.audio.confirmedInstruments?.filter(label => {
+      const latest = latestSoundReview(soundReviews, 'source', label);
+      return !latest || (latest.decision === 'confirmed' && latest.dimension === 'source');
+    });
     state.patchNodes(new Map([[id, { audio: { ...node.audio, soundReviews, confirmedInstruments } }]]));
     markDocsDirty([id]);
     const edges = await refreshMusicEdges(documentNodes(), state.edges);
@@ -157,6 +173,20 @@ export function setAudioTagFix(id: string, fix: Omit<SoundTagFix, 'at'>): Promis
   });
 }
 
+/** DJ saves mirror their sources in the instrument list, including an empty list.
+ * Later reviews can remove entries from this copy. Keep any distinct instrument override. */
+function mirrorsDjSources(audio: MusicAnalysis): boolean {
+  // Native-only choices such as cymbal disappear from the DJ source list
+  // on reload. Treat them as independent instruments immediately, too.
+  const confirmedDjTags = sanitizeConfirmedDjTags(audio.confirmedDjTags);
+  const { confirmedInstruments } = audio;
+  if (!confirmedDjTags || !confirmedInstruments) return false;
+  const instruments = new Set(confirmedInstruments.map(label => soundReviewKey('source', label)));
+  const matches = (sources: string[]) => sources.length === instruments.size &&
+    sources.every(label => instruments.has(soundReviewKey('source', label)));
+  return matches(confirmedDjTags.source) || matches(confirmedDjTags.source.filter(label => sourceReviewAllows(audio, label)));
+}
+
 /** Reviewed DJ labels are independent of automatic estimates and survive reanalysis. */
 export function setAudioDjTags(id: string, labels?: ConfirmedDjTags): Promise<boolean> {
   return enqueueRun(async () => {
@@ -172,44 +202,51 @@ export function setAudioDjTags(id: string, labels?: ConfirmedDjTags): Promise<bo
     if (labels !== undefined && !confirmedDjTags) throw new Error('Invalid DJ corrections.');
     // A newly saved snapshot supersedes earlier reviews, including labels merged across dimensions.
     // Append canonical decisions instead of clearing history, so a later individual review can still override it.
-    const reviewedLabels = new Map<
-      string,
-      { labelId: string; dimension: 'source' | 'effect' | 'character' }
-    >();
+    type SnapshotLabel = { labelId: string; dimension: 'source' | 'effect' | 'character' };
+    const picked = new Map<string, SnapshotLabel>();
+    for (const group of ['source', 'production', 'character'] as const) {
+      const dimension = group === 'production' ? 'effect' : group;
+      for (const labelId of confirmedDjTags?.[group] ?? []) {
+        picked.set(soundReviewKey(dimension, labelId), { dimension, labelId });
+      }
+    }
+    const reviewedLabels = new Map<string, SnapshotLabel>();
     for (const review of audio.soundReviews ?? []) {
       let dimension = review.dimension;
       let labelId = canonicalReviewLabel(dimension, review.labelId);
       if (dimension === 'effect' || dimension === 'source') {
         // Keep historical source-to-effect identities governed by the surviving production snapshot.
         const merged = mergedDjLabel(dimension === 'effect' ? 'production' : 'source', labelId);
-        if (dimension === 'effect' && merged.group === 'production') continue;
+        // Ordinary effect reviews remain independent. A source-equivalent such as
+        // cymbal is covered by the snapshot regardless of the old review's dimension.
+        if (dimension === 'effect' && merged.group === 'production' &&
+          soundReviewKey('effect', labelId) !== soundReviewKey('source', labelId)) continue;
         dimension = merged.group === 'production' ? 'effect' : merged.group;
         labelId = merged.label;
       }
       if (dimension !== 'source' && dimension !== 'character' && dimension !== 'effect') continue;
-      reviewedLabels.set(`${dimension}:${labelId}`, { labelId, dimension });
+      const key = soundReviewKey(dimension, labelId);
+      reviewedLabels.set(key, { labelId, dimension });
     }
     const reconciliations: SoundReview[] =
       confirmedDjTags === undefined
         ? []
-        : [...reviewedLabels.values()]
-            .map<SoundReview>(({ labelId, dimension }) => ({
-              labelId,
-              dimension,
+        : [...reviewedLabels].flatMap<SoundReview>(([key, previous]) => {
+            const chosen = picked.get(key);
+            const target = chosen ?? previous;
+            const decision = chosen ? 'confirmed' : 'rejected';
+            const latest = latestSoundReview(audio.soundReviews, target.dimension, target.labelId);
+            // Changing the saved spelling or dimension also changes which label appears.
+            // Compare after permanent merges so an old turntable → vinyl scratch needs no new review.
+            if (latest?.decision === decision && previous.dimension === target.dimension && previous.labelId === target.labelId) return [];
+            return [{
+              ...target,
               scope: 'track',
               at: new Date().toISOString(),
               evidenceRunId: audio.recognition?.runId ?? 'unknown',
-              decision: confirmedDjTags[dimension === 'effect' ? 'production' : dimension].includes(
-                labelId,
-              )
-                ? 'confirmed'
-                : 'rejected',
-            }))
-            .filter(
-              (review) =>
-                latestSoundReview(audio.soundReviews, review.dimension, review.labelId)?.decision !==
-                review.decision,
-            );
+              decision,
+            }];
+          });
     if ((audio.soundReviews?.length ?? 0) + reconciliations.length > 500) {
       throw new Error('Review history limit reached. Export this graph before adding more reviews.');
     }
@@ -221,7 +258,8 @@ export function setAudioDjTags(id: string, labels?: ConfirmedDjTags): Promise<bo
             audio: {
               ...audio,
               confirmedDjTags,
-              ...(confirmedDjTags ? { confirmedInstruments: [...confirmedDjTags.source] } : {}),
+              confirmedInstruments: confirmedDjTags ? [...confirmedDjTags.source]
+                : mirrorsDjSources(audio) ? undefined : audio.confirmedInstruments,
               ...(audio.soundReviews
                 ? { soundReviews: [...audio.soundReviews, ...reconciliations] }
                 : {}),

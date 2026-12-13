@@ -275,7 +275,7 @@ export async function analyzeDecodedMusic(decoder: MusicDecoder, send: MusicRequ
       const hasAudio = audible(samples);
       // A whole short clip also goes to the one-shot heads, which read the unchanged 16 kHz audio.
       const samples16 = id === 'clap' && interval.start === 0 && interval.end >= duration && duration <= SHORT_CLIP_MAX_SECONDS ? await read(0, duration, 16000) : undefined;
-      output = await request({ kind: id === 'ast' ? 'instruments' : id === 'clap' ? 'profile' : 'jamendo', samples, ...(samples16 ? { samples16 } : {}), ...(id === 'ast' ? { gpu: true } : {}) }, samples16 ? [samples.buffer, samples16.buffer] : [samples.buffer]);
+      output = await request({ kind: id === 'ast' ? 'instruments' : id === 'clap' ? 'profile' : 'jamendo', samples, ...(id === 'clap' ? { durationSeconds: duration } : {}), ...(samples16 ? { samples16 } : {}), ...(id === 'ast' ? { gpu: true } : {}) }, samples16 ? [samples.buffer, samples16.buffer] : [samples.buffer]);
       if (!hasAudio) output = id === 'ast' ? { scores: {}, musicScore: 0 } : id === 'clap' ? [] : {};
       check(); cache.set(key, output);
     }
@@ -410,7 +410,7 @@ export async function analyzeDecodedMusic(decoder: MusicDecoder, send: MusicRequ
           const samples = await read(interval.start, seconds, 48000), samples16 = await read(interval.start, seconds, 16000);
           check();
           if (!audible(samples) || samples.length < Math.round(seconds * 48000) - 1) continue;
-          output = await request<DescriptionScore[]>({ kind: 'profile', samples, samples16 }, [samples.buffer, samples16.buffer]);
+          output = await request<DescriptionScore[]>({ kind: 'profile', samples, samples16, durationSeconds: duration }, [samples.buffer, samples16.buffer]);
           check(); cache.set(key, output);
         }
         output = splitEmbedding(output).scores;

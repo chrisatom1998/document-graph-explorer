@@ -11,7 +11,7 @@ import { mergeDjTags } from '../src/audio/djClassification';
 import { combineSoundModels } from '../src/audio/ensemble';
 import { confidentSoundSummary } from '../src/audio/confidentSoundSummary';
 import { DescriptionAccumulator, descriptionScores, type DescriptionPrompt } from '../src/audio/profileDescriptions';
-import { learnedDjScores, oneShotClipScores, sanitizeLearnedDjModel } from '../src/audio/learnedDjModel';
+import { isShortClapWindow, learnedDjScores, oneShotClipScores, sanitizeLearnedDjModel } from '../src/audio/learnedDjModel';
 import { sanitizeShortClipModel, shortClipScores, SHORT_CLIP_MAX_SECONDS } from '../src/audio/shortClipModel';
 import { TAGGER_POLICY, TaggerEvidence, type TaggerTrust } from '../src/audio/tagger';
 import type { MusicAnalysis } from '../src/audio/musicTypes';
@@ -27,14 +27,14 @@ const prompts = JSON.parse(readFileSync('public/sound-model/prompts.json', 'utf8
 const classes = (JSON.parse(readFileSync('public/tagger-model/model.json', 'utf8')) as { classes: string[] }).classes;
 const fnv = (s: string) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
 const half = (g: string) => fnv(g) % 2 === 0 ? 'pick' : 'check';
-interface Rec { id: string; group: string; duration: number; labels: Record<string, 0 | 1>; clap: { start: number; end: number; embedding: number[] | null }[]; tagger: { start: number; end: number; scores: number[] }[]; taggerEnd?: { start: number; end: number; scores: number[] } }
+interface Rec { id: string; group: string; duration: number; labels: Record<string, 0 | 1>; clap: { start: number; end: number; embedding: number[] | null }[]; tagger: { start: number; end: number; scores: number[] }[]; tail?: { start: number; end: number; scores: number[] }; taggerEnd?: Rec['tail'] }
 
 /** Everything before the display (the part no trust mode changes), built once per clip. */
 function analysis(rec: Rec): MusicAnalysis {
   const descriptions = new DescriptionAccumulator(), dj = new DjTagEvidence();
   for (const w of rec.clap) {
-    if (!w.embedding) { descriptions.add([], w); continue; }
-    let heads = learnedDjScores(w.embedding, learned, { shortRecording: rec.duration < 10 - 1e-3 });
+    if (!w.embedding) { descriptions.add([], w); dj.add([], w.start, w.end); continue; }
+    let heads = learnedDjScores(w.embedding, learned, { shortRecording: isShortClapWindow(Math.round((w.end - w.start) * 48000)), durationSeconds: rec.duration });
     const short = w.start === 0 && w.end >= rec.duration - 1e-6 && rec.duration <= SHORT_CLIP_MAX_SECONDS && w.end - w.start <= shortClip.maxSeconds;
     if (short) heads = oneShotClipScores(heads, learned);
     const scores = [...descriptionScores(w.embedding, prompts), ...heads, ...(short ? shortClipScores(shortClip, { clapRepeat: w.embedding }).scores : [])];
@@ -43,7 +43,7 @@ function analysis(rec: Rec): MusicAnalysis {
   const ev = new TaggerEvidence();
   for (const w of rec.tagger) ev.add(Object.fromEntries(classes.map((k, i) => [k, w.scores[i]])), { start: w.start, end: w.end });
   // The tail window (taggerTailStart), when the cache carries it.
-  const te = rec.taggerEnd; if (te) ev.addTail(Object.fromEntries(classes.map((k, i) => [k, te.scores[i]])), { start: te.start, end: te.end });
+  const te = rec.tail ?? rec.taggerEnd; if (te) ev.addTail(Object.fromEntries(classes.map((k, i) => [k, te.scores[i]])), { start: te.start, end: te.end });
   const average = descriptions.average();
   const profile = combineSoundModels([], {}, average, { ast: false, jamendo: false, clap: true });
   mergeDjTags(profile, dj.results(), average);
@@ -58,8 +58,16 @@ const shown = (a: MusicAnalysis) => {
 const has = (s: Set<string>, key: string) => { const [d, ...l] = key.split(':'); return s.has(key) || s.has(`=${soundReviewKey(d as 'source', l.join(':'))}`); };
 
 const MODES: (TaggerTrust | 'default')[] = ['default', 'sole', 'either', 'both'];
-const original = new Map(TAGGER_POLICY.tags.map(t => [t, t.trust]));
-const setAll = (m: TaggerTrust | 'default') => { for (const t of TAGGER_POLICY.tags) { if (m === 'default') { if (original.get(t)) t.trust = original.get(t); else delete t.trust; } else t.trust = m; } };
+const original = [...TAGGER_POLICY.tags];
+const setAll = (m: TaggerTrust | 'default') => {
+  // A proposed trust policy must apply to samples as well as songs.
+  const tags = m === 'default' ? original : original.map(t => {
+    const candidate = { ...t, trust: m };
+    delete candidate.agreementThroughSeconds;
+    return candidate;
+  });
+  TAGGER_POLICY.tags.splice(0, TAGGER_POLICY.tags.length, ...tags);
+};
 type Cell = { tp: number; fp: number; fn: number };
 const table: Record<string, Record<string, Record<string, Cell>>> = {}; // mode -> half -> key
 const dir = dirname(prefix), base = basename(prefix);

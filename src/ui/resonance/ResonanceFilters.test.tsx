@@ -5,6 +5,7 @@ import type { DocNode } from '../../model/types';
 import type { MusicAnalysis } from '../../audio/musicTypes';
 import { useGraphStore } from '../../store/graphStore';
 import { DEFAULT_FILTER, useUiStore } from '../../store/uiStore';
+import { useSettingsStore } from '../../store/settingsStore';
 import FilterBar from '../FilterBar';
 import GraphNavigator from '../GraphNavigator';
 import ResonanceFilters from './ResonanceFilters';
@@ -142,6 +143,62 @@ describe('Sounds filter', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /synth/ }));
     expect(useUiStore.getState().filter.sounds).toBeNull();
     await screen.findAllByText(/match/);
+  });
+
+  it('counts only reliable matches on request, retains zero picks and clears the preference', async () => {
+    useGraphStore.getState().addNodes([track('hint', 'piano.wav'), clip('confirmed', ['voice'])]);
+    render(<ResonanceFilters />);
+    fireEvent.click(screen.getByRole('checkbox', { name: /piano 1/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Reliable sounds only' }));
+    expect(useUiStore.getState().filter.reliableSounds).toBe(true);
+    expect(screen.getByRole('checkbox', { name: /piano 0/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /voice 1/ })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear audio filters' }));
+    expect(screen.getByRole('checkbox', { name: 'Reliable sounds only' })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /piano 1/ })).not.toBeChecked();
+    await screen.findAllByText(/match/);
+  });
+
+  it('counts aliases once per clip and clears equivalent picks together without rewriting unrelated picks', async () => {
+    useGraphStore.getState().addNodes([
+      clip('Catalog', ['cymbal', 'violin / fiddle']),
+      clip('Tagger', ['cymbals', 'violin']),
+      clip('Kit', ['cymbal', 'cymbals', 'ride cymbal']),
+    ]);
+    useUiStore.getState().setFilter({ sounds: ['cymbals', 'cymbal', 'violin / fiddle'], reliableSounds: true });
+    render(<ResonanceFilters />);
+    const soundList = within(screen.getByRole('region', { name: 'Sounds' }));
+    expect(soundList.getAllByRole('checkbox', { name: /^cymbals? / })).toHaveLength(1);
+    expect(soundList.getByRole('checkbox', { name: 'cymbal 3' })).toBeChecked();
+    expect(soundList.getByRole('checkbox', { name: 'violin / fiddle 2' })).toBeChecked();
+    expect(soundList.getByRole('checkbox', { name: 'ride cymbal 1' })).not.toBeChecked();
+    fireEvent.click(soundList.getByRole('checkbox', { name: 'cymbal 3' }));
+    expect(useUiStore.getState().filter.sounds).toEqual(['violin / fiddle']);
+    fireEvent.click(soundList.getByRole('checkbox', { name: 'violin / fiddle 2' }));
+    expect(useUiStore.getState().filter.sounds).toBeNull();
+    expect(soundList.getByRole('checkbox', { name: 'violin 2' })).not.toBeChecked();
+    await screen.findAllByText(/match/);
+  });
+
+  it('updates counts and the filtered library when hidden tags change without patching a node', async () => {
+    const toggle = useSettingsStore.getState().setShowHiddenSoundTags;
+    useGraphStore.getState().addNodes([track('Sample', 'clip.wav', {
+      soundProfile: { version: 1, character: [], roles: [], models: [], disagreement: false,
+        djTags: [{ group: 'production', label: 'cowbell', score: .95, model: 'Trained head' }] },
+    }), clip('Other', ['voice'])]);
+    useUiStore.getState().setFilter({ sounds: ['cowbell', 'voice'], reliableSounds: true });
+    render(<><ResonanceFilters /><GraphNavigator embedded /></>);
+    try {
+      expect(screen.getByRole('checkbox', { name: /cowbell 1/ })).toBeChecked();
+      expect(screen.getByRole('option', { name: /Sample/ })).toBeVisible();
+      act(() => toggle(false));
+      expect(screen.getByRole('checkbox', { name: /cowbell 0/ })).toBeChecked();
+      expect(screen.queryByRole('option', { name: /Sample/ })).toBeNull();
+      expect(screen.getByRole('option', { name: /Other/ })).toBeVisible();
+      await screen.findAllByText(/match/);
+    } finally {
+      act(() => toggle(true));
+    }
   });
 
   it('keeps a picked sound listed after its last clip loses it, so it can be unticked', async () => {

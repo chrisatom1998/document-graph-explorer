@@ -1,8 +1,47 @@
 // @vitest-environment jsdom
-import { expect, it } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { cleanup, render, screen, fireEvent } from '@testing-library/react';
 import DjTagCorrection from './DjTagCorrection';
 import type { DocNode } from '../model/types';
+import { useGraphStore } from '../store/graphStore';
+
+const setAudioDjTags = vi.hoisted(() => vi.fn());
+vi.mock('../pipeline/coordinatorLazy', () => ({ setAudioDjTags }));
+afterEach(() => {
+  cleanup();
+  setAudioDjTags.mockReset();
+  useGraphStore.getState().reset();
+});
+
+it.each([
+  { source: [], override: undefined },
+  { source: ['piano'], override: undefined },
+  { source: ['piano'], override: ['voice'] },
+])('resets DJ sources $source while respecting instrument override $override', async ({ source, override }) => {
+  const node = { id: 'clip', audio: {
+    confirmedInstruments: override ?? [...source], confirmedDjTags: { source, production: ['kick'], character: [] },
+    soundProfile: { djTags: [{ group: 'source', label: 'guitar' }, { group: 'production', label: 'snare' }] },
+  } } as unknown as DocNode;
+  const store = useGraphStore.getState();
+  store.addNodes([node]);
+  store.setPhase('ready');
+  setAudioDjTags.mockImplementationOnce(async () => {
+    store.patchNodes(new Map([[node.id, { audio: { ...node.audio!, confirmedInstruments: override, confirmedDjTags: undefined } }]]));
+    return true;
+  });
+  render(<DjTagCorrection node={node}/>);
+  expect(screen.getByLabelText('piano')).toHaveProperty('checked', !override && source.length > 0);
+  expect(screen.getByLabelText('kick')).toHaveProperty('checked', true);
+  fireEvent.click(screen.getByText('Use automatic DJ tags'));
+  await screen.findByText('Automatic DJ tags restored.');
+  expect(setAudioDjTags).toHaveBeenCalledWith(node.id, undefined);
+  expect(screen.getByLabelText('piano')).toHaveProperty('checked', false);
+  expect(screen.getByLabelText('kick')).toHaveProperty('checked', false);
+  expect(screen.getByLabelText('guitar')).toHaveProperty('checked', !override);
+  expect(screen.getByLabelText('voice')).toHaveProperty('checked', !!override);
+  expect(screen.getByLabelText('snare')).toHaveProperty('checked', true);
+});
+
 it('searches category aliases while retaining checked tags outside the search', () => {
   const node = {id:'clip', audio:{confirmedDjTags:{source:['voice'],production:['vocal chops'],character:[]}}} as unknown as DocNode;
   render(<DjTagCorrection node={node}/>);

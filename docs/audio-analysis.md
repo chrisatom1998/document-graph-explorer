@@ -183,16 +183,56 @@ accuracy guarantees. Models receive audio only; explicit filename and folder
 hints are handled separately.
 
 The trained sound tagger applies its thresholds to full-precision model scores.
-Missing or invalid scores leave that sound to the other detectors; they are
-never treated as evidence that a sound is absent. Invalid model probabilities
-make the tagger unavailable for that run, preserving the other detectors'
-results.
+Missing or invalid scores do not count as evidence of absence. Other detectors
+can still display their own results. On one-shots up to 2.25 seconds, piano
+(including its specialist classifier), synthesizer, mallet instrument, bassoon
+and clarinet require a second score to qualify a trained head. If the tagger
+is unavailable, these estimates wait for reanalysis. Listener confirmations
+always take priority.
+
+The audio scan uses different evidence by length. These boundaries apply to the length of the
+whole recording, even when a classifier receives only a short excerpt.
+
+| Recording length | How sample tags are chosen |
+| --- | --- |
+| Up to 2.25 seconds | The one-shot classifiers hear the whole hit. Instrument-specific cutoffs and agreement checks reduce confusion between similar sounds. |
+| Over 2.25 and under 10 seconds | The classifier hears a padded window. Piano and synthesizer estimates need support when both detectors are available. |
+| 10 to 30 seconds | If whole ten-second windows leave an ending unheard, one overlapping window reaches the end. Only selected tags use it. A sharp increase can reveal a new instrument near the end. |
+| Over 30 through 60 seconds | Selected tags such as bass guitar and tambourine can be added when two complete windows support them. A repeated copy of a disputed synthesizer detection carries less weight than a distinct event outside the excerpt. |
+| Over 60 seconds | The loop rules stop. The song detectors keep their original classifiers. |
+
+The tagger hears at most three consecutive full windows plus an optional ending window on shorter
+samples. For lengths over 30 but under 40 seconds it hears the first 30 seconds. From 40 seconds it
+hears the middle 30 seconds. Other detectors can hear additional passages in a full scan. A quick
+scan can miss them. The [decision map](tag-decision-map.md) gives the rules for each label.
+
+New uploads use the current analysis. To rerun older files, choose **Settings → Data → Update older
+tracks**, or **Reanalyze** for one recording. The app preserves your corrections when it refreshes
+the model scores.
 
 Qwen2-Audio is not included: its published weights are about 16.8 GB and need a
 separate inference runtime. Identification cannot recover an exact synthesizer
 preset or establish every instrument hidden in a mix.
 
+## Reading the Sounds row
+
+A checkmark marks your confirmation. **Likely** means a tested detector cleared its display
+threshold with known coverage. **Possible** signals weaker or incomplete evidence. **Maybe** marks
+a detector with weaker test results, even when its raw score is high. **Unverified** marks
+similarity estimates without a calibrated detector. Filename and folder hints have their own labels.
+The inspector can show additional untested suggestions. These stay out of the sound filters.
+
+In **Filters → Sounds**, **Reliable sounds only** requires a confirmed or likely sound. With one or
+more sounds selected, at least one selected sound must qualify. The filter also updates the Part
+counts and the library shelves. Clear audio filters to return to all estimates. To compare these
+modes on public recordings, see the [upload benchmark](../scripts/upload-tags/README.md).
+
 ## Correcting tags
+
+For an uncertain estimate, choose **Not sure? Fix it**, then **Keep**, **Remove** or **Pick the right
+tag**. A fix applies to this recording in the inspector, library, sound filters and Rekordbox export.
+The original scores remain available in Technical details. Fixes leave graph links and classifier
+weights unchanged. An explicit tag review or a saved list of confirmed tags takes precedence.
 
 Open the **Sample assistant**, find the sound, and choose **More → Correct
 tags** (the same picker appears on Copilot review cards). Pick source,

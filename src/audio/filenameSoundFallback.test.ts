@@ -107,6 +107,18 @@ it('drops a name tag the tested tagger clearly hears as absent',()=>{
   a.tagger.scores[tag.output]=tag.threshold*.5;
   expect(labels('Kick_01.wav',a).map(x=>x.label)).toEqual(['kick']);
 });
+it.each(['piano', 'synthesizer'])('does not revive a clearly rejected short %s through the filename', label => {
+  const a = audio();
+  a.analyzedSeconds = a.durationSeconds = 1.5;
+  a.soundProfile = { version: 1, models: [], character: [], roles: [], disagreement: false,
+    djTags: [{ group: 'source', label, score: .97, model: 'Trained head' }] };
+  a.tagger = { revision: TAGGER_REVISION, windows: 1, scores: { [label]: .00001 } };
+  expect(labels(label + '.wav', a)).toEqual([]);
+  a.tagger.scores[label] = .35;
+  expect(labels(label + '.wav', a).map(x => x.label)).toEqual([label]);
+  delete a.tagger;
+  expect(labels(label + '.wav', a).map(x => x.label)).toEqual([label]);
+});
 it('drops a name tag the tested tagger clearly hears as absent across alsoDecides and merged aliases',()=>{
   const scores=Object.fromEntries(TAGGER_POLICY.tags.map(t=>[t.output,0]));
   const a=audio();a.tagger={revision:TAGGER_REVISION,windows:1,scores};
@@ -121,6 +133,10 @@ it('drops song filename fallback tags when the tested tagger clearly hears them 
   a.tagger={revision:TAGGER_REVISION,windows:3,scores,windowScores:{'cat:drums':[0,0,0]}};
   // rain ambience (no long rule) and drums (long windows rule) are decided by the tagger on 180s songs.
   expect(labels('Purple_Rain_Drums.wav',a)).toEqual([]);
+  // The lower cutoff for corroborated drum hits does not cover a long recording.
+  a.tagger.scores['cat:drums'] = .02;
+  a.tagger.windowScores = { 'cat:drums': [.02, .02, .02] };
+  expect(labels('Drums.wav', a)).toEqual([]);
 });
 it('leaves hidden tags out of name tags when the hidden-tags switch is off',()=>{
   expect(labels('cowbell_hit.wav').map(x=>x.label)).toContain('cowbell');

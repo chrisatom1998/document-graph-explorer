@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useSettingsStore } from '../../store/settingsStore';
 import type { DocNode } from '../../model/types';
 import { getOriginal } from '../../persistence/originals';
 import { useWaveform } from '../../ui/AudioControls';
@@ -163,8 +164,9 @@ const GROUP_LABEL: Record<TagGroup, string> = {
 };
 
 /** All of the selected clip's tags as full-size chips, each labelled with its category. */
-export function TagChips({ node, className = '', heading = 'Tags' }: { node: DocNode; className?: string; heading?: string }) {
-  const tags = clipTags(node);
+export function TagChips({ node, className = '', heading = 'Tags', reliableOnly = false }: { node: DocNode; className?: string; heading?: string; reliableOnly?: boolean }) {
+  useSettingsStore(s => s.showHiddenSoundTags);
+  const tags = clipTags(node, reliableOnly);
   return (
     <section className={`mx-tags ${className}`} aria-label={`${heading} for ${node.title}`}>
       <h3 className="mx-tags__head">{heading}</h3>
@@ -172,10 +174,10 @@ export function TagChips({ node, className = '', heading = 'Tags' }: { node: Doc
         <ul className="mx-tags__list">
           {tags.map(tag => (
             <li key={`${tag.group}-${tag.label}`} className={`mx-tag mx-tag--${tag.group.toLowerCase()}${tag.fromName ? ' mx-tag--from-name' : ''}`}
-              title={tag.fromName ? 'From the file name, not heard in the audio' : undefined}>
+              title={tag.fromName ? 'From the file or folder name' : undefined}>
               <span className="mx-tag__group">{GROUP_LABEL[tag.group]}</span>
               <span className="mx-tag__label">{tag.label}</span>
-              {tag.fromName && <span className="mx-tag__origin">name</span>}
+              {(tag.fromName || tag.confidence) && <span className="mx-tag__origin">{tag.confidence ?? 'name'}</span>}
             </li>
           ))}
         </ul>

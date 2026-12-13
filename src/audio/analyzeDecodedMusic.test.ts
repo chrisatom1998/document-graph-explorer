@@ -440,6 +440,11 @@ describe('short one-shots', () => {
     expect((short.samples16 as Float32Array).length).toBe(Math.round(1.2 * 16000));
     for (const message of await profileMessages(6)) expect(message.samples16).toBeUndefined();
   });
+  it('passes the whole recording duration to each sound classifier window', async () => {
+    const windows = await profileMessages(61);
+    expect(windows.length).toBeGreaterThan(1);
+    expect(windows.every(m => m.durationSeconds === 61)).toBe(true);
+  });
 });
 
 it('suggests an instrument that plays in only part of a long song', async () => {

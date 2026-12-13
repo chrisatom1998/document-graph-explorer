@@ -9,7 +9,8 @@ import { annotationKey, annotationSyncSnapshot, ensureAnnotationsLoaded, useAnno
 import { useCorpusStore } from '../store/corpusStore';
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
-import { sanitizeAudioFacets, useUiStore, type CameraPose, type GraphFilter } from '../store/uiStore';
+import { sanitizeAudioFacets } from '../store/audioFacets';
+import { useUiStore, type CameraPose, type GraphFilter } from '../store/uiStore';
 import { isOffline, OFFLINE_MESSAGE } from '../offline';
 import type { DocAnnotationRecord } from '../persistence/db';
 import type { DocNode, EdgeKind, FileType } from '../model/types';
@@ -113,6 +114,7 @@ function cloneFilter(filter: GraphFilter): GraphFilter {
     musicKey: filter.musicKey,
     style: filter.style,
     sounds: filter.sounds ? [...filter.sounds] : null,
+    reliableSounds: !!filter.reliableSounds,
     clipShape: filter.clipShape ?? null,
     stem: filter.stem ?? null,
   };

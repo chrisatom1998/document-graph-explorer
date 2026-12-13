@@ -1,4 +1,5 @@
 import { confidentSoundSummary } from '../audio/confidentSoundSummary';
+import { displayedSounds } from '../audio/soundFilterTags';
 import { handleMusic } from '../workers/aggregatorHandlers';
 import { cancelMusicJob, cancelAllMusicJobs, useMusicJobs } from '../store/musicJobs';
 import { INSTRUMENT_ANALYSIS_REVISION, KEY_ANALYSIS_REVISION, TEMPO_ANALYSIS_REVISION, sanitizeMusicAnalysis } from '../audio/musicTypes';
@@ -30,6 +31,7 @@ import {
   ingestFiles,
   setAudioInstruments,
   setAudioDjTags,
+  setAudioTagFix,
   reconcileWatchedFiles,
   removeDocuments,
   resetCorpus,
@@ -1121,6 +1123,113 @@ describe('WAV music ingestion', () => {
     await setAudioReview(selected.id,'piano','source','rejected');
     expect(useGraphStore.getState().nodes.find(n=>n.id===selected.id)?.audio?.confirmedInstruments).toEqual([]);
   });
+  it('reconciles violin reviews across instrument and DJ snapshots without duplicating aliases', async () => {
+    await ingestFiles([wav('violin-review.wav')]);
+    const node = useGraphStore.getState().nodes.find(n => n.fileType === 'audio')!;
+    useGraphStore.getState().patchNodes(new Map([[node.id, { audio: { ...node.audio!, recognition: createRecognition(node.audio!.durationSeconds, 'full') } }]]));
+    const current = () => useGraphStore.getState().nodes.find(n => n.id === node.id)!.audio!;
+    await setAudioReview(node.id, 'violin', 'source', 'rejected');
+    await setAudioInstruments([node.id], ['violin', 'violin / fiddle']);
+    expect(current().confirmedInstruments).toEqual(['violin / fiddle']);
+    expect(latestSoundReview(current().soundReviews, 'source', 'violin')?.decision).toBe('confirmed');
+    await setAudioReview(node.id, 'violin', 'source', 'rejected');
+    expect(current().confirmedInstruments).toEqual([]);
+    await setAudioDjTags(node.id, { source: ['violin / fiddle'], production: [], character: [] });
+    expect(current().soundReviews?.map(r => r.decision)).toEqual(['rejected', 'confirmed', 'rejected', 'confirmed']);
+    expect(confidentSoundSummary(sanitizeMusicAnalysis(current())!).map(s => s.label)).toContain('violin / fiddle');
+    await setAudioDjTags(node.id, { source: [], production: [], character: [] });
+    expect(latestSoundReview(current().soundReviews, 'source', 'violin')?.decision).toBe('rejected');
+    expect(current().soundReviews).toHaveLength(5);
+  });
+  it('reconciles source and production cymbal names under the chosen snapshot dimension', async () => {
+    await ingestFiles([wav('cymbal-review.wav')]);
+    const node = useGraphStore.getState().nodes.find(n => n.fileType === 'audio')!;
+    useGraphStore.getState().patchNodes(new Map([[node.id, { audio: { ...node.audio!, recognition: createRecognition(node.audio!.durationSeconds, 'full') } }]]));
+    const current = () => useGraphStore.getState().nodes.find(n => n.id === node.id)!.audio!;
+    await setAudioReview(node.id, 'cymbal', 'effect', 'rejected');
+    await setAudioInstruments([node.id], ['cymbals']);
+    expect(current().confirmedInstruments).toEqual(['cymbal']);
+    expect(latestSoundReview(current().soundReviews, 'effect', 'cymbal')).toMatchObject({ dimension: 'source', decision: 'confirmed' });
+    await setAudioReview(node.id, 'cymbals', 'source', 'rejected');
+    expect(current().confirmedInstruments).toEqual([]);
+    await setAudioDjTags(node.id, { source: [], production: ['cymbal'], character: [] });
+    expect(latestSoundReview(current().soundReviews, 'source', 'cymbals')).toMatchObject({ dimension: 'effect', decision: 'confirmed' });
+    expect(confidentSoundSummary(sanitizeMusicAnalysis(current())!).map(s => s.label)).toEqual(['cymbal']);
+    await setAudioDjTags(node.id, { source: [], production: [], character: [] });
+    expect(confidentSoundSummary(current())).toEqual([]);
+  });
+  it('moves existing confirmations to the chosen DJ category and spelling exactly once', async () => {
+    await ingestFiles([wav('confirmed-aliases.wav')]);
+    const node = useGraphStore.getState().nodes.find(n => n.fileType === 'audio')!;
+    useGraphStore.getState().patchNodes(new Map([[node.id, { audio: { ...node.audio!, recognition: createRecognition(node.audio!.durationSeconds, 'full') } }]]));
+    const current = () => useGraphStore.getState().nodes.find(n => n.id === node.id)!.audio!;
+    await setAudioReview(node.id, 'cymbals', 'source', 'confirmed');
+    await setAudioReview(node.id, 'violin', 'source', 'confirmed');
+    const original = current().soundReviews!;
+    const snapshot = { source: ['violin / fiddle'], production: ['cymbal'], character: [] };
+    await setAudioDjTags(node.id, snapshot);
+    const restored = sanitizeMusicAnalysis(JSON.parse(JSON.stringify(current())))!;
+    expect(restored.soundReviews?.slice(0, 2)).toEqual(original);
+    expect(restored.soundReviews).toHaveLength(4);
+    expect(confidentSoundSummary(restored)).toEqual([
+      { dimension: 'source', label: 'violin / fiddle', origin: 'confirmed by you' },
+      { dimension: 'effect', label: 'cymbal', origin: 'confirmed by you' },
+    ]);
+    await setAudioDjTags(node.id, snapshot);
+    expect(current().soundReviews).toEqual(restored.soundReviews);
+  });
+  it('keeps a newer effect correction when an instrument edit omits its old source alias', async () => {
+    await ingestFiles([wav('cymbal-history.wav')]);
+    const node = useGraphStore.getState().nodes.find(n => n.fileType === 'audio')!;
+    useGraphStore.getState().patchNodes(new Map([[node.id, { audio: { ...node.audio!, recognition: createRecognition(node.audio!.durationSeconds, 'full') } }]]));
+    const current = () => useGraphStore.getState().nodes.find(n => n.id === node.id)!.audio!;
+    await setAudioReview(node.id, 'cymbals', 'source', 'rejected');
+    await setAudioDjTags(node.id, { source: [], production: ['cymbal'], character: [] });
+    const history = current().soundReviews!;
+    await setAudioInstruments([node.id], ['violin']);
+    const restored = sanitizeMusicAnalysis(JSON.parse(JSON.stringify(current())))!;
+    expect(restored.soundReviews).toEqual(history);
+    expect(confidentSoundSummary(restored)).toEqual([
+      { dimension: 'source', label: 'violin / fiddle', origin: 'confirmed by you' },
+      { dimension: 'effect', label: 'cymbal', origin: 'confirmed by you' },
+    ]);
+    // Explicitly picking the alias still moves the confirmation to the source list.
+    await setAudioInstruments([node.id], ['cymbals']);
+    expect(latestSoundReview(current().soundReviews, 'effect', 'cymbal')).toMatchObject({ dimension: 'source', decision: 'confirmed' });
+    expect(confidentSoundSummary(current())).toEqual([{ dimension: 'source', label: 'cymbal', origin: 'confirmed by you' }]);
+  });
+  it.each(['cymbal', 'cymbals'])('moves %s out of production when picked as an instrument without individual reviews', async (label) => {
+    await ingestFiles([wav('cymbal-snapshot.wav')]);
+    const id = documentIds()[0];
+    const current = () => useGraphStore.getState().nodes.find(n => n.id === id)!.audio!;
+    await setAudioDjTags(id, { source: [], production: ['cymbal', 'crash cymbal', 'chops'], character: ['airy'] });
+    await setAudioInstruments([id], [label]);
+    const restored = sanitizeMusicAnalysis(JSON.parse(JSON.stringify(current())))!;
+    expect(confidentSoundSummary(restored).filter(s => s.label === 'cymbal')).toEqual([
+      { dimension: 'source', label: 'cymbal', origin: 'confirmed by you' },
+    ]);
+    // The native instrument picker includes cymbal, while the DJ catalog only lists it under production.
+    expect(restored.confirmedInstruments).toEqual(['cymbal']);
+    expect(restored.confirmedDjTags).toMatchObject({ production: ['crash cymbal', 'chops'], character: ['airy'] });
+    expect(restored.soundReviews ?? []).toEqual([]);
+    await setAudioInstruments([id], []);
+    expect(confidentSoundSummary(current()).some(s => s.label === 'cymbal')).toBe(false);
+  });
+  it('saves an unchanged instrument snapshot at the history limit and refuses actual changes atomically', async () => {
+    await ingestFiles([wav('source-review-limit.wav')]);
+    const node = useGraphStore.getState().nodes.find(n => n.fileType === 'audio')!;
+    const review = { dimension: 'source', scope: 'track', at: '2026-10-10T00:00:00Z', evidenceRunId: 'r' } as const;
+    const soundReviews = Array.from({ length: 500 }, (_, i) => i % 2
+      ? { ...review, labelId: 'piano', decision: 'confirmed' as const }
+      : { ...review, labelId: 'violin', decision: 'rejected' as const });
+    useGraphStore.getState().patchNodes(new Map([[node.id, { audio: { ...node.audio!, confirmedInstruments: ['piano'], soundReviews } }]]));
+    const current = () => useGraphStore.getState().nodes.find(n => n.id === node.id)!.audio!;
+    await setAudioInstruments([node.id], ['piano']);
+    expect(current().soundReviews).toEqual(soundReviews);
+    await expect(setAudioInstruments([node.id], ['violin'])).rejects.toThrow('Review history limit reached');
+    expect(current().confirmedInstruments).toEqual(['piano']);
+    expect(current().soundReviews).toEqual(soundReviews);
+  });
   it('synchronizes explicit source snapshots without clearing production or character corrections', async () => {
     await ingestFiles([wav('source-snapshot.wav')]);
     const id = documentIds()[0];
@@ -1135,6 +1244,67 @@ describe('WAV music ingestion', () => {
     const restored = sanitizeMusicAnalysis(JSON.parse(JSON.stringify(useGraphStore.getState().nodes.find(n => n.id === id)?.audio)));
     expect(restored?.confirmedInstruments).toEqual(['foley']);
     expect(restored?.confirmedDjTags).toEqual({ source: ['foley'], production: ['chops'], character: ['airy'] });
+  });
+  it.each([{ source: [] }, { source: ['piano'] }])('restores model tags and quick fixes after clearing DJ sources $source', async ({ source }) => {
+    await ingestFiles([wav('dj-reset.wav')]);
+    const id = documentIds()[0];
+    const current = () => useGraphStore.getState().nodes.find(n => n.id === id)!.audio!;
+    useGraphStore.getState().patchNodes(new Map([[id, { audio: { ...current(), soundProfile: {
+      version: 1, character: [], roles: [], models: [], disagreement: false,
+      djTags: [{ group: 'source', label: 'voice', model: 'Trained head', score: .95 }],
+    } } }]]));
+    await setAudioTagFix(id, { dimension: 'source', label: 'guitar', action: 'keep' });
+    const before = displayedSounds(current()).scored;
+    expect(before).toContainEqual(expect.objectContaining({ label: 'voice', origin: 'model estimate' }));
+    expect(before).toContainEqual({ dimension: 'source', label: 'guitar', origin: 'confirmed by you' });
+    await setAudioDjTags(id, { source, production: [], character: [] });
+    expect(current().confirmedInstruments).toEqual(source);
+    expect(displayedSounds(current()).scored.map(s => s.label)).toEqual(source);
+    await setAudioDjTags(id);
+    const restored = sanitizeMusicAnalysis(JSON.parse(JSON.stringify(current())))!;
+    expect(restored.confirmedDjTags).toBeUndefined();
+    expect(restored.confirmedInstruments).toBeUndefined();
+    expect(restored.soundReviews ?? []).toEqual([]);
+    expect(displayedSounds(restored).scored).toEqual(before);
+  });
+  it('keeps a separate instrument override when removing a DJ snapshot', async () => {
+    await ingestFiles([wav('dj-independent.wav')]);
+    const id = documentIds()[0];
+    const current = () => useGraphStore.getState().nodes.find(n => n.id === id)!.audio!;
+    await setAudioDjTags(id, { source: ['piano'], production: [], character: [] });
+    useGraphStore.getState().patchNodes(new Map([[id, { audio: { ...current(), confirmedInstruments: ['guitar'] } }]]));
+    await setAudioDjTags(id);
+    expect(current().confirmedDjTags).toBeUndefined();
+    expect(current().confirmedInstruments).toEqual(['guitar']);
+    expect(confidentSoundSummary(current())).toEqual([{ dimension: 'source', label: 'guitar', origin: 'confirmed by you' }]);
+  });
+  it.each([false, true])('keeps native-only cymbal after DJ reset (reloaded %s)', async (reload) => {
+    await ingestFiles([wav('dj-native-cymbal.wav')]);
+    const id = documentIds()[0];
+    const current = () => useGraphStore.getState().nodes.find(n => n.id === id)!.audio!;
+    await setAudioDjTags(id, { source: [], production: ['cymbal'], character: [] });
+    await setAudioInstruments([id], ['cymbal']);
+    if (reload) {
+      const audio = sanitizeMusicAnalysis(JSON.parse(JSON.stringify(current())))!;
+      useGraphStore.getState().patchNodes(new Map([[id, { audio }]]));
+    }
+    await setAudioDjTags(id);
+    expect(current().confirmedDjTags).toBeUndefined();
+    expect(current().confirmedInstruments).toEqual(['cymbal']);
+    expect(confidentSoundSummary(current())).toEqual([{ dimension: 'source', label: 'cymbal', origin: 'confirmed by you' }]);
+  });
+  it('removes a DJ source mirror shortened by a later rejection without erasing the review', async () => {
+    await ingestFiles([wav('dj-subsequent.wav')]);
+    const id = documentIds()[0];
+    const current = () => useGraphStore.getState().nodes.find(n => n.id === id)!.audio!;
+    useGraphStore.getState().patchNodes(new Map([[id, { audio: { ...current(), recognition: createRecognition(current().durationSeconds, 'full') } }]]));
+    await setAudioDjTags(id, { source: ['piano'], production: [], character: [] });
+    await setAudioReview(id, 'piano', 'source', 'rejected');
+    expect(current().confirmedInstruments).toEqual([]);
+    const history = current().soundReviews;
+    await setAudioDjTags(id);
+    expect(current().confirmedInstruments).toBeUndefined();
+    expect(current().soundReviews).toEqual(history);
   });
   it('lets explicit DJ source correction supersede rejection while preserving its review history', async () => {
     await ingestFiles([wav('dj-review.wav')]);

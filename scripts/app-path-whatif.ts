@@ -1,8 +1,7 @@
 /* What-if on cached per-clip model outputs (eval-tag.ts --cache files): re-run the app's display chain without any audio.
  * Usage: npx vite-node scripts/app-path-whatif.ts --cache 'dir/prefix' [--learned file] --out result.json
  * Writes tp/fp/fn per labelled tag on the pick and check halves (uploader groups hashed, as eval-tag.ts does), on all
- * clips, and on short (<= 2.25 s) and longer clips. A cache line may carry `taggerEnd` ({start, end, scores}), the tagger
- * on the tail window (taggerTailStart), which eval-tag.ts caches do not have yet; without it the tail tags read as before.
+ * clips, and on short (<= 2.25 s) and longer clips. Use the overlapping ending (`tail`, formerly `taggerEnd`) when present.
  * The cache holds judge-set model outputs: keep the files and this script's outputs in the private project folder. */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
@@ -11,7 +10,7 @@ import { mergeDjTags } from '../src/audio/djClassification';
 import { combineSoundModels } from '../src/audio/ensemble';
 import { confidentSoundSummary } from '../src/audio/confidentSoundSummary';
 import { DescriptionAccumulator, descriptionScores, type DescriptionPrompt } from '../src/audio/profileDescriptions';
-import { learnedDjScores, oneShotClipScores, sanitizeLearnedDjModel } from '../src/audio/learnedDjModel';
+import { isShortClapWindow, learnedDjScores, oneShotClipScores, sanitizeLearnedDjModel } from '../src/audio/learnedDjModel';
 import { sanitizeShortClipModel, shortClipScores, SHORT_CLIP_MAX_SECONDS } from '../src/audio/shortClipModel';
 import { TaggerEvidence } from '../src/audio/tagger';
 import type { MusicAnalysis } from '../src/audio/musicTypes';
@@ -26,13 +25,13 @@ const prompts = JSON.parse(readFileSync('public/sound-model/prompts.json', 'utf8
 const classes = (JSON.parse(readFileSync('public/tagger-model/model.json', 'utf8')) as { classes: string[] }).classes;
 const fnv = (s: string) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
 const half = (g: string) => fnv(g) % 2 === 0 ? 'pick' : 'check';
-interface Rec { id: string; group: string; duration: number; labels: Record<string, 0 | 1>; clap: { start: number; end: number; embedding: number[] | null }[]; tagger: { start: number; end: number; scores: number[] }[]; taggerEnd?: { start: number; end: number; scores: number[] } }
+interface Rec { id: string; group: string; duration: number; labels: Record<string, 0 | 1>; clap: { start: number; end: number; embedding: number[] | null }[]; tagger: { start: number; end: number; scores: number[] }[]; tail?: { start: number; end: number; scores: number[] }; taggerEnd?: Rec['tail'] }
 
 function decide(rec: Rec): Set<string> {
   const descriptions = new DescriptionAccumulator(), dj = new DjTagEvidence();
   for (const w of rec.clap) {
-    if (!w.embedding) { descriptions.add([], w); continue; }
-    let ls = learnedDjScores(w.embedding, learned, { shortRecording: rec.duration < 10 - 1e-3 });
+    if (!w.embedding) { descriptions.add([], w); dj.add([], w.start, w.end); continue; }
+    let ls = learnedDjScores(w.embedding, learned, { shortRecording: isShortClapWindow(Math.round((w.end - w.start) * 48000)), durationSeconds: rec.duration });
     const short = w.start === 0 && w.end >= rec.duration - 1e-6 && rec.duration <= SHORT_CLIP_MAX_SECONDS && w.end - w.start <= shortClip.maxSeconds;
     const one = short ? shortClipScores(shortClip, { clapRepeat: w.embedding }).scores : [];
     if (short) ls = oneShotClipScores(ls, learned);
@@ -41,7 +40,7 @@ function decide(rec: Rec): Set<string> {
   }
   const ev = new TaggerEvidence();
   for (const w of rec.tagger) ev.add(Object.fromEntries(classes.map((k, i) => [k, w.scores[i]])), { start: w.start, end: w.end });
-  const te = rec.taggerEnd; if (te) ev.addTail(Object.fromEntries(classes.map((k, i) => [k, te.scores[i]])), { start: te.start, end: te.end });
+  const te = rec.tail ?? rec.taggerEnd; if (te) ev.addTail(Object.fromEntries(classes.map((k, i) => [k, te.scores[i]])), { start: te.start, end: te.end });
   const average = descriptions.average();
   const profile = combineSoundModels([], {}, average, { ast: false, jamendo: false, clap: true });
   mergeDjTags(profile, dj.results(), average);

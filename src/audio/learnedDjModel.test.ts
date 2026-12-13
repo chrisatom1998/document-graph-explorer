@@ -1,8 +1,41 @@
 import { expect, it } from 'vitest';
-import { learnedDjScores, sanitizeLearnedDjModel } from './learnedDjModel';
+import { isShortClapWindow, learnedDjScores, oneShotClipScores, sanitizeLearnedDjModel } from './learnedDjModel';
 import { selectDjTags, applyReviewedDecisions } from './djTags';
 import { combineSoundModels } from './ensemble';
 const vector=(axis:number)=>Array.from({length:512},(_,i)=>i===axis?1:0);
+it('uses the same eight-sample tolerance on either side of a decoded ten-second window', () => {
+  expect(isShortClapWindow(480000 - 9)).toBe(true);
+  expect(isShortClapWindow(480000 - 8)).toBe(false);
+  expect(isShortClapWindow(480000)).toBe(false);
+});
+it('keeps a tested original one-shot classifier when only the longer sample classifier changed', () => {
+  const sample = { group: 'source', label: 'synthesizer', weights: vector(0), bias: -.5, threshold: .6 };
+  const original = { ...sample, weights: vector(1), oneShot: true };
+  const trained = sanitizeLearnedDjModel({ version: 1, encoder: 'test', revision: 'test', examples: [],
+    heads: [{ ...sample, longTrack: original }] })!;
+  const score = (axis: number, durationSeconds: number) => learnedDjScores(vector(axis), trained, { durationSeconds });
+  expect(oneShotClipScores(score(0, 1), trained)).toEqual([]);
+  expect(oneShotClipScores(score(1, 2.25), trained)).toMatchObject([{ label: 'synthesizer' }]);
+  expect(score(1, 2.251)).toEqual([]);
+  expect(score(0, 60)).toMatchObject([{ label: 'synthesizer' }]);
+  expect(score(0, 61)).toEqual([]);
+  expect(score(1, 61)).toMatchObject([{ label: 'synthesizer' }]);
+});
+it('keeps the previous song classifier and leaves sample-only heads out above 60 seconds', () => {
+  const sample = { group: 'source', label: 'voice', weights: vector(0), bias: -.5, threshold: .6 };
+  const longTrack = { ...sample, weights: vector(1), minWindows: 2 };
+  const raw = { version: 1, encoder: 'test', revision: 'test', examples: [],
+    heads: [{ ...sample, longTrack }, { ...sample, label: 'guitar', longTrack: null }, { ...sample, label: 'strings' }] };
+  const trained = sanitizeLearnedDjModel(raw)!;
+  const labels = (axis: number, durationSeconds: number) => learnedDjScores(vector(axis), trained, { durationSeconds }).map(s => s.label);
+  expect(labels(0, 60)).toEqual(['voice', 'guitar', 'strings']);
+  expect(labels(0, 60.001)).toEqual(['strings']);
+  expect(labels(1, 45)).toEqual([]);
+  expect(learnedDjScores(vector(1), trained, { durationSeconds: 75 })).toMatchObject([{ label: 'voice', minWindows: 2 }]);
+  for (const bad of [{ label: 'drums' }, { group: 'production' }, { weights: [1] }, { threshold: NaN }, { longTrack }]) {
+    expect(sanitizeLearnedDjModel({ ...raw, heads: [{ ...sample, longTrack: { ...longTrack, ...bad } }] })).toBeUndefined();
+  }
+});
 const model=()=>sanitizeLearnedDjModel({version:1,encoder:'test',revision:'test',examples:[
  {id:'breath',vector:vector(0),labels:{source:['breath'],production:['vocal breath'],character:[]},knownLabels:['source:breath','production:vocal breath','production:synth lead'],provenance:'explicit human confirmation'},
  {id:'synth',vector:vector(1),labels:{source:[],production:['synth lead'],character:[]},knownLabels:['source:breath','production:vocal breath','production:synth lead'],provenance:'explicit human confirmation'},

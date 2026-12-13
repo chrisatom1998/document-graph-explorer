@@ -77,7 +77,7 @@ export default function NightShell({ graph }: { graph: ReactNode }) {
   const docCount = useGraphStore(s => s.nodes.filter(n => n.kind === 'document').length);
   const edgeCount = useGraphStore(s => s.edges.length);
   const hasAudio = useGraphStore(s => s.nodes.some(n => n.fileType === 'audio'));
-  const { docs, audio, selected, focus, neighbors, empty } = useLibrary();
+  const { docs, selected, focus, neighbors, empty, filter, matching, visible, samples } = useLibrary();
   const demo = useDemoLoader();
   const [view, setView] = useState<View>('graph');
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -112,10 +112,10 @@ export default function NightShell({ graph }: { graph: ReactNode }) {
   }, [moreOpen]);
 
   // Shelves come from what analysis found in this library and refresh as results arrive.
-  const labels = useMemo(() => libraryLabels(docs), [docs]);
+  const labels = useMemo(() => libraryLabels(visible, undefined, filter.reliableSounds), [visible, filter]);
   // A shelf whose property disappeared (re-import, correction) falls back to All.
   const active = useMemo(() => labels.find(l => l.id === shelf), [labels, shelf]);
-  const shelved = useMemo(() => (active ? docs.filter(d => active.ids.has(d.id)) : docs), [active, docs]);
+  const shelved = useMemo(() => (active ? visible.filter(d => active.ids.has(d.id)) : visible), [active, visible]);
   // A plain list keeps the column light; the Library view has the full, searchable one.
   const listed = useMemo(() => shelved.slice(0, ROW_LIMIT), [shelved]);
   const fitGraph = () => useUiStore.getState().sendCamera('fitAll');
@@ -160,7 +160,7 @@ export default function NightShell({ graph }: { graph: ReactNode }) {
                     <CoverArt node={node} radius={4} className="ns-row__art" />
                     <span className="ns-row__text">
                       <strong className={playingId === node.id ? 'is-playing' : ''}>{node.title}</strong>
-                      <small>{rowDetail(node)}</small>
+                      <small>{rowDetail(node, filter.reliableSounds)}</small>
                     </span>
                   </button>
                 </li>
@@ -263,7 +263,7 @@ export default function NightShell({ graph }: { graph: ReactNode }) {
                   )}
                 </header>
               )}
-              {focus && <TagChips node={focus} className="ns-tags-inline" />}
+              {focus && <TagChips node={focus} className="ns-tags-inline" reliableOnly={filter.reliableSounds} />}
               <div className="ns-body">
                 <section className="mx-map ns-map" aria-label="Sound Map">
                   <header className="mx-map__head">
@@ -294,8 +294,8 @@ export default function NightShell({ graph }: { graph: ReactNode }) {
                   </section>
                 )}
                 <section className="ns-shelf" aria-label="Everything">
-                  <h2>{audio.length ? 'All samples' : 'Everything'}</h2>
-                  <ul className="ns-tiles">{(audio.length ? audio : docs).slice(0, 24).map(n => <Tile key={n.id} node={n} active={selected?.id === n.id} />)}</ul>
+                  <h2>{matching ? 'Matching items' : samples.length ? 'All samples' : 'Everything'}</h2>
+                  <ul className="ns-tiles">{(samples.length ? samples : visible).slice(0, 24).map(n => <Tile key={n.id} node={n} active={selected?.id === n.id} />)}</ul>
                 </section>
               </div>
             </>
@@ -310,7 +310,7 @@ export default function NightShell({ graph }: { graph: ReactNode }) {
             <p className="ns-now__label">{selected ? 'Selected' : 'Featured'}</p>
             <CoverArt node={focus} radius={8} className="ns-now__art" />
             <strong className="ns-now__title">{focus.title}</strong>
-            <TagChips node={focus} />
+            <TagChips node={focus} reliableOnly={filter.reliableSounds} />
           </>
         ) : empty && <p className="ns-now__empty">Pick a sound to see what it connects to.</p>}
         {!empty && <ConnectedClips detailsOpen={detailsOpen} onToggleDetails={() => setDetailsOpen(v => !v)} />}
@@ -322,9 +322,9 @@ export default function NightShell({ graph }: { graph: ReactNode }) {
         </div>
         <div className="ns-player__center">
           <div className="ns-player__controls">
-            <button type="button" aria-label="Previous sample" disabled={!audio.length} onClick={() => skip(-1)}><TransportGlyph kind="prev" /></button>
-            <button type="button" className="ns-player__main" aria-label={isPlaying ? 'Pause' : 'Play'} disabled={!audio.length} onClick={togglePlayback}><TransportGlyph kind={isPlaying ? 'pause' : 'play'} /></button>
-            <button type="button" aria-label="Next sample" disabled={!audio.length} onClick={() => skip(1)}><TransportGlyph kind="next" /></button>
+            <button type="button" aria-label="Previous sample" disabled={!samples.length} onClick={() => skip(-1, samples)}><TransportGlyph kind="prev" /></button>
+            <button type="button" className="ns-player__main" aria-label={isPlaying ? 'Pause' : 'Play'} disabled={!samples.length && nowNode?.fileType !== 'audio'} onClick={() => togglePlayback(samples[0]?.id)}><TransportGlyph kind={isPlaying ? 'pause' : 'play'} /></button>
+            <button type="button" aria-label="Next sample" disabled={!samples.length} onClick={() => skip(1, samples)}><TransportGlyph kind="next" /></button>
           </div>
           <PlayerWave node={nowNode} />
         </div>

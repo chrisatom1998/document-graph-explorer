@@ -1,4 +1,5 @@
 import policyJson from './taggerPolicy.json';
+import { SHORT_CLIP_MAX_SECONDS } from './shortClipModel';
 import { mergedDjLabel, type DjGroup } from './djTags';
 import type { Dimension, Interval } from './recognition';
 
@@ -7,10 +8,8 @@ import type { Dimension, Interval } from './recognition';
  * whole log-mel front end, so the browser only supplies 10 s of 32 kHz mono audio per window, exactly as the held-out
  * scorer (scripts/audio-model/evaluate.py) did.
  *
- * Only the outputs in taggerPolicy.json are used: tags where its held-out precision and recall beat the app's measured
- * detectors. Within the sampled audio the tagger *decides* the tag on its own; native detections outside its coverage
- * remain available. Its tag shows when the score passes the validation-picked threshold. Every other tag keeps the
- * existing detectors. */
+ * Only the outputs in taggerPolicy.json are used. By default the tagger decides a tag within its sampled audio.
+ * Per-label rules can require agreement or add evidence without replacing the existing detectors. */
 export interface TaggerTag {
   /** Output name in the model's class list (public/tagger-model/model.json). */
   output: string;
@@ -19,6 +18,10 @@ export interface TaggerTag {
   dimension: Extract<Dimension, 'source' | 'character' | 'effect'>;
   /** Picked on validation artists only (scripts/audio-model/calibrate.py). */
   threshold: number;
+  /** Optional separate cutoff for isolated hits at or below the short-clip limit. */
+  oneShotThreshold?: number;
+  /** Restrict the ordinary decision to one-shots. A rising tail can still add evidence. */
+  oneShotOnly?: boolean;
   /** Display labels this output replaces within its sampled coverage. */
   decides: string[];
   /** Equivalent display labels stored under another dimension by a native detector. */
@@ -35,6 +38,9 @@ export interface TaggerTag {
   /** Also listens to the tail of a 10-30 s clip that whole 10 s windows leave unheard (taggerTailStart): its best window and
    * its coverage then include one more window ending at the end of the clip. Set per tag where that measured better. */
   tail?: boolean;
+  /** An event much stronger in the final overlap than in every earlier window
+   * can add a positive. A weak ending alone can never remove another estimate. */
+  risingTailThreshold?: number;
   /** Which model to trust for this tag where the tagger listened (default: the tagger replaces the other detectors there,
    * but their positives in sections it never scored stand). 'sole': the tagger's answer covers the whole recording, so
    * other detectors' positives in unscored sections (e.g. the tail of a 15 s clip) are dropped too; only on recordings up
@@ -43,18 +49,27 @@ export interface TaggerTag {
    * tagger and the other detectors both show it (a tagger "no" also covers sections it did not hear). Picked per tag on one half of a group split, checked on the other
    * (docs/evaluations/tagger-trust-2026-11-07). The long rules still decide whether the tagger is asked at all. */
   trust?: TaggerTrust;
+  /** Require both detectors through this length. Longer recordings follow the ordinary trust policy. */
+  agreementThroughSeconds?: number;
+  /** On samples up to 30 s, a weaker positive can pass with a tested, likely detection of a specific
+   * related sound. Each entry is a display key (dimension:label). Names, guesses and manual tags cannot vote. */
+  corroboration?: { minScore: number; by: string[] };
 }
 export type TaggerTrust = 'sole' | 'either' | 'both';
 /** Long-recording rules. 'max': the best window passes `threshold`. 'windows': at least `windows` windows pass it.
  * 'mean': the windows' mean passes it. 'agree': the best window passes it and the existing detectors show the tag too.
- * 'detectors': the existing detectors decide the tag, as if the tagger did not cover it. `threshold` defaults to the
- * tag's own. */
+ * 'detectors': defer to the existing detectors. 'repeat': add the tag only if repeated in at least two whole windows
+ * within the validated duration range. A weak, partial or out-of-range result leaves the other detectors alone.
+ * `threshold` defaults to the tag's own. */
 export interface TaggerLongRule {
-  rule: 'max' | 'windows' | 'mean' | 'agree' | 'detectors';
+  rule: 'max' | 'windows' | 'mean' | 'agree' | 'detectors' | 'repeat';
   threshold?: number;
   /** The rule covers only recordings longer than this; shorter multi-window clips keep the best window, as the held-out
    * scorer read them (scripts/audio-model/evaluate.py). */
   afterSeconds?: number;
+  /** Inclusive upper bound. Beyond this duration 'repeat' defers to the other
+   * detectors and 'max' or 'agree' returns to the ordinary full-song cutoff. */
+  throughSeconds?: number;
   windows?: number;
 }
 export interface TaggerPolicy {
@@ -71,7 +86,7 @@ export const TAGGER_WINDOW_SAMPLES = TAGGER_POLICY.input.windowSamples;
 export const TAGGER_WINDOW_SECONDS = TAGGER_WINDOW_SAMPLES / TAGGER_SAMPLE_RATE;
 /** The held-out full songs were scored on their middle 30 s (scripts/audio-model/prepare-holdout.py): three windows. */
 export const TAGGER_MAX_WINDOWS = TAGGER_POLICY.input.maxWindows;
-export const TAGGER_UNAVAILABLE = 'The trained tagger was unavailable; the other detectors decided every tag. Reanalyze to retry.';
+export const TAGGER_UNAVAILABLE = 'The trained tagger was unavailable. Some short sounds require both detectors. Reanalyze to retry.';
 /** Display names of the tagger's scores. "maybe" marks a tag whose held-out precision or recall is below the shipping bar. */
 export const TAGGER_SCORE = 'Trained tagger score';
 export const TAGGER_MAYBE_SCORE = 'Trained tagger score (maybe)';
@@ -95,7 +110,8 @@ export function taggerTailStart(duration: number): number | undefined {
   return duration - (starts[starts.length - 1] + TAGGER_WINDOW_SECONDS) > 1e-6 ? duration - TAGGER_WINDOW_SECONDS : undefined;
 }
 /** The outputs that use the tail window. */
-export const TAGGER_TAIL_OUTPUTS = new Set(TAGGER_POLICY.tags.filter(t => t.tail).map(t => t.output));
+export const usesTaggerTail = (tag: TaggerTag) => !!tag.tail || tag.risingTailThreshold !== undefined;
+export const TAGGER_TAIL_OUTPUTS = new Set(TAGGER_POLICY.tags.filter(usesTaggerTail).map(t => t.output));
 
 /** One model input: the window's samples, cut or padded with silence to exactly 10 s. */
 export function taggerWindow(samples: Float32Array): Float32Array {
@@ -169,6 +185,18 @@ export function taggerIntervals(tagger: TaggerAnalysis | undefined, duration: nu
   const starts = taggerWindowStarts(duration);
   return starts.length === tagger.windows ? starts.map(start => ({ start, end: Math.min(duration, start + TAGGER_WINDOW_SECONDS) })) : [];
 }
+/** A saved tail may only supply the planned overlap at the actual end of this clip. */
+export function taggerTail(tagger: TaggerAnalysis | undefined, duration: number): TaggerAnalysis['tail'] {
+  const tail = tagger?.tail;
+  if (!tail || !tagger.intervals || !finite(tail.start) || !finite(tail.end)) return;
+  const expected = taggerTailStart(duration);
+  if (expected === undefined || Math.abs(tail.start - expected) > 1e-6 || Math.abs(tail.end - duration) > 1e-6) return;
+  const starts = taggerWindowStarts(duration);
+  if (tagger.windows !== starts.length || tagger.intervals.length !== starts.length
+    || !tagger.intervals.every((i, n) => Math.abs(i.start - starts[n]) <= 1e-6
+      && Math.abs(i.end - starts[n] - TAGGER_WINDOW_SECONDS) <= 1e-6)) return;
+  return tail;
+}
 export function sanitizeTaggerAnalysis(raw: unknown, durationSeconds = 86400): TaggerAnalysis | undefined {
   const t = raw as Partial<TaggerAnalysis> | undefined;
   if (!t || typeof t !== 'object' || typeof t.revision !== 'string' || !t.revision || t.revision.length > 120) return;
@@ -192,57 +220,116 @@ export function sanitizeTaggerAnalysis(raw: unknown, durationSeconds = 86400): T
   if (out.intervals && tail && typeof tail === 'object' && finite(tail.start) && finite(tail.end) && tail.start >= 0 && tail.end > tail.start
     && tail.end <= durationSeconds + 1e-6 && tail.end - tail.start <= TAGGER_WINDOW_SECONDS + 1e-6 && tail.scores && typeof tail.scores === 'object') {
     const kept = Object.fromEntries(Object.entries(tail.scores).filter(([k, v]) => outputs.has(k) && finite(v) && v >= 0 && v <= 1));
-    if (Object.keys(kept).length) out.tail = { start: tail.start, end: tail.end, scores: kept };
+    if (Object.keys(kept).length) {
+      out.tail = { start: tail.start, end: tail.end, scores: kept };
+      if (!taggerTail(out, durationSeconds)) delete out.tail;
+    }
   }
   return out;
 }
 
 export interface TaggerDisplay {
   tag: TaggerTag; shown: boolean; score: number;
+  /** Repeated or newly audible evidence can strengthen a native result without removing it. */
+  additive?: boolean;
   /** Set by the 'agree' rule: the tag shows only if the existing detectors show it as well (checked by the display). */
   needsAgreement?: boolean;
+  /** Below the independent threshold: require one of these tested native estimates. */
+  needsCorroboration?: string[];
 }
-/** The recording-level score a tag's rule reads, and the threshold it is compared with. Undefined when the tagger does
- * not decide the tag on this recording (the 'detectors' rule, or per-window scores missing for a rule that needs them). */
+/** Below the full-mix handoff, the keyboard heads check the tagger before they can display a sound. */
+export function requiresKeyboardAgreement(tag: TaggerTag, durationSeconds: number): boolean {
+  return tag.dimension === 'source' && (tag.label === 'piano' || tag.label === 'synthesizer')
+    && tag.minSeconds !== undefined && durationSeconds > 0 && durationSeconds < tag.minSeconds - 1e-6;
+}
+/** Shared by the tagger and short-clip agreement checks below a tag's minimum duration. */
+export function taggerCutoff(tag: TaggerTag, durationSeconds: number): number {
+  return durationSeconds > 0 && durationSeconds <= SHORT_CLIP_MAX_SECONDS
+    ? tag.oneShotThreshold ?? tag.threshold : tag.threshold;
+}
 /** `scoredWindows`: the scorer's window count, which picks the long-recording rule. The tail window adds coverage, never a
  * long rule: a 15 s clip stays a one-window clip for that choice, as the held-out scorer read it. */
-function ruleScore(tag: TaggerTag, tagger: TaggerAnalysis, durationSeconds: number, scoredWindows = tagger.windows): { raw: number; threshold: number; agree: boolean } | undefined {
+function ruleScore(tag: TaggerTag, tagger: TaggerAnalysis, durationSeconds: number, scoredWindows = tagger.windows): { raw: number; threshold: number; agree: boolean; additive?: boolean } | undefined {
+  const oneShot = durationSeconds > 0 && durationSeconds <= SHORT_CLIP_MAX_SECONDS;
+  if (tag.oneShotOnly && !oneShot) return;
   const best = tagger.scores[tag.output];
   if (!finite(best) || best < 0 || best > 1) return;
   const after = tag.long?.afterSeconds;
-  const long = scoredWindows > 1 && (after === undefined || !(durationSeconds <= after + 1e-6)) ? tag.long : undefined;
-  if (!long || long.rule === 'max') return { raw: best, threshold: long?.threshold ?? tag.threshold, agree: false };
+  const pastStart = after === undefined || durationSeconds > after + 1e-6;
+  if (after !== undefined && pastStart && tag.long?.rule === 'detectors') return;
+  const repeat = tag.long?.rule === 'repeat' && pastStart;
+  const boundedMax = (tag.long?.rule === 'max' || tag.long?.rule === 'agree') && tag.long.throughSeconds !== undefined && pastStart;
+  const windows = tagger.windowScores?.[tag.output];
+  if (repeat || boundedMax) {
+    if (!finite(tag.long?.throughSeconds)) return;
+    if (durationSeconds > tag.long.throughSeconds + 1e-6) {
+      return repeat ? undefined : { raw: best, threshold: tag.threshold, agree: false };
+    }
+    if (scoredWindows < 2 || scoredWindows !== tagger.windows || scoredWindows !== taggerWindowStarts(durationSeconds).length) return;
+    const intervals = taggerIntervals(tagger, durationSeconds);
+    if (intervals.length !== scoredWindows || intervals.some(i => i.end - i.start < TAGGER_WINDOW_SECONDS - 1e-6)) return;
+    if (!windows || windows.length !== scoredWindows || !windows.every(v => finite(v) && v >= 0 && v <= 1)
+      || Math.abs(best - Math.max(...windows)) > 1e-6) return;
+  }
+  const long = scoredWindows > 1 && pastStart ? tag.long : undefined;
+  if (!long || long.rule === 'max') {
+    return { raw: best, threshold: long?.threshold ?? taggerCutoff(tag, durationSeconds), agree: false };
+  }
   const threshold = long.threshold ?? tag.threshold;
   if (long.rule === 'detectors') return;
   if (long.rule === 'agree') return { raw: best, threshold, agree: true };
-  const windows = tagger.windowScores?.[tag.output];
   if (!windows || windows.length !== tagger.windows || !windows.every(v => finite(v) && v >= 0 && v <= 1)) return;
   if (long.rule === 'mean') return { raw: windows.reduce((a, b) => a + b, 0) / windows.length, threshold, agree: false };
-  // 'windows': the k-th best window is the score that has to pass, so k windows pass exactly when it does.
-  const k = Math.min(windows.length, Math.max(1, long.windows ?? 2));
-  return { raw: [...windows].sort((a, b) => b - a)[k - 1], threshold, agree: false };
+  // The k-th best score passes exactly when at least k windows pass. A repeat rule can only add evidence.
+  const k = repeat ? 2 : Math.min(windows.length, Math.max(1, long.windows ?? 2));
+  const raw = [...windows].sort((a, b) => b - a)[k - 1];
+  if (repeat && raw < threshold) return;
+  return { raw, threshold, agree: false, additive: repeat };
 }
-/** The installed policy applied to a stored result: every tag the tagger decides for this recording, whether it is
- * shown, and its display score (the threshold reads as the app's 0.5 likely cutoff, 1 stays 1). Undefined when the
- * stored result came from another tagger revision. */
 /** The analysis as one tag reads it: a `tail` tag sees the tail window as one more window. */
-export function taggerForTag(tagger: TaggerAnalysis, tag: TaggerTag): TaggerAnalysis {
-  const extra = tag.tail ? tagger.tail : undefined, s = extra?.scores[tag.output];
-  if (!extra || !finite(s) || !tagger.intervals) return tagger;
+function taggerForTag(tagger: TaggerAnalysis, tag: TaggerTag, tail: TaggerAnalysis['tail']): TaggerAnalysis {
+  const extra = tag.tail ? tail : undefined, s = extra?.scores[tag.output];
+  const primary = tagger.scores[tag.output];
+  if (!extra || !finite(s) || s < 0 || s > 1 || !tagger.intervals || !finite(primary) || primary < 0 || primary > 1) return tagger;
   const windows = tagger.windowScores?.[tag.output];
-  return { ...tagger, windows: tagger.windows + 1, scores: { ...tagger.scores, [tag.output]: Math.max(tagger.scores[tag.output] ?? 0, s) },
+  return { ...tagger, windows: tagger.windows + 1, scores: { ...tagger.scores, [tag.output]: Math.max(primary, s) },
     ...(windows ? { windowScores: { ...tagger.windowScores, [tag.output]: [...windows, s] } } : {}),
     intervals: [...tagger.intervals, { start: extra.start, end: extra.end }] };
 }
+/** Only a complete, aligned overlap can establish a new sound. Check the
+ * earlier windows as well as the stored peak so a missing score isn't silence. */
+function decisionRule(tag: TaggerTag, tagger: TaggerAnalysis, tail: TaggerAnalysis['tail'], duration: number) {
+  const ordinary = ruleScore(tag, taggerForTag(tagger, tag, tail), duration, tagger.windows);
+  const threshold = tag.risingTailThreshold;
+  if (!tail || threshold === undefined || (ordinary && ordinary.raw >= ordinary.threshold)) return ordinary;
+  const previous = tagger.windowScores?.[tag.output], best = tagger.scores[tag.output], raw = tail.scores[tag.output];
+  if (!previous || previous.length !== tagger.windows || !previous.every(s => finite(s) && s >= 0 && s <= 1)
+    || best !== Math.max(...previous) || !finite(raw) || raw < threshold || raw > 1
+    || raw < 10 * best || duration - tagger.windows * TAGGER_WINDOW_SECONDS < .6 - 1e-6) return ordinary;
+  return { raw, threshold, agree: false, additive: true };
+}
+const sampleLength = (seconds: number) => seconds > 0 && seconds <= TAGGER_MAX_WINDOWS * TAGGER_WINDOW_SECONDS + 1e-6;
+export function taggerTrust(tag: TaggerTag, seconds: number): TaggerTrust | undefined {
+  return tag.agreementThroughSeconds !== undefined && seconds > 0 && seconds <= tag.agreementThroughSeconds ? 'both' : tag.trust;
+}
+/** All current decisions, including those that need a second detector. A qualifying score starts at 0.5. */
 export function taggerDecisions(tagger: TaggerAnalysis | undefined, durationSeconds: number): TaggerDisplay[] | undefined {
   if (!tagger || tagger.revision !== TAGGER_REVISION) return;
-  return TAGGER_POLICY.tags.filter(tag => !tag.minSeconds || (Number.isFinite(durationSeconds) && durationSeconds >= tag.minSeconds - 1e-6)).flatMap(tag => {
-    const rule = ruleScore(tag, taggerForTag(tagger, tag), durationSeconds, tagger.windows);
+  const tail = taggerTail(tagger, durationSeconds);
+  return TAGGER_POLICY.tags.filter(tag => !tag.minSeconds || (Number.isFinite(durationSeconds) && durationSeconds >= tag.minSeconds - 1e-6)).flatMap(base => {
+    const trust = taggerTrust(base, durationSeconds);
+    const tag = trust === base.trust ? base : { ...base, trust };
+    const rule = decisionRule(tag, tagger, tail, durationSeconds);
     if (!rule) return [];
     const { raw, threshold } = rule;
+    const backed = sampleLength(durationSeconds) ? tag.corroboration : undefined;
+    const needsCorroboration = backed && raw < threshold && raw >= backed.minScore ? backed.by : undefined;
     const shown = raw >= threshold;
-    const score = shown ? Math.min(1, Math.round((0.5 + 0.5 * (raw - threshold) / (1 - threshold)) * 1e4) / 1e4) : 0;
-    return [rule.agree || tag.trust === 'both' ? { tag, shown, score, needsAgreement: true } : { tag, shown, score }];
+    // A supported detection below the normal cutoff gets the minimum likely score.
+    const score = needsCorroboration ? 0.5 : !shown ? 0 : Math.min(1, Math.round((0.5 + 0.5 * (raw - threshold) / (1 - threshold)) * 1e4) / 1e4);
+    return [{ tag, shown, score, ...(rule.additive ? { additive: true } : {}),
+      ...(rule.agree || tag.trust === 'both' ? { needsAgreement: true } : {}),
+      ...(needsCorroboration ? { needsCorroboration } : {}) }];
   });
 }
 
@@ -270,10 +357,16 @@ function taggerCoversTarget(tag: TaggerTag, dimension: TaggerTag['dimension'], l
 /** True when a tested tagger tag that decides this label (or an alias/merged name for it) scored the recording under TAGGER_CLEAR_NO of its threshold. */
 export function taggerClearlyAbsent(tagger: TaggerAnalysis | undefined, durationSeconds: number, dimension: TaggerTag['dimension'], label: string): boolean {
   if (!tagger || tagger.revision !== TAGGER_REVISION) return false;
+  const tail = taggerTail(tagger, durationSeconds);
   return TAGGER_POLICY.tags.some(tag => {
     if (!tag.tested || !taggerCoversTarget(tag, dimension, label)) return false;
-    if (tag.minSeconds && !(Number.isFinite(durationSeconds) && durationSeconds >= tag.minSeconds - 1e-6)) return false;
-    const rule = ruleScore(tag, taggerForTag(tagger, tag), durationSeconds, tagger.windows);
-    return !!rule && !rule.agree && rule.raw < rule.threshold * TAGGER_CLEAR_NO;
+    if (tag.minSeconds && !requiresKeyboardAgreement(tag, durationSeconds)
+      && !(Number.isFinite(durationSeconds) && durationSeconds >= tag.minSeconds - 1e-6)) return false;
+    const rule = decisionRule(tag, tagger, tail, durationSeconds);
+    if (!rule || rule.agree) return false;
+    // A weak score in the agreement band is inconclusive without its other
+    // detector. Below that band the ordinary filename veto still applies.
+    if (sampleLength(durationSeconds) && tag.corroboration && rule.raw >= tag.corroboration.minScore) return false;
+    return rule.raw < rule.threshold * TAGGER_CLEAR_NO;
   });
 }

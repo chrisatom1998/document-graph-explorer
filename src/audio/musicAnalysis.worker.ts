@@ -1,7 +1,7 @@
 import { loadPinnedSoundAsset } from './pinnedSoundAsset';
 import { musicInferenceThreads, musicRuntimeDiagnostics, musicRuntimeIdentity, THREADED_RUNTIME_STALLED, switchToSingleThreadRuntime } from './musicRuntime';
 import soundManifest from '../../public/sound-model/manifest.json';
-import { learnedDjScores, oneShotClipScores, sanitizeLearnedDjModel, type LearnedDjModel } from './learnedDjModel';
+import { isShortClapWindow, learnedDjScores, oneShotClipScores, sanitizeLearnedDjModel, type LearnedDjModel } from './learnedDjModel';
 import { sanitizeShortClipModel, shortClipScores, type ShortClipModel } from './shortClipModel';
 import { eventFeatures } from './eventFeatures';
 import { cachedAudioInference, isAudioEmbedding, isScoreMap } from './audioInferenceCache';
@@ -171,7 +171,7 @@ async function warmFamily(family: string): Promise<void> {
   else if (family === 'jamendo') await Promise.all([ready, preloadJamendo(), preloadTagger()]);
   else await ready;
 }
-self.onmessage = async ({ data }: MessageEvent<{ id: number; kind: 'warm'; family: string } | { id: number; kind: 'rhythm' | 'tonal'; excerpts: MusicExcerpts } | { id: number; kind: 'instruments'; samples: Float32Array } | { id: number; kind: 'sound'; samples: Float32Array } | { id: number; kind: 'jamendo'; samples: Float32Array } | { id: number; kind: 'tagger'; samples: Float32Array } | { id: number; kind: 'profile'; samples: Float32Array; samples16?: Float32Array }>) => {
+self.onmessage = async ({ data }: MessageEvent<{ id: number; kind: 'warm'; family: string } | { id: number; kind: 'rhythm' | 'tonal'; excerpts: MusicExcerpts } | { id: number; kind: 'instruments'; samples: Float32Array } | { id: number; kind: 'sound'; samples: Float32Array } | { id: number; kind: 'jamendo'; samples: Float32Array } | { id: number; kind: 'tagger'; samples: Float32Array } | { id: number; kind: 'profile'; samples: Float32Array; samples16?: Float32Array; durationSeconds: number }>) => {
   const { id } = data;
   // The main thread decided this browser needs the single-thread runtime (see THREADED_RUNTIME_STALLED).
   if ((data as { singleThread?: boolean }).singleThread) switchToSingleThreadRuntime(false);
@@ -223,9 +223,9 @@ self.onmessage = async ({ data }: MessageEvent<{ id: number; kind: 'warm'; famil
       }, () => self.postMessage({ id, progress: 'Applying current reviews to saved sound features' }));
       if (data.kind !== 'profile') { await postResult(soundSuggestions(embedding, prompts.filter(p => p.group === 'source'))); return; }
       // A full 10 s window (a song excerpt) can hold both siblings. Only a shorter recording, which is one
-      // sound padded out to 10 s, has to pick between them. One sample of decoder slack keeps an exact 10 s read ungated.
-      const shortRecording = data.samples.length < 48000 * 10 - 8;
-      let learnedScores = learned ? learnedDjScores(embedding, learned, { shortRecording }) : [];
+      // sound padded out to 10 s, has to pick between them. Allow for decoder rounding at the boundary.
+      const shortRecording = isShortClapWindow(data.samples.length);
+      let learnedScores = learned ? learnedDjScores(embedding, learned, { shortRecording, durationSeconds: data.durationSeconds }) : [];
       // A whole short clip arrives with its 16 kHz copy: score it with heads trained on one-shots.
       const short = data.samples16 && shortClip && data.samples.length <= shortClip.maxSeconds * 48000 ? shortClip : undefined;
       const oneShot = short ? await shortClipProfile(short, data.samples, data.samples16!, embedding) : [];
