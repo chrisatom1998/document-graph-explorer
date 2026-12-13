@@ -5,7 +5,7 @@ import { confidentSoundSummary } from '../audio/confidentSoundSummary';
 import { applySoundTagFixes } from '../audio/soundTagFixes';
 import { filenameSoundFallback } from '../audio/filenameSoundFallback';
 import { DJ_HIDDEN_LABELS, DJ_PICKER_LABELS } from '../audio/djTags';
-import { ASTRA_MODEL, ASTRA_SAMPLE_RATE, ASTRA_SECONDS, astraClip, checkTagsWithAstra } from './astraTagCheck';
+import { ASTRA_MODEL, ASTRA_SAMPLE_RATE, ASTRA_SECONDS, astraClip, checkTagsWithAstra, type AstraCredential } from './astraTagCheck';
 import type { AstraResult } from '../store/astraTags';
 
 /** Every tag a person can pick, minus hidden ones: the only words Astra may add. */
@@ -19,7 +19,7 @@ export function localShownTags(audio: MusicAnalysis, node: Pick<DocNode, 'path' 
 }
 
 /** Send the first 30 s of one file to Astra and return its tags. Throws with a plain message on failure. */
-export async function runAstraForNode(node: Pick<DocNode, 'id' | 'path' | 'title'> & { audio?: MusicAnalysis }, apiKey: string, signal?: AbortSignal): Promise<AstraResult> {
+export async function runAstraForNode(node: Pick<DocNode, 'id' | 'path' | 'title'> & { audio?: MusicAnalysis }, credential: AstraCredential, signal?: AbortSignal): Promise<AstraResult> {
   if (!node.audio) throw Error('This file has not been analysed yet.');
   const tags = localShownTags(node.audio, node);
   const original = await getOriginal(node.id);
@@ -30,6 +30,6 @@ export async function runAstraForNode(node: Pick<DocNode, 'id' | 'path' | 'title
   try { wav = astraClip(await decoder.read(0, ASTRA_SECONDS, ASTRA_SAMPLE_RATE)); } finally { decoder.close(); }
   signal?.throwIfAborted();
   const candidates = ASTRA_CANDIDATES.filter(label => !tags.includes(label));
-  const verdict = await checkTagsWithAstra({ apiKey, wavBase64: wav, tags, candidates, signal });
+  const verdict = await checkTagsWithAstra({ apiKey: credential.apiKey, provider: credential.provider, wavBase64: wav, tags, candidates, signal });
   return { ...verdict, at: Date.now(), model: ASTRA_MODEL };
 }

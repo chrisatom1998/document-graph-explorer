@@ -18,7 +18,17 @@ function byShownName(labels: readonly string[]): Map<string, string> {
 }
 
 export const ASTRA_MODEL = 'openai/gpt-6.3-astra';
+export const OPENAI_ASTRA_MODEL = 'gpt-6.3-astra';
 export const OPENROUTER_RESPONSES_ENDPOINT = 'https://openrouter.ai/api/v1/responses';
+export const OPENAI_RESPONSES_ENDPOINT = 'https://api.openai.com/v1/responses';
+
+/** Who Astra is reached through: the user's own OpenAI key (direct) wins over their OpenRouter key. */
+export interface AstraCredential { provider: 'openai' | 'openrouter'; apiKey: string }
+export function astraCredential(openaiKey: string, openRouterKey: string): AstraCredential | null {
+  if (openaiKey.trim()) return { provider: 'openai', apiKey: openaiKey.trim() };
+  if (openRouterKey.trim()) return { provider: 'openrouter', apiKey: openRouterKey.trim() };
+  return null;
+}
 export const ASTRA_SECONDS = TRANSCRIPTION_SECONDS;
 export const ASTRA_SAMPLE_RATE = TRANSCRIPTION_RATE;
 /** Probability at or above which Astra "agrees" a tag is audible (the pilot's yes line). */
@@ -61,14 +71,18 @@ export function astraPrompt(tagIds: readonly string[], candidateIds: readonly st
   ].join('\n');
 }
 
-export function astraRequestBody(wavBase64: string, tags: readonly string[], candidates: readonly string[]) {
+export function astraRequestBody(wavBase64: string, tags: readonly string[], candidates: readonly string[], provider: AstraCredential['provider'] = 'openrouter') {
+  // OpenAI's own Responses API takes the clip as a data URL (verified Dec 13 2026); OpenRouter documents data + format.
+  const audio = provider === 'openai'
+    ? { type: 'input_audio', audio_url: `data:audio/wav;base64,${wavBase64}` }
+    : { type: 'input_audio', input_audio: { data: wavBase64, format: 'wav' } };
   return {
-    model: ASTRA_MODEL,
+    model: provider === 'openai' ? OPENAI_ASTRA_MODEL : ASTRA_MODEL,
     max_output_tokens: 600,
     stream: false,
     input: [{ role: 'user', content: [
       { type: 'input_text', text: astraPrompt(tags, candidates) },
-      { type: 'input_audio', input_audio: { data: wavBase64, format: 'wav' } },
+      audio,
     ] }],
   };
 }
@@ -123,28 +137,35 @@ export function astraClip(samples: Float32Array): string {
 }
 
 export async function checkTagsWithAstra(opts: {
-  apiKey: string; wavBase64: string; tags: readonly string[]; candidates: readonly string[]; signal?: AbortSignal;
+  apiKey: string; provider?: AstraCredential['provider']; wavBase64: string; tags: readonly string[]; candidates: readonly string[]; signal?: AbortSignal;
 }): Promise<AstraVerdict> {
+  const provider = opts.provider ?? 'openrouter';
+  const name = provider === 'openai' ? 'OpenAI' : 'OpenRouter';
   const timeout = AbortSignal.timeout(TIMEOUT_MS);
   const signal = opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout;
   let res: Response;
   try {
-    res = await fetch(OPENROUTER_RESPONSES_ENDPOINT, {
+    res = await fetch(provider === 'openai' ? OPENAI_RESPONSES_ENDPOINT : OPENROUTER_RESPONSES_ENDPOINT, {
       method: 'POST', signal,
-      headers: { Authorization: `Bearer ${opts.apiKey.trim()}`, 'Content-Type': 'application/json', 'X-OpenRouter-Title': 'Knowledge Nebula' },
-      body: JSON.stringify(astraRequestBody(opts.wavBase64, opts.tags, opts.candidates)),
+      headers: { Authorization: `Bearer ${opts.apiKey.trim()}`, 'Content-Type': 'application/json',
+        ...(provider === 'openrouter' ? { 'X-OpenRouter-Title': 'Knowledge Nebula' } : {}) },
+      body: JSON.stringify(astraRequestBody(opts.wavBase64, opts.tags, opts.candidates, provider)),
     });
   } catch (error) {
     if (opts.signal?.aborted) throw Error('Cancelled');
     if (timeout.aborted) throw Error('Astra took too long to answer. Try again.');
-    throw Error(`Network error: ${error instanceof Error ? error.message : 'could not reach OpenRouter'}`);
+    throw Error(`Network error: ${error instanceof Error ? error.message : `could not reach ${name}`}`);
   }
   if (!res.ok) {
-    let detail = '';
-    try { const body = await res.json() as { error?: { message?: unknown } }; if (typeof body.error?.message === 'string') detail = body.error.message; } catch { /* no JSON body */ }
-    if (res.status === 401) throw Error('OpenRouter rejected the API key. Check it in Settings.');
-    if (res.status === 402) throw Error('OpenRouter says the account is out of credit.');
-    throw Error(`OpenRouter HTTP ${res.status}${detail ? `: ${detail}` : ''}`);
+    let detail = '', code = '';
+    try {
+      const body = await res.json() as { error?: { message?: unknown; code?: unknown } };
+      if (typeof body.error?.message === 'string') detail = body.error.message;
+      if (typeof body.error?.code === 'string') code = body.error.code;
+    } catch { /* no JSON body */ }
+    if (res.status === 401) throw Error(`${name} rejected the API key. Check it and try again.`);
+    if (res.status === 402 || code === 'insufficient_quota') throw Error(`${name} says the account is out of credit.`);
+    throw Error(`${name} HTTP ${res.status}${detail ? `: ${detail}` : ''}`);
   }
   return parseAstraVerdict(responseText(await res.json()), opts.tags, opts.candidates);
 }

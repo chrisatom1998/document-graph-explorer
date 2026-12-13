@@ -88,7 +88,7 @@ const DEFAULT_SECURITY_HEADERS = {
 function buildCspHeader({ airgap = false } = {}) {
   const connectSrc = airgap
     ? "connect-src 'self' blob:"
-    : "connect-src 'self' blob: https://openrouter.ai http://127.0.0.1:11434 http://localhost:11434 wss://signaling.yjs.dev";
+    : "connect-src 'self' blob: https://openrouter.ai https://api.openai.com http://127.0.0.1:11434 http://localhost:11434 wss://signaling.yjs.dev";
   return [
     "default-src 'self'",
     "script-src 'self' 'wasm-unsafe-eval' blob:",

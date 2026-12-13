@@ -23,7 +23,7 @@ export function buildCsp({ airgap }: { airgap: boolean }): string {
   // belong here; re-enable only together with SECURITY.md and the header copies.
   const connectSrc = airgap
     ? "connect-src 'self' blob:"
-    : "connect-src 'self' blob: https://openrouter.ai http://127.0.0.1:11434 http://localhost:11434 wss://signaling.yjs.dev";
+    : "connect-src 'self' blob: https://openrouter.ai https://api.openai.com http://127.0.0.1:11434 http://localhost:11434 wss://signaling.yjs.dev";
   return [
     "default-src 'self'",
     // 'wasm-unsafe-eval' + blob: are both for onnxruntime: it compiles WASM and

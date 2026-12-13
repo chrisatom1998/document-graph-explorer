@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ASTRA_MODEL, astraClip, astraRequestBody, checkTagsWithAstra, estimateAstraCost, formatCost, OPENROUTER_RESPONSES_ENDPOINT, parseAstraVerdict, responseText } from './astraTagCheck';
+import { ASTRA_MODEL, astraClip, astraCredential, astraRequestBody, checkTagsWithAstra, estimateAstraCost, formatCost, OPENROUTER_RESPONSES_ENDPOINT, parseAstraVerdict, responseText } from './astraTagCheck';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -18,7 +18,16 @@ describe('astraTagCheck', () => {
     const parts = body.input[0].content;
     expect(parts[1]).toEqual({ type: 'input_audio', input_audio: { data: 'QUJD', format: 'wav' } });
     expect(parts[0].type).toBe('input_text');
-    expect(parts[0].type === 'input_text' && parts[0].text).toContain('"kick"');
+    expect((parts[0] as { text: string }).text).toContain('"kick"');
+  });
+
+  it('talks to OpenAI directly with an OpenAI key (data-URL audio, bare model id)', () => {
+    const body = astraRequestBody('QUJD', ['kick'], [], 'openai');
+    expect(body.model).toBe('gpt-6.3-astra');
+    expect(body.input[0].content[1]).toEqual({ type: 'input_audio', audio_url: 'data:audio/wav;base64,QUJD' });
+    expect(astraCredential(' sk-o ', 'sk-or')).toEqual({ provider: 'openai', apiKey: 'sk-o' });
+    expect(astraCredential('', 'sk-or')).toEqual({ provider: 'openrouter', apiKey: 'sk-or' });
+    expect(astraCredential(' ', '')).toBeNull();
   });
 
   it('caps the clip at 30 seconds of 16 kHz audio', () => {
@@ -37,7 +46,7 @@ describe('astraTagCheck', () => {
 
   it('asks with shown names and maps answers back to stored ids', () => {
     const body = astraRequestBody('QQ==', ['plucked'], ['horn']);
-    const text = body.input[0].content[0].type === 'input_text' ? body.input[0].content[0].text : '';
+    const text = (body.input[0].content[0] as { text: string }).text;
     expect(text).toContain('"one shot"');
     expect(text).toContain('"brass"');
     expect(text).not.toContain('"plucked"');
@@ -60,5 +69,9 @@ describe('astraTagCheck', () => {
     expect(fetchMock.mock.calls[0][0]).toBe(OPENROUTER_RESPONSES_ENDPOINT);
     expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('Bearer sk-or-x');
     await expect(checkTagsWithAstra({ apiKey: 'k', wavBase64: 'QQ==', tags: ['kick'], candidates: [] })).rejects.toThrow(/rejected the API key/);
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: 'insufficient_quota', message: 'x' } }), { status: 429 }));
+    await expect(checkTagsWithAstra({ apiKey: 'k', provider: 'openai', wavBase64: 'QQ==', tags: ['kick'], candidates: [] })).rejects.toThrow(/OpenAI says the account is out of credit/);
+    expect(fetchMock.mock.calls[2][0]).toBe('https://api.openai.com/v1/responses');
+    expect(fetchMock.mock.calls[2][1].headers['X-OpenRouter-Title']).toBeUndefined();
   });
 });

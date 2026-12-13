@@ -15,6 +15,9 @@ export const MAX_ASTRA_RESULTS = 5000;
 
 interface AstraState {
   consent: AstraConsent;
+  /** The user's own OpenAI key for Astra, kept only in this browser. Empty = use the OpenRouter key from Settings. */
+  openaiKey: string;
+  setOpenaiKey: (key: string) => void;
   results: Record<string, AstraResult>;
   setConsent: (consent: AstraConsent) => void;
   saveResult: (id: string, result: AstraResult) => void;
@@ -28,9 +31,9 @@ function cleanScores(raw: unknown): Record<string, number> {
   return out;
 }
 
-export function loadAstraState(raw: string | null): Pick<AstraState, 'consent' | 'results'> {
+export function loadAstraState(raw: string | null): Pick<AstraState, 'consent' | 'results' | 'openaiKey'> {
   try {
-    const parsed = JSON.parse(raw ?? '{}') as { consent?: unknown; results?: unknown };
+    const parsed = JSON.parse(raw ?? '{}') as { consent?: unknown; results?: unknown; openaiKey?: unknown };
     const consent: AstraConsent = parsed.consent === 'on' || parsed.consent === 'off' ? parsed.consent : 'unset';
     const results: Record<string, AstraResult> = {};
     if (parsed.results && typeof parsed.results === 'object') {
@@ -39,19 +42,20 @@ export function loadAstraState(raw: string | null): Pick<AstraState, 'consent' |
         results[id] = { at: r.at, model: r.model, checked: cleanScores(r.checked), extras: cleanScores(r.extras) };
       }
     }
-    return { consent, results };
-  } catch { return { consent: 'unset', results: {} }; }
+    return { consent, results, openaiKey: typeof parsed.openaiKey === 'string' ? parsed.openaiKey.trim() : '' };
+  } catch { return { consent: 'unset', results: {}, openaiKey: '' }; }
 }
 
-function persist(state: Pick<AstraState, 'consent' | 'results'>) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ consent: state.consent, results: state.results })); } catch { /* storage full or private mode */ }
+function persist(state: Pick<AstraState, 'consent' | 'results' | 'openaiKey'>) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ consent: state.consent, results: state.results, openaiKey: state.openaiKey })); } catch { /* storage full or private mode */ }
 }
 
-const initial = typeof localStorage === 'undefined' ? { consent: 'unset' as const, results: {} } : loadAstraState(localStorage.getItem(STORAGE_KEY));
+const initial = typeof localStorage === 'undefined' ? { consent: 'unset' as const, results: {}, openaiKey: '' } : loadAstraState(localStorage.getItem(STORAGE_KEY));
 
 export const useAstraTags = create<AstraState>((set, get) => ({
   ...initial,
   setConsent: (consent) => { set({ consent }); persist(get()); },
+  setOpenaiKey: (key) => { set({ openaiKey: key.trim() }); persist(get()); },
   saveResult: (id, result) => {
     let results = { ...get().results, [id]: result };
     const ids = Object.keys(results);
