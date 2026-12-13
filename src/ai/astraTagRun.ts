@@ -5,7 +5,7 @@ import { confidentSoundSummary } from '../audio/confidentSoundSummary';
 import { applySoundTagFixes } from '../audio/soundTagFixes';
 import { filenameSoundFallback } from '../audio/filenameSoundFallback';
 import { DJ_HIDDEN_LABELS, DJ_PICKER_LABELS } from '../audio/djTags';
-import { ASTRA_MODEL, ASTRA_SAMPLE_RATE, ASTRA_SECONDS, astraClip, checkTagsWithAstra } from './astraTagCheck';
+import { ASTRA_SAMPLE_RATE, ASTRA_SECONDS, astraClip, checkTagsWithAstra } from './astraTagCheck';
 import type { AstraResult } from '../store/astraTags';
 
 /** Every tag a person can pick, minus hidden ones: the only words Astra may add. */
@@ -18,8 +18,8 @@ export function localShownTags(audio: MusicAnalysis, node: Pick<DocNode, 'path' 
   return [...new Set([...scored, ...filenameSoundFallback(audio, node, scored)].map(s => s.label))];
 }
 
-/** Send the first 30 s of one file to Astra and return its tags. Throws with a plain message on failure. */
-export async function runAstraForNode(node: Pick<DocNode, 'id' | 'path' | 'title'> & { audio?: MusicAnalysis }, apiKey: string, signal?: AbortSignal): Promise<AstraResult> {
+/** Send the first 30 s of one file to Astra (through this site's server) and return its tags, plus how many files are left today. */
+export async function runAstraForNode(node: Pick<DocNode, 'id' | 'path' | 'title'> & { audio?: MusicAnalysis }, signal?: AbortSignal): Promise<{ result: AstraResult; remaining?: number; limit?: number }> {
   if (!node.audio) throw Error('This file has not been analysed yet.');
   const tags = localShownTags(node.audio, node);
   const original = await getOriginal(node.id);
@@ -30,6 +30,6 @@ export async function runAstraForNode(node: Pick<DocNode, 'id' | 'path' | 'title
   try { wav = astraClip(await decoder.read(0, ASTRA_SECONDS, ASTRA_SAMPLE_RATE)); } finally { decoder.close(); }
   signal?.throwIfAborted();
   const candidates = ASTRA_CANDIDATES.filter(label => !tags.includes(label));
-  const verdict = await checkTagsWithAstra({ apiKey, wavBase64: wav, tags, candidates, signal });
-  return { ...verdict, at: Date.now(), model: ASTRA_MODEL };
+  const { checked, extras, model, remaining, limit } = await checkTagsWithAstra({ wavBase64: wav, tags, candidates, signal });
+  return { result: { checked, extras, at: Date.now(), model }, remaining, limit };
 }
