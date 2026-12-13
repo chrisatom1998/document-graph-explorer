@@ -1,0 +1,288 @@
+{
+  "metadata": {
+    "candidateSha256": "3277cefc97b3ad2adfc001639acf1fb65cfc5e102b873f113f921ff687d764cf",
+    "encoder": {
+      "id": "Xenova/larger_clap_music_and_speech@e9fd5ac1dbf3280936a7fc3ec8a020453ff184db",
+      "sha256": "021dd4fb962b4ed20cc3a6730b09e0ccf9f9c49931047032118a3b64828513a6"
+    },
+    "featuresSha256": "9fd7e9d5078f95160d0531115237760c686992975bcc021cb41761210f7515c0",
+    "metadataSha256": "ce4ab5f01baa5a52b0ec892edaf137a7560743fce3a70155f8bf975c197ded1b",
+    "proxy": {
+      "calibration": 333,
+      "train": 997,
+      "validation": 291
+    },
+    "proxySeed": "dge-cn-proxies-v1",
+    "software": {
+      "numpy": "2.5.5",
+      "scikit-learn": "1.8.0"
+    },
+    "trainingSha256": "d99d14943078b827fab1a39efe8e0cd44cd9f6b80248f39c4ac5ae6fb0acebfe",
+    "vocal": {
+      "calibration": 180,
+      "train": 575,
+      "validation": 166
+    },
+    "vocalSha256": "5c7480ccec17d20e65d99266d4ea1a4cb3d8a9d29272fa1a87923eda0772ab8f"
+  },
+  "results": {
+    "vocal hum": {
+      "calibration": {
+        "best": {
+          "C": 1,
+          "eligible": true,
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "oneShot": true,
+          "precision": 1.0,
+          "recall": 1.0,
+          "short": {
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tp": 32
+          },
+          "threshold": 0.88,
+          "tp": 32
+        },
+        "prior": null,
+        "train": 93,
+        "trials": [
+          {
+            "C": 1,
+            "eligible": true,
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "oneShot": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "short": {
+              "f1": 1.0,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "tp": 32
+            },
+            "threshold": 0.88,
+            "tp": 32
+          },
+          {
+            "C": 10,
+            "eligible": true,
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "oneShot": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "short": {
+              "f1": 1.0,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "tp": 32
+            },
+            "threshold": 0.93,
+            "tp": 32
+          },
+          {
+            "C": 100,
+            "eligible": true,
+            "f1": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "oneShot": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "short": {
+              "f1": 1.0,
+              "fn": 0,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "tp": 32
+            },
+            "threshold": 0.97,
+            "tp": 32
+          }
+        ],
+        "validation": 32
+      },
+      "calibrationClips": 457,
+      "trainClips": 1351,
+      "validation": {
+        "combined": {
+          "clips": 395,
+          "f1": 0.9122807017543859,
+          "fn": 5,
+          "fp": 0,
+          "groups": 135,
+          "oneShots": 189,
+          "positives": 31,
+          "precision": 1.0,
+          "recall": 0.8387096774193549,
+          "tp": 26,
+          "truePositiveGroups": 6
+        },
+        "proxy": {
+          "clips": 291,
+          "fp": 0,
+          "groups": 127,
+          "oneShots": 85,
+          "positives": 0,
+          "shortFP": 0
+        },
+        "vocal": {
+          "clips": 104,
+          "f1": 0.9122807017543859,
+          "fn": 5,
+          "fp": 0,
+          "groups": 8,
+          "oneShots": 104,
+          "positives": 31,
+          "precision": 1.0,
+          "recall": 0.8387096774193549,
+          "tp": 26,
+          "truePositiveGroups": 6
+        },
+        "vocalFalseAlarms": {}
+      }
+    },
+    "vocal shush": {
+      "calibration": {
+        "best": {
+          "C": 10,
+          "eligible": true,
+          "f1": 0.9523809523809523,
+          "fn": 3,
+          "fp": 0,
+          "oneShot": true,
+          "precision": 1.0,
+          "recall": 0.9090909090909091,
+          "short": {
+            "f1": 0.9523809523809523,
+            "fn": 3,
+            "fp": 0,
+            "precision": 1.0,
+            "recall": 0.9090909090909091,
+            "tp": 30
+          },
+          "threshold": 0.73,
+          "tp": 30
+        },
+        "prior": null,
+        "train": 92,
+        "trials": [
+          {
+            "C": 1,
+            "eligible": true,
+            "f1": 0.9230769230769231,
+            "fn": 3,
+            "fp": 2,
+            "oneShot": true,
+            "precision": 0.9375,
+            "recall": 0.9090909090909091,
+            "short": {
+              "f1": 0.9230769230769231,
+              "fn": 3,
+              "fp": 2,
+              "precision": 0.9375,
+              "recall": 0.9090909090909091,
+              "tp": 30
+            },
+            "threshold": 0.78,
+            "tp": 30
+          },
+          {
+            "C": 10,
+            "eligible": true,
+            "f1": 0.9523809523809523,
+            "fn": 3,
+            "fp": 0,
+            "oneShot": true,
+            "precision": 1.0,
+            "recall": 0.9090909090909091,
+            "short": {
+              "f1": 0.9523809523809523,
+              "fn": 3,
+              "fp": 0,
+              "precision": 1.0,
+              "recall": 0.9090909090909091,
+              "tp": 30
+            },
+            "threshold": 0.73,
+            "tp": 30
+          },
+          {
+            "C": 100,
+            "eligible": true,
+            "f1": 0.9375,
+            "fn": 3,
+            "fp": 1,
+            "oneShot": true,
+            "precision": 0.967741935483871,
+            "recall": 0.9090909090909091,
+            "short": {
+              "f1": 0.9375,
+              "fn": 3,
+              "fp": 1,
+              "precision": 0.967741935483871,
+              "recall": 0.9090909090909091,
+              "tp": 30
+            },
+            "threshold": 0.64,
+            "tp": 30
+          }
+        ],
+        "validation": 33
+      },
+      "calibrationClips": 513,
+      "trainClips": 1572,
+      "validation": {
+        "combined": {
+          "clips": 457,
+          "f1": 0.8771929824561403,
+          "fn": 3,
+          "fp": 4,
+          "groups": 135,
+          "oneShots": 251,
+          "positives": 28,
+          "precision": 0.8620689655172413,
+          "recall": 0.8928571428571429,
+          "tp": 25,
+          "truePositiveGroups": 7
+        },
+        "proxy": {
+          "clips": 291,
+          "fp": 2,
+          "groups": 127,
+          "oneShots": 85,
+          "positives": 0,
+          "shortFP": 1
+        },
+        "vocal": {
+          "clips": 166,
+          "f1": 0.9090909090909091,
+          "fn": 3,
+          "fp": 2,
+          "groups": 8,
+          "oneShots": 166,
+          "positives": 28,
+          "precision": 0.9259259259259259,
+          "recall": 0.8928571428571429,
+          "tp": 25,
+          "truePositiveGroups": 7
+        },
+        "vocalFalseAlarms": {
+          "psst": 2
+        }
+      }
+    }
+  }
+}
