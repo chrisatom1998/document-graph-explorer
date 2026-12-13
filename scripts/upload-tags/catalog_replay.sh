@@ -6,7 +6,7 @@ w=$(realpath "${1:?work directory}")
 baseline=$(realpath "${2:?baseline checkout}")
 cohort=${3:?source-split}
 workers=${4:-1}
-[[ ( "$cohort" =~ ^(synthetic|extra|freesound)-(dev|test)$ || "$cohort" =~ ^(orchestra|rare|short|percussion)-test$ ) && "$workers" =~ ^[1-9][0-9]*$ ]] || exit 2
+[[ ( "$cohort" =~ ^(synthetic|extra|freesound)-(dev|test)$ || "$cohort" =~ ^(orchestra|rare|short|strings|percussion)-test$ ) && "$workers" =~ ^[1-9][0-9]*$ ]] || exit 2
 base="$w/catalog-${cohort%-*}"
 input="$base/${cohort#*-}.json"
 folder="$w/catalog-replay/$cohort"

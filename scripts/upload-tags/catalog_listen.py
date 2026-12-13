@@ -28,6 +28,7 @@ FLAC['orchestra-test'] = ('orchestra', 'test')
 FLAC['rare-test'] = ('rare', 'test')
 FLAC['short-test'] = ('short', 'test')
 FLAC['percussion-test'] = ('percussion', 'test')
+FLAC['strings-test'] = ('strings', 'test')
 SETS = [*REPEATS, *WAV, *FLAC]
 SYNTHETIC = {'dev': '83ada1b7fa269b3fa4fc1e6047c5cd7da3fa3477e1985b2dbd100b9ac4121deb',
              'test': '66faab16577ab52f441b7506dcebb545146b6980134a33168ddd789b52677be4'}
