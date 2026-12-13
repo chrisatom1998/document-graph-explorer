@@ -288,8 +288,10 @@ def fit(work, base):
                   inputIdsSha256=digest([i['id'] for i in training + real + val + check]),
                   packages={p: version(p) for p in ('numpy', 'scipy', 'scikit-learn')})
     for name, value in [('short-clip', candidate), ('candidates', heads), ('results', results),
-                        ('trials', trials), ('provenance', source)]:
-        (out / (name + '.json')).write_text(json.dumps(value, indent=2 if name in ('results', 'provenance') else None) + '\n')
+                        ('trials', trials)]:
+        (out / (name + '.json')).write_text(json.dumps(value, indent=2 if name == 'results' else None) + '\n')
+    source['candidatesSha256'] = hashlib.sha256((out / 'candidates.json').read_bytes()).hexdigest()
+    (out / 'provenance.json').write_text(json.dumps(source, indent=2) + '\n')
 
 
 if __name__ == '__main__':

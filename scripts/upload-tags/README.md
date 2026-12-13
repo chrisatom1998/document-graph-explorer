@@ -158,3 +158,15 @@ python scripts/upload-tags/combinations.py "$W" "$W/reports" --source agents
 ```
 
 Omit `--source` to compare the local runs alone. The report counts exact matches, clips with extra tags, and recovery of any or all reference tags. It distinguishes a clip tagged with both a kick and the parent drums label from one with labels in separate families. The grouped check still requires the exact reference tags. Missing annotations can turn a real extra sound into a counted error.
+
+See the [model selection protocol](release.md) for the primary metric and the checks used before rollout.
+
+## Supplemental browser controls
+
+After preparing all control inputs, run the following once.
+
+```sh
+node_modules/.bin/vite-node scripts/upload-tags/browser-controls.mjs "$W" "$W/browser-controls-set"
+```
+
+Use this manifest with the same import, scoring and pairing commands as the main browser sample, in separate output directories. The 54 uploads cover short instruments, isolated drum hits, endings, loops and two mixes with one stem removed. Only explicitly annotated labels count. The drum hits come from one sample pack, and the mixes may contain bleed.
