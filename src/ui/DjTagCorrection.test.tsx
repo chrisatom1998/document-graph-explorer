@@ -6,6 +6,7 @@ import type { DocNode } from '../model/types';
 import { useGraphStore } from '../store/graphStore';
 import { loadAstraState, useAstraTags } from '../store/astraTags';
 import { useSettingsStore } from '../store/settingsStore';
+import { TAGGER_REVISION } from '../audio/tagger';
 
 const setAudioDjTags = vi.hoisted(() => vi.fn());
 vi.mock('../pipeline/coordinatorLazy', () => ({ setAudioDjTags }));
@@ -39,18 +40,70 @@ it('keeps corrections when turning automatic DJ tags into a saved list', async (
   expect(setAudioDjTags).toHaveBeenCalledWith('clip', { source: ['piano'], production: ['riser'], character: [] });
 });
 
-it.each(['cymbal', 'cymbals'])('preserves a confirmed %s when saving an unrelated change', async label => {
+it('saves the displayed tagger decisions and leaves unrelated DJ estimates in place', async () => {
+  const node = { id: 'clip', audio: {
+    durationSeconds: 4, instruments: [],
+    soundProfile: { djTags: [
+      { group: 'source', label: 'acoustic guitar', model: 'Trained head', score: .9 },
+      { group: 'production', label: 'riser', model: 'Trained head', score: .9 },
+    ] },
+    tagger: { revision: TAGGER_REVISION, windows: 1, scores: { 'cat:guitar': 0, 'cat:cymbal': .9 } },
+  } } as unknown as DocNode;
+  useGraphStore.getState().setPhase('ready');
+  setAudioDjTags.mockResolvedValueOnce(true);
+  render(<DjTagCorrection node={node}/>);
+  expect(screen.getByLabelText('guitar')).not.toBeChecked();
+  expect(screen.getByLabelText('cymbal')).toBeChecked();
+  fireEvent.click(screen.getByLabelText('piano'));
+  fireEvent.click(screen.getByText('Save DJ tags'));
+  await screen.findByText('Your DJ tags are saved.');
+  expect(setAudioDjTags).toHaveBeenCalledWith('clip', {
+    source: ['piano'], production: ['riser', 'cymbal'], character: [],
+  });
+});
+
+it('keeps legacy estimates of manual-only labels unchecked until the listener picks them', () => {
+  const node = { id: 'clip', audio: {
+    durationSeconds: 8, instruments: [],
+    soundProfile: { character: ['distorted'], djTags: [
+      { group: 'production', label: 'reverse impact', score: .95 },
+      { group: 'character', label: 'saturated', score: .95 },
+    ] },
+  } } as unknown as DocNode;
+  render(<DjTagCorrection node={node}/>);
+  for (const label of ['reverse effect', 'distorted']) {
+    const pick = screen.getByLabelText(label);
+    expect(pick).not.toBeChecked();
+    fireEvent.click(pick);
+    expect(pick).toBeChecked();
+  }
+});
+
+it('leaves a rejected instrument unchecked even if the production model used an old alias', () => {
+  const node = { id: 'clip', audio: {
+    durationSeconds: 4, instruments: [],
+    soundProfile: { djTags: [{ group: 'production', label: 'closed hi-hat', model: 'Trained head', score: .95 }] },
+    soundReviews: [{ dimension: 'source', labelId: 'hi-hat', decision: 'rejected',
+      at: '2026-12-13T09:00:00Z', scope: 'track', evidenceRunId: 'r' }],
+  } } as unknown as DocNode;
+  render(<DjTagCorrection node={node}/>);
+  expect(screen.getByLabelText('hi-hat')).not.toBeChecked();
+});
+
+it.each(['cymbal', 'cymbals', 'hi-hat', 'bongo'])('preserves a confirmed %s when saving an unrelated change', async label => {
+  const choice = label === 'cymbals' ? 'cymbal' : label;
   const node = { id: 'clip', audio: {
     durationSeconds: 12, instruments: [], confirmedInstruments: [label],
   } } as unknown as DocNode;
   useGraphStore.getState().setPhase('ready');
   setAudioDjTags.mockResolvedValueOnce(true);
   render(<DjTagCorrection node={node}/>);
-  expect(screen.getByLabelText('cymbal')).toBeChecked();
+  expect(screen.getByLabelText(choice)).toBeChecked();
+  expect(screen.queryByLabelText(`Keep ${label}`)).toBeNull();
   fireEvent.click(screen.getByLabelText('piano'));
   fireEvent.click(screen.getByText('Save DJ tags'));
   await screen.findByText('Your DJ tags are saved.');
-  expect(setAudioDjTags).toHaveBeenCalledWith('clip', { source: ['piano'], production: ['cymbal'], character: [] });
+  expect(setAudioDjTags).toHaveBeenCalledWith('clip', { source: ['piano'], production: [choice], character: [] });
 });
 
 it('keeps other confirmed instruments separate and sends only explicit removals', async () => {
@@ -141,6 +194,7 @@ it('refreshes hidden local and primary estimates while retaining confirmed tags'
     clip: { at: 1, model: 'astra', checked: {}, extras: {}, primary: ['cowbell'] },
   } });
   render(<DjTagCorrection node={node} />);
+  fireEvent.click(screen.getByText('Correct DJ tags'));
   expect(screen.getByText(/Search all 172 sound categories, including 34/)).toBeVisible();
   for (const label of ['cello', 'brass synth', 'cowbell', 'oboe']) expect(screen.getByLabelText(label)).toBeChecked();
   act(() => useSettingsStore.getState().setShowHiddenSoundTags(false));

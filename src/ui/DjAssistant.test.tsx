@@ -4,6 +4,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import '@testing-library/jest-dom/vitest';
 import { useGraphStore } from '../store/graphStore';
 import { useAstraTags } from '../store/astraTags';
+import { useSettingsStore } from '../store/settingsStore';
+import { TAGGER_REVISION } from '../audio/tagger';
 import { useCorpusStore } from '../store/corpusStore';
 import { EMPTY_SAMPLE_QUERY } from '../audio/sampleQuery';
 import type { DocNode } from '../model/types';
@@ -21,23 +23,42 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
-  useAstraTags.setState({ consent: 'unset', results: {} });
+  useAstraTags.setState({ consent: 'unset', allLabels: false, results: {} });
   vi.unstubAllGlobals();
 });
 const open = () => { render(<DjAssistant />); fireEvent.click(screen.getByRole('button', { name: /Sample assistant/ })); };
 describe('sample assistant workflow', () => {
-  it('refreshes an open local search when a primary result arrives or changes', () => {
+  it('refreshes a local search when hidden tags change with Astra off', () => {
+    const node = clip('untitled.wav', 4);
+    delete node.audio!.confirmedDjTags;
+    node.audio!.tagger = { revision: TAGGER_REVISION, windows: 1, scores: { 'cat:fm synth': .95 } };
+    useGraphStore.getState().addNodes([node]);
+    const settings = useSettingsStore.getState();
+    try {
+      settings.setShowHiddenSoundTags(true);
+      open();
+      fireEvent.click(screen.getByText('Filters', { exact: true }));
+      fireEvent.change(screen.getByLabelText('Labels or filename phrases'), { target: { value: 'fm synth' } });
+      fireEvent.submit(screen.getByRole('button', { name: 'Apply local filters' }).closest('form')!);
+      expect(screen.getByRole('article')).toHaveTextContent('Estimated from audio: fm synth');
+      act(() => settings.setShowHiddenSoundTags(false));
+      expect(screen.queryByRole('article')).toBeNull();
+    } finally {
+      act(() => settings.setShowHiddenSoundTags(settings.showHiddenSoundTags));
+    }
+  });
+  it.each([['drums', false], ['snare', true]] as const)('refreshes an open local search when the primary %s result changes', (label, allLabels) => {
     const node = clip('untitled.wav', 4);
     delete node.audio!.confirmedDjTags;
     useGraphStore.getState().addNodes([node]);
     open();
     fireEvent.click(screen.getByText('Filters', { exact: true }));
-    fireEvent.change(screen.getByLabelText('Labels or filename phrases'), { target: { value: 'snare' } });
+    fireEvent.change(screen.getByLabelText('Labels or filename phrases'), { target: { value: label } });
     fireEvent.submit(screen.getByRole('button', { name: 'Apply local filters' }).closest('form')!);
     expect(screen.queryByRole('article')).toBeNull();
-    const result = { at: 1, model: 'astra', checked: {}, extras: {}, primary: ['snare'] };
-    act(() => useAstraTags.setState({ consent: 'on', mode: 'primary', localShort: false, results: { [node.id]: result } }));
-    expect(screen.getByRole('article')).toHaveTextContent('Estimated from audio: snare');
+    const result = { at: 1, model: 'astra', checked: {}, extras: {}, primary: [label] };
+    act(() => useAstraTags.setState({ consent: 'on', mode: 'primary', localShort: false, allLabels, results: { [node.id]: result } }));
+    expect(screen.getByRole('article')).toHaveTextContent(`Estimated from audio: ${label}`);
     act(() => useAstraTags.getState().saveResult(node.id, { ...result, primary: [] }));
     expect(screen.queryByRole('article')).toBeNull();
   });

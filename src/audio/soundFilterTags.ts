@@ -1,6 +1,6 @@
 import type { DocNode } from '../model/types';
 import type { MusicAnalysis } from './musicTypes';
-import { confidentSoundSummary, isReliableSound, type DisplaySound } from './confidentSoundSummary';
+import { confidentSoundSummary, HIDDEN_UNTIL_TESTED, isReliableSound, type DisplaySound } from './confidentSoundSummary';
 import { DJ_PICKER_LABELS, MERGED_DJ_LABELS } from './djTags';
 import { filenameSoundFallback } from './filenameSoundFallback';
 import { areHiddenSoundTagsShown } from './hiddenSoundTagsSwitch';
@@ -10,6 +10,8 @@ import { djReviewAllows, resolvedNonSourceLabels } from './soundReviewPolicy';
 import { timbreDescriptions, type TimbreWord } from './timbreDescriptions';
 import { primaryAstraFor } from './activeAstra';
 import { inPrimaryScope, primarySounds } from './primarySounds';
+import { requiresKeyboardAgreement, TAGGER_POLICY, taggerClearlyAbsent, taggerDecisions } from './tagger';
+import { SHORT_CLIP_MAX_SECONDS } from './shortClipModel';
 
 export type SoundConfidence = 'confirmed' | 'likely' | 'possible' | 'maybe' | 'unverified' | 'filename' | 'folder';
 export interface SoundTag { label: string; fromName: boolean; confidence: SoundConfidence }
@@ -32,7 +34,14 @@ export function displayedSounds(audio: MusicAnalysis, node?: Pick<DocNode, 'path
     ? listenerSoundNames(audio, fixed) : undefined;
   const duplicate = (label: string) => decided?.has(label) && DJ_PICKER_LABELS.production.includes(label);
   const local = applySoundTagFixes(confidentSoundSummary(audio, mode), audio.soundTagFixes, audio);
-  const visible = decided ? local.filter(s => s.origin === 'confirmed by you' || !duplicate(s.label)) : local;
+  // An older snapshot can explicitly list the same production sound twice.
+  const confirmed = new Set<string>();
+  const visible = decided ? local.filter(s => {
+    if (!duplicate(s.label)) return true;
+    if (s.origin !== 'confirmed by you' || confirmed.has(s.label)) return false;
+    confirmed.add(s.label);
+    return true;
+  }) : local;
   const scored = primarySounds(audio, visible, primary, allLabels);
   const hints = node ? filenameSoundFallback(audio, node, scored)
     .filter(h => !duplicate(h.label) && !fixed?.has(soundReviewKey(h.dimension, h.label)) &&
@@ -60,6 +69,47 @@ export function soundFilterKey(label: string): string {
   if (label === 'violin / fiddle' || label === 'fiddle') return 'violin';
   mergedPicks ??= new Map(Object.entries(MERGED_DJ_LABELS).map(([key, to]) => [key.slice(key.indexOf(':') + 1), to.label]));
   return mergedPicks.get(label) ?? label;
+}
+
+const durationGated = TAGGER_POLICY.tags.filter(tag => tag.minSeconds !== undefined);
+
+/** For these labels the displayed result supersedes raw profile estimates in
+ * both search and the editor. A decision can be an explicit absence. */
+export function localDecisionLabels(a: MusicAnalysis): Set<string> {
+  const affected = new Set<string>();
+  for (const { tag } of taggerDecisions(a.tagger, a.durationSeconds) ?? []) {
+    for (const label of tag.decides) affected.add(soundFilterKey(label));
+    for (const alias of tag.alsoDecides ?? []) affected.add(soundFilterKey(alias.label));
+  }
+  // A short keyboard veto still rules out a name hint when the trained head
+  // is absent and the tagger is below its independent minimum duration.
+  if (a.tagger) for (const tag of durationGated) {
+    if (requiresKeyboardAgreement(tag, a.durationSeconds) &&
+        taggerClearlyAbsent(a.tagger, a.durationSeconds, 'source', tag.label)) affected.add(soundFilterKey(tag.label));
+  }
+  // Some short-clip heads also require agreement when the tagger does not
+  // independently decide their label. Read the displayed result in that case.
+  for (const head of a.soundProfile?.djTags ?? []) {
+    const label = soundFilterKey(head.label);
+    if (HIDDEN_UNTIL_TESTED.has(label)) affected.add(label);
+    if (head.group !== 'source' || (head.model !== 'Trained head' && head.model !== 'Trained head (maybe)')) continue;
+    if (a.durationSeconds <= SHORT_CLIP_MAX_SECONDS ||
+      TAGGER_POLICY.tags.some(t => t.label === head.label && requiresKeyboardAgreement(t, a.durationSeconds))) {
+      affected.add(label);
+    }
+  }
+  for (const word of a.soundProfile?.character ?? []) {
+    const label = soundFilterKey(word);
+    if (HIDDEN_UNTIL_TESTED.has(label)) affected.add(label);
+  }
+  // A source review can also suppress a same-name production estimate, even
+  // on an older upload with no active tagger decision (for example hi-hat).
+  for (const review of a.soundReviews ?? []) {
+    if (review.dimension === 'source' && DJ_PICKER_LABELS.production.includes(review.labelId)) {
+      affected.add(soundFilterKey(review.labelId));
+    }
+  }
+  return affected;
 }
 
 function filterKeys(labels: string[]): string[] {

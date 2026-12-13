@@ -23,6 +23,45 @@ describe('retrieval of the displayed local tagging decisions', () => {
     version: 1 as const, models: [], character: [], roles: [], disagreement: false,
     djTags: [{ group: 'source' as const, label, score: .9, model: 'Trained head' as const }],
   });
+  it.each(['rejected', 'uncertain'] as const)('respects a %s hi-hat source even on legacy effect estimates', decision => {
+    const review = { labelId: 'hi-hat', dimension: 'source' as const, decision, scope: 'track' as const,
+      at: '2026-10-03T00:00:00Z', evidenceRunId: 'old' };
+    for (const label of ['hi-hat', 'closed hi-hat']) {
+      const soundProfile = { ...profile(label), djTags: [
+        { group: 'production' as const, label, score: .95, model: 'Trained head' as const },
+      ] };
+      const original = clip('hi-hat.wav', { soundProfile });
+      expect(sampleLabels(original)).toContainEqual({ label: 'hi-hat', source: 'estimated' });
+      const reviewed = clip(original.title, { soundProfile, soundReviews: [review] });
+      expect(sampleLabels(reviewed)).toEqual([]);
+      for (const term of ['hi-hat', 'closed hi-hat']) {
+        expect(searchSamples([reviewed], { ...empty, terms: [term] })).toEqual([]);
+        expect(searchSamples([reviewed], { ...empty, exclude: [term] })).toHaveLength(1);
+      }
+    }
+  });
+  it('keeps manual-only labels and legacy aliases out of automatic estimates', () => {
+    const soundProfile = {
+      ...profile('guitar'), character: ['distorted'],
+      djTags: [{ group: 'production' as const, label: 'reverse impact', score: .9 },
+        { group: 'character' as const, label: 'saturated', score: .9 }],
+    };
+    const raw = clip('test.wav', { soundProfile });
+    expect(sampleLabels(raw)).toEqual([]);
+    const manual = clip('test.wav', { soundProfile,
+      confirmedDjTags: { source: [], production: ['reverse effect'], character: ['distorted'] } });
+    const terms = ['distorted', 'reverse effect'];
+    expect(searchSamples([raw], { ...empty, terms })).toHaveLength(0);
+    expect(searchSamples([manual], { ...empty, terms, confirmedOnly: true })).toHaveLength(1);
+  });
+  it('finds a confirmed horn by the displayed name brass without matching brass synth', () => {
+    const horn = clip('first.wav', { confirmedInstruments: ['horn'] });
+    const synth = clip('second.wav', { confirmedDjTags: { source: [], production: ['brass synth'], character: [] } });
+    const nodes = [horn, synth];
+    expect(searchSamples(nodes, { ...empty, terms: ['brass'], confirmedOnly: true }).map(m => m.node.id))
+      .toEqual([horn.id]);
+    expect(searchSamples(nodes, { ...empty, exclude: ['brass'] }).map(m => m.node.id)).toEqual([synth.id]);
+  });
   it('finds sounds heard by the tagger alone through their aliases without promoting them to confirmed tags', () => {
     const n = clip('neutral.wav', { tagger: tagger({ 'cat:violin / fiddle': .9, 'cat:cymbal': .9 }) });
     const terms = ['fiddle', 'cymbal hit'];

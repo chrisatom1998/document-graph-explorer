@@ -1,7 +1,7 @@
 import { resolvedNonSourceLabels } from '../audio/soundReviewPolicy';
 import { confirmedInstrumentList, djTagForInstrument, sourceReviewAllows } from '../audio/instrumentEvidence';
 import { useMemo, useState } from 'react';
-import { displayedSounds } from '../audio/soundFilterTags';
+import { displayedSounds, localDecisionLabels, soundFilterKey } from '../audio/soundFilterTags';
 import { inPrimaryScope } from '../audio/primarySounds';
 import { soundReviewKey } from '../audio/soundReviewIdentity';
 import { soundFixPermission, soundTagFixState } from '../audio/soundTagFixes';
@@ -42,7 +42,9 @@ function automaticTags(node: DocNode, showHidden: boolean, answer?: ReturnType<t
     production: nonSource.filter(t => t.group === 'production').map(t => t.label),
     character: nonSource.filter(t => t.group === 'character').map(t => t.label),
   });
-  if (audio.confirmedDjTags || (!primary && !audio.soundTagFixes?.length)) return tags;
+  if (audio.confirmedDjTags) return tags;
+  const decided = localDecisionLabels(audio);
+  if (!primary && !audio.soundTagFixes?.length && !decided.size) return tags;
   // Saving a snapshot must not bring back a replaced tag. Keep unrelated
   // DJ fields and earlier explicit listener decisions, including empty lists.
   const fixed = soundTagFixState(audio.soundTagFixes);
@@ -54,7 +56,9 @@ function automaticTags(node: DocNode, showHidden: boolean, answer?: ReturnType<t
     const choices = new Set(tags[group]);
     for (const label of DJ_PICKER_LABELS[group]) {
       const key = soundReviewKey(dimension, label);
-      if (!allowed({ dimension, label }) || !(fixed.has(key) || (primary && inPrimaryScope(dimension, label, answer?.allLabels)))) continue;
+      const updated = decided.has(soundFilterKey(label)) || fixed.has(key)
+        || (primary && inPrimaryScope(dimension, label, answer?.allLabels));
+      if (!updated || !allowed({ dimension, label })) continue;
       if (shown.has(key)) choices.add(label);
       else choices.delete(label);
     }

@@ -28,6 +28,10 @@ it('honors a hi-hat instrument choice when the local model and filename also sug
   expect(rows()).toEqual([expect.objectContaining({ dimension: 'effect', origin: 'model estimate' })]);
   audio.confirmedInstruments = ['hi-hat'];
   expect(rows()).toEqual([{ dimension: 'source', label: 'hi-hat', origin: 'confirmed by you' }]);
+  audio.confirmedDjTags = { source: [], production: ['hi-hat'], character: [] };
+  expect(rows()).toHaveLength(1);
+  expect(rows()[0].origin).toBe('confirmed by you');
+  delete audio.confirmedDjTags;
   delete audio.confirmedInstruments;
   audio.soundReviews = [{ dimension: 'source', labelId: 'hi-hat', decision: 'rejected', at, scope: 'track', evidenceRunId: 'run' }];
   expect(rows()).toEqual([]);

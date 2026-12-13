@@ -22,6 +22,12 @@ const labelKey = (dimension: Dimension, label: string) => {
 const sharedIdentities = new Map<string, string>([
   ['source:violin', 'source:violin / fiddle'],
   ['source:violin / fiddle', 'source:violin / fiddle'],
+  // Native instrument names that the DJ picker stores as effects. Either
+  // review must govern both, even when no tagger decision is available.
+  ['source:hi-hat', 'effect:hi-hat'],
+  ['effect:hi-hat', 'effect:hi-hat'],
+  ['source:bongo', 'effect:bongo'],
+  ['effect:bongo', 'effect:bongo'],
 ]);
 // Merged labels must also be recognized as reviewable shared sounds by consumer policies,
 // even when no trained tagger declares an alsoDecides relationship for them.

@@ -60,6 +60,8 @@ assert.equal(instruments.length, 67);
 assert.equal(instruments.find(item => item.label === 'accordion').pickerKey, 'source:accordion');
 assert.equal(instruments.find(item => item.label === 'harpsichord').pickerKey, null);
 assert.equal(recognition.find(item => item.key === 'source:cymbals').pickerKey, 'effect:cymbal');
+assert.equal(recognition.find(item => item.key === 'source:hi-hat').pickerKey, 'effect:hi-hat');
+assert.equal(recognition.find(item => item.key === 'source:bongo').pickerKey, 'effect:bongo');
 assert.equal(recognition.find(item => item.key === 'vocal:choir').pickerKey, null);
 assert.ok(profile.vocal.includes('choir') && choices.has('effect:choir'));
 console.log('Verified the DJ catalog, merged labels, instrument and profile vocabularies, and both Astra prompts.');

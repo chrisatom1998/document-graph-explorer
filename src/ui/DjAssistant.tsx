@@ -31,9 +31,9 @@ export default function DjAssistant({ showLauncher = true }: { showLauncher?: bo
   const minimized = useRef(false);
   const { headerProps, reset } = useDialogDrag(dialog, open);
   const primary = useAstraTags(s => open && s.mode === 'primary' && s.consent === 'on' ? s : undefined);
-  const showHidden = useSettingsStore(s => !!primary && s.showHiddenSoundTags);
+  const showHidden = useSettingsStore(s => open && s.showHiddenSoundTags);
   // Search, crate proposals and upload insights all cache by this list. The
-  // primary overlay changes the labels without replacing any graph nodes.
+  // visibility preference and Astra results can change labels in place.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const audio = useMemo(() => nodes.filter(n => n.kind === 'document' && n.fileType === 'audio'), [nodes, primary, showHidden]);
   useEffect(() => {

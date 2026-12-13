@@ -23,9 +23,9 @@
     "primary": 44,
     "assisted": 127,
     "instruments": 67,
-    "instrumentsWithoutPickerIdentity": 33,
+    "instrumentsWithoutPickerIdentity": 32,
     "recognition": 190,
-    "recognitionWithoutPickerIdentity": 51
+    "recognitionWithoutPickerIdentity": 49
   },
   "methods": {
     "labels": "DJ tag editor. The key uses the sound dimension. Production labels are effects. Shown is the on-screen spelling.",
@@ -9241,7 +9241,7 @@
       "label": "hi-hat",
       "shown": "hi-hat",
       "key": "source:hi-hat",
-      "pickerKey": null
+      "pickerKey": "effect:hi-hat"
     },
     {
       "dimension": "source",
@@ -9712,7 +9712,7 @@
       "label": "hi-hat",
       "shown": "hi-hat",
       "key": "source:hi-hat",
-      "pickerKey": null
+      "pickerKey": "effect:hi-hat"
     },
     {
       "dimension": "source",
@@ -9978,7 +9978,7 @@
       "label": "bongo",
       "shown": "bongo",
       "key": "source:bongo",
-      "pickerKey": null
+      "pickerKey": "effect:bongo"
     },
     {
       "dimension": "source",

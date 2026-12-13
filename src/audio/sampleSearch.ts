@@ -1,6 +1,6 @@
 import { djReviewAllows, resolvedNonSourceLabels } from './soundReviewPolicy';
 import type { DocNode } from '../model/types';
-import { DJ_CATALOG, MERGED_DJ_LABELS, mergedDjLabel } from './djTags';
+import { DJ_CATALOG, MERGED_DJ_LABELS, mergedDjLabel, soundLabelText } from './djTags';
 import { INSTRUMENT_LABELS } from './instrumentLabels';
 import { keyName, type MusicAnalysis } from './musicTypes';
 import { measuredTempo } from './resolvedTempoKey';
@@ -9,10 +9,8 @@ import { confirmedInstrumentList, reliableInstruments, sourceReviewAllows } from
 import { primaryAstraFor } from './activeAstra';
 import { DEFAULT_ASTRA_LABELS } from './primarySounds';
 import { ASTRA_PRIMARY_LABELS } from '../ai/astraPrimary';
-import { nodeSoundTagsWithOrigin, soundFilterKey } from './soundFilterTags';
+import { localDecisionLabels, nodeSoundTagsWithOrigin, soundFilterKey } from './soundFilterTags';
 import { soundTagFixState } from './soundTagFixes';
-import { requiresKeyboardAgreement, TAGGER_POLICY, taggerClearlyAbsent, taggerDecisions } from './tagger';
-import { SHORT_CLIP_MAX_SECONDS } from './shortClipModel';
 
 import type { SampleQuery } from './sampleQuery';
 export { EMPTY_SAMPLE_QUERY, parseSampleQuery, type SampleQuery } from './sampleQuery';
@@ -24,7 +22,7 @@ function normalize(s: string): string {
 const MERGED = new Map(Object.entries(MERGED_DJ_LABELS).map(([key, to]) => [key.slice(key.indexOf(':') + 1), to.label]));
 // Normalize input, but keep catalog spelling for policy checks (e.g. hi-hat).
 const names = new Map(DJ_CATALOG.map(c => [normalize(c.label), c.label]));
-for (const c of DJ_CATALOG) for (const alias of c.aliases) {
+for (const c of DJ_CATALOG) for (const alias of [soundLabelText(c.label), ...c.aliases]) {
   const key = normalize(alias);
   if (!names.has(key)) names.set(key, c.label);
 }
@@ -36,7 +34,6 @@ export { canonical as sampleLabelKey };
 const primaryLabels = new Set(DEFAULT_ASTRA_LABELS.map(canonical));
 const allAstraLabels = new Set(ASTRA_PRIMARY_LABELS.map(canonical));
 const categoryLabels = new Set(DJ_CATALOG.map(c => canonical(c.label)));
-const durationGated = TAGGER_POLICY.tags.filter(tag => tag.minSeconds !== undefined);
 const sourceLabels = new Set([...INSTRUMENT_LABELS, ...DJ_CATALOG.filter(c => c.group === 'source').map(c => c.label)].map(canonical));
 const ENERGY_TERMS: Record<string, 'low' | 'medium' | 'high'> = { 'high energy': 'high', energetic: 'high', 'peak time': 'high', 'banger': 'high',
   'medium energy': 'medium', 'mid energy': 'medium', 'low energy': 'low', chill: 'low', calm: 'low', mellow: 'low' };
@@ -60,25 +57,7 @@ export function sampleSoundDecisions(node: DocNode) {
   if (!a) return;
   const primary = primaryAstraFor(node.id, a);
   const affected = new Set(primary && (primary.allLabels ? allAstraLabels : primaryLabels));
-  for (const { tag } of taggerDecisions(a.tagger, a.durationSeconds) ?? []) {
-    for (const label of tag.decides) affected.add(canonical(label));
-    for (const alias of tag.alsoDecides ?? []) affected.add(canonical(alias.label));
-  }
-  // A short keyboard veto still rules out a name hint when the trained head
-  // is absent and the tagger is below its independent minimum duration.
-  if (a.tagger) for (const tag of durationGated) {
-    if (requiresKeyboardAgreement(tag, a.durationSeconds) &&
-        taggerClearlyAbsent(a.tagger, a.durationSeconds, 'source', tag.label)) affected.add(canonical(tag.label));
-  }
-  // Some short-clip heads also require agreement when the tagger does not
-  // independently decide their label. Read the displayed result in that case.
-  for (const head of a.soundProfile?.djTags ?? []) {
-    if (head.group !== 'source' || (head.model !== 'Trained head' && head.model !== 'Trained head (maybe)')) continue;
-    if (a.durationSeconds <= SHORT_CLIP_MAX_SECONDS ||
-      TAGGER_POLICY.tags.some(t => t.label === head.label && requiresKeyboardAgreement(t, a.durationSeconds))) {
-      affected.add(canonical(head.label));
-    }
-  }
+  for (const label of localDecisionLabels(a)) affected.add(canonical(label));
   for (const fix of soundTagFixState(a.soundTagFixes).values()) affected.add(canonical(fix.label));
   const snapshot = a.confirmedDjTags !== undefined;
   if (!affected.size && !snapshot) return;
