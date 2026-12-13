@@ -1,6 +1,11 @@
 import { resolvedNonSourceLabels } from '../audio/soundReviewPolicy';
 import { confirmedInstrumentList, sourceReviewAllows } from '../audio/instrumentEvidence';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { displayedSounds } from '../audio/soundFilterTags';
+import { inPrimaryScope } from '../audio/primarySounds';
+import { soundReviewKey } from '../audio/soundReviewIdentity';
+import { soundFixPermission, soundTagFixState } from '../audio/soundTagFixes';
+import { activeAstraResult, useAstraTags } from '../store/astraTags';
 import { DJ_CATALOG, DJ_HIDDEN_LABELS, DJ_LABELS, DJ_PICKER_LABELS, MERGED_DJ_LABELS, mergedDjLabel, soundLabelText, type ConfirmedDjTags, type DjGroup } from '../audio/djTags';
 import type { DocNode } from '../model/types';
 import { useGraphStore } from '../store/graphStore';
@@ -19,20 +24,44 @@ function mergedTags(tags: ConfirmedDjTags): ConfirmedDjTags {
   for (const group of Object.keys(out) as DjGroup[]) for (const label of tags[group]) { const m = mergedDjLabel(group,label); if (!out[m.group].includes(m.label)) out[m.group].push(m.label); }
   return out;
 }
-function automaticTags(node: DocNode): ConfirmedDjTags {
+function automaticTags(node: DocNode, primary?: string[]): ConfirmedDjTags {
   const audio=node.audio;
   if(!audio)return {source:[],production:[],character:[]};
   const nonSource=resolvedNonSourceLabels(audio);
-  return {source:confirmedInstrumentList(audio)??audio.soundProfile?.djTags?.filter(t=>t.group==='source'&&sourceReviewAllows(audio,t.label)).map(t=>t.label)??[],
+  const tags = mergedTags({source:confirmedInstrumentList(audio)??audio.soundProfile?.djTags?.filter(t=>t.group==='source'&&sourceReviewAllows(audio,t.label)).map(t=>t.label)??[],
     production:nonSource.filter(t=>t.group==='production').map(t=>t.label),
-    character:nonSource.filter(t=>t.group==='character').map(t=>t.label)};
+    character:nonSource.filter(t=>t.group==='character').map(t=>t.label)});
+  if (audio.confirmedDjTags || (!primary && !audio.soundTagFixes?.length)) return tags;
+  // Saving a snapshot must not bring back a replaced tag. Keep unrelated
+  // DJ fields and earlier explicit listener decisions, including empty lists.
+  const fixed = soundTagFixState(audio.soundTagFixes);
+  const allowed = soundFixPermission(audio);
+  const shown = new Set(displayedSounds(audio, undefined, audio.recognition?.mode, primary).scored
+    .map(s => soundReviewKey(s.dimension, s.label)));
+  for (const group of Object.keys(tags) as DjGroup[]) {
+    const dimension = group === 'production' ? 'effect' : group;
+    const choices = new Set(tags[group]);
+    for (const label of DJ_PICKER_LABELS[group]) {
+      const key = soundReviewKey(dimension, label);
+      if (!allowed({ dimension, label }) || !(fixed.has(key) || (primary && inPrimaryScope(dimension, label)))) continue;
+      if (shown.has(key)) choices.add(label);
+      else choices.delete(label);
+    }
+    tags[group] = [...choices];
+  }
+  return tags;
 }
 export default function DjTagCorrection({node}:{node:DocNode}) {
   return <DjTagEditor key={JSON.stringify([node.id,node.audio?.soundReviews])} node={node}/>;
 }
 function DjTagEditor({node}:{node:DocNode}) {
   const phase=useGraphStore(s=>s.phase);
-  const [labels,setLabels]=useState<ConfirmedDjTags>(()=>mergedTags(automaticTags(node)));
+  const primary = useAstraTags(s => node.audio && activeAstraResult(s, node.id, node.audio)?.primary);
+  // An answer may arrive after mount. Refresh the initial selection only
+  // while the listener has no unsaved changes of their own.
+  const initial = useMemo(() => automaticTags(node, primary), [node, primary]);
+  const [draft,setLabels]=useState<ConfirmedDjTags>();
+  const labels = draft ?? initial;
   const [query,setQuery]=useState('');
   const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');
   const save = async (reset = false) => {
@@ -43,7 +72,7 @@ function DjTagEditor({node}:{node:DocNode}) {
       if (reset) {
         const { nodes, nodeIndex } = useGraphStore.getState();
         const updated = nodes[nodeIndex[node.id]];
-        if (updated) setLabels(mergedTags(automaticTags(updated)));
+        if (updated) setLabels(automaticTags(updated, primary));
       }
       setMessage(saved ? reset ? 'Automatic DJ tags restored.' : 'Your DJ tags are saved.' : 'Tags updated. Export this graph to keep the changes.');
     } catch {
@@ -56,7 +85,7 @@ function DjTagEditor({node}:{node:DocNode}) {
     <p>Save the sounds you know are present. Corrections stay separate from model guesses and are included in collection exports.</p>
     <label>Find a sound category<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Vocal chop, breath, Reese, riser…" /></label>
     <p>{PICKER_COUNT} categories, plus {HIDDEN_COUNT} rarer ones that show up when you search. Automatic matches are estimates; accuracy has not been established for every category.</p>
-    {(Object.keys(DJ_LABELS) as DjGroup[]).map(group=><fieldset key={group}><legend>{names[group]}</legend><div className="dj-tag-choices">{DJ_PICKER_LABELS[group].filter(label=>labels[group].includes(label) || (!!query.trim() || !DJ_HIDDEN_LABELS.has(`${group}:${label}`)) && DJ_CATALOG.some(c=>c.group===group && c.label===label && [c.label,soundLabelText(c.label),c.family,...c.aliases,...(MERGED_FROM[`${group}:${label}`]??[])].some(v=>v.includes(query.trim().toLowerCase())))).map(label=><label key={label}><input type="checkbox" checked={labels[group].includes(label)} onChange={e=>setLabels(previous=>({...previous,[group]:e.target.checked?[...previous[group],label]:previous[group].filter(v=>v!==label)}))}/>{soundLabelText(label)}</label>)}</div></fieldset>)}
+    {(Object.keys(DJ_LABELS) as DjGroup[]).map(group=><fieldset key={group}><legend>{names[group]}</legend><div className="dj-tag-choices">{DJ_PICKER_LABELS[group].filter(label=>labels[group].includes(label) || (!!query.trim() || !DJ_HIDDEN_LABELS.has(`${group}:${label}`)) && DJ_CATALOG.some(c=>c.group===group && c.label===label && [c.label,soundLabelText(c.label),c.family,...c.aliases,...(MERGED_FROM[`${group}:${label}`]??[])].some(v=>v.includes(query.trim().toLowerCase())))).map(label=><label key={label}><input type="checkbox" checked={labels[group].includes(label)} onChange={e=>setLabels({...labels,[group]:e.target.checked?[...labels[group],label]:labels[group].filter(v=>v!==label)})}/>{soundLabelText(label)}</label>)}</div></fieldset>)}
     <button disabled={busy||phase!=='ready'} onClick={()=>void save()}>Save DJ tags</button>
     {node.audio?.confirmedDjTags && <button disabled={busy||phase!=='ready'} onClick={()=>void save(true)}>Use automatic DJ tags</button>}
     <p>These corrections do not automatically retrain the models.</p>{message&&<p role="status">{message}</p>}

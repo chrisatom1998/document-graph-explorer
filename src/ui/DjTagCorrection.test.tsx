@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, fireEvent } from '@testing-library/react';
+import { act, cleanup, render, screen, fireEvent } from '@testing-library/react';
 import DjTagCorrection from './DjTagCorrection';
 import type { DocNode } from '../model/types';
 import { useGraphStore } from '../store/graphStore';
+import { loadAstraState, useAstraTags } from '../store/astraTags';
 
 const setAudioDjTags = vi.hoisted(() => vi.fn());
 vi.mock('../pipeline/coordinatorLazy', () => ({ setAudioDjTags }));
@@ -11,6 +12,48 @@ afterEach(() => {
   cleanup();
   setAudioDjTags.mockReset();
   useGraphStore.getState().reset();
+  useAstraTags.setState(loadAstraState(null));
+});
+
+it('keeps corrections when turning automatic DJ tags into a saved list', async () => {
+  const at = '2026-12-13T09:00:00Z';
+  const node = { id: 'clip', audio: {
+    durationSeconds: 12, instruments: [],
+    soundProfile: { djTags: [{ group: 'source', label: 'guitar' }, { group: 'production', label: 'snare' },
+      { group: 'production', label: 'riser' }] },
+    soundTagFixes: [
+      { dimension: 'source', label: 'guitar', action: 'replace', to: { dimension: 'source', label: 'piano' }, at },
+      { dimension: 'effect', label: 'snare', action: 'remove', at },
+    ],
+  } } as unknown as DocNode;
+  useGraphStore.getState().setPhase('ready');
+  setAudioDjTags.mockResolvedValueOnce(true);
+  render(<DjTagCorrection node={node}/>);
+  expect(screen.getByLabelText('guitar')).not.toBeChecked();
+  expect(screen.getByLabelText('piano')).toBeChecked();
+  expect(screen.getByLabelText('snare')).not.toBeChecked();
+  fireEvent.click(screen.getByText('Save DJ tags'));
+  await screen.findByText('Your DJ tags are saved.');
+  expect(setAudioDjTags).toHaveBeenCalledWith('clip', { source: ['piano'], production: ['riser'], character: [] });
+});
+
+it('applies incoming primary tags without overwriting an unsaved choice', () => {
+  const node = { id: 'clip', audio: {
+    durationSeconds: 12, instruments: [], soundProfile: { djTags: [{ group: 'source', label: 'drums' }] },
+  } } as unknown as DocNode;
+  render(<DjTagCorrection node={node}/>);
+  expect(screen.getByLabelText('drums')).toBeChecked();
+  const answer = (primary: string[]) => act(() => useAstraTags.setState({
+    consent: 'on', mode: 'primary', results: { clip: { at: 1, model: 'astra', checked: {}, extras: {}, primary } },
+  }));
+  answer(['siren']);
+  expect(screen.getByLabelText('drums')).not.toBeChecked();
+  expect(screen.getByLabelText('siren')).toBeChecked();
+  fireEvent.click(screen.getByLabelText('piano'));
+  answer(['drums']);
+  expect(screen.getByLabelText('piano')).toBeChecked();
+  expect(screen.getByLabelText('drums')).not.toBeChecked();
+  expect(screen.getByLabelText('siren')).toBeChecked();
 });
 
 it.each([
