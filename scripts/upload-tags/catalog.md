@@ -195,3 +195,9 @@ Keep the input manifests, individual decisions, clips, graph exports, run logs a
 After freezing the original 649 uploads, we found [14 more recordings](catalog_solos.py) from eight sources. Keep the earlier upload selection unchanged. Check mandolin, steel guitar and sitar against examples of other plucked instruments. Compare vibraphone, marimba and waterphone using named demonstrations. Use an oboe example as a control for bassoon. Leave uncertain negatives unknown, including the sitar and E9 demonstrations. Each new label has just one source with positives. Use the earlier prompt, thresholds, aliases, sparse scoring and abstention rules. This diagnostic cannot select a model or establish performance on other performers.
 
 Prepare with `python "$P/catalog_solos.py" "$W" --download`. Repeat without the flag for offline verification. Use `bash "$P/catalog_replay.sh" "$W" "$BASELINE" solos-test 2` and the ordinary listening procedure with `solos-test`. The preparation records license, creator, original location and modifications for each recording in the private working directory.
+
+### Conga and clave
+
+[The hand percussion panel](catalog_hits.py) uses 25 unmodified, single-instrument samples published by Glen MacArthur in AVL Drumkits under CC BY-SA 3.0. We use 12 conga strikes and ten claves, with three stick clicks as close controls. All velocity layers belong to a single source. Count the file types actually struck and leave all other labels unknown. No name hints or model selection.
+
+Prepare with `python "$P/catalog_hits.py" "$W" --download` and rerun without the flag for verification. Use `hits-test` for both the CPU replay and the full-catalog listening procedure. The earlier `hits` session covers different material.
