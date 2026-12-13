@@ -101,6 +101,12 @@
     "lockSha256": "e0f65228e4613d0b804044aec0766f25ec3bd3914aeef57104018590c6aa1bfe",
     "batches": 22
   },
+  "pedals-test": {
+    "clips": 19,
+    "groups": 1,
+    "lockSha256": "dc1823cfa2f17809cebf8df1982d9bad6588b7bf84af0ce452a6d234a89aa7c1",
+    "batches": 4
+  },
   "percussion-test": {
     "clips": 36,
     "groups": 1,
