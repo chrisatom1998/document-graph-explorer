@@ -150,6 +150,14 @@ export async function analyzeDecodedMusic(decoder: MusicDecoder, send: MusicRequ
   check();
   const decodedEnd = tailStart + tail.length / 16000;
   if (tail.length && decodedEnd < duration && duration - decodedEnd <= 1) duration = decodedEnd;
+  // FFmpeg rounds each output rate independently. A whole MP3 measured
+  // at 16 kHz can end two samples earlier at 32, 44.1 or 48 kHz. Keep
+  // the one-sample limit for partial windows and container timings.
+  const measuredEnd = !decoder.durationSeconds || duration < decoder.durationSeconds;
+  const fullyDecoded = (samples: Float32Array, start: number, seconds: number, rate: number) => {
+    const tolerance = measuredEnd && start === 0 && seconds === duration && rate > 16000 ? 2 : 1;
+    return samples.length > 0 && samples.length >= Math.round(seconds * rate) - tolerance;
+  };
   const recognition = createRecognition(duration, mode, options.audioFingerprint);
   const result: MusicAnalysis = { version: 2, durationSeconds: duration, analyzedSeconds: 0, instruments: [], notes: [], recognition,
     tempoRevision: TEMPO_ANALYSIS_REVISION, keyRevision: KEY_ANALYSIS_REVISION };
@@ -271,7 +279,7 @@ export async function analyzeDecodedMusic(decoder: MusicDecoder, send: MusicRequ
       const rate = id === 'clap' ? 48000 : 16000;
       const samples = await read(interval.start, interval.end - interval.start, rate);
       check();
-      if (!samples.length || samples.length < Math.round((interval.end - interval.start) * rate) - 1) throw new Error('Audio window could not be fully decoded');
+      if (!fullyDecoded(samples, interval.start, interval.end - interval.start, rate)) throw new Error('Audio window could not be fully decoded');
       const hasAudio = audible(samples);
       // A whole short clip also goes to the one-shot heads, which read the unchanged 16 kHz audio.
       const samples16 = id === 'clap' && interval.start === 0 && interval.end >= duration && duration <= SHORT_CLIP_MAX_SECONDS ? await read(0, duration, 16000) : undefined;
@@ -374,7 +382,7 @@ export async function analyzeDecodedMusic(decoder: MusicDecoder, send: MusicRequ
         if (!scores) {
           const samples = await read(start, seconds, TAGGER_SAMPLE_RATE);
           check();
-          if (!samples.length || samples.length < Math.round(seconds * TAGGER_SAMPLE_RATE) - 1) throw new Error('Audio window could not be fully decoded');
+          if (!fullyDecoded(samples, start, seconds, TAGGER_SAMPLE_RATE)) throw new Error('Audio window could not be fully decoded');
           const input = taggerWindow(samples);
           scores = await request<Record<string, number>>({ kind: 'tagger', samples: input }, [input.buffer]);
           check(); cache.set(key, scores);
@@ -450,7 +458,7 @@ export async function analyzeDecodedMusic(decoder: MusicDecoder, send: MusicRequ
         for (const [index, interval] of j.planned.entries()) {
           check(); j.attempted.push(interval);
           const sample = tonalSamples?.[index] ?? await read(interval.start, interval.end - interval.start, 44100);
-          if (!sample.length || sample.length < Math.round((interval.end - interval.start) * 44100) - 1) throw new Error('Audio excerpt could not be fully decoded');
+          if (!fullyDecoded(sample, interval.start, interval.end - interval.start, 44100)) throw new Error('Audio excerpt could not be fully decoded');
           samples.push(sample);
         }
         if (!samples.length) throw new Error('Audio excerpt could not be fully decoded');

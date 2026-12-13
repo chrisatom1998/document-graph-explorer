@@ -24,6 +24,7 @@ function fixture(duration: number, options: AnalysisOptions = {}, fail?: string)
     if (message.kind === 'rhythm' || message.kind === 'tonal') return { version: 2, durationSeconds: duration, analyzedSeconds: Math.min(60, duration), instruments: [], notes: [] } as T;
     if (message.kind === 'instruments') return { scores: { piano: .95 }, musicScore: .9 } as T;
     if (message.kind === 'jamendo') return { synthesizer: .7 } as T;
+    if (message.kind === 'tagger') return { 'cat:drums': .8 } as T;
     return [{group:'source',label:'piano',score:.6}] as T;
   };
   return { calls, decoder, run: () => analyzeDecodedMusic(decoder, request, options) };
@@ -246,6 +247,51 @@ describe('early estimates and selectable music scans', () => {
 it('falls back to full discovery if the container has no duration', async () => {
   const f=fixture(12,{mode:'fast'});f.decoder.durationSeconds=0;
   expect((await f.run()).instrumentScan).toMatchObject({mode:'full',complete:true,analyzedSeconds:12});
+});
+describe('whole-clip sample counts at the decoded endpoint', () => {
+  // Measured with the bundled FFmpeg WASM decoder on MP3s containing
+  // 8,821 samples at 44.1 kHz and 4,802 samples at 24 kHz before encoding.
+  it.each([
+    [0.235102, 3201, 6400, 8821, 9602],
+    [0.264, 3202, 6403, 8824, 9604],
+    [0, 3202, 6403, 8824, 9604],
+  ])('keeps all jobs when resampling rounds the endpoint differently (metadata %s s)', async (metadata, at16, at32, at44, at48) => {
+    const f = fixture(metadata, { tagger: true });
+    const counts: Record<number, number> = { 16000: at16, 32000: at32, 44100: at44, 48000: at48 };
+    f.decoder.read = async (_start, seconds, rate) => new Float32Array(Math.min(counts[rate], Math.round(seconds * rate))).fill(.1);
+    const result = await f.run();
+    expect(result.durationSeconds).toBe(at16 / 16000);
+    expect(result.tagger?.scores['cat:drums']).toBe(.8);
+    expect(f.calls).toEqual(expect.arrayContaining(['profile', 'rhythm', 'tonal']));
+    expect(result.recognition?.status).toBe('complete');
+  });
+
+  it.each([[.5, 2], [.53, 3]])('rejects a truncated clip (metadata %s s, %s samples short)', async (metadata, missing) => {
+    const f = fixture(.5, { tagger: true });
+    f.decoder.durationSeconds = metadata;
+    f.decoder.read = async (_start, _seconds, rate) => new Float32Array(rate / 2 - (rate === 16000 ? 0 : missing)).fill(.1);
+    const result = await f.run();
+    expect(result.durationSeconds).toBe(.5);
+    expect(result.tagger).toBeUndefined();
+    expect(result.notes).toContain(TAGGER_UNAVAILABLE);
+    expect(f.calls).toEqual(['instruments']);
+    expect(result.recognition?.status).toBe('partial');
+  });
+
+  it('retains strict checks for an interior window even if the file end was adjusted', async () => {
+    const f = fixture(12, { tagger: true });
+    f.decoder.durationSeconds = 12.03;
+    const read = f.decoder.read;
+    f.decoder.read = async (start, seconds, rate) => {
+      const samples = await read(start, seconds, rate);
+      return !start && seconds === 10 && rate > 16000 ? samples.slice(0, -2) : samples;
+    };
+    const result = await f.run();
+    expect(result.durationSeconds).toBeCloseTo(12);
+    expect(result.notes).toContain(TAGGER_UNAVAILABLE);
+    expect(f.calls).not.toContain('profile');
+    expect(result.recognition?.status).toBe('partial');
+  });
 });
 it('accepts a slightly short EOF decode instead of failing the scan or tempo/key jobs', async () => {
   const duration = 75;
