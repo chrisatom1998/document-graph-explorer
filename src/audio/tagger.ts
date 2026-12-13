@@ -51,6 +51,9 @@ export interface TaggerTag {
   trust?: TaggerTrust;
   /** Require both detectors through this length. Longer recordings follow the ordinary trust policy. */
   agreementThroughSeconds?: number;
+  /** For tags with no eligible second detector on one-shots, allow a tentative standalone estimate.
+   * Only opt in where a fixed cutoff recovered positives on separate one-shot validation audio. */
+  tentativeSoloOnOneShots?: boolean;
   /** On samples up to 30 s, a weaker positive can pass with a tested, likely detection of a specific
    * related sound. Each entry is a display key (dimension:label). Names, guesses and manual tags cannot vote. */
   corroboration?: { minScore: number; by: string[]; oneShotOnly?: boolean };
@@ -313,16 +316,21 @@ function corroborationForDuration(tag: TaggerTag, seconds: number) {
   if (!sampleLength(seconds) || (tag.corroboration?.oneShotOnly && seconds > SHORT_CLIP_MAX_SECONDS)) return;
   return tag.corroboration;
 }
-export function taggerTrust(tag: TaggerTag, seconds: number): TaggerTrust | undefined {
-  return tag.agreementThroughSeconds !== undefined && seconds > 0 && seconds <= tag.agreementThroughSeconds ? 'both' : tag.trust;
+export function taggerPolicyForDuration(tag: TaggerTag, seconds: number): TaggerTag {
+  if (tag.tentativeSoloOnOneShots && seconds > 0 && seconds <= SHORT_CLIP_MAX_SECONDS) {
+    return { ...tag, trust: 'sole', tested: false };
+  }
+  if (tag.agreementThroughSeconds !== undefined && seconds > 0 && seconds <= tag.agreementThroughSeconds) {
+    return { ...tag, trust: 'both' };
+  }
+  return tag;
 }
 /** All current decisions, including those that need a second detector. A qualifying score starts at 0.5. */
 export function taggerDecisions(tagger: TaggerAnalysis | undefined, durationSeconds: number): TaggerDisplay[] | undefined {
   if (!tagger || tagger.revision !== TAGGER_REVISION) return;
   const tail = taggerTail(tagger, durationSeconds);
   return TAGGER_POLICY.tags.filter(tag => !tag.minSeconds || (Number.isFinite(durationSeconds) && durationSeconds >= tag.minSeconds - 1e-6)).flatMap(base => {
-    const trust = taggerTrust(base, durationSeconds);
-    const tag = trust === base.trust ? base : { ...base, trust };
+    const tag = taggerPolicyForDuration(base, durationSeconds);
     const rule = decisionRule(tag, tagger, tail, durationSeconds);
     if (!rule) return [];
     const { raw, threshold } = rule;
@@ -365,7 +373,7 @@ export function taggerClearlyAbsent(tagger: TaggerAnalysis | undefined, duration
   if (!tagger || tagger.revision !== TAGGER_REVISION) return false;
   const tail = taggerTail(tagger, durationSeconds);
   return TAGGER_POLICY.tags.some(tag => {
-    if (!tag.tested || !taggerCoversTarget(tag, dimension, label)) return false;
+    if (!taggerPolicyForDuration(tag, durationSeconds).tested || !taggerCoversTarget(tag, dimension, label)) return false;
     if (tag.minSeconds && !requiresKeyboardAgreement(tag, durationSeconds)
       && !(Number.isFinite(durationSeconds) && durationSeconds >= tag.minSeconds - 1e-6)) return false;
     const rule = decisionRule(tag, tagger, tail, durationSeconds);

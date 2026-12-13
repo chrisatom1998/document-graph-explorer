@@ -4925,7 +4925,8 @@
           {
             "output": "cat:rain ambience",
             "positiveKey": "effect:rain ambience",
-            "tested": true
+            "tested": true,
+            "tentativeSoloOnOneShots": true
           }
         ],
         "learned": [

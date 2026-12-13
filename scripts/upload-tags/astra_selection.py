@@ -17,7 +17,7 @@ from verify_astra import MODELS, SCOPE, exact_f1, require
 POLICY = {
     'learned': '18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed',
     'shortClip': 'a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9',
-    'policy': '4ac9732f5c370ff1db9831f326502baece68eedfa2511afc1d67b8f43bdd8819',
+    'policy': 'e35441a5b7cfa1a62d572122969b79813726fc0af034fff8be7575ac253f135b',
 }
 
 

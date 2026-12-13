@@ -65,6 +65,7 @@ for (const group of ['source', 'production', 'character'] as const) for (const l
       t.risingTailThreshold && 'new ending ≥ ' + t.risingTailThreshold,
       t.trust && 'trust ' + t.trust,
       t.agreementThroughSeconds && 'require both through ' + t.agreementThroughSeconds + 's',
+      t.tentativeSoloOnOneShots && 'except on one-shots (tagger alone, maybe)',
       t.corroboration && 'or ' + t.corroboration.minScore + ' with ' + t.corroboration.by.join(' / ')
         + (t.corroboration.oneShotOnly ? ' on one-shots only' : ''),
     ].filter(Boolean);

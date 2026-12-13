@@ -11,13 +11,13 @@ import unverifiedBlocked from './unverifiedBlocked.json';
 import { djReviewAllows, latestSoundReview, resolvedNonSourceLabels } from './soundReviewPolicy';
 import { soundReviewKey } from './soundReviewIdentity';
 import { FULL_MIX_FAMILY, FULL_MIX_REVISION } from './fullMixHeads';
-import { TAGGER_MAX_WINDOWS, TAGGER_MAYBE_SCORE, TAGGER_POLICY, TAGGER_REVISION, TAGGER_SCORE, TAGGER_WINDOW_SECONDS, requiresKeyboardAgreement, taggerCutoff, taggerDecisions, taggerIntervals, taggerTail, taggerTrust, type TaggerTag } from './tagger';
+import { TAGGER_MAX_WINDOWS, TAGGER_MAYBE_SCORE, TAGGER_POLICY, TAGGER_REVISION, TAGGER_SCORE, TAGGER_WINDOW_SECONDS, requiresKeyboardAgreement, taggerCutoff, taggerDecisions, taggerIntervals, taggerPolicyForDuration, taggerTail, type TaggerTag } from './tagger';
 import { nativeScoreOutside, type NativeWindowEvidence } from './nativeWindowEvidence';
 import { isRuleDescribedLabel } from './timbreDescriptions';
 
 /** Display policy: does not change stored evidence, acceptance or cache identity. Graph links read these tags (soundMatchLabels,
  * musicLinks), so a display change also changes which instrument links a track can form, by design. */
-export const SOUND_DISPLAY_POLICY = 'tested-models-tiers-v19';
+export const SOUND_DISPLAY_POLICY = 'tested-models-tiers-v20';
 /** The shipping bar (Chris, 2026-10-10): a detector shows as a normal tag when its held-out precision AND recall on clips and
  * samples are both at least this; below it, a useful detector shows as a faded "maybe". Full songs are a no-regression check
  * only. scripts/head-scorecard.py and scripts/dj-effects/ship.py use the same bar; the tagger's `tested` flags use the 60/30
@@ -387,7 +387,7 @@ function shortHeadVetoes(sounds: DisplaySound[], audio: MusicAnalysis): DisplayS
     const policy = TAGGER_POLICY.tags.find(t => t.dimension === 'source' && t.label === s.label);
     if (!policy) return true;
     const keyboard = requiresKeyboardAgreement(policy, durationSeconds);
-    const gatedHit = oneShot && taggerTrust(policy, durationSeconds) === 'both' && (policy.oneShotOnly || policy.oneShotThreshold !== undefined);
+    const gatedHit = oneShot && taggerPolicyForDuration(policy, durationSeconds).trust === 'both' && (policy.oneShotOnly || policy.oneShotThreshold !== undefined);
     if (!keyboard && !gatedHit) return true;
     // Untested scores may accompany a head without having decided the label.
     const deciding = (s.scores ?? []).filter(x => TESTED_SCORES.has(x.model) || MAYBE_SCORES.has(x.model));

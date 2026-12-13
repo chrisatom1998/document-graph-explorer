@@ -53,7 +53,8 @@ export function inventory() {
     const models = {
       tagger: TAGGER_POLICY.tags.filter(t => t.decides.some(l => names.some(row => row.key === t.dimension + ':' + l)) ||
         t.alsoDecides?.some(a => names.some(row => row.key === a.dimension + ':' + a.label)))
-        .map(t => ({ output: t.output, positiveKey: t.dimension + ':' + t.label, tested: t.tested })),
+        .map(t => ({ output: t.output, positiveKey: t.dimension + ':' + t.label, tested: t.tested,
+          ...(t.tentativeSoloOnOneShots && { tentativeSoloOnOneShots: true }) })),
       learned: learned.heads.filter(matches).map(head),
       oneShot: short.heads.filter(matches).map(head),
       neighbours: (learned.neighbours?.heads ?? []).filter(matches).map(keyOf),

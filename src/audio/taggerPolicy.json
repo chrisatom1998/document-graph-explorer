@@ -364,6 +364,7 @@
    "tested": true,
    "trust": "sole",
    "tail": true,
+   "tentativeSoloOnOneShots": true,
    "agreementThroughSeconds": 30
   },
   {

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { confidentSoundSummary } from './confidentSoundSummary';
+import { confidentSoundSummary, isReliableSound } from './confidentSoundSummary';
 import { sanitizeMusicAnalysis, type MusicAnalysis } from './musicTypes';
 import { dimensionLabels } from './recognition';
 import { canonicalDjLabel } from './djTags';
@@ -220,6 +220,28 @@ describe('song decisions frozen at 0470ead', () => {
 });
 
 describe('trained tagger display', () => {
+  it('uses tentative rain evidence only when the second detector is ineligible on one-shots', () => {
+    const rain = 'rain ambience', key = 'cat:' + rain;
+    const display = (seconds: number, score: number) => confidentSoundSummary(track(seconds, { [key]: score }));
+    expect(TAGGER_POLICY.tags.filter(t => t.tentativeSoloOnOneShots).map(t => t.label)).toEqual([rain]);
+    for (const seconds of [.5, 2.25]) {
+      expect(display(seconds, .45039)).toEqual([]);
+      for (const score of [.4504, .999]) {
+        const summary = display(seconds, score);
+        expect(summary.find(s => s.label === rain)).toMatchObject({ maybe: true, scores: [{ model: TAGGER_MAYBE_SCORE }] });
+        expect(summary.filter(isReliableSound)).toEqual([]);
+      }
+      expect(taggerClearlyAbsent(track(seconds, { [key]: 0 }).tagger, seconds, 'effect', rain)).toBe(false);
+      expect(confidentSoundSummary(track(seconds, { 'cat:water ambience': 1 }))).toEqual([]);
+    }
+    for (const seconds of [2.25 + 1 / 48_000, 5, 10, 30]) {
+      expect(display(seconds, .999)).toEqual([]);
+      expect(taggerClearlyAbsent(track(seconds, { [key]: 0 }).tagger, seconds, 'effect', rain)).toBe(true);
+    }
+    const backed = track(5, { [key]: .95 }, [{ group: 'production', label: rain, model: 'Trained head', score: .95 }]);
+    expect(confidentSoundSummary(backed).filter(isReliableSound).map(s => s.label)).toContain(rain);
+  });
+
   const sources = (a: MusicAnalysis) => confidentSoundSummary(a).filter(s => s.dimension === 'source').map(s => s.label).sort();
   it('decides its instruments on recordings of at least 10 s, replacing other models', () => {
     // CLAP-head drums and piano, Jamendo-style guitar: the tagger keeps drums (its own score) and drops piano and guitar.

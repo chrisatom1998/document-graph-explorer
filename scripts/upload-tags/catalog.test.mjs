@@ -29,6 +29,8 @@ assert.equal(choices.get('character:plucked').shown, 'one shot');
 assert.equal(choices.get('source:horn').shown, 'brass');
 assert.equal(choices.get('effect:cymbal').reviewKey, 'source:cymbals');
 assert.ok(choices.get('source:drums').models.tagger.some(t => t.tested && t.positiveKey === 'source:drums'));
+assert.deepEqual(labels.filter(row => row.models.tagger.some(t => t.tentativeSoloOnOneShots)).map(row => row.key),
+  ['effect:rain ambience']);
 assert.ok(choices.get('source:violin / fiddle').models.testedFusionHeads.includes('violin'));
 assert.ok(choices.get('source:drums').models.fullMix.includes('drums'));
 assert.ok(nativeModels.fullMix.includes('bass'));
