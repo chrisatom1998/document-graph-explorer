@@ -12,10 +12,12 @@
  * only separated ordinary labels. Node picking is independent of this pool.
  */
 
-import { Suspense, useEffect, useRef } from 'react';
+import { ObservatoryContext } from '../design/designMode';
+import { Suspense, useContext, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import Text from './SceneText';
+import FocusLabelPlate, { PLATE_PAD_X, PLATE_PAD_Y, positionFocusLabel } from './FocusLabelPlate';
 import { LABEL_BUDGET } from '../config';
 import { useGraphStore } from '../store/graphStore';
 import { useUiStore } from '../store/uiStore';
@@ -32,7 +34,7 @@ import { labelBounds, labelsOverlap, labelWorldScale, type LabelBounds } from '.
 import { cameraPose } from './cameraPose';
 import { prefersReducedMotion } from '../util/motion';
 import { slotHasMaterialized, writeSlotTravelPosition } from './ingestBirth';
-import { computeEmphasis } from './emphasis';
+import { computeEmphasis, nodesMatchingFilter } from './emphasis';
 import { sceneLabelText, setSceneLabelOpacity, syncSceneLabel } from './systemLabel';
 import { sharedTitlePrefix, stripTitlePrefix } from '../ui/musicDisplay';
 
@@ -41,8 +43,11 @@ const TRUNCATE_AT = 34;
 const DEGRADED_BUDGET = 15; // qualityTier >= 3
 const LABEL_COLOR = '#d3dfed';
 const FONT_SIZE = 2.3;
-const LABEL_PIXELS = 13;
-const FOCUSED_LABEL_PIXELS = 15;
+const DEFAULT_PIXELS = { context: 13, focus: 15 };
+const STUDIO_PIXELS = { context: 14, focus: 16 };
+const SMALL_STUDIO_LIMIT = 12;
+const STUDIO_COLORS = { selected: '#f3f1ff', hover: '#c3fae9', context: '#e6e3ff' };
+const FLAT_COLORS = { selected: FLAT_LABEL, hover: FLAT_SELECTION, context: FLAT_LABEL_MUTED };
 // Bundled locally (public/fonts, OFL-1.1) — troika's default font is a CDN
 // fetch, which the privacy CSP blocks and offline use can't reach.
 const LABEL_FONT = '/fonts/Inter-Regular.woff';
@@ -82,21 +87,25 @@ function opacityFor(distance: number): number {
   );
 }
 
-function labelProps(reserved: boolean, flat: boolean, maxWidth: number) {
+function labelProps(kind: 'context' | 'hover' | 'selected', flat: boolean, studio3D: boolean, maxWidth: number) {
+  const reserved = kind !== 'context';
+  const pixels = (studio3D ? STUDIO_PIXELS : DEFAULT_PIXELS)[reserved ? 'focus' : 'context'];
   return {
     font: LABEL_FONT,
     fontSize: FONT_SIZE,
-    maxWidth: (maxWidth / (reserved ? FOCUSED_LABEL_PIXELS : LABEL_PIXELS)) * FONT_SIZE,
+    maxWidth: (maxWidth / pixels) * FONT_SIZE,
     overflowWrap: 'break-word' as const,
     lineHeight: 1.35,
-    color: flat ? (reserved ? FLAT_LABEL : FLAT_LABEL_MUTED) : LABEL_COLOR,
-    outlineWidth: 0.06,
+    color: studio3D ? STUDIO_COLORS[kind] : flat ? FLAT_COLORS[kind] : LABEL_COLOR,
+    textAlign: (studio3D ? 'center' : 'left') as 'center' | 'left',
+    outlineWidth: studio3D ? (reserved ? 0 : 0.2) : 0.06,
+    outlineBlur: studio3D && !reserved ? 0.13 : 0,
     outlineColor: flat ? FLAT_BG : VOID,
     outlineOpacity: 1,
     anchorX: (flat ? 'left' : 'center') as 'left' | 'center',
     anchorY: (flat ? 'middle' : 'bottom') as 'middle' | 'bottom',
     visible: false,
-    renderOrder: reserved ? 11 : 10,
+    renderOrder: studio3D && kind === 'selected' ? 12 : reserved ? 11 : 10,
     'material-toneMapped': false,
     'material-depthWrite': false,
     'material-depthTest': !flat && !reserved,
@@ -104,10 +113,15 @@ function labelProps(reserved: boolean, flat: boolean, maxWidth: number) {
 }
 
 export default function Labels() {
+  const observatory = useContext(ObservatoryContext);
   // 2D star chart restyle (font/color/anchoring) — re-render swaps the props
-  const flat = useUiStore((s) => s.dims === 2);
+  const dims = useUiStore((s) => s.dims);
+  const flat = dims === 2;
+  const studio3D = observatory && dims === 3;
+  const pixels = studio3D ? STUDIO_PIXELS : DEFAULT_PIXELS;
   const size = useThree((s) => s.size);
   const maxLabelWidth = Math.max(120, Math.min(360, size.width - 48));
+  const maxFocusWidth = studio3D ? Math.max(1, Math.min(maxLabelWidth, size.width * 0.72)) : maxLabelWidth;
   const poolRefs = useRef<(TroikaLabel | null)[]>(Array(LABEL_BUDGET).fill(null));
   const hoverRef = useRef<TroikaLabel | null>(null);
   const selectedRef = useRef<TroikaLabel | null>(null);
@@ -135,6 +149,7 @@ export default function Labels() {
     const offUi = useUiStore.subscribe((s, prev) => {
       if (
         s.hoveredId !== prev.hoveredId ||
+        s.dims !== prev.dims ||
         s.selectedId !== prev.selectedId ||
         s.searchResults !== prev.searchResults ||
         s.filter !== prev.filter ||
@@ -211,7 +226,11 @@ export default function Labels() {
       camera.position.y - cameraPose.ty,
       camera.position.z - cameraPose.tz,
     );
-    const budget = flat
+    // Small libraries have room to identify isolated samples. Focus takes
+    // precedence over filters in computeEmphasis, so check the facets separately.
+    const smallStudio = studio3D && count <= SMALL_STUDIO_LIMIT && nodes.length <= SMALL_STUDIO_LIMIT;
+    const allowed = smallStudio ? nodesMatchingFilter(nodes, edges, filter) : null;
+    const budget = smallStudio ? count : observatory ? (selectedId ? 3 : 7) : flat
       ? flatLabelBudget(cameraDistance, count, qualityTier, LABEL_BUDGET)
       : qualityTier >= 3
         ? Math.min(DEGRADED_BUDGET, LABEL_BUDGET)
@@ -222,6 +241,8 @@ export default function Labels() {
 
     hoverSlot.current = hoveredId ? (slotOfId.get(hoveredId) ?? -1) : -1;
     selectedSlot.current = selectedId ? (slotOfId.get(selectedId) ?? -1) : -1;
+    // Keep the selected title and its lilac frame when the pointer crosses it.
+    if (studio3D && hoverSlot.current === selectedSlot.current) hoverSlot.current = -1;
 
     projScreen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     frustum.setFromProjectionMatrix(projScreen);
@@ -231,6 +252,8 @@ export default function Labels() {
       if (i === hoverSlot.current || i === selectedSlot.current) continue; // reserved
       if (slotMeta.kind[i] === 1 && !topicNodesEnabled) continue; // hidden topic node
       if (!titles[i]) continue;
+      if (allowed && !allowed.has(idOfSlot[i])) continue;
+      if (observatory && !smallStudio && selectedId && emphasis && !emphasis.has(idOfSlot[i] ?? '')) continue;
       if (!slotHasMaterialized(i, now)) continue; // pre-spawn: no label on an invisible node
       writeSlotTravelPosition(labelTravel, i, now, { reducedMotion, flat });
       tmpVec.set(labelTravel.x, labelTravel.y, labelTravel.z);
@@ -279,14 +302,21 @@ export default function Labels() {
     occupied.length = 0;
     const screenBounds = (label: TroikaLabel, text: string, reserved: boolean): LabelBounds => {
       tmpVec.copy(label.position).project(camera);
-      return labelBounds(
+      const bounds = labelBounds(
         (tmpVec.x + 1) * size.width / 2,
         (1 - tmpVec.y) * size.height / 2,
         text,
-        reserved ? FOCUSED_LABEL_PIXELS : LABEL_PIXELS,
+        reserved ? pixels.focus : pixels.context,
         flat,
-        maxLabelWidth,
+        reserved ? maxFocusWidth : maxLabelWidth,
       );
+      if (studio3D && reserved) {
+        bounds.left -= PLATE_PAD_X;
+        bounds.right += PLATE_PAD_X;
+        bounds.top -= PLATE_PAD_Y;
+        bounds.bottom += PLATE_PAD_Y;
+      }
+      return bounds;
     };
     // Protect the full focused titles before choosing ordinary nearby labels.
     if (hover?.visible) {
@@ -298,25 +328,32 @@ export default function Labels() {
       occupied.push(screenBounds(selected, sceneLabelText(selected), true));
     }
     let shown = 0;
-    for (let j = 0; j < filled && shown < budget; j++) {
-      const label = poolRefs.current[shown];
-      if (!label) break;
-      const slot = bestSlot[j];
-      const title = truncate(titles[slot]);
-      place(label, slot, camera);
-      const bounds = screenBounds(label, title, false);
-      if (
-        bounds.left < 8 || bounds.right > size.width - 8 ||
-        bounds.top < 8 || bounds.bottom > size.height - 8 ||
-        occupied.some((other) => labelsOverlap(bounds, other))
-      ) continue;
-      occupied.push(bounds);
-      assignedSlot.current[shown] = slot;
-      const opacity = flat ? flatLabelOpacity(cameraDistance) : opacityFor(Math.sqrt(bestD2[j]));
-      const dimmed = emphasis !== null && !emphasis.has(idOfSlot[slot] ?? '');
-      applyText(label, title, opacity * (dimmed ? 0.28 : 1));
-      shown++;
-    }
+    const placeCandidates = (secondary: boolean) => {
+      for (let j = 0; j < filled && shown < budget; j++) {
+        const slot = bestSlot[j];
+        const dimmed = emphasis !== null && !emphasis.has(idOfSlot[slot] ?? '');
+        if (smallStudio && dimmed !== secondary) continue;
+        const label = poolRefs.current[shown];
+        if (!label) break;
+        const title = truncate(titles[slot]);
+        place(label, slot, camera);
+        const bounds = screenBounds(label, title, false);
+        if (
+          bounds.left < 8 || bounds.right > size.width - 8 ||
+          bounds.top < 8 || bounds.bottom > size.height - 8 ||
+          occupied.some((other) => labelsOverlap(bounds, other))
+        ) continue;
+        occupied.push(bounds);
+        assignedSlot.current[shown] = slot;
+        const opacity = flat ? flatLabelOpacity(cameraDistance) : opacityFor(Math.sqrt(bestD2[j]));
+        const base = studio3D ? Math.max(0.84, opacity) : opacity;
+        applyText(label, title, secondary ? 0.58 : dimmed ? base * 0.28 : base);
+        shown++;
+      }
+    };
+    // Connected names claim space first, regardless of camera distance.
+    placeCandidates(false);
+    if (smallStudio && emphasis && !searchResults) placeCandidates(true);
     for (let j = shown; j < LABEL_BUDGET; j++) {
       assignedSlot.current[j] = -1;
       const label = poolRefs.current[j];
@@ -337,6 +374,8 @@ export default function Labels() {
         labelTravel.y,
         labelTravel.z + FLAT_LIFT,
       );
+    } else if (studio3D) {
+      label.position.set(labelTravel.x, labelTravel.y, labelTravel.z);
     } else {
       label.position.set(
         labelTravel.x,
@@ -345,14 +384,22 @@ export default function Labels() {
       );
     }
     viewPosition.copy(label.position).applyMatrix4(camera.matrixWorldInverse);
+    const pixelSize = reserved ? pixels.focus : pixels.context;
     label.scale.setScalar(labelWorldScale(
       FONT_SIZE,
-      reserved ? FOCUSED_LABEL_PIXELS : LABEL_PIXELS,
+      pixelSize,
       -viewPosition.z,
       camera.projectionMatrix.elements[5],
       size.height,
     ));
     label.quaternion.copy(camera.quaternion);
+    if (studio3D) {
+      // Offset along screen up so orbiting never puts the title across its node.
+      const pixel = label.scale.x * FONT_SIZE / pixelSize;
+      const radius = scaleOfSlot[slot] || 1.1;
+      if (reserved) positionFocusLabel(label, camera, size, pixelSize / FONT_SIZE, radius * 1.6 + 10 * pixel);
+      else label.translateY(radius + 4 * pixel);
+    }
   };
 
   useFrame((state, delta) => {
@@ -392,7 +439,7 @@ export default function Labels() {
             ref={(t: TroikaLabel | null) => {
               poolRefs.current[i] = t;
             }}
-            {...labelProps(false, flat, maxLabelWidth)}
+            {...labelProps('context', flat, studio3D, maxLabelWidth)}
           >
             {''}
           </Text>
@@ -401,18 +448,17 @@ export default function Labels() {
           ref={(t: TroikaLabel | null) => {
             hoverRef.current = t;
           }}
-          {...labelProps(true, flat, maxLabelWidth)}
-          color={flat ? FLAT_SELECTION : LABEL_COLOR}
+          {...labelProps('hover', flat, studio3D, maxFocusWidth)}
         >
-          {''}
+          {studio3D && <FocusLabelPlate pixelsPerUnit={pixels.focus / FONT_SIZE} />}
         </Text>
         <Text
           ref={(t: TroikaLabel | null) => {
             selectedRef.current = t;
           }}
-          {...labelProps(true, flat, maxLabelWidth)}
+          {...labelProps('selected', flat, studio3D, maxFocusWidth)}
         >
-          {''}
+          {studio3D && <FocusLabelPlate pixelsPerUnit={pixels.focus / FONT_SIZE} selected />}
         </Text>
       </group>
     </Suspense>

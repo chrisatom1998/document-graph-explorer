@@ -102,12 +102,13 @@ export function CoverArt({ node, className = '', radius = 8 }: { node: DocNode; 
 
 export function Chips({ node, className = '' }: { node: DocNode; className?: string }) {
   const f = clipFacts(node);
+  const duration = usePlayerStore(s => s.currentId === node.id ? s.duration : null) ?? f.seconds;
   return (
     <span className={`mx-chips ${className}`}>
       {f.key && <span className="mx-chip mx-chip--key" title="Musical key">{f.key}</span>}
       {f.bpm !== null && <span className="mx-chip mx-chip--bpm" title="Tempo">{f.bpm} BPM</span>}
       {f.shape && <span className="mx-chip">{f.shape}</span>}
-      {node.fileType === 'audio' && f.seconds !== null && <span className="mx-chip mx-chip--time">{clock(f.seconds)}</span>}
+      {node.fileType === 'audio' && duration !== null && <span className="mx-chip mx-chip--time">{clock(duration)}</span>}
       {node.fileType !== 'audio' && <span className="mx-chip">{node.fileType.toUpperCase()}</span>}
     </span>
   );
@@ -144,15 +145,13 @@ export function TransportGlyph({ kind }: { kind: 'play' | 'pause' | 'prev' | 'ne
 /** Seekable waveform for the clip that is playing (or the given clip before it plays). */
 export function Scrubber({ node, color, className = '' }: { node: DocNode; color: string; className?: string }) {
   const { peaks } = useClipPeaks(node, 90);
-  const current = usePlayerStore(s => s.currentId === node.id);
   const progress = usePlayerStore(s => (s.currentId === node.id ? s.progress : 0));
   const seek = (event: MouseEvent<HTMLButtonElement>) => {
-    if (!current) { playClip(node.id); return; }
     const rect = event.currentTarget.getBoundingClientRect();
-    seekTo((event.clientX - rect.left) / rect.width);
+    seekTo(node.id, rect.width ? (event.clientX - rect.left) / rect.width : 0);
   };
   return (
-    <button type="button" className={`mx-scrub ${className}`} onClick={seek} aria-label={`Seek in ${node.title}`} style={{ '--mx-scrub': color } as CSSProperties}>
+    <button type="button" className={`mx-scrub ${className}`} onClick={seek} aria-label={`Seek in ${node.title}`} style={{ '--mx-scrub': color, '--mx-progress': progress ? `${progress * 100}%` : undefined } as CSSProperties}>
       <WaveBars peaks={peaks} color={color} progress={progress} />
     </button>
   );

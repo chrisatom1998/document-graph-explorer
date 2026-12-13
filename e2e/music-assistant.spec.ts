@@ -64,5 +64,14 @@ test('integrated music assistant preserves the classic graph and works on mobile
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await dialog.getByRole('button', { name: 'Close sample assistant' }).click();
   await expect(dialog).not.toBeVisible();
+  // The assistant can target a sound while the studio covers the graph.
+  await page.getByRole('button', { name: 'Discover', exact: true }).click();
+  await page.getByRole('button', { name: 'Sample assistant', exact: true }).click();
+  await dialog.getByLabel('More actions for Bass loop').click();
+  await dialog.getByRole('button', { name: 'Open in graph', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Sound Map', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.rs-details .side-panel')).toContainText('Bass loop');
+  await expect(page.locator('.ob-canvas')).toBeInViewport();
   expect(errors).toEqual([]);
 });

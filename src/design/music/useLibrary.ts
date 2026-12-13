@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useGraphStore } from '../../store/graphStore';
-import { useUiStore } from '../../store/uiStore';
+import { useUiStore, type GraphFilter } from '../../store/uiStore';
 import { usePlayerStore, loadDemo } from './player';
 import { neighborsOf } from './library';
 
 /** Library, focus clip and its neighbours: the state every music design renders from. */
-export function useLibrary() {
+export function useLibrary(filter?: GraphFilter) {
   const nodes = useGraphStore(s => s.nodes);
   const nodeIndex = useGraphStore(s => s.nodeIndex);
   const edges = useGraphStore(s => s.edges);
@@ -18,7 +18,7 @@ export function useLibrary() {
   const playing = playingId !== null ? nodes[nodeIndex[playingId]] : undefined;
   // With nothing picked yet, the first sample stands in as the featured one.
   const focus = selected ?? playing ?? audio[0] ?? docs[0];
-  const neighbors = useMemo(() => (focus ? neighborsOf(focus.id, nodes, nodeIndex, edges) : []), [focus, nodes, nodeIndex, edges]);
+  const neighbors = useMemo(() => (focus ? neighborsOf(focus.id, nodes, nodeIndex, edges, filter) : []), [focus, nodes, nodeIndex, edges, filter]);
   return {
     docs, audio, selected, playing, focus, neighbors, phase, edges,
     empty: docs.length === 0 && phase === 'idle',

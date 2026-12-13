@@ -56,5 +56,6 @@ describe('music copilot panel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show samples in graph' }));
     expect(useUiStore.getState().selectedId).toBeNull();
     expect(useUiStore.getState().searchResults).toEqual(['sample']);
+    expect(useUiStore.getState().highlightOwner).toBe('showMe');
   });
 });

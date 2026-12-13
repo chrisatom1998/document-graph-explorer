@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import type { EdgeKind } from '../model/types';
-import { EDGE_KIND_HEX, EDGE_KIND_LABEL } from '../scene/palette';
+import { EDGE_KIND_LABEL } from '../scene/palette';
+import { useEdgeColors } from '../scene/useGraphPalette';
 import { useUiStore } from '../store/uiStore';
 import { useFocusTrap } from './useFocusTrap';
 import CloseButton from './CloseButton';
@@ -11,6 +12,7 @@ export default function HelpPopover() {
   const open = useUiStore((state) => state.helpOpen);
   const setOpen = useUiStore((state) => state.setHelpOpen);
   const dims = useUiStore((state) => state.dims);
+  const edgeColors = useEdgeColors();
   const flatEdgeDetail = useUiStore((state) => state.flatEdgeDetail);
   const dialogRef = useRef<HTMLElement>(null);
   useFocusTrap(dialogRef, open);
@@ -57,7 +59,7 @@ export default function HelpPopover() {
                 <div className="help-popover__edge" key={kind}>
                   <span
                     className="help-popover__edge-swatch"
-                    style={{ background: EDGE_KIND_HEX[kind] }}
+                    style={{ background: edgeColors[kind] }}
                     aria-hidden="true"
                   />
                   <span>{EDGE_KIND_LABEL[kind]}</span>

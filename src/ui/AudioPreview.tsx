@@ -115,7 +115,7 @@ export default function AudioPreview({ node }: { node: DocNode }) {
     {saveFailed && <button type="button" disabled={!idle} onClick={() => void persist()}>Retry saving relationships</button>}
     {original && needsConversion && <button type="button" className="audio-preview__prepare" disabled={converting} onClick={() => void convert()}>{converting ? 'Preparing…' : 'Prepare playback'}</button>}
     {/* MusicFeatures renders the panel's one status line, so playback feedback never fights the analysis state for space. */}
-    <MusicFeatures node={node} status={message} onMessage={setMessage} onSeek={url ? (seconds) => {
+    <MusicFeatures node={node} playbackDuration={duration} status={message} onMessage={setMessage} onSeek={url ? (seconds) => {
       if (!player.current) return;
       try {
         player.current.currentTime = seconds;

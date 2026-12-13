@@ -67,7 +67,8 @@ function ClipCard({ node, accent, active, action, player = true }: { node: DocNo
   const { url, peaks } = useClipAudio(node);
   const file = node.path?.split('/').pop() ?? node.title;
   const meta = node.fileType === 'audio'
-    ? [formatClock(node.audio?.durationSeconds), tempoOf(node) !== null ? `${bpmText(node)} BPM` : null, keyOf(node)]
+    ? [node.audio && node.audio.durationSeconds > 0 ? formatClock(node.audio.durationSeconds) : null,
+      tempoOf(node) !== null ? `${bpmText(node)} BPM` : null, keyOf(node)]
     : [node.fileType.toUpperCase(), `${node.wordCount.toLocaleString()} words`];
   return (
     <article className="rs-clip">
@@ -88,12 +89,9 @@ function ClipCard({ node, accent, active, action, player = true }: { node: DocNo
 export default function ConnectedClips({ detailsOpen, onToggleDetails }: { detailsOpen: boolean; onToggleDetails: () => void }) {
   const nodes = useGraphStore(s => s.nodes);
   const nodeIndex = useGraphStore(s => s.nodeIndex);
-  const edges = useGraphStore(s => s.edges);
   const hasAudio = useGraphStore(s => s.nodes.some(n => n.fileType === 'audio'));
   const selectedId = useUiStore(s => s.selectedId);
   const selected = selectedId !== null ? nodes[nodeIndex[selectedId]] : undefined;
-  const neighbors = useMemo(() => (selected ? neighborsOf(selected.id, nodes, nodeIndex, edges) : []), [selected, nodes, nodeIndex, edges]);
-  const [index, setIndex] = useState(0);
   const detailsButton = useRef<HTMLButtonElement>(null);
   // Bring the expanded panel into view: pin its toggle to the top of the
   // inspector (the lazily loaded panel itself may not exist yet).
@@ -102,9 +100,6 @@ export default function ConnectedClips({ detailsOpen, onToggleDetails }: { detai
     const id = requestAnimationFrame(() => detailsButton.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     return () => cancelAnimationFrame(id);
   }, [detailsOpen, selectedId]);
-  useEffect(() => { setIndex(0); }, [selectedId]);
-  const current = neighbors[Math.min(index, Math.max(0, neighbors.length - 1))];
-
   if (!selected) {
     // Worded for what the library holds: a PDF corpus is not asked to "hear" a clip.
     return (
@@ -120,9 +115,6 @@ export default function ConnectedClips({ detailsOpen, onToggleDetails }: { detai
 
   const audio = selected.fileType === 'audio';
   const noun = audio ? 'clip' : 'document';
-  const rows = current ? current.edges.map(e => reason(e, selected, current.node)).sort((a, b) => b.fill - a.fill) : [];
-  const select = (id: string) => { const ui = useUiStore.getState(); ui.setSelected(id); ui.sendCamera('frameNode', [id]); };
-
   return (
     <aside className="rs-inspector" aria-label={audio ? 'Connected clips' : 'Connected documents'}>
       <section className="rs-block" aria-label={`Selected ${noun}`}>
@@ -131,6 +123,40 @@ export default function ConnectedClips({ detailsOpen, onToggleDetails }: { detai
         <ClipCard node={selected} accent="#a89bff" player={!detailsOpen} action={{ label: 'Find', run: () => useUiStore.getState().sendCamera('frameNode', [selected.id]) }} />
       </section>
 
+      <ConnectionEvidence />
+
+      <button type="button" ref={detailsButton} className="rs-inspector__details" aria-expanded={detailsOpen} aria-controls="rs-details" onClick={onToggleDetails}>
+        <span className="rs-inspector__details-text">{detailsOpen ? 'Hide full details' : 'Full details'} <strong>· {selected.title}</strong></span>
+        <span aria-hidden="true">{detailsOpen ? '⌃' : '⌄'}</span>
+      </button>
+      {detailsOpen && (
+        <div id="rs-details" className="rs-details">
+          <Suspense fallback={<p className="rs-inspector__none">Loading details…</p>}><SidePanel inline onClose={onToggleDetails} /></Suspense>
+        </div>
+      )}
+    </aside>
+  );
+}
+
+/** The same full per-link evidence is available in both layouts. */
+export function ConnectionEvidence() {
+  const nodes = useGraphStore(s => s.nodes);
+  const nodeIndex = useGraphStore(s => s.nodeIndex);
+  const edges = useGraphStore(s => s.edges);
+  const selectedId = useUiStore(s => s.selectedId);
+  const selected = selectedId !== null ? nodes[nodeIndex[selectedId]] : undefined;
+  const neighbors = useMemo(() => (selected ? neighborsOf(selected.id, nodes, nodeIndex, edges) : []), [selected, nodes, nodeIndex, edges]);
+  const [index, setIndex] = useState(0);
+  useEffect(() => { setIndex(0); }, [selectedId]);
+  const current = neighbors[Math.min(index, Math.max(0, neighbors.length - 1))];
+
+  if (!selected) return null;
+  const audio = selected.fileType === 'audio';
+  const noun = audio ? 'clip' : 'document';
+  const rows = current ? current.edges.map(e => reason(e, selected, current.node)).sort((a, b) => b.fill - a.fill) : [];
+  const select = (id: string) => { const ui = useUiStore.getState(); ui.setSelected(id); ui.sendCamera('frameNode', [id]); };
+
+  return <>
       <section className="rs-block" aria-label={`Connected ${noun}s`}>
         <div className="rs-block__head">
           <p className="rs-eyebrow">{neighbors.length ? `Connected ${noun} ${index + 1} of ${neighbors.length}` : `Connected ${noun}s`}</p>
@@ -164,15 +190,5 @@ export default function ConnectedClips({ detailsOpen, onToggleDetails }: { detai
         </section>
       )}
 
-      <button type="button" ref={detailsButton} className="rs-inspector__details" aria-expanded={detailsOpen} aria-controls="rs-details" onClick={onToggleDetails}>
-        <span className="rs-inspector__details-text">{detailsOpen ? 'Hide full details' : 'Full details'} <strong>· {selected.title}</strong></span>
-        <span aria-hidden="true">{detailsOpen ? '⌃' : '⌄'}</span>
-      </button>
-      {detailsOpen && (
-        <div id="rs-details" className="rs-details">
-          <Suspense fallback={<p className="rs-inspector__none">Loading details…</p>}><SidePanel inline onClose={onToggleDetails} /></Suspense>
-        </div>
-      )}
-    </aside>
-  );
+  </>;
 }
