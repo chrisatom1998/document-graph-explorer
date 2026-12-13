@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import type { DocNode } from '../../model/types';
 import type { MusicAnalysis } from '../../audio/musicTypes';
 import { useGraphStore } from '../../store/graphStore';
+import { useAstraTags } from '../../store/astraTags';
 import { DEFAULT_FILTER, useUiStore } from '../../store/uiStore';
 import { useSettingsStore } from '../../store/settingsStore';
 import FilterBar from '../FilterBar';
@@ -128,7 +129,34 @@ const clip = (id: string, confirmedInstruments: string[]): DocNode => ({
 });
 
 describe('Sounds filter', () => {
-  afterEach(() => { cleanup(); useGraphStore.getState().reset(); useUiStore.setState({ filter: { ...DEFAULT_FILTER } }); });
+  afterEach(() => {
+    cleanup();
+    useAstraTags.setState({ consent: 'unset', results: {} });
+    useGraphStore.getState().reset();
+    useUiStore.setState({ filter: { ...DEFAULT_FILTER } });
+  });
+
+  it('refreshes sound and part counts as primary results change without losing selected tags', async () => {
+    const node = track('clip', 'piano.wav');
+    useGraphStore.getState().addNodes([node]);
+    useUiStore.getState().setFilter({ sounds: ['piano'] });
+    render(<ResonanceFilters />);
+    const part = within(screen.getByRole('combobox', { name: 'Part' }));
+    const result = { at: 1, model: 'astra', checked: {}, extras: {}, primary: ['drums'] };
+    expect(screen.getByRole('checkbox', { name: 'piano 1' })).toBeChecked();
+    act(() => useAstraTags.setState({ consent: 'on', mode: 'primary', localShort: false, results: { clip: result } }));
+    expect(screen.getByRole('checkbox', { name: 'piano 0' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'drums 1' })).not.toBeChecked();
+    expect(part.getByRole('option', { name: 'Drums (1)' })).toBeInTheDocument();
+    act(() => useAstraTags.getState().saveResult('clip', { ...result, primary: ['voice'] }));
+    expect(screen.queryByRole('checkbox', { name: 'drums 1' })).toBeNull();
+    expect(screen.getByRole('checkbox', { name: 'voice 1' })).not.toBeChecked();
+    expect(part.getByRole('option', { name: 'Vocals (1)' })).toBeInTheDocument();
+    act(() => useAstraTags.getState().setConsent('off'));
+    expect(screen.getByRole('checkbox', { name: 'piano 1' })).toBeChecked();
+    expect(part.getByRole('option', { name: 'Melody (1)' })).toBeInTheDocument();
+    await screen.findAllByText(/match/);
+  });
 
   it('lists each sound with its clip count and picks several as "any of"', async () => {
     useGraphStore.getState().addNodes([clip('a', ['voice']), clip('b', ['synth', 'voice']), clip('c', ['drums'])]);

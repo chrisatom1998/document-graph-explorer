@@ -1,33 +1,95 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AIRGAP } from '../airgap';
 import type { DocNode } from '../model/types';
+import { isAstraEligible } from '../audio/astraEligibility';
+import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
-import { astraResultFor, MAX_ASTRA_RESULTS, useAstraTags } from '../store/astraTags';
+import { activeAstraResult, astraPending, MAX_ASTRA_RESULTS, useAstraTags } from '../store/astraTags';
 import { ASTRA_SECONDS, estimateAstraCost, formatCost } from '../ai/astraTagCheck';
 import { runAstraForNode } from '../ai/astraTagRun';
 
-export const ASTRA_NOTE = `Astra automatically checks existing files and future uploads, up to ${MAX_ASTRA_RESULTS.toLocaleString('en-US')} active files. For each file, OpenRouter sends OpenAI up to the first 30 seconds of audio and tag names, including any inferred from file or folder names. File names and paths stay on this device. Estimated cost on your OpenRouter key is 1 to 2¢ per file.`;
+const LIMIT = MAX_ASTRA_RESULTS.toLocaleString('en-US');
+export const ASTRA_NOTE = `When enabled, Astra automatically tags eligible files already in your library and future uploads, up to ${LIMIT} active files. OpenRouter bills your key. Actual charges depend on token usage and provider pricing.`;
 
-/** Clip-panel controls for Astra: the one-time consent, an on/off switch, and a re-check for this file. */
+/** One disclosure and one opt-in for both the clip inspector and Settings. */
+export function AstraSettings({ compact = false }: { compact?: boolean }) {
+  const hasKey = useSettingsStore(s => !!s.openRouterKey.trim());
+  const offline = useSettingsStore(s => s.offlineMode);
+  const nodes = useGraphStore(s => s.nodes);
+  const { consent, mode, localShort, results, setConsent, setMode, setLocalShort } = useAstraTags();
+  const on = consent === 'on';
+  const primary = mode === 'primary';
+  const note = useId();
+  const estimate = useMemo(() => {
+    if (on || !hasKey || offline || AIRGAP) return '';
+    const { queue } = astraPending(nodes, { results, mode, localShort });
+    if (!queue.length) return '';
+    const cost = queue.reduce((sum, n) => sum + estimateAstraCost(n.audio!.durationSeconds, mode), 0);
+    return `${queue.length.toLocaleString('en-US')} ${queue.length === 1 ? 'file is' : 'files are'} ready now, about $${cost.toFixed(2)} total.`;
+  }, [on, hasKey, offline, nodes, results, mode, localShort]);
+
+  if (AIRGAP) return null;
+  if (compact && !hasKey && !on) return <p className="sound-tags__note">Tags stay on this device. Set up optional Astra tagging in Settings.</p>;
+  const button = compact ? 'music-status__action' : 'settings-btn';
+  return <div role="group" aria-label="Astra tagging" className="music-analysis-mode">
+    <label className="settings-field">
+      Astra tagging method
+      <select className="settings-input" value={mode} aria-describedby={note}
+        onChange={e => setMode(e.target.value === 'review' ? 'review' : 'primary')}>
+        <option value="primary">Primary · audio only</option>
+        <option value="review">Assisted review · audio and tags</option>
+      </select>
+    </label>
+    {primary && <label className="settings-check">
+      <input type="checkbox" checked={localShort} onChange={e => setLocalShort(e.target.checked)} />
+      Keep clips under 10 seconds local
+    </label>}
+    <div id={note} className="settings-help">
+      <p>{primary
+        ? 'OpenRouter sends OpenAI only the audio for clips up to 30 seconds. Astra replaces local guesses for 44 sound labels. File names, paths and local tags stay on this device. Budget about 10¢ per file at the output limit.'
+        : 'OpenRouter sends OpenAI the first 30 seconds of each file and local tag names, including hints from file and folder names. File names and paths stay on this device. Estimate about 2¢ per file.'}</p>
+      <p>{on ? 'Astra tagging is on. ' : 'Local tagging is free and stays on this device. '}{ASTRA_NOTE}</p>
+      {estimate && <p aria-live="polite"><strong>{estimate}</strong></p>}
+      <p>Changing methods pauses Astra and keeps saved answers. Files checked another way use local tags until you choose “Ask Astra again”.</p>
+      {on && primary && localShort && <p>Including short clips again will also pause Astra until you turn it back on.</p>}
+      {offline ? <p>Astra is paused in offline mode.</p> : !hasKey && <p>{on
+        ? 'Astra is paused. Adding an OpenRouter key resumes automatic uploads.'
+        : 'Add an OpenRouter key under AI connections in Settings.'}</p>}
+    </div>
+    <div>
+      <button type="button" className={button} aria-describedby={note} disabled={!on && (offline || !hasKey)}
+        onClick={() => setConsent(on ? 'off' : 'on')}>
+        {on ? 'Turn Astra off' : consent === 'unset' ? 'Use Astra for tags' : 'Turn Astra on'}
+      </button>{' '}
+      {consent === 'unset' && <button type="button" className={button} onClick={() => setConsent('off')}>Keep tags on this device</button>}
+    </div>
+  </div>;
+}
+
+/** A user can explicitly replace a cached answer. Changing the method or recording never does so. */
 export default function AstraTagCheck({ node }: { node: DocNode }) {
   const apiKey = useSettingsStore(s => s.openRouterKey);
   const offline = useSettingsStore(s => s.offlineMode);
-  const consent = useAstraTags(s => s.consent);
-  const setConsent = useAstraTags(s => s.setConsent);
-  const saveResult = useAstraTags(s => s.saveResult);
-  const result = useAstraTags(s => astraResultFor(s.results, node.id, node.audio));
+  const { consent, mode, localShort, results, saveResult } = useAstraTags();
+  const cached = Object.hasOwn(results, node.id);
+  const active = node.audio && activeAstraResult({ consent, mode, localShort, results }, node.id, node.audio);
+  const eligible = node.fileType === 'audio' && !!node.audio && node.audio.stage !== 'preview' &&
+    isAstraEligible(node.audio.durationSeconds, mode, localShort);
+  const ready = useGraphStore(s => s.phase === 'ready');
+  const atLimit = useGraphStore(s => !cached && s.nodes.length > MAX_ASTRA_RESULTS &&
+    !astraPending(s.nodes, { results, mode, localShort }).queue.some(n => n.id === node.id));
+  const canRun = !AIRGAP && consent === 'on' && !!apiKey.trim() && !offline && ready && eligible && !atLimit;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const request = useRef<AbortController | null>(null);
-  useEffect(() => () => request.current?.abort(), []);
-  // Stop an in-flight check (before or during upload) when the clip, key, offline switch or consent changes.
-  useEffect(() => { request.current?.abort(); request.current = null; setBusy(false); setError(''); },
-    [node.id, node.audio?.recognition?.audioFingerprint, apiKey, offline, consent]);
+  useEffect(() => {
+    setBusy(false); setError('');
+    return () => { request.current?.abort(); request.current = null; };
+  }, [node.id, node.audio?.recognition?.audioFingerprint, apiKey, mode, canRun]);
   if (AIRGAP) return null;
-  const hasKey = apiKey.trim() !== '';
-  const cost = formatCost(estimateAstraCost(node.audio?.durationSeconds ?? ASTRA_SECONDS));
+  const cost = formatCost(estimateAstraCost(node.audio?.durationSeconds ?? ASTRA_SECONDS, mode));
   const run = async () => {
-    if (busy || !hasKey || offline || !node.audio || consent !== 'on') return;
+    if (request.current || !canRun) return;
     const controller = new AbortController();
     request.current = controller;
     setBusy(true); setError('');
@@ -40,23 +102,15 @@ export default function AstraTagCheck({ node }: { node: DocNode }) {
       if (request.current === controller) { request.current = null; setBusy(false); }
     }
   };
-  if (!hasKey && consent !== 'on') return <p className="sound-tags__note">Add an OpenRouter key in Settings to check tags with Astra.</p>;
-  return <div className="astra-check" aria-label="Astra tagging">
-    {consent === 'unset' && <div role="group" aria-label="Turn on Astra tagging">
-      <p className="sound-tags__note"><strong>Check tags with Astra?</strong> {ASTRA_NOTE} You can keep using local tagging at no cost.</p>
-      <button type="button" className="music-status__action" onClick={() => setConsent('on')}>Use Astra for tags</button>{' '}
-      <button type="button" className="music-status__action" onClick={() => setConsent('off')}>Keep tags on this device</button>
-    </div>}
-    {consent !== 'unset' && <p className="sound-tags__note">
-      {consent === 'on' ? (offline ? 'Astra tagging is paused in offline mode. ' : !hasKey
-        ? 'Astra tagging is paused until you add an OpenRouter key. ' : 'Astra checks the tags shown here. ')
-        : `Astra tagging is off. ${ASTRA_NOTE} `}
-      <button type="button" className="music-status__action" onClick={() => setConsent(consent === 'on' ? 'off' : 'on')}>{consent === 'on' ? 'Turn Astra off' : 'Turn Astra on'}</button>
-    </p>}
-    {consent === 'on' && !offline && hasKey && <button type="button" className="music-status__action" disabled={busy || !node.audio} onClick={() => void run()} title={ASTRA_NOTE}>
-      {busy ? 'Asking Astra…' : result ? `Ask Astra again (${cost})` : `Ask Astra now (${cost})`}
+  return <div className="astra-check">
+    <AstraSettings compact />
+    {consent === 'on' && !eligible && <p className="sound-tags__note">This clip stays local under your current settings.</p>}
+    {consent === 'on' && eligible && atLimit && <p className="sound-tags__note">This clip is outside the {LIMIT}-file limit.</p>}
+    {consent === 'on' && eligible && cached && !active && <p className="sound-tags__note">The saved answer uses different audio or settings. Local tags stay in place until you ask again.</p>}
+    {canRun && <button type="button" className="music-status__action" disabled={busy} onClick={() => void run()}>
+      {busy ? 'Asking Astra…' : cached ? `Ask Astra again (${cost})` : `Ask Astra now (${cost})`}
     </button>}
-    {busy && <button type="button" className="music-status__action" onClick={() => { request.current?.abort(); setBusy(false); }}>Stop</button>}
+    {busy && <button type="button" className="music-status__action" onClick={() => { request.current?.abort(); request.current = null; setBusy(false); }}>Stop</button>}
     {error && <p role="alert" className="sound-tags__note">{error}</p>}
   </div>;
 }

@@ -11,6 +11,7 @@ import { KEY_NAMES, keyName, type InstrumentEstimate } from '../audio/musicTypes
 import { isBroadInstrument } from '../audio/instrumentLabels';
 import { DJ_HIDDEN_LABELS } from '../audio/djTags';
 import { useGraphStore } from '../store/graphStore';
+import { activeAstraResult, useAstraTags } from '../store/astraTags';
 import { useSettingsStore } from '../store/settingsStore';
 import { OtherModelGuesses, SoundExplanation } from './SoundIdentification';
 import { nodeSoundTags } from '../audio/soundFilterTags';
@@ -48,6 +49,9 @@ export default function MusicFeatures({ node, playbackDuration = 0, onSeek, onMe
   const statusText = [...new Set([feedback, node.warning].filter(Boolean))].join(' ');
   const showHidden = useSettingsStore(s => s.showHiddenSoundTags);
   const analysis = node.audio;
+  // The displayed row excludes duplicates from technical details. Refresh it
+  // when this clip gets a new primary answer without replacing the graph node.
+  useAstraTags(s => analysis && s.mode === 'primary' ? activeAstraResult(s, node.id, analysis) : undefined);
   const duration = analysis && analysis.durationSeconds > 0 ? analysis.durationSeconds : playbackDuration;
   const confirmed = analysis ? confirmedInstrumentList(analysis) : undefined;
   const reviewedLabels = analysis ? resolvedNonSourceLabels(analysis) : [];

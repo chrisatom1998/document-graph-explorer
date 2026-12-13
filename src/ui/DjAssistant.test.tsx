@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { useGraphStore } from '../store/graphStore';
+import { useAstraTags } from '../store/astraTags';
 import { useCorpusStore } from '../store/corpusStore';
 import { EMPTY_SAMPLE_QUERY } from '../audio/sampleQuery';
 import type { DocNode } from '../model/types';
@@ -18,9 +19,28 @@ beforeEach(() => {
   HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
   HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); this.dispatchEvent(new Event('close')); };
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => {
+  cleanup();
+  useAstraTags.setState({ consent: 'unset', results: {} });
+  vi.unstubAllGlobals();
+});
 const open = () => { render(<DjAssistant />); fireEvent.click(screen.getByRole('button', { name: /Sample assistant/ })); };
 describe('sample assistant workflow', () => {
+  it('refreshes an open local search when a primary result arrives or changes', () => {
+    const node = clip('untitled.wav', 4);
+    delete node.audio!.confirmedDjTags;
+    useGraphStore.getState().addNodes([node]);
+    open();
+    fireEvent.click(screen.getByText('Filters', { exact: true }));
+    fireEvent.change(screen.getByLabelText('Labels or filename phrases'), { target: { value: 'snare' } });
+    fireEvent.submit(screen.getByRole('button', { name: 'Apply local filters' }).closest('form')!);
+    expect(screen.queryByRole('article')).toBeNull();
+    const result = { at: 1, model: 'astra', checked: {}, extras: {}, primary: ['snare'] };
+    act(() => useAstraTags.setState({ consent: 'on', mode: 'primary', localShort: false, results: { [node.id]: result } }));
+    expect(screen.getByRole('article')).toHaveTextContent('Estimated from audio: snare');
+    act(() => useAstraTags.getState().saveResult(node.id, { ...result, primary: [] }));
+    expect(screen.queryByRole('article')).toBeNull();
+  });
   it('filters locally without calling OpenAI, then saves and restores the crate', () => {
     const fetch = vi.fn(); vi.stubGlobal('fetch', fetch); open();
     fireEvent.click(screen.getByText('Filters', { exact: true }));

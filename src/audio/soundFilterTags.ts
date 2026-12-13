@@ -8,6 +8,8 @@ import { applySoundTagFixes, soundTagFixState } from './soundTagFixes';
 import { soundReviewKey } from './soundReviewIdentity';
 import { djReviewAllows, resolvedNonSourceLabels } from './soundReviewPolicy';
 import { timbreDescriptions, type TimbreWord } from './timbreDescriptions';
+import { primaryAstraFor } from './activeAstra';
+import { inPrimaryScope, primarySounds } from './primarySounds';
 
 export type SoundConfidence = 'confirmed' | 'likely' | 'possible' | 'maybe' | 'unverified' | 'filename' | 'folder';
 export interface SoundTag { label: string; fromName: boolean; confidence: SoundConfidence }
@@ -20,9 +22,11 @@ export function soundConfidence(sound: DisplaySound): SoundConfidence {
 }
 
 /** One presentation for the inspector, filters and tag exports. Display fixes never change graph links or scores. */
-export function displayedSounds(audio: MusicAnalysis, node?: Pick<DocNode, 'path' | 'title'>, mode?: string) {
-  const scored = applySoundTagFixes(confidentSoundSummary(audio, mode), audio.soundTagFixes, audio);
-  const hints = node ? filenameSoundFallback(audio, node, scored) : [];
+export function displayedSounds(audio: MusicAnalysis, node?: Pick<DocNode, 'path' | 'title'>, mode?: string, primary?: string[]) {
+  const local = applySoundTagFixes(confidentSoundSummary(audio, mode), audio.soundTagFixes, audio);
+  const scored = primarySounds(audio, local, primary);
+  const hints = node ? filenameSoundFallback(audio, node, scored)
+    .filter(h => !primary || !inPrimaryScope(h.dimension, h.label)) : [];
   if (!hints.length || !audio.soundTagFixes?.length) return { scored, hints };
   const fixed = soundTagFixState(audio.soundTagFixes);
   return { scored, hints: hints.filter(h => !fixed.has(soundReviewKey(h.dimension, h.label))) };
@@ -59,14 +63,16 @@ interface SoundIndex {
   tags: SoundTag[]; labels: string[]; keys: string[];
   reliableTags: SoundTag[]; reliable: string[]; reliableKeys: string[];
   showHidden: boolean;
+  primary?: string[];
 }
 const cache = new WeakMap<DocNode, SoundIndex>();
 
 function compute(node: DocNode): SoundIndex {
   const hit = cache.get(node);
   const showHidden = areHiddenSoundTagsShown();
-  if (hit?.showHidden === showHidden) return hit;
-  const { scored, hints } = displayedSounds(node.audio!, node);
+  const primary = primaryAstraFor(node.id, node.audio!)?.primary;
+  if (hit?.showHidden === showHidden && hit.primary === primary) return hit;
+  const { scored, hints } = displayedSounds(node.audio!, node, undefined, primary);
   const byLabel = new Map<string, SoundTag>();
   for (const s of scored) {
     const old = byLabel.get(s.label);
@@ -80,7 +86,7 @@ function compute(node: DocNode): SoundIndex {
   const tags = [...byLabel.values()];
   const reliableTags = tags.filter(t => t.confidence === 'confirmed' || t.confidence === 'likely');
   const labels = [...byLabel.keys()], reliable = reliableTags.map(t => t.label);
-  const result = { tags, labels, keys: filterKeys(labels), reliable, reliableKeys: filterKeys(reliable), reliableTags, showHidden };
+  const result = { tags, labels, keys: filterKeys(labels), reliable, reliableKeys: filterKeys(reliable), reliableTags, showHidden, primary };
   cache.set(node, result);
   return result;
 }

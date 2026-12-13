@@ -221,7 +221,7 @@ describe('Astra check in the Sounds row', () => {
   const sounds = () => within(screen.getByRole('region', { name: 'Sound identification' }));
   const at = '2026-10-03T00:00:00Z';
   afterEach(() => {
-    useAstraTags.setState({ consent: 'unset', results: {} });
+    useAstraTags.setState({ consent: 'unset', mode: 'primary', localShort: false, results: {} });
     useSettingsStore.setState({ openRouterKey: '' });
   });
 
@@ -239,7 +239,7 @@ describe('Astra check in the Sounds row', () => {
 
   it('keeps the local confidence and name source distinct from an Astra check', () => {
     useGraphStore.getState().setPhase('ready');
-    useAstraTags.setState({ consent: 'on', results: result(
+    useAstraTags.setState({ consent: 'on', mode: 'review', results: result(
       { synthesizer: .9, organ: .8, kick: .7, piano: .6, snare: .7 }, { flute: .95 }) });
     render(<MusicFeatures node={clip} />);
     for (const [label, note] of Object.entries({
@@ -257,7 +257,7 @@ describe('Astra check in the Sounds row', () => {
 
   it('falls back to the local tags when a saved check belongs to different audio', () => {
     const analysis = (hash: string) => ({ ...clip, audio: { ...clip.audio!, recognition: createRecognition(8, 'full', hash) } });
-    useAstraTags.setState({ consent: 'on', results: {
+    useAstraTags.setState({ consent: 'on', mode: 'review', results: {
       [clip.id]: { ...result({ kick: .01 }, { flute: .8 })[clip.id], audioFingerprint: 'first' },
     } });
     const view = render(<MusicFeatures node={analysis('first')} />);
@@ -269,7 +269,7 @@ describe('Astra check in the Sounds row', () => {
   });
 
   it('honors later removals, replacements, equivalent spellings and rejected or uncertain reviews', () => {
-    useAstraTags.setState({ consent: 'on', results: result({ kick: .01, gong: .1 },
+    useAstraTags.setState({ consent: 'on', mode: 'review', results: result({ kick: .01, gong: .1 },
       { snare: .9, cymbal: .8, 'violin / fiddle': .9, harp: .9, flute: .98 }) });
     render(<MusicFeatures node={{ ...clip, audio: { ...clip.audio!,
       soundTagFixes: [
@@ -288,7 +288,7 @@ describe('Astra check in the Sounds row', () => {
   });
 
   it('gives even empty saved source and DJ lists priority over cached Astra additions', () => {
-    useAstraTags.setState({ consent: 'on', results: result({}, { flute: .93, clap: .89 }) });
+    useAstraTags.setState({ consent: 'on', mode: 'review', results: result({}, { flute: .93, clap: .89 }) });
     const view = render(<MusicFeatures node={{ ...clip, audio: { ...clip.audio!, confirmedInstruments: [] } }} />);
     expect(sounds().queryByText('flute')).toBeNull();
     expect(sounds().getByText('clap')).toBeVisible();

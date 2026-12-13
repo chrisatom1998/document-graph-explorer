@@ -10,8 +10,9 @@ import { soundReviewKey } from '../audio/soundReviewIdentity';
 import { needsFixChip, soundFixPermission, soundTagFixState, type SoundTagFix } from '../audio/soundTagFixes';
 import { useState } from 'react';
 import SoundTagFixer from './SoundTagFixer';
-import { astraResultFor, useAstraTags } from '../store/astraTags';
+import { activeAstraResult, useAstraTags } from '../store/astraTags';
 import { applyAstraTags } from '../audio/astraSoundSummary';
+import { inPrimaryScope } from '../audio/primarySounds';
 import { useSettingsStore } from '../store/settingsStore';
 
 /** The rule-measured words for how it sounds (timbreDescriptions.ts), as one plain line: not tags, no scores.
@@ -34,9 +35,9 @@ export default function ConfidentSoundSummary({audio,mode,node,onFix}:{audio:Mus
   const showHidden = useSettingsStore(s=>s.showHiddenSoundTags);
   const [fixing,setFixing]=useState<{dimension:SoundTagFix['dimension'];label:string}|null>(null);
   // Listener fixes override the shown tags for this file; scores and links are untouched.
-  const { scored, hints } = displayedSounds(audio, node, mode);
+  const astra = useAstraTags(s => node?.id ? activeAstraResult(s, node.id, audio) : undefined);
+  const { scored, hints } = displayedSounds(audio, node, mode, astra?.primary);
   const local = [...scored, ...hints.map(item => ({ ...item, scores: undefined }))];
-  const astra = useAstraTags(s => s.consent === 'on' && node?.id ? astraResultFor(s.results, node.id, audio) : undefined);
   // Keep the identity of a checked tag even when Astra drops it. An alias or a
   // raw model suggestion must not restore it under a second name.
   const seen = new Set(local.flatMap(l => [l.label, soundReviewKey(l.dimension, l.label)]));
@@ -57,12 +58,14 @@ export default function ConfidentSoundSummary({audio,mode,node,onFix}:{audio:Mus
     })
     .sort((a,b)=>ORDER.indexOf(a.dimension as typeof ORDER[number])-ORDER.indexOf(b.dimension as typeof ORDER[number]));
   // Separate, dimmed group: untested but probability-like model scores >= 0.5. Only in the real music panel (node given).
-  const extras = node ? likelyExtraSounds(audio, node, seen) : [];
+  const extras = node ? likelyExtraSounds(audio, node, seen)
+    .filter(row => !astra?.primary || !inPrimaryScope(row.dimension, row.label)) : [];
   return <section aria-label="Sound identification" data-display-policy={SOUND_DISPLAY_POLICY} data-filename-policy="missing-dimension-v7" className="sound-tags">
     <h4 className="sound-tags__title">Sounds</h4>
     {node && <p className="sound-tags__note">A checkmark means you confirmed the tag. Likely tags come from tested models. Scores use each model’s own scale and missing evidence does not prove a sound is absent.</p>}
     {labels.length ? <ul className="sound-tags__list">{labels.map(l => {
-      const heardByAstra = typeof l.astra === 'number';
+      const direct = 'astraPrimary' in l && l.astraPrimary;
+      const heardByAstra = direct || typeof l.astra === 'number';
       const kind = l.origin === 'confirmed by you' ? 'confirmed' : l.origin === 'From filename' || l.origin === 'From folder name' ? 'name' : 'maybe' in l && l.maybe ? 'maybe' : l.dimension === 'source' ? 'source' : 'detail';
       const possible = 'tier' in l && l.tier === 'possible';
       const unverified = 'uncalibrated' in l && !!l.uncalibrated;
@@ -73,6 +76,7 @@ export default function ConfidentSoundSummary({audio,mode,node,onFix}:{audio:Mus
         ...(coverageUnknown ? ['Saved evidence covers only part of the clip']
           : unverified ? ['No tested detector for this sound yet. This is raw CLAP similarity.']
           : kind === 'maybe' ? ['This detector performed less reliably in testing.']
+          : direct && possible ? ['Astra heard this sound without strong local support.']
           : possible ? ['The detector scored below the likely cutoff.'] : []),
         ...(l.scores ?? []).map(s => `${s.model} ${s.score.toFixed(2)}`)].join(' · ');
       return <li key={`${l.dimension}:${l.label}`} className={`sound-tag sound-tag--${kind}${possible ? ' sound-tag--possible' : ''}`} data-tier={'tier' in l ? l.tier : undefined} title={hover}>

@@ -18,7 +18,7 @@ import LibrarySettings from './LibrarySettings';
  * panel-specific bits are inlined.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { AIRGAP } from '../airgap';
 import { DOCUMENT_AI_MAX_CONTEXT_CHARS } from '../config';
 import { useFocusTrap } from './useFocusTrap';
@@ -53,6 +53,9 @@ import {
 import { useChatScopeStore, type ChatScope } from '../store/chatScopeStore';
 import { useUiStore } from '../store/uiStore';
 import { buildDiagnosticsText, getAppVersion } from './diagnostics';
+import { retryableLazy } from './retryableLazy';
+
+const AstraSettings = retryableLazy(async () => ({ default: (await import('./AstraTagCheck')).AstraSettings }));
 
 /** Clear the two live stores that otherwise survive the IndexedDB wipe. */
 export function resetClearedDataState(): void {
@@ -351,7 +354,12 @@ export default function SettingsPanel() {
           </label>
         </section>
 
-        <section className="settings-section"><h3 className="settings-section__heading">Music analysis</h3><MusicAnalysisMode /><HiddenSoundTagsSwitch /></section>
+        <section className="settings-section">
+          <h3 className="settings-section__heading">Music analysis</h3>
+          <MusicAnalysisMode />
+          <HiddenSoundTagsSwitch />
+          {!AIRGAP && <Suspense fallback={null}><AstraSettings /></Suspense>}
+        </section>
         {AIRGAP && (
           <section className="settings-section">
             <h3 className="settings-section__heading">AI</h3>
@@ -419,7 +427,8 @@ export default function SettingsPanel() {
               <option value="ollama">Ollama (local)</option>
             </select>
           </label>
-          {!offlineMode && needsOpenRouter && (
+          {/* Astra can use the key independently of chat and enrichment. */}
+          {!offlineMode && (
             <>
               <label className="settings-field">
                 OpenRouter API key
@@ -476,7 +485,7 @@ export default function SettingsPanel() {
                   )}
                   {openRouterModelsNote && <p className="settings-help">{openRouterModelsNote}</p>}
                 </>
-              ) : (
+              ) : needsOpenRouter && (
                 <p className="settings-help">Paste your OpenRouter API key to choose a model.</p>
               )}
             </>

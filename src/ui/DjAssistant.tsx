@@ -4,6 +4,8 @@ import VoiceQuery from './VoiceQuery';
 import UploadInsights from './UploadInsights';
 import { useEffect, useMemo, useRef, useState, type HTMLAttributes } from 'react';
 import { useGraphStore } from '../store/graphStore';
+import { useAstraTags } from '../store/astraTags';
+import { useSettingsStore } from '../store/settingsStore';
 import { useCorpusStore } from '../store/corpusStore';
 import { focusNode } from './focusNode';
 import { EMPTY_SAMPLE_QUERY, parseSampleQuery, searchSamples, type SampleQuery } from '../audio/sampleSearch';
@@ -28,7 +30,12 @@ export default function DjAssistant({ showLauncher = true }: { showLauncher?: bo
   const dialog = useRef<HTMLDialogElement>(null);
   const minimized = useRef(false);
   const { headerProps, reset } = useDialogDrag(dialog, open);
-  const audio = useMemo(() => nodes.filter(n => n.kind === 'document' && n.fileType === 'audio'), [nodes]);
+  const primary = useAstraTags(s => open && s.mode === 'primary' && s.consent === 'on' ? s : undefined);
+  const showHidden = useSettingsStore(s => !!primary && s.showHiddenSoundTags);
+  // Search, crate proposals and upload insights all cache by this list. The
+  // primary overlay changes the labels without replacing any graph nodes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const audio = useMemo(() => nodes.filter(n => n.kind === 'document' && n.fileType === 'audio'), [nodes, primary, showHidden]);
   useEffect(() => {
     if (!launch.request) return;
     reset(); minimized.current = false; setOpen(true); dialog.current?.showModal();

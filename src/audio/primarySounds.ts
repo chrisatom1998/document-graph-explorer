@@ -1,0 +1,60 @@
+import { ASTRA_PRIMARY_LABELS, validAstraPrimary } from '../ai/astraPrimary';
+import { isReliableSound, type DisplaySound } from './confidentSoundSummary';
+import { DJ_HIDDEN_LABELS, DJ_PICKER_LABELS } from './djTags';
+import { areHiddenSoundTagsShown } from './hiddenSoundTagsSwitch';
+import type { MusicAnalysis } from './musicTypes';
+import type { Dimension } from './recognition';
+import { soundReviewKey } from './soundReviewIdentity';
+import { soundFixPermission, soundTagFixState } from './soundTagFixes';
+
+export type ScoredSound = DisplaySound & { astraPrimary?: true };
+
+// Use the same identity for a saved correction, an older spelling and the
+// measured catalog label. In particular, cymbals can be a source or an effect.
+const catalog = new Map(ASTRA_PRIMARY_LABELS.map(label => {
+  const dimension = DJ_PICKER_LABELS.source.includes(label) ? 'source' : 'effect';
+  return [label, { dimension, label, key: soundReviewKey(dimension, label) }] as const;
+}));
+const keys = new Set([...catalog.values()].map(s => s.key));
+
+export function inPrimaryScope(dimension: Dimension, label: string): boolean {
+  return keys.has(soundReviewKey(dimension, label));
+}
+
+/**
+ * Replace estimates only in the blind test's vocabulary. A valid empty array
+ * means nothing was heard. A missing or invalid answer leaves local tags intact.
+ * Direct answers are unscored. Require independent local support for the
+ * reliable-only view, without turning Astra's presence into a probability.
+ */
+export function primarySounds(audio: MusicAnalysis, local: DisplaySound[], labels?: string[]): ScoredSound[] {
+  if (!validAstraPrimary(labels)) return local;
+  const allowed = soundFixPermission(audio);
+  const fixed = soundTagFixState(audio.soundTagFixes);
+  const protectedKeys = new Set(fixed.keys());
+  const reliable = new Map<string, DisplaySound>();
+  const result: ScoredSound[] = [];
+  for (const sound of local) {
+    const key = soundReviewKey(sound.dimension, sound.label);
+    if (!keys.has(key) || sound.origin === 'confirmed by you' || !allowed(sound)) {
+      result.push(sound);
+      protectedKeys.add(key);
+    } else if (isReliableSound(sound)) {
+      reliable.set(key, sound);
+    }
+  }
+  for (const label of labels) {
+    const item = catalog.get(label)!;
+    if (protectedKeys.has(item.key) || !allowed(item)) continue;
+    const group = item.dimension === 'source' ? 'source' : 'production';
+    if (!areHiddenSoundTagsShown() && DJ_HIDDEN_LABELS.has(`${group}:${label}`)) continue;
+    const evidence = reliable.get(item.key);
+    result.push({
+      dimension: item.dimension, label, origin: 'model estimate', astraPrimary: true,
+      tier: evidence ? 'likely' : 'possible',
+      ...(evidence?.scores && { scores: evidence.scores }),
+    });
+    protectedKeys.add(item.key);
+  }
+  return result;
+}

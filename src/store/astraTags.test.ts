@@ -1,10 +1,11 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { loadAstraState, useAstraTags } from './astraTags';
+import type { MusicAnalysis } from '../audio/musicTypes';
+import { activeAstraResult, loadAstraState, useAstraTags } from './astraTags';
 
 const saved = { at: 1, model: 'astra', checked: { voice: .9 }, extras: {}, audioFingerprint: 'first' };
 afterEach(() => {
   vi.unstubAllGlobals();
-  useAstraTags.setState({ consent: 'unset', results: {} });
+  useAstraTags.setState(loadAstraState(null));
 });
 
 it.each(['turning Astra off', 'saving a new answer'])('drops persistent consent without losing saved answers when full storage prevents %s', action => {
@@ -20,6 +21,55 @@ it.each(['turning Astra off', 'saving a new answer'])('drops persistent consent 
   if (action === 'turning Astra off') useAstraTags.getState().setConsent('off');
   else useAstraTags.getState().saveResult('second', { ...saved, audioFingerprint: 'second' });
   expect(setItem).toHaveBeenCalledTimes(2);
-  expect(loadAstraState(disk)).toEqual({ ...previous, consent: 'off' });
+  expect(loadAstraState(disk)).toEqual({ ...previous, consent: 'off', mode: 'primary', localShort: false });
   if (action === 'saving a new answer') expect(useAstraTags.getState().results.second).toBeDefined();
+});
+
+const clip = (durationSeconds = 15, audioFingerprint = 'first') =>
+  ({ durationSeconds, recognition: { audioFingerprint } } as MusicAnalysis);
+
+it('keeps legacy opt-ins on review and persists explicit mode and duration choices', () => {
+  let disk = JSON.stringify({ consent: 'on', results: { first: saved } });
+  vi.stubGlobal('localStorage', { getItem: () => disk, setItem: (_: string, value: string) => { disk = value; } });
+  const legacy = loadAstraState(disk);
+  expect(legacy.mode).toBe('review');
+  expect(activeAstraResult(legacy, 'first', clip(120))).toEqual(saved);
+  useAstraTags.setState(legacy);
+  const { setMode, setConsent, setLocalShort } = useAstraTags.getState();
+  setMode('primary');
+  expect(loadAstraState(disk)).toMatchObject({ mode: 'primary', consent: 'off', results: legacy.results });
+  setConsent('on');
+  setLocalShort(true);
+  expect(loadAstraState(disk)).toMatchObject({ mode: 'primary', consent: 'on', localShort: true });
+  expect(activeAstraResult(loadAstraState(disk), 'first', clip())).toBeUndefined();
+  setLocalShort(false);
+  expect(loadAstraState(disk).consent).toBe('off');
+});
+
+it('accepts an empty prediction and discards any accompanying review probabilities', () => {
+  const state = loadAstraState(JSON.stringify({ consent: 'on', mode: 'primary', localShort: true,
+    results: { first: { ...saved, primary: [] }, second: { ...saved, primary: ['voice', 'rain ambience'] } } }));
+  expect(activeAstraResult(state, 'first', clip())).toMatchObject({ primary: [], checked: {}, extras: {} });
+  expect(activeAstraResult(state, 'second', clip(10))?.primary).toEqual(['voice', 'rain ambience']);
+  expect(activeAstraResult(state, 'first', clip(9.99))).toBeUndefined();
+  expect(activeAstraResult(state, 'first', clip(31))).toBeUndefined();
+  expect(activeAstraResult(state, 'first', clip(15, 'second'))).toBeUndefined();
+  expect(activeAstraResult(state, 'first', { ...clip(), stage: 'preview' })).toBeUndefined();
+  expect(activeAstraResult({ ...state, mode: 'review' }, 'first', clip())).toBeUndefined();
+  expect(activeAstraResult({ ...state, consent: 'off' }, 'first', clip())).toBeUndefined();
+});
+
+it('pauses instead of assuming consent covers a malformed scope', () => {
+  expect(loadAstraState('{"consent":"on","mode":"other"}').consent).toBe('off');
+  expect(loadAstraState('{"consent":"on","mode":"primary","localShort":"false"}').consent).toBe('off');
+});
+
+it('keeps corrupt primary answers off both displays and reserves their cache slots after reloading', () => {
+  for (const primary of [null, 'voice', ['not a tag'], ['voice', 'voice'], [0.9]]) {
+    const decoded = loadAstraState(JSON.stringify({ consent: 'on', mode: 'primary', results: { first: { ...saved, primary } } }));
+    const reloaded = loadAstraState(JSON.stringify(decoded));
+    expect(reloaded.results.first).toMatchObject({ invalid: true, checked: {}, extras: {} });
+    expect(activeAstraResult(reloaded, 'first', clip())).toBeUndefined();
+    expect(activeAstraResult({ ...reloaded, mode: 'review' }, 'first', clip())).toBeUndefined();
+  }
 });

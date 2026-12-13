@@ -1,15 +1,27 @@
 /**
  * Astra (OpenAI gpt-6.3-astra) sound tags, kept on this device only, keyed by DocNode.id (the file's content hash).
- * consent: the one-time choice to send audio. 'unset' asks; 'on' tags every analysed clip automatically when an
+ * consent: the one-time choice to send audio. 'unset' asks; 'on' tags eligible clips automatically when an
  * OpenRouter key is set and the app is online; 'off' keeps the local tagger alone.
  */
 import { create } from 'zustand';
+import { validAstraPrimary } from '../ai/astraPrimary';
 import type { AstraVerdict } from '../ai/astraTagCheck';
+import { publishPrimaryAstra } from '../audio/activeAstra';
+import { isAstraEligible } from '../audio/astraEligibility';
 import type { MusicAnalysis } from '../audio/musicTypes';
+import type { DocNode } from '../model/types';
 import { useGraphStore } from './graphStore';
+import { useUiStore } from './uiStore';
 
 export type AstraConsent = 'unset' | 'on' | 'off';
-export interface AstraResult extends AstraVerdict { at: number; model: string; audioFingerprint?: string }
+export type AstraMode = 'primary' | 'review';
+export interface AstraResult extends AstraVerdict {
+  at: number; model: string; audioFingerprint?: string;
+  /** An empty array is a complete answer. Missing means an assisted review. */
+  primary?: string[];
+  /** Retain the cache slot for a corrupt response so it is never silently billed again. */
+  invalid?: true;
+}
 
 const STORAGE_KEY = 'dge:astra-tags:v1';
 /** Evict inactive files first, so an automatic run cannot evict its own progress. */
@@ -18,13 +30,40 @@ export const MAX_ASTRA_RESULTS = 5000;
 /** Older answers rely on the content-based node id. New answers also bind to the analyzed audio. */
 export function astraResultFor(results: Record<string, AstraResult>, id: string, audio?: MusicAnalysis) {
   const result = Object.hasOwn(results, id) ? results[id] : undefined;
+  if (result?.invalid) return undefined;
   return result?.audioFingerprint && result.audioFingerprint !== audio?.recognition?.audioFingerprint ? undefined : result;
+}
+
+type SavedAstraState = Pick<AstraState, 'consent' | 'mode' | 'localShort' | 'results'>;
+
+/** A saved answer only overrides local tags for its own mode and audio. */
+export function activeAstraResult(state: SavedAstraState, id: string, audio: MusicAnalysis): AstraResult | undefined {
+  if (state.consent !== 'on' || audio.stage === 'preview' ||
+      !isAstraEligible(audio.durationSeconds, state.mode, state.localShort)) return undefined;
+  const result = astraResultFor(state.results, id, audio);
+  if (!result) return undefined;
+  if (Object.hasOwn(result, 'primary')) return state.mode === 'primary' && validAstraPrimary(result.primary) ? result : undefined;
+  return state.mode === 'review' ? result : undefined;
+}
+
+/** Reserve a slot for every cached file in this library, even if its method or audio changed.
+ * Dropping a stale slot would put that file back on the paid queue. */
+export function astraPending(nodes: readonly DocNode[], { mode, localShort, results }: Omit<SavedAstraState, 'consent'>,
+  failed?: ReadonlySet<string>) {
+  let remaining = MAX_ASTRA_RESULTS;
+  const pending = nodes.filter(node => {
+    if (!node.audio || node.fileType !== 'audio') return false;
+    if (Object.hasOwn(results, node.id)) { remaining--; return false; }
+    return node.audio.stage !== 'preview' && isAstraEligible(node.audio.durationSeconds, mode, localShort) &&
+      !failed?.has(JSON.stringify([node.id, node.audio.recognition?.audioFingerprint]));
+  });
+  return { queue: pending.slice(0, Math.max(0, remaining)), limited: pending.length > remaining };
 }
 
 function bounded(results: Record<string, AstraResult>, newest?: string) {
   const ids = Object.keys(results);
   if (ids.length <= MAX_ASTRA_RESULTS) return results;
-  const active = new Set(useGraphStore.getState().nodes.filter(n => n.audio && astraResultFor(results, n.id, n.audio)).map(n => n.id));
+  const active = new Set(useGraphStore.getState().nodes.filter(n => n.audio).map(n => n.id));
   ids.sort((a, b) => Number(b === newest) - Number(a === newest) ||
     Number(active.has(b)) - Number(active.has(a)) || results[b].at - results[a].at);
   return Object.fromEntries(ids.slice(0, MAX_ASTRA_RESULTS).map(id => [id, results[id]]));
@@ -32,8 +71,12 @@ function bounded(results: Record<string, AstraResult>, newest?: string) {
 
 interface AstraState {
   consent: AstraConsent;
+  mode: AstraMode;
+  localShort: boolean;
   results: Record<string, AstraResult>;
   setConsent: (consent: AstraConsent) => void;
+  setMode: (mode: AstraMode) => void;
+  setLocalShort: (localShort: boolean) => void;
   saveResult: (id: string, result: AstraResult) => void;
   clearResults: () => void;
 }
@@ -45,25 +88,35 @@ function cleanScores(raw: unknown): Record<string, number> {
   return out;
 }
 
-export function loadAstraState(raw: string | null): Pick<AstraState, 'consent' | 'results'> {
+export function loadAstraState(raw: string | null): SavedAstraState {
   try {
-    const parsed = JSON.parse(raw ?? '{}') as { consent?: unknown; results?: unknown };
-    const consent: AstraConsent = parsed.consent === 'on' ? 'on' :
+    const parsed = JSON.parse(raw ?? '{}') as Record<string, unknown>;
+    // Unknown settings must never broaden what the user allowed us to send.
+    const unknownScope = (parsed.mode !== undefined && parsed.mode !== 'primary' && parsed.mode !== 'review') ||
+      (parsed.localShort !== undefined && typeof parsed.localShort !== 'boolean');
+    const consent: AstraConsent = parsed.consent === 'on' ? (unknownScope ? 'off' : 'on') :
       parsed.consent === 'off' || parsed.consent === 0 ? 'off' : 'unset';
+    // A legacy 'on' authorized assisted review only. Preserve that scope on upgrades.
+    const mode = parsed.mode === 'primary' || parsed.mode === 'review' ? parsed.mode
+      : consent === 'on' ? 'review' : 'primary';
     const results: Record<string, AstraResult> = Object.create(null);
     if (parsed.results && typeof parsed.results === 'object') {
       for (const [id, r] of Object.entries(parsed.results as Record<string, Record<string, unknown>>)) {
         if (!r || typeof r !== 'object' || typeof r.at !== 'number' || typeof r.model !== 'string') continue;
-        results[id] = { at: r.at, model: r.model, checked: cleanScores(r.checked), extras: cleanScores(r.extras),
+        const meta = { at: r.at, model: r.model,
           ...(typeof r.audioFingerprint === 'string' && r.audioFingerprint ? { audioFingerprint: r.audioFingerprint } : {}) };
+        if (r.invalid || Object.hasOwn(r, 'primary')) {
+          results[id] = { ...meta, checked: {}, extras: {},
+            ...(!r.invalid && validAstraPrimary(r.primary) ? { primary: r.primary } : { invalid: true as const }) };
+        } else results[id] = { ...meta, checked: cleanScores(r.checked), extras: cleanScores(r.extras) };
       }
     }
-    return { consent, results: bounded(results) };
-  } catch { return { consent: 'unset', results: {} }; }
+    return { consent, mode, localShort: parsed.localShort === true, results: bounded(results) };
+  } catch { return { consent: 'unset', mode: 'primary', localShort: false, results: {} }; }
 }
 
-function persist(state: Pick<AstraState, 'consent' | 'results'>) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ consent: state.consent, results: state.results })); }
+function persist({ consent, mode, localShort, results }: SavedAstraState) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ consent, mode, localShort, results })); }
   catch {
     // A quota failure must not reload stale consent and charge again for missing
     // answers. Preserve the last saved answers. 0 takes less space than "on",
@@ -83,6 +136,20 @@ const initial = (() => {
 export const useAstraTags = create<AstraState>((set, get) => ({
   ...initial,
   setConsent: (consent) => { set({ consent }); persist(get()); },
+  setMode: (mode) => {
+    const state = get();
+    if (state.mode === mode) return;
+    // Review can send tag hints and excerpts of longer recordings. Ask again before changing scope.
+    set({ mode, consent: state.consent === 'on' ? 'off' : state.consent });
+    persist(get());
+  },
+  setLocalShort: (localShort) => {
+    const state = get();
+    if (state.localShort === localShort) return;
+    const expandsScope = !localShort && state.mode === 'primary' && state.consent === 'on';
+    set({ localShort, ...(expandsScope ? { consent: 'off' } : {}) });
+    persist(get());
+  },
   saveResult: (id, result) => {
     if (get().results[id] === result) return;
     const results = bounded({ ...get().results, [id]: result }, id);
@@ -90,3 +157,16 @@ export const useAstraTags = create<AstraState>((set, get) => ({
   },
   clearResults: () => { set({ results: {} }); persist(get()); },
 }));
+
+// Review answers belong to the inspector only. Publish primary answers before
+// invalidating filters, so every subscriber sees the same display snapshot.
+function syncPrimaryAstra(state: AstraState, previous?: AstraState) {
+  const active = state.consent === 'on' && state.mode === 'primary';
+  const wasActive = previous?.consent === 'on' && previous.mode === 'primary';
+  if (active === wasActive && (!active ||
+      (state.results === previous?.results && state.localShort === previous.localShort))) return;
+  publishPrimaryAstra(active ? (id, audio) => activeAstraResult(state, id, audio) : undefined);
+  useUiStore.getState().setFilter({});
+}
+syncPrimaryAstra(useAstraTags.getState());
+useAstraTags.subscribe(syncPrimaryAstra);

@@ -4,16 +4,25 @@ export const MAX_TRANSCRIPTION_BYTES = 44 + TRANSCRIPTION_SECONDS * TRANSCRIPTIO
 
 /** Canonical mono PCM makes the upload duration independently verifiable. */
 export function copilotWave(samples: Float32Array): ArrayBuffer {
-  const length = Math.min(samples.length, TRANSCRIPTION_RATE * TRANSCRIPTION_SECONDS);
+  return monoPcmWave(samples, TRANSCRIPTION_RATE, 32767);
+}
+
+/** Cap both upload formats at 30 s. Scaling by 32768 preserves every signed
+ * PCM16 sample after decoding. Keep the original copilot conversion above. */
+export function monoPcmWave(samples: Float32Array, rate: 16000 | 44100, scale: 32767 | 32768 = 32768): ArrayBuffer {
+  const length = Math.min(samples.length, rate * TRANSCRIPTION_SECONDS);
   if (!length) throw Error('No audio samples found.');
   const data = new ArrayBuffer(44 + length * 2);
   const view = new DataView(data);
   const text = (offset: number, value: string) => { for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i)); };
   text(0, 'RIFF'); view.setUint32(4, data.byteLength - 8, true); text(8, 'WAVE'); text(12, 'fmt ');
   view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
-  view.setUint32(24, TRANSCRIPTION_RATE, true); view.setUint32(28, TRANSCRIPTION_RATE * 2, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true);
   view.setUint16(32, 2, true); view.setUint16(34, 16, true); text(36, 'data'); view.setUint32(40, length * 2, true);
-  for (let i = 0; i < length; i++) view.setInt16(44 + i * 2, Math.round(Math.max(-1, Math.min(1, Number.isFinite(samples[i]) ? samples[i] : 0)) * 32767), true);
+  for (let i = 0; i < length; i++) {
+    const sample = Number.isFinite(samples[i]) ? samples[i] : 0;
+    view.setInt16(44 + i * 2, Math.min(32767, Math.round(Math.max(-1, sample) * scale)), true);
+  }
   return data;
 }
 

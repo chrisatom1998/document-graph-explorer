@@ -1,12 +1,8 @@
 /**
- * Opt-in second opinion on a clip's sound tags from OpenAI gpt-6.3-astra (audio in), reached through
- * OpenRouter with the key the user already pasted in Settings. Nothing ships a key; nothing runs unless
- * the user presses the button, and only the first 30 seconds (16 kHz mono WAV) leave the device.
- *
- * Measured basis (Dec 13 2026, 50 held-out Listen Check clips, the same yes/no-per-shown-tag question asked
- * here): agreement 42/50, yes precision .77, recall .96, AUC .86. Small sample, so results are display only:
- * they never change saved tags, links or the scoreboard.
+ * Shared OpenRouter transport and the original opt-in tag review (16 kHz and tag names).
+ * Direct recognition has its own audio-only prompt and parser in astraPrimaryRequest.ts.
  */
+import { AIRGAP } from '../airgap';
 import { copilotWave, TRANSCRIPTION_RATE, TRANSCRIPTION_SECONDS } from '../audio/copilotWave';
 import { soundLabelText } from '../audio/djTags';
 
@@ -21,6 +17,7 @@ export const ASTRA_MODEL = 'openai/gpt-6.3-astra';
 export const OPENROUTER_RESPONSES_ENDPOINT = 'https://openrouter.ai/api/v1/responses';
 export const ASTRA_SECONDS = TRANSCRIPTION_SECONDS;
 export const ASTRA_SAMPLE_RATE = TRANSCRIPTION_RATE;
+export const ASTRA_PRIMARY_MAX_OUTPUT_TOKENS = 2048;
 /** Probability at or above which Astra "agrees" a tag is audible (the pilot's yes line). */
 export const ASTRA_YES = 0.5;
 /** OpenRouter list price, Dec 13 2026: $8 per 1M input tokens, $40 per 1M output tokens. */
@@ -33,10 +30,12 @@ const OUTPUT_TOKENS = 300;
 const MAX_EXTRAS = 8;
 const TIMEOUT_MS = 120_000;
 
-/** Rough USD cost of one check for a clip of this length (only the first 30 s are sent). */
-export function estimateAstraCost(durationSeconds: number): number {
+/** Approximate USD at assumed rates. Budget for the entire output limit in direct
+ * mode because the provider also meters reasoning tokens. Actual charges vary. */
+export function estimateAstraCost(durationSeconds: number, mode: 'primary' | 'review' = 'review'): number {
   const seconds = Math.min(ASTRA_SECONDS, Math.max(1, Number.isFinite(durationSeconds) ? durationSeconds : ASTRA_SECONDS));
-  return (seconds * AUDIO_TOKENS_PER_SECOND + PROMPT_TOKENS) * INPUT_PER_TOKEN + OUTPUT_TOKENS * OUTPUT_PER_TOKEN;
+  const output = mode === 'primary' ? ASTRA_PRIMARY_MAX_OUTPUT_TOKENS : OUTPUT_TOKENS;
+  return (seconds * AUDIO_TOKENS_PER_SECOND + PROMPT_TOKENS) * INPUT_PER_TOKEN + output * OUTPUT_PER_TOKEN;
 }
 
 export function formatCost(usd: number): string {
@@ -110,7 +109,7 @@ export function parseAstraVerdict(text: string, tags: readonly string[], candida
   return { checked, extras };
 }
 
-function base64(buffer: ArrayBuffer): string {
+export function base64Wave(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
   let binary = '';
   for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -119,20 +118,27 @@ function base64(buffer: ArrayBuffer): string {
 
 /** Encode the first 30 s of mono samples (already at 16 kHz) as base64 WAV. */
 export function astraClip(samples: Float32Array): string {
-  return base64(copilotWave(samples));
+  return base64Wave(copilotWave(samples));
 }
 
 export async function checkTagsWithAstra(opts: {
   apiKey: string; wavBase64: string; tags: readonly string[]; candidates: readonly string[]; signal?: AbortSignal;
 }): Promise<AstraVerdict> {
+  const result = await requestAstra(opts, astraRequestBody(opts.wavBase64, opts.tags, opts.candidates));
+  return parseAstraVerdict(responseText(result), opts.tags, opts.candidates);
+}
+
+export async function requestAstra(opts: { apiKey: string; signal?: AbortSignal }, body: unknown): Promise<unknown> {
+  if (AIRGAP || !opts.apiKey.trim()) throw Error('Astra tagging is disabled.');
+  opts.signal?.throwIfAborted();
   const timeout = AbortSignal.timeout(TIMEOUT_MS);
   const signal = opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout;
   let res: Response;
   try {
     res = await fetch(OPENROUTER_RESPONSES_ENDPOINT, {
-      method: 'POST', signal,
+      method: 'POST', signal, redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer',
       headers: { Authorization: `Bearer ${opts.apiKey.trim()}`, 'Content-Type': 'application/json', 'X-OpenRouter-Title': 'Knowledge Nebula' },
-      body: JSON.stringify(astraRequestBody(opts.wavBase64, opts.tags, opts.candidates)),
+      body: JSON.stringify(body),
     });
   } catch (error) {
     if (opts.signal?.aborted) throw Error('Cancelled');
@@ -146,5 +152,10 @@ export async function checkTagsWithAstra(opts: {
     if (res.status === 402) throw Error('OpenRouter says the account is out of credit.');
     throw Error(`OpenRouter HTTP ${res.status}${detail ? `: ${detail}` : ''}`);
   }
-  return parseAstraVerdict(responseText(await res.json()), opts.tags, opts.candidates);
+  try { return await res.json(); }
+  catch {
+    if (opts.signal?.aborted) throw Error('Cancelled');
+    if (timeout.aborted) throw Error('Astra took too long to answer. Try again.');
+    throw Error('Astra returned an invalid tag list. Keeping local tags.');
+  }
 }

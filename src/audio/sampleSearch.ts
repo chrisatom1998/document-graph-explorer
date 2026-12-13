@@ -6,6 +6,10 @@ import { keyName, type MusicAnalysis } from './musicTypes';
 import { measuredTempo } from './resolvedTempoKey';
 import { energyFromScore, genreFromScores, genreFamily, genreText } from './genreEnergy';
 import { confirmedInstrumentList, reliableInstruments, sourceReviewAllows } from './instrumentEvidence';
+import { primaryAstraFor } from './activeAstra';
+import { ASTRA_PRIMARY_LABELS } from '../ai/astraPrimary';
+import { nodeSoundTagsWithOrigin, soundFilterKey } from './soundFilterTags';
+import { soundTagFixState } from './soundTagFixes';
 
 import type { SampleQuery } from './sampleQuery';
 export { EMPTY_SAMPLE_QUERY, parseSampleQuery, type SampleQuery } from './sampleQuery';
@@ -15,11 +19,19 @@ function normalize(s: string): string {
 }
 // Merged look-alike tags search as one: "breath" finds vocal breath, "static noise" finds noise.
 const MERGED = new Map(Object.entries(MERGED_DJ_LABELS).map(([key, to]) => [key.slice(key.indexOf(':') + 1), to.label]));
+// Normalize input, but keep catalog spelling for policy checks (e.g. hi-hat).
+const names = new Map(DJ_CATALOG.map(c => [normalize(c.label), c.label]));
+for (const c of DJ_CATALOG) for (const alias of c.aliases) {
+  const key = normalize(alias);
+  if (!names.has(key)) names.set(key, c.label);
+}
 function canonical(s: string): string {
   const v = normalize(s);
-  const label = normalize(DJ_CATALOG.find(c => [c.label, ...c.aliases].some(a => normalize(a) === v))?.label ?? v);
-  return MERGED.get(label) ?? label;
+  return soundFilterKey(names.get(v) ?? v);
 }
+const primaryLabels = new Set(ASTRA_PRIMARY_LABELS.map(canonical));
+const categoryLabels = new Set(DJ_CATALOG.map(c => canonical(c.label)));
+const sourceLabels = new Set([...INSTRUMENT_LABELS, ...DJ_CATALOG.filter(c => c.group === 'source').map(c => c.label)].map(canonical));
 const ENERGY_TERMS: Record<string, 'low' | 'medium' | 'high'> = { 'high energy': 'high', energetic: 'high', 'peak time': 'high', 'banger': 'high',
   'medium energy': 'medium', 'mid energy': 'medium', 'low energy': 'low', chill: 'low', calm: 'low', mellow: 'low' };
 /** Genre and energy are recording-level estimates; a term names them by genre ("deep house") or energy ("high energy"). */
@@ -34,11 +46,24 @@ export function genreEnergyEvidence(a: MusicAnalysis | undefined, term: string):
   return undefined;
 }
 type Evidence = { label: string; source: 'confirmed' | 'estimated' | 'suggested' };
-export function sampleLabels(node: DocNode): Evidence[] {
+
+// Only the replaced vocabulary and explicit fixes follow the Sounds row.
+// All unrelated evidence, including unreviewed suggestions, stays searchable.
+function overridesFor(node: DocNode): ReadonlySet<string> | undefined {
+  const a = node.audio;
+  if (!a) return;
+  const primary = primaryAstraFor(node.id, a) ? primaryLabels : undefined;
+  if (!a.soundTagFixes?.length) return primary;
+  const affected = new Set(primary);
+  for (const fix of soundTagFixState(a.soundTagFixes).values()) affected.add(canonical(fix.label));
+  return affected;
+}
+
+function resolvedLabels(node: DocNode, overrides: ReturnType<typeof overridesFor>): Evidence[] {
   const a = node.audio;
   if (!a) return [];
   const confirmedInstruments = confirmedInstrumentList(a);
-  const tags: Evidence[] = resolvedNonSourceLabels(a, true).map(({label,source})=>({label,source}));
+  let tags: Evidence[] = resolvedNonSourceLabels(a, true).map(({label,source})=>({label,source}));
   if (a.confirmedDjTags === undefined && confirmedInstruments === undefined) tags.push(...(a.soundProfile?.djTags ?? []).filter(t=>t.group==='source'&&mergedDjLabel(t.group,t.label).group==='source'&&sourceReviewAllows(a,t.label)).map(t=>({label:t.label,source:'estimated' as const})));
   // Confirmed DJ labels supersede inconsistent automatic instrument names too.
   if (confirmedInstruments !== undefined) tags.push(...confirmedInstruments.map(label => ({ label, source: 'confirmed' as const })));
@@ -48,14 +73,26 @@ export function sampleLabels(node: DocNode): Evidence[] {
     tags.push(...proposed.source.filter(label=>sourceReviewAllows(a,label))
       .map(label => ({ label, source: 'suggested' as const })));
   }
+  if (overrides) {
+    tags = tags.filter(tag => tag.source === 'confirmed' || !overrides.has(canonical(tag.label)));
+    for (const tag of nodeSoundTagsWithOrigin(node)) {
+      if (!tag.fromName && overrides.has(canonical(tag.label))) {
+        tags.push({ label: tag.label, source: tag.confidence === 'confirmed' ? 'confirmed' : 'estimated' });
+      }
+    }
+  }
   // Merged names count once for retrieval/similarity, retaining the strongest provenance.
   const unique = new Map<string,Evidence>();
   const priority = { suggested: 0, estimated: 1, confirmed: 2 };
   for (const tag of tags) {
-    const label = MERGED.get(tag.label) ?? tag.label, previous = unique.get(label);
-    if (!previous || priority[tag.source] > priority[previous.source]) unique.set(label,{...tag,label});
+    const label = MERGED.get(tag.label) ?? tag.label;
+    const key = canonical(label), previous = unique.get(key);
+    if (!previous || priority[tag.source] > priority[previous.source]) unique.set(key,{...tag,label});
   }
   return [...unique.values()];
+}
+export function sampleLabels(node: DocNode): Evidence[] {
+  return resolvedLabels(node, overridesFor(node));
 }
 export interface SampleMatch { node: DocNode; reasons: string[]; score: number }
 export function searchSamples(nodes: DocNode[], query: SampleQuery, referenceId?: string): SampleMatch[] {
@@ -67,7 +104,8 @@ export function searchSamples(nodes: DocNode[], query: SampleQuery, referenceId?
   for (const node of nodes) {
     if (node.kind !== 'document' || node.fileType !== 'audio' || (query.similar && node.id === referenceId)) continue;
     const a = node.audio;
-    const labels = sampleLabels(node);
+    const overrides = overridesFor(node);
+    const labels = resolvedLabels(node, overrides);
     const reasons: string[] = [];
     let score = 0;
     if (query.confirmedOnly && !labels.some(t => t.source === 'confirmed')) continue;
@@ -77,8 +115,10 @@ export function searchSamples(nodes: DocNode[], query: SampleQuery, referenceId?
       if (label) return `${label.source === 'confirmed' ? 'Confirmed by you' : label.source === 'suggested' ? 'AI-suggested property' : 'Estimated from audio'}: ${label.label}`;
       const recording = query.confirmedOnly ? undefined : genreEnergyEvidence(a, term);
       if (recording) return recording;
-      const isCategory = DJ_CATALOG.some(c => canonical(c.label) === wanted);
-      const isSource = INSTRUMENT_LABELS.some(label=>canonical(label)===wanted)||DJ_CATALOG.some(c=>c.group==='source'&&canonical(c.label)===wanted);
+      // A filename cannot reintroduce a removed or absent primary label.
+      if (overrides?.has(wanted)) return undefined;
+      const isCategory = categoryLabels.has(wanted);
+      const isSource = sourceLabels.has(wanted);
       const latest=a?.soundReviews?.filter(r=>r.dimension==='source'&&canonical(r.labelId)===wanted).at(-1);
       if(isSource && a && (confirmedInstrumentList(a)!==undefined || (latest&&latest.decision!=='confirmed')))return undefined;
       if (a && (!djReviewAllows(a,'production',wanted)||!djReviewAllows(a,'character',wanted))) return undefined;

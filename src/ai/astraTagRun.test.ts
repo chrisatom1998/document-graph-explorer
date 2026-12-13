@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ASTRA_CANDIDATES, localShownTags, runAstraForNode } from './astraTagRun';
+import { ASTRA_MODEL } from './astraTagCheck';
+import { astraPrimaryRequestBody } from './astraPrimaryRequest';
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { useAstraTags } from '../store/astraTags';
@@ -9,13 +11,22 @@ import { sha256Hex } from '../pipeline/hash';
 import type { DocNode } from '../model/types';
 
 const mocks = vi.hoisted(() => ({
-  original: vi.fn(), read: vi.fn(), close: vi.fn(), airgap: { AIRGAP: false },
+  original: vi.fn(), read: vi.fn(), close: vi.fn(), airgap: { AIRGAP: false }, duration: 8,
 }));
 vi.mock('../airgap', () => mocks.airgap);
 vi.mock('../persistence/originals', () => ({ getOriginal: mocks.original }));
 vi.mock('../audio/decodeMusic', () => ({
-  openMusicDecoder: async () => ({ read: mocks.read, close: mocks.close }),
+  openMusicDecoder: async () => ({ read: mocks.read, close: mocks.close, durationSeconds: mocks.duration }),
 }));
+
+function recording(fingerprint: string): DocNode {
+  return {
+    id: 'track', title: 'private_piano.wav', kind: 'document', fileType: 'audio', status: 'ok',
+    topics: [], entities: [], keywords: [], wordCount: 0, cluster: 0, degree: 0,
+    audio: { version: 2, durationSeconds: 8, analyzedSeconds: 8, instruments: [], notes: [],
+      recognition: createRecognition(8, 'full', fingerprint) },
+  };
+}
 
 describe('ASTRA_CANDIDATES', () => {
   it('leaves out hidden tags (group-qualified keys)', () => {
@@ -35,23 +46,88 @@ describe('Astra request safeguards', () => {
     vi.stubGlobal('fetch', send);
     send.mockResolvedValue({ ok: true, json: async () => ({ output_text: '{"checked":{},"extras":{}}' }) });
     const blob = new Blob(['example']);
-    node = { id: 'track', title: 'private_piano.wav', fileType: 'audio',
-      audio: { version: 2, durationSeconds: 8, analyzedSeconds: 8, instruments: [], notes: [],
-        recognition: createRecognition(8, 'full', await sha256Hex(await blob.arrayBuffer())) } } as DocNode;
+    node = recording(await sha256Hex(await blob.arrayBuffer()));
     mocks.original.mockResolvedValue({ hash: node.id, blob, name: node.title });
     mocks.read.mockResolvedValue(new Float32Array(80));
     useGraphStore.getState().addNodes([node]);
     useGraphStore.getState().setPhase('ready');
     useSettingsStore.setState({ openRouterKey: key, offlineMode: false });
-    useAstraTags.setState({ consent: 'on' });
+    useAstraTags.setState({ consent: 'on', mode: 'review', localShort: false });
   });
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.resetAllMocks();
     mocks.airgap.AIRGAP = false;
+    mocks.duration = 8;
     useGraphStore.getState().reset();
     useSettingsStore.setState({ openRouterKey: '', offlineMode: true });
-    useAstraTags.setState({ consent: 'unset', results: {} });
+    useAstraTags.setState({ consent: 'unset', mode: 'primary', localShort: false, results: {} });
+  });
+
+  it.each([{ primary: [] }, { primary: ['piano', 'voice'] }])('uses the anonymous direct prompt and returns unscored labels $primary', async ({ primary }) => {
+    useAstraTags.setState({ mode: 'primary' });
+    useGraphStore.getState().patchNodes(new Map([[node.id, { audio: { ...node.audio!, confirmedInstruments: ['flute'] } }]]));
+    send.mockResolvedValueOnce({ ok: true, json: async () => ({ status: 'completed', model: ASTRA_MODEL,
+      output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify({ A0001: primary }) }] }] }) });
+    const result = await runAstraForNode(node, key);
+    expect(result).toEqual({ checked: {}, extras: {}, primary, model: ASTRA_MODEL, at: expect.any(Number),
+      audioFingerprint: node.audio!.recognition!.audioFingerprint });
+    expect(mocks.read).toHaveBeenCalledWith(0, 30, 44100);
+    const body = JSON.parse(send.mock.calls[0][1].body);
+    const wav = body.input[0].content[2].input_audio.data;
+    expect(Buffer.from(wav, 'base64').readUInt32LE(24)).toEqual(44100);
+    expect(body).toEqual(astraPrimaryRequestBody(wav));
+    expect(JSON.stringify(body)).not.toContain('private_piano');
+    expect(JSON.stringify(body)).not.toContain('flute');
+  });
+
+  it('rejects an invalid direct answer without sending a review request', async () => {
+    useAstraTags.setState({ mode: 'primary' });
+    send.mockResolvedValueOnce({ ok: true, json: async () => ({ status: 'completed', model: ASTRA_MODEL,
+      output_text: '{"A0001":["unknown"]}' }) });
+    await expect(runAstraForNode(node, key)).rejects.toThrow('Keeping local tags');
+    expect(send).toHaveBeenCalledOnce();
+  });
+
+  it('drops a late direct answer if the user switched to review while it was in flight', async () => {
+    useAstraTags.setState({ mode: 'primary' });
+    send.mockImplementationOnce(() => {
+      useAstraTags.setState({ mode: 'review' });
+      return { ok: true, json: async () => ({ status: 'completed', model: ASTRA_MODEL, output_text: '{"A0001":[]}' }) };
+    });
+    await expect(runAstraForNode(node, key)).rejects.toThrow('disabled');
+    expect(send).toHaveBeenCalledOnce();
+  });
+
+  it('keeps selected short sounds and full songs local, and allows a separate excerpt review', async () => {
+    useAstraTags.setState({ mode: 'primary', localShort: true });
+    await expect(runAstraForNode(node, key)).rejects.toThrow('not ready');
+    useGraphStore.getState().patchNodes(new Map([[node.id, { audio: { ...node.audio!, durationSeconds: 45 } }]]));
+    await expect(runAstraForNode(node, key)).rejects.toThrow('not ready');
+    expect(mocks.original).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
+    useAstraTags.setState({ mode: 'review' });
+    const verdict = await runAstraForNode(node, key);
+    expect(verdict.primary).toBeUndefined();
+    expect(mocks.read).toHaveBeenCalledWith(0, 30, 16000);
+  });
+
+  it('checks original duration when a stored analysis claims the song is a sample', async () => {
+    useAstraTags.setState({ mode: 'primary' });
+    mocks.duration = 31;
+    await expect(runAstraForNode(node, key)).rejects.toThrow('duration');
+    expect(mocks.close).toHaveBeenCalledOnce();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it.each(['mode', 'localShort'])('rechecks %s after decoding with no automatic route change', async change => {
+    useAstraTags.setState({ mode: 'primary' });
+    mocks.read.mockImplementationOnce(() => {
+      useAstraTags.setState(change === 'mode' ? { mode: 'review' } : { localShort: true });
+      return new Float32Array(80);
+    });
+    await expect(runAstraForNode(node, key)).rejects.toThrow(/disabled|not ready/);
+    expect(send).not.toHaveBeenCalled();
   });
 
   it('shares one request across the queue and inspector even when one caller leaves', async () => {

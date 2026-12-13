@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { EdgeKind, FileType } from '../../model/types';
-import { useSettingsStore } from '../../store/settingsStore';
 import { useGraphStore } from '../../store/graphStore';
 import { DEFAULT_FILTER, useUiStore } from '../../store/uiStore';
 import { isFilterActive } from '../../scene/emphasis';
@@ -83,10 +82,7 @@ export default function ResonanceFilters({ floating = false }: { floating?: bool
     };
   }, [floating, narrowOpen]);
 
-  const showHidden = useSettingsStore(s => s.showHiddenSoundTags);
-  // Both sound and part counts depend on the external hidden-tag setting read by the audio modules.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const docs = useMemo(() => nodes.filter(n => n.kind === 'document'), [nodes, showHidden]);
+  const docs = useMemo(() => nodes.filter(n => n.kind === 'document'), [nodes]);
   const audioCount = docs.filter(n => n.fileType === 'audio').length;
   const audio = audioCount > 0;
   // A saved view, or removing the last clip, can leave an audio facet active in a
@@ -109,11 +105,13 @@ export default function ResonanceFilters({ floating = false }: { floating?: bool
     for (const n of docs) { const shape = clipShape(n); if (shape) counts[shape]++; }
     return counts;
   }, [docs]);
+  // Hidden-tag settings and primary results refresh the filter reference
+  // without changing picks. Both part and sound counts depend on this update.
   const stemCounts = useMemo(() => {
     const counts: Record<StemRole, number> = { drums: 0, bass: 0, vocals: 0, melody: 0 };
     for (const n of docs) for (const role of nodeStemRoles(n, filter.reliableSounds)) counts[role]++;
     return counts;
-  }, [docs, filter.reliableSounds]);
+  }, [docs, filter]);
   const styles = useMemo(() => [...new Set(docs.flatMap(n => styleTags(n.audio)))].sort(), [docs]);
   // File types present, most common first; a type kept by a saved view but absent from the corpus still lists so it can be unticked.
   const typeCounts = useMemo(() => {
@@ -132,7 +130,7 @@ export default function ResonanceFilters({ floating = false }: { floating?: bool
     const counts = new Map<string, number>();
     for (const n of docs) for (const tag of nodeSoundFilterKeys(n, filter.reliableSounds)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
     return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  }, [docs, filter.reliableSounds]);
+  }, [docs, filter]);
   const storedPicks = filter.sounds ?? [];
   // A saved alias keeps its original spelling and remains removable even when both spellings were picked.
   const pickedSounds = new Map(storedPicks.map(label => [soundFilterKey(label), label]));

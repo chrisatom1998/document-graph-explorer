@@ -12,12 +12,11 @@ interface Row { dimension: string; label: string; origin: string; scores?: { mod
 export type AstraRow<T extends Row> = T & { astra?: number };
 
 /**
- * Astra as the main tagger: your own confirmations always stay; every other shown tag stays only if Astra hears it
- * (p >= 0.5), or if Astra gave no answer for it; Astra's extra tags it hears are added. Measured on 50 held-out
- * clips (Dec 13 2026): Astra AUC .86 vs the local tagger's .67 on the same clips.
+ * Optional review of local suggestions. Preserve the listener's confirmations
+ * and any unanswered tags. Direct audio-only tagging is handled by primarySounds.
  */
 export function applyAstraTags<T extends Row>(labels: T[], result: AstraResult | undefined): AstraRow<T>[] {
-  if (!result) return labels;
+  if (!result || result.primary !== undefined) return labels;
   const kept: AstraRow<T>[] = labels.flatMap(row => {
     if (row.origin === 'confirmed by you') return [row];
     const p = result.checked[row.label];

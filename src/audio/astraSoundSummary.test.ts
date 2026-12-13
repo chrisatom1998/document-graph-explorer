@@ -20,9 +20,9 @@ describe('applyAstraTags', () => {
 
 describe('loadAstraState', () => {
   it('defaults to asking and drops malformed rows', () => {
-    expect(loadAstraState(null)).toEqual({ consent: 'unset', results: {} });
-    expect(loadAstraState('nope')).toEqual({ consent: 'unset', results: {} });
+    expect(loadAstraState(null)).toEqual({ consent: 'unset', mode: 'primary', localShort: false, results: {} });
+    expect(loadAstraState('nope')).toEqual({ consent: 'unset', mode: 'primary', localShort: false, results: {} });
     const s = loadAstraState(JSON.stringify({ consent: 'on', results: { a: { at: 1, model: 'm', checked: { kick: 2, x: 'y' }, extras: [] }, b: { at: 'x' } } }));
-    expect(s).toEqual({ consent: 'on', results: { a: { at: 1, model: 'm', checked: { kick: 1 }, extras: {} } } });
+    expect(s).toEqual({ consent: 'on', mode: 'review', localShort: false, results: { a: { at: 1, model: 'm', checked: { kick: 1 }, extras: {} } } });
   });
 });
