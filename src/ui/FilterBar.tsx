@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGraphStore } from '../store/graphStore';
-import { useClusterHex } from '../scene/useClusterHex';
+import { useClusterHex } from '../scene/useGraphPalette';
 import type { EdgeKind, FileType } from '../model/types';
 import { DEFAULT_FILTER, useUiStore } from '../store/uiStore';
 import { isFilterActive, nodesMatchingFilter } from '../scene/emphasis';

@@ -17,7 +17,14 @@ function playbackFailed(id: string, message: string) {
 function requestPlay(el: HTMLAudioElement, id: string) {
   void el.play().catch(error => {
     // Pausing or switching samples can cancel a pending play request.
-    if (error?.name === 'AbortError' || !el.isConnected) return;
+    if (error?.name === 'AbortError' || !el.isConnected || usePlayerStore.getState().currentId !== id) return;
+    if (error?.name === 'NotAllowedError') {
+      // A browser can require a fresh gesture after the asynchronous file read.
+      // Clear the pending play but keep the loaded element ready for that click.
+      usePlayerStore.setState({ playing: false, command: null });
+      useUiStore.getState().pushToast('Your browser paused playback. Press Play to start this sound.', 'warning');
+      return;
+    }
     playbackFailed(id, 'Could not play this sound. Open its full details for playback options.');
   });
 }

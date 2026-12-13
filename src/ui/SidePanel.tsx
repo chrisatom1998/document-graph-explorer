@@ -4,7 +4,7 @@ import { useGraphStore } from '../store/graphStore';
 import { useUiStore } from '../store/uiStore';
 import { docVectorStore } from '../store/runtimeStores';
 import { useDocText } from './useDocText';
-import { useClusterHex } from '../scene/useClusterHex';
+import { useClusterHex } from '../scene/useGraphPalette';
 import { timeAgo } from '../util/relativeTime';
 import { useSettingsStore } from '../store/settingsStore';
 import { codeLanguageForNode, fileTypeChip, fileTypeLabel } from '../pipeline/codeLanguage';

@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { DocNode, Edge } from '../model/types';
-import { EDGE_KIND_HEX } from '../scene/palette';
+import { useEdgeColors } from '../scene/useGraphPalette';
 import { camelotCode } from '../audio/mixSuggestions';
 import { focusNode } from './focusNode';
 import { musicNeighbours, sharedTitlePrefix, stripTitlePrefix, shortKey, shownTempoKey, type NeighbourReason } from './musicDisplay';
 import './MusicNeighbours.css';
 
 const COLLAPSED = 5;
-const chipColor = (kind: NeighbourReason['kind']) => kind === 'clash' ? 'var(--warning)' : EDGE_KIND_HEX[kind];
 
 /** One list of the tracks to play next to this one: mixable tracks first (compatible key, tempo within beatmatching
  * range, then sound), then other tracks the graph links to it, each with its tempo, key and every reason. */
 export default function MusicNeighbours({ node, nodes, nodeIndex, edges }: { node: DocNode; nodes: DocNode[]; nodeIndex: Record<string, number>; edges: Edge[] }) {
   const [showAll, setShowAll] = useState(false);
+  const edgeColors = useEdgeColors();
+  const chipColor = (kind: NeighbourReason['kind']) => kind === 'clash' ? 'var(--warning)' : edgeColors[kind];
   useEffect(() => setShowAll(false), [node.id]);
   const rows = useMemo(() => musicNeighbours(node, edges, nodes, nodeIndex), [node, edges, nodes, nodeIndex]);
   const prefix = useMemo(() => sharedTitlePrefix(nodes.filter((n) => n.fileType === 'audio').map((n) => n.title)), [nodes]);

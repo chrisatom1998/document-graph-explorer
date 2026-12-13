@@ -68,6 +68,26 @@ describe('shared player', () => {
     expect(usePlayerStore.getState().playing).toBe(false);
   });
 
+  it('keeps a loaded clip and its seek point for a direct retry when the browser blocks playback', async () => {
+    vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(new DOMException('Gesture required', 'NotAllowedError'));
+    const { container } = render(<NowPlayingAudio />);
+    act(() => seekTo('snare', 0.65));
+    await waitFor(() => expect(useUiStore.getState().toasts.at(-1)?.message).toMatch(/press play/i));
+    const el = container.querySelector('audio')!;
+    expect(usePlayerStore.getState()).toMatchObject({ currentId: 'snare', playing: false, progress: 0.65 });
+    Object.defineProperty(el, 'duration', { value: 8 });
+    fireEvent.loadedMetadata(el);
+    fireEvent.canPlay(el);
+    expect(el.play).toHaveBeenCalledOnce();
+    act(() => togglePlayback());
+    expect(container.querySelector('audio')).toBe(el);
+    expect(el.currentTime).toBeCloseTo(5.2);
+    expect(getOriginal).toHaveBeenCalledOnce();
+    expect(el.play).toHaveBeenCalledTimes(2);
+    fireEvent.play(el);
+    expect(usePlayerStore.getState().playing).toBe(true);
+  });
+
   it('stops the previous clip and explains when a graph has no original audio', async () => {
     const { container } = render(<NowPlayingAudio />);
     act(() => playClip('kick'));

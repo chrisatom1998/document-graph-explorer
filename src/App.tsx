@@ -76,7 +76,6 @@ const UploadInsightsAgent = retryableLazy(() => import('./ui/UploadInsights').th
 const DjAssistant = retryableLazy(() => import('./ui/DjAssistant'));
 const MusicBackgroundStatus = retryableLazy(() => import('./ui/MusicBackgroundStatus'));
 const ChatPanel = retryableLazy(() => import('./ui/ChatPanel'));
-const HelpPopover = retryableLazy(() => import('./ui/HelpPopover'));
 
 const RetrievalBenchmarkPanel = import.meta.env.DEV
   ? retryableLazy(() => import('./dev/RetrievalBenchmarkPanel'))
@@ -112,7 +111,6 @@ export default function App() {
   const settingsOpen = useUiStore((s) => s.settingsOpen);
   const insightsOpen = useUiStore((s) => s.insightsOpen);
   const snapshotsOpen = useUiStore((s) => s.snapshotsOpen);
-  const helpOpen = useUiStore((s) => s.helpOpen);
   const pathMode = useUiStore((s) => s.pathMode);
   const chatOpen = useChatStore((s) => s.isOpen);
 
@@ -421,16 +419,6 @@ export default function App() {
           onDismiss={() => useChatStore.getState().setIsOpen(false)}
         >
           <Suspense fallback={null}><ChatPanel /></Suspense>
-        </SectionErrorBoundary>
-      )}
-      {helpOpen && (
-        <SectionErrorBoundary
-          label="Help"
-          variant="overlay"
-          resetKey={helpOpen}
-          onDismiss={() => useUiStore.getState().setHelpOpen(false)}
-        >
-          <Suspense fallback={null}><HelpPopover /></Suspense>
         </SectionErrorBoundary>
       )}
       <ToastHost />

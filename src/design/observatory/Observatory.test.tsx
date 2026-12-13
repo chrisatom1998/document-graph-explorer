@@ -14,7 +14,7 @@ const readme: DocNode = {
 const audio: DocNode = { ...readme, id: 'pad', title: 'Warm pad', fileType: 'audio' };
 
 beforeEach(() => {
-  useUiStore.setState({ selectedId: null, cameraCommand: null, filter: DEFAULT_FILTER, dims: 3 });
+  useUiStore.setState({ selectedId: null, pendingFocus: null, cameraCommand: null, filter: DEFAULT_FILTER, dims: 3 });
   useGraphStore.getState().reset();
   useGraphStore.getState().addNodes([readme]);
 });
@@ -36,6 +36,21 @@ it('collapses the 3D legend without losing its filter and can center the active 
   act(() => useUiStore.setState({ dims: 2 }));
   expect(screen.queryByRole('button', { name: 'Center on selection' })).toBeNull();
   expect(screen.getByRole('button', { name: groupName })).toHaveAttribute('aria-pressed', 'true');
+});
+
+it('keeps Center on selection from interrupting a jump to a search result', () => {
+  useUiStore.setState({ selectedId: readme.id });
+  render(<Observatory graph={null} onSwitch={() => {}} />);
+  const center = screen.getByRole('button', { name: 'Center on selection' });
+  act(() => {
+    useUiStore.getState().sendCamera('frameNode', ['next']);
+    useUiStore.getState().setPendingFocus({ id: 'next' });
+  });
+  expect(center).toBeDisabled();
+  fireEvent.click(center);
+  expect(useUiStore.getState().cameraCommand?.ids).toEqual(['next']);
+  act(() => useUiStore.getState().setPendingFocus(null));
+  expect(center).toBeEnabled();
 });
 
 it('follows an incremental import and leaves Discover when the last audio file is removed', () => {

@@ -34,7 +34,7 @@ import {
   FLAT_SELECTION,
   VOID,
 } from '../scene/palette';
-import { useClusterHex } from '../scene/useClusterHex';
+import { useClusterHex } from '../scene/useGraphPalette';
 import {
   arrowVertices,
   boxCorners,

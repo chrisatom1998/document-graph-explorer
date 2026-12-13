@@ -4,13 +4,12 @@ import { useGraphStore } from '../../store/graphStore';
 import { useUiStore } from '../../store/uiStore';
 import { useChatStore } from '../../store/chatStore';
 import { openSampleAssistant } from '../../store/sampleAssistantStore';
-import { useClusterHex } from '../../scene/useClusterHex';
+import { useClusterHex } from '../../scene/useGraphPalette';
 import { DimsToggleButton } from '../../ui/DimsToggleButton';
 import MusicAnalysisStatusButton from '../../ui/MusicAnalysisStatusButton';
 import SnapshotDiffBanner from '../../ui/SnapshotDiffBanner';
 import { IconChat, IconFit, IconSearch } from '../../ui/icons';
 import WorkspaceTools from '../../ui/resonance/WorkspaceTools';
-import { ObservatoryContext } from '../designMode';
 import { addFiles, fitGraph, openSearch } from '../music/player';
 import { useLibrary } from '../music/useLibrary';
 import Inspector from './Inspector';
@@ -72,7 +71,8 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
   const dims = useUiStore(s => s.dims);
   const corpus = useCorpusStore(s => s.activeCorpusId ?? s.activeName);
   const local = useSettingsStore(s => s.offlineMode || (s.chatProvider === 'local' && !s.enrichEnabled));
-  const picking = useUiStore(s => s.pathMode || !!s.comparePick || !!s.pendingFocus || !!s.searchResults);
+  const navigating = useUiStore(s => !!s.pendingFocus);
+  const picking = useUiStore(s => s.pathMode || !!s.comparePick || !!s.searchResults) || navigating;
   const visible = useMemo(() => {
     const ids = nodesMatchingFilter(docs, edges, filter);
     return ids ? docs.filter(n => ids.has(n.id)) : docs;
@@ -116,7 +116,7 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
   };
   const studioProps = { docs: visible, focus: sound, related, openDetails };
   const switcher = <div className="rs-corpus"><IconFolder /><Suspense fallback={null}><CorpusSwitcher /></Suspense></div>;
-  return <ObservatoryContext.Provider value>
+  return (
     <div data-view={view} className={`mx-shell ob-root${hasAudio ? ' ob-audio' : ''}${showInspector ? ' ob-selected' : ''}${showInspector && details ? ' ob-reading' : ''}`}>
       <header className="rs-top ob-header">
         <div className="ob-identity">
@@ -176,7 +176,7 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
           <div className="ob-zoom">
             <button title="Zoom in" aria-label="Zoom in" onClick={() => useUiStore.getState().sendCamera('zoomIn')}><IconPlus /></button>
             <button title="Zoom out" aria-label="Zoom out" onClick={() => useUiStore.getState().sendCamera('zoomOut')}><IconMinus /></button>
-            {spatial && selected && <button title="Center on selection" aria-label="Center on selection"
+            {spatial && selected && <button title="Center on selection" aria-label="Center on selection" disabled={navigating}
               onClick={() => useUiStore.getState().sendCamera('frameNode', [selected.id])}><IconFocus2 /></button>}
             <button aria-label="Fit graph to view" title="Fit graph to view (Home)" onClick={fitGraph}><IconFit /></button>
           </div>
@@ -186,5 +186,5 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
       </main>
       {hasAudio && <Player audio={audio} onLibrary={() => setView('Library')} />}
     </div>
-  </ObservatoryContext.Provider>;
+  );
 }
