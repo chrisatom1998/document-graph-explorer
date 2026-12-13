@@ -131,6 +131,12 @@
     "lockSha256": "88b3b4b94af3087acea9b7887b86edcd1813fc184d9ac7ef2e4098af167b15d5",
     "batches": 347
   },
+  "voices-test": {
+    "clips": 22,
+    "groups": 1,
+    "lockSha256": "43959397f61c65ff45640ec9d7f41b5c13805bb5d1f8cedf88aafdca603ed52b",
+    "batches": 5
+  },
   "winds-test": {
     "clips": 40,
     "groups": 2,
