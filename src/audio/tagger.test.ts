@@ -4,7 +4,7 @@ import { confidentSoundSummary } from './confidentSoundSummary';
 import { sanitizeMusicAnalysis, type MusicAnalysis } from './musicTypes';
 import { dimensionLabels } from './recognition';
 import { canonicalDjLabel } from './djTags';
-import { TAGGER_MAYBE_SCORE, TAGGER_POLICY, TAGGER_REVISION, TAGGER_SCORE, TAGGER_UNAVAILABLE, TaggerEvidence, isTaggerScores, sanitizeTaggerAnalysis, taggerDecisions, taggerTailStart, taggerWindowStarts, type TaggerTag } from './tagger';
+import { TAGGER_MAYBE_SCORE, TAGGER_POLICY, TAGGER_REVISION, TAGGER_SCORE, TAGGER_UNAVAILABLE, TaggerEvidence, isTaggerScores, sanitizeTaggerAnalysis, taggerClearlyAbsent, taggerDecisions, taggerTailStart, taggerWindowStarts, type TaggerTag } from './tagger';
 
 const threshold = (output: string) => TAGGER_POLICY.tags.find(t => t.output === output)!.threshold;
 const track = (seconds: number, scores: Record<string, number>, djTags: NonNullable<MusicAnalysis['soundProfile']>['djTags'] = []): MusicAnalysis => ({
@@ -369,6 +369,26 @@ describe('trained tagger display', () => {
       { group: 'production', label: 'riser', score: .9, model: 'Trained head' }]);
     expect(confidentSoundSummary(a).map(s => `${s.dimension}:${s.label}`).sort()).toEqual(['character:bright', 'character:percussive', 'effect:riser']);
   });
+  it.each([
+    { label: 'hi-hat', min: .02, cutoff: .2 },
+    { label: 'kick', min: .1, cutoff: .6 },
+  ])('restores the phase 4 second opinion for weak $label one-shots only', ({ label, min, cutoff }) => {
+    const hit = { group: 'production' as const, label, score: .92, model: 'Trained head' as const };
+    const scores = (score: number) => ({ ['cat:' + label]: score });
+    const found = (audio: MusicAnalysis) => confidentSoundSummary(audio).some(s => s.dimension === 'effect' && s.label === label);
+    const supported = track(2.25, scores(min), [hit]);
+    expect(found(supported)).toBe(true);
+    expect(taggerClearlyAbsent(supported.tagger, 2.25, 'effect', label)).toBe(false);
+    expect(found(track(.1, scores(min), [hit]))).toBe(true);
+    expect(found(track(2.25, scores(min - .0001), [hit]))).toBe(false);
+    expect(found(track(2.25, scores(min)))).toBe(false);
+    expect(found(track(2.25, scores(min), [{ ...hit, model: 'Trained head (maybe)' }]))).toBe(false);
+    expect(found(track(2.25, scores(min), [{ ...hit, label: 'clap' }]))).toBe(false);
+    expect(found(track(2.25, scores(cutoff)))).toBe(true);
+    for (const seconds of [2.2501, 4, 10]) {
+      expect(found(track(seconds, scores(min), [hit]))).toBe(false);
+    }
+  });
   it('decides hi-hat over its CLAP head, including the merged closed hi-hat', () => {
     const effects = (a: MusicAnalysis) => confidentSoundSummary(a).filter(s => s.dimension === 'effect').map(s => s.label).sort();
     const heads = [{ group: 'production' as const, label: 'hi-hat', score: .9, model: 'Trained head' as const },
@@ -450,7 +470,10 @@ describe('trained tagger display', () => {
     const shown = (clip: MusicAnalysis) => confidentSoundSummary(clip).find(s => s.label === label);
     for (const [seconds, cutoff] of [[2.25, shot], [2.26, longer], [10, longer]] as const) {
       expect(shown(track(seconds, { [output]: cutoff }))).toMatchObject({ scores: [{ model: TAGGER_SCORE }] });
-      expect(shown(track(seconds, { [output]: cutoff - .001 }, head))).toBeUndefined();
+      expect(shown(track(seconds, { [output]: cutoff - .001 }))).toBeUndefined();
+      const backed = shown(track(seconds, { [output]: cutoff - .001 }, head));
+      if (seconds === 2.25 && label !== 'clap') expect(backed).toBeDefined();
+      else expect(backed).toBeUndefined();
     }
     for (const seconds of [0, NaN]) {
       expect(taggerDecisions(track(1, { [output]: longer }).tagger, seconds)).toMatchObject([{ shown: true }]);

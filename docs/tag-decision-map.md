@@ -135,7 +135,7 @@ The table shows detector eligibility and cutoffs before listener corrections. �
 | **bass growl** | CLAP head (maybe) | — | 0.939 maybe | — | 1 prompts, never shown (tested detector exists) |  |
 | **808 bass** | CLAP head | — | 0.547 one-shot too | — | 1 prompts, never shown (tested detector exists) |  |
 | **foghorn bass** | CLAP head (maybe) | — | 0.992 maybe | — | 1 prompts, never shown (tested detector exists) | hidden from picker list (searchable) |
-| **kick** | tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | `cat:kick` cutoff 0.53, one-shot 0.6, long rule detectors >30s | 0.951 | 0.782 | 1 prompts, never shown (tested detector exists) |  |
+| **kick** | tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | `cat:kick` cutoff 0.53, one-shot 0.6, or 0.1 with effect:kick on one-shots only, long rule detectors >30s | 0.951 | 0.782 | 1 prompts, never shown (tested detector exists) |  |
 | **snare** | tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | `cat:snare` cutoff 0.05, one-shots only, or 0.03 with effect:snare | 0.856 | 0.579 | 1 prompts, never shown (tested detector exists) |  |
 | **clap** | tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | `cat:clap` cutoff 0.5, one-shot 0.25, tail, long rule detectors >30s | 0.943 | 0.871 | 1 prompts, never shown (tested detector exists) |  |
 | **ride cymbal** | CLAP head | — | 0.894 | — | 1 prompts, never shown (tested detector exists) |  |
@@ -190,7 +190,7 @@ The table shows detector eligibility and cutoffs before listener corrections. �
 | **explosion** | CLAP head (maybe) | — | 0.720 maybe one-shot too | — | 1 prompts, never shown (tested detector exists) |  |
 | **door** | CLAP head | — | 0.800 one-shot too | — | 1 prompts, never shown (tested detector exists) |  |
 | **vocal shush** | raw CLAP prompt only | — | — | — | 1 prompts, shown as faded "possible" at similarity ≥ 0.5 on clips > 2.25 s |  |
-| **hi-hat** | tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | `cat:hi-hat` cutoff 0.15, one-shot 0.2, long rule detectors >30s | 0.978 maybe (via merged closed hi-hat)<br>0.896 (via merged open hi-hat) | 0.867 | 3 prompts, never shown (tested detector exists) | also shows closed hi-hat, open hi-hat |
+| **hi-hat** | tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | `cat:hi-hat` cutoff 0.15, one-shot 0.2, or 0.02 with effect:hi-hat on one-shots only, long rule detectors >30s | 0.978 maybe (via merged closed hi-hat)<br>0.896 (via merged open hi-hat) | 0.867 | 3 prompts, never shown (tested detector exists) | also shows closed hi-hat, open hi-hat |
 | **cymbal** | tagger + one-shot head (clips ≤ 2.25 s) | `cat:cymbal` cutoff 0.3, one-shot 0.09, long rule detectors >30s | — | 0.980 | 1 prompts, never shown (tested detector exists) |  |
 | **synth hit** | one-shot head (clips ≤ 2.25 s) | — | — | 0.722 | 2 prompts, never shown (tested detector exists) | also shows synth stab |
 | **filter sweep** | CLAP head (maybe) | — | 0.875 maybe<br>0.762 maybe (via merged noise sweep) | — | 2 prompts, never shown (tested detector exists) | also shows noise sweep |

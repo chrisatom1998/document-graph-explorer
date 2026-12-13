@@ -591,7 +591,14 @@
     "rule": "detectors",
     "afterSeconds": 30
    },
-   "oneShotThreshold": 0.2
+   "oneShotThreshold": 0.2,
+   "corroboration": {
+    "oneShotOnly": true,
+    "minScore": 0.02,
+    "by": [
+     "effect:hi-hat"
+    ]
+   }
   },
   {
    "output": "cat:siren",
@@ -731,7 +738,14 @@
     "rule": "detectors",
     "afterSeconds": 30
    },
-   "oneShotThreshold": 0.6
+   "oneShotThreshold": 0.6,
+   "corroboration": {
+    "oneShotOnly": true,
+    "minScore": 0.1,
+    "by": [
+     "effect:kick"
+    ]
+   }
   },
   {
    "output": "cat:clap",

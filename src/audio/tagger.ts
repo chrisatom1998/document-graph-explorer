@@ -53,7 +53,7 @@ export interface TaggerTag {
   agreementThroughSeconds?: number;
   /** On samples up to 30 s, a weaker positive can pass with a tested, likely detection of a specific
    * related sound. Each entry is a display key (dimension:label). Names, guesses and manual tags cannot vote. */
-  corroboration?: { minScore: number; by: string[] };
+  corroboration?: { minScore: number; by: string[]; oneShotOnly?: boolean };
 }
 export type TaggerTrust = 'sole' | 'either' | 'both';
 /** Long-recording rules. 'max': the best window passes `threshold`. 'windows': at least `windows` windows pass it.
@@ -309,6 +309,10 @@ function decisionRule(tag: TaggerTag, tagger: TaggerAnalysis, tail: TaggerAnalys
   return { raw, threshold, agree: false, additive: true };
 }
 const sampleLength = (seconds: number) => seconds > 0 && seconds <= TAGGER_MAX_WINDOWS * TAGGER_WINDOW_SECONDS + 1e-6;
+function corroborationForDuration(tag: TaggerTag, seconds: number) {
+  if (!sampleLength(seconds) || (tag.corroboration?.oneShotOnly && seconds > SHORT_CLIP_MAX_SECONDS)) return;
+  return tag.corroboration;
+}
 export function taggerTrust(tag: TaggerTag, seconds: number): TaggerTrust | undefined {
   return tag.agreementThroughSeconds !== undefined && seconds > 0 && seconds <= tag.agreementThroughSeconds ? 'both' : tag.trust;
 }
@@ -322,7 +326,7 @@ export function taggerDecisions(tagger: TaggerAnalysis | undefined, durationSeco
     const rule = decisionRule(tag, tagger, tail, durationSeconds);
     if (!rule) return [];
     const { raw, threshold } = rule;
-    const backed = sampleLength(durationSeconds) ? tag.corroboration : undefined;
+    const backed = corroborationForDuration(tag, durationSeconds);
     const needsCorroboration = backed && raw < threshold && raw >= backed.minScore ? backed.by : undefined;
     const shown = raw >= threshold;
     // A supported detection below the normal cutoff gets the minimum likely score.
@@ -366,7 +370,8 @@ export function taggerClearlyAbsent(tagger: TaggerAnalysis | undefined, duration
     if (!rule || rule.agree) return false;
     // A weak score in the agreement band is inconclusive without its other
     // detector. Below that band the ordinary filename veto still applies.
-    if (sampleLength(durationSeconds) && tag.corroboration && rule.raw >= tag.corroboration.minScore) return false;
+    const backed = corroborationForDuration(tag, durationSeconds);
+    if (backed && rule.raw >= backed.minScore) return false;
     return rule.raw < rule.threshold * TAGGER_CLEAR_NO;
   });
 }
