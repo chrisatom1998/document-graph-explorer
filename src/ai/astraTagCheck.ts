@@ -75,8 +75,22 @@ export async function astraSignIn(code: string): Promise<AstraSession> {
   return session;
 }
 
-export async function astraSignOut(): Promise<void> {
-  try { await post({ action: 'signout' }); } catch { /* the cookie also ends on its own */ }
+/** Sign out. False when the server could not be reached or refused, so the session cookie may still be valid. */
+export async function astraSignOut(): Promise<boolean> {
+  try { return (await post({ action: 'signout' })).ok; } catch { return false; }
+}
+
+/**
+ * One tag request at a time, across this tab and every other tab of the site. The server counts the day's
+ * files in the session cookie, so two overlapping requests would both read the same count and lose one.
+ */
+let queue: Promise<unknown> = Promise.resolve();
+function oneAtATime<T>(task: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
+  if (locks) return locks.request('dge-astra-tag', signal ? { signal } : {}, task) as Promise<T>;
+  const run = queue.then(() => { signal?.throwIfAborted(); return task(); });
+  queue = run.catch(() => undefined);
+  return run;
 }
 
 /** Map the server's answer (shown names -> probability) back to stored ids: only asked tags, only catalog extras. */
@@ -126,14 +140,15 @@ export async function checkTagsWithAstra(opts: {
   const tags = [...byShownName(opts.tags).keys()];
   const candidates = [...byShownName(opts.candidates).keys()].filter(name => !tags.includes(name));
   let res: Response;
+  let body: unknown;
   try {
-    res = await post({ action: 'tag', audio: opts.wavBase64, tags, candidates }, signal);
+    // Read the whole answer before the next request starts: the answer carries the updated count cookie.
+    [res, body] = await oneAtATime(async () => { const r = await post({ action: 'tag', audio: opts.wavBase64, tags, candidates }, signal); return [r, await jsonBody(r)] as const; }, signal);
   } catch {
     if (opts.signal?.aborted) throw Error('Cancelled');
     if (timeout.aborted) throw Error('Astra took too long to answer. Try again.');
     throw Error('Network error: could not reach the Astra server.');
   }
-  const body = await jsonBody(res);
   if (res.status === 401) throw new AstraSignedOutError(errorText(body) || 'Sign in to use Astra.');
   if (!res.ok) throw Error(errorText(body) || `Astra could not tag this clip (HTTP ${res.status}).`);
   const extra = body as { model?: unknown; remaining?: unknown; limit?: unknown } | null;

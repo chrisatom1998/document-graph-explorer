@@ -26,6 +26,15 @@ export default function AstraAutoTagger() {
   const signedIn = session?.signedIn === true;
   // Only someone who already turned Astra on makes this browser ask the server at start-up.
   useEffect(() => { if (wanted && !session) void refreshSession(); }, [wanted, session, refreshSession]);
+  // The day's allowance comes back at midnight UTC: ask the server again then instead of staying stopped.
+  const usedUp = wanted && signedIn && session?.remaining === 0;
+  useEffect(() => {
+    if (!usedUp) return;
+    const now = new Date();
+    const midnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+    const timer = setTimeout(() => void refreshSession(), midnight - now.getTime() + 5000);
+    return () => clearTimeout(timer);
+  }, [usedUp, refreshSession]);
   const enabled = wanted && signedIn && session?.remaining !== 0 && phase === 'ready' && !stopped;
   const queue = useMemo(() => enabled
     ? nodes.filter(n => n.audio && n.audio.stage !== 'preview' && !results[n.id] && !failed.has(n.id))

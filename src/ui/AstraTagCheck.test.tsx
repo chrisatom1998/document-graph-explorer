@@ -49,4 +49,17 @@ describe('AstraTagCheck', () => {
     expect(JSON.stringify({ ...localStorage })).not.toContain('correct horse');
     expect(JSON.stringify(useAstraTags.getState())).not.toContain('correct horse');
   });
+  it('turns Astra off and says so when sign-out cannot reach the server', async () => {
+    useAstraTags.setState({ session: { available: true, signedIn: true, limit: 200, remaining: 5 }, consent: 'on' });
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new TypeError('offline')).mockResolvedValueOnce(json({ available: true, signedIn: false })));
+    render(<AstraTagCheck node={node} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/may still be signed in/);
+    expect(useAstraTags.getState().consent).toBe('off');
+    expect(JSON.parse(localStorage.getItem('dge:astra-tags:v1') ?? '{}')).toMatchObject({ consent: 'off' });
+    expect(useAstraTags.getState().session?.signedIn).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    await screen.findByLabelText('Astra access code');
+    expect(useAstraTags.getState().consent).toBe('off');
+  });
 });

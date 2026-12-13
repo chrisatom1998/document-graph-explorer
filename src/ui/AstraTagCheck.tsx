@@ -42,7 +42,13 @@ export default function AstraTagCheck({ node }: { node: DocNode }) {
     catch (e) { setError(e instanceof Error ? e.message : 'Sign-in failed.'); }
     finally { setSigningIn(false); }
   };
-  const signOut = async () => { await astraSignOut(); setSession({ available: true, signedIn: false }); };
+  const signOut = async () => {
+    // Turn Astra off first, and keep it off: if the server cannot be reached the cookie may still be valid,
+    // and nothing should be sent again without a fresh choice.
+    setConsent('off');
+    if (await astraSignOut()) setSession({ available: true, signedIn: false });
+    else setError('Could not reach the server to sign out, so this browser may still be signed in. Astra is turned off here. Try Sign out again when you are online.');
+  };
   const run = async () => {
     if (busy || !signedIn || offline || !node.audio || consent !== 'on') return;
     const controller = new AbortController();

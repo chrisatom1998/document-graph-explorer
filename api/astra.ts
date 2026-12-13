@@ -14,6 +14,8 @@
  * ASTRA_DAILY_LIMIT tagged files per UTC day (default 200). The count rides in the signed cookie, so it stops
  * a runaway library run but not someone who signs in again on purpose: set a monthly budget on the OpenAI
  * project as the hard cap.
+ * The app sends one tag request at a time (across tabs too), so ordinary use cannot lose a count; a caller that
+ * deliberately overlaps requests can, which is again what the OpenAI budget is for.
  *
  * Self-contained on purpose (no imports): Vercel compiles each file under /api on its own.
  */

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ASTRA_API, AstraSignedOutError, NO_ASTRA, astraClip, astraSession, astraSignIn, checkTagsWithAstra, readAstraVerdict } from './astraTagCheck';
+import { ASTRA_API, AstraSignedOutError, NO_ASTRA, astraClip, astraSession, astraSignIn, astraSignOut, checkTagsWithAstra, readAstraVerdict } from './astraTagCheck';
 
 afterEach(() => vi.unstubAllGlobals());
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
@@ -65,5 +65,28 @@ describe('astraTagCheck', () => {
     expect(await astraSignIn('  correct horse battery  ')).toMatchObject({ signedIn: true, remaining: 200 });
     expect(JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string)).toEqual({ action: 'signin', code: 'correct horse battery' });
     await expect(astraSignIn('nope')).rejects.toThrow(/not right/);
+  });
+  it('says so when sign-out did not reach the server', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(json({ available: true, signedIn: false })).mockResolvedValueOnce(json({ error: 'x' }, 500)).mockRejectedValueOnce(new TypeError('offline')));
+    expect(await astraSignOut()).toBe(true);
+    expect(await astraSignOut()).toBe(false);
+    expect(await astraSignOut()).toBe(false);
+  });
+
+  it('sends one tag request at a time so the server\'s day count cannot lose a file', async () => {
+    const order: string[] = [];
+    let release: (() => void) | undefined;
+    const fetchMock = vi.fn()
+      .mockImplementationOnce(() => { order.push('first starts'); return new Promise<Response>(resolve => { release = () => { order.push('first answers'); resolve(json({ checked: {}, extras: {} })); }; }); })
+      .mockImplementationOnce(() => { order.push('second starts'); return Promise.resolve(json({ checked: {}, extras: {} })); });
+    vi.stubGlobal('fetch', fetchMock);
+    const ask = () => checkTagsWithAstra({ wavBase64: 'QQ==', tags: ['kick'], candidates: [] });
+    const both = Promise.all([ask(), ask()]);
+    await vi.waitFor(() => expect(release).toBeDefined());
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(order).toEqual(['first starts']);
+    release!();
+    await both;
+    expect(order).toEqual(['first starts', 'first answers', 'second starts']);
   });
 });
