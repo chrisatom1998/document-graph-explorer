@@ -132,7 +132,7 @@ test('Reliable sounds only keeps corrections and likely tags while filtering out
   await waitForGraphReady(page, 90_000);
   await showFilters(page);
   const sounds = page.getByRole('region', { name: 'Sounds', exact: true });
-  const rows = page.locator('.ns-row__text > strong');
+  const rows = page.getByRole('listbox', { name: 'Graph nodes' }).getByRole('option');
   const choose = (label: RegExp) => sounds.locator('label').filter({ hasText: label }).click();
   await expect(rows).toHaveCount(5);
   await choose(/kick/i);
