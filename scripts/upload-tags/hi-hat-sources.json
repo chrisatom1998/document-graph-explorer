@@ -1,0 +1,820 @@
+[
+  {
+    "kit": "big-rusty",
+    "repo": "sfzinstruments/karoryfer.big-rusty-drums",
+    "revision": "f07ce00df34a46b6b08375be56fe116cf15782bc",
+    "group": "Karoryfer",
+    "creator": "Karoryfer Lecolds (Big Rusty Drums)",
+    "license": "CC0-1.0",
+    "licenseSourceUrl": "https://github.com/sfzinstruments/karoryfer.big-rusty-drums/blob/f07ce00df34a46b6b08375be56fe116cf15782bc/LICENSE",
+    "noticeUrl": "https://github.com/sfzinstruments/karoryfer.big-rusty-drums/blob/f07ce00df34a46b6b08375be56fe116cf15782bc/Big_Rusty_Drums_user_guide_1.000.pdf",
+    "kind": "acoustic",
+    "hits": {
+      "crash cymbal": [
+        "14e03895fdba65b1ea4039c4abe57619b16acfd4",
+        "1d1f061230d7087c0cd96b6ce10ec7a98af23a94",
+        "1e08a0341b422141ef7be1982a64d0dcab48e0df",
+        "4f1eb47f97d96c09d8edd17643f384eb6b5f4ecf",
+        "5cd3e6a58cc01c1d0b25466dc822e73d5685e5af",
+        "5d45a34792ff7bfcd79ffd7a3aab2f35536b8321",
+        "8d51e6880b72a9c73710da495651b82fefa887f5",
+        "915ae4bd8513d7e82f8f730b4371a1d2c02a9e10",
+        "aca4beeb6117045959ca286b4b69237f808eef6b",
+        "ccd7b186f4531e298c72873c032bb361d3f85ba1",
+        "e2db475e858f2c3c71b1d3112a047025c8952f00",
+        "e4d138a96e0eb7cd612246f2d61856c68abe9fb6"
+      ],
+      "hi-hat": [
+        "0909d1f8a2a2c31b433aec069de9a9645fd9be83",
+        "20d922ec804b51b0d01d6ba46a74e4f6e187b9c9",
+        "26d4e3acf5842d366f1ba374fe7ba7ca9108500f",
+        "2b4274ff26b215d64c8b7e1ba9cd9c9eaa98f7bb",
+        "447795a4d7dabe0199b20e10bc02c70d0f786373",
+        "46440c43017d3cd1b162db40c7716bdc8b4a6a7f",
+        "68a62a318b162a9b7ee964a35f9b60e9d1c449b9",
+        "7b6565c776d1446fdaac6b6cccc875d2c1e46721",
+        "81ca03f465a8766783e4c27c938aefb662587c35",
+        "9151ef24e6e7e0d4e0fe2de8634ab3cfe50ec8e7",
+        "9d8921f83ee60bb4a6b358653c3a0cd27060f59c",
+        "a0c9692098d0c89610b0f4de6a093769c31e66ed",
+        "a73d322d661c984c713e83f3bf1a9be489db98d5",
+        "b0b54ab493b14794b91e548254fb4d81b01d26c1",
+        "b0f0215ea99a84a5e01af2b1f45222118b9cfe4c",
+        "b4e9257092edb975996633193ec164ef2ead2277",
+        "c0eb85c619c8426c25aa0f0a92729a81a0d9341a",
+        "c5cae47359559b2730ac46a24d7643bf8370a232",
+        "d12d76cd24e5a39e9d2dfeb98e1e7bf9674b381d",
+        "d53990c18413d6b52d54dbe90d8611d917b45749",
+        "e8a1f7314233a0c5eea257f27caf87484134d6ce",
+        "edac18c049b678065a6f83e61d695acaa7ea5e57",
+        "f085eaa891086b969e65d442ef582eac8cd6141e",
+        "ff2db4e0e46794965aeb09d92b60a83295d0fade"
+      ],
+      "kick": [
+        "1252a868c8769cd68567fb8657018532e69872e0",
+        "5ef8cda56ed2d798f8a3a5eaa877d27615d5a3c0",
+        "68f27df06fad24418c546c8ad042f063b9166621",
+        "770b9900ecda797286c5aef32cb509de3bff2edf",
+        "8dfe0bce1def283a176b6a51a51926953ad05352",
+        "90d5de8e3d826710adee9633bea88e220b45fb61",
+        "a3d1425714cf1abbc8a691eba370325f15379406",
+        "bee6ca93b41c8b5b6050c7b7a2738612b4dbdd4d",
+        "bf576bc8ce303ef525593ba90e0b7b0a0ed70ef2",
+        "d7f2cef643a3a6422fdfecbd66a8e3f56bb15d3a",
+        "de8345a821ef75e3989f4d21fddc11a9c24d121f",
+        "f28c8cd93d46abcc72b803a0c155a27dd5aa71ef"
+      ],
+      "ride cymbal": [
+        "1bcac080905eba8c59dbed5c97deefd1c30bce5a",
+        "1f39f3cb9fd2c38e7c5390a0fa84ebe9693e48d9",
+        "5c0bc07d22dcdff3892e3ae40fe1541f31d77765",
+        "63dfc9d61e5283214ba1d1993b78a984483984cd",
+        "6b9cbe9c624c897aa794c09825b571afc51a88a3",
+        "6d163a3ce33ae20cf5cfc1b58a9ca7b214be4b77",
+        "7ec273c036889f4a697d4b7980ff30ad9ee1f10f",
+        "90c3cfd5ae09987274f410e393f22db5c6735d55",
+        "a743d6033c09ab61ce81999c8d8a4a57b93204ea",
+        "adc08ce0b06964a728793c7d2588cbf30700878b",
+        "bf545ce8154f34a16d036c165d3eddb7350a8e48",
+        "e775e7f2fa7cebe3a052fef70411276dbe52b0e1"
+      ],
+      "snare": [
+        "0586c3f50194966894788ac9d207e2fd9329c0d4",
+        "16d57e89e3ea8db4a1168e161546ee7e5dccd8d8",
+        "2cbc3b64b89c6c3ff9c66e3cf2ce2a4dc48e40ac",
+        "3877e8b5025a80f2554d8821c6880c8d84d8c372",
+        "3f12bef94d9e221b99f7f5bca19c2be7f806d54f",
+        "553d972ace8728ef6453d141cd3c8bcfa48e9f32",
+        "6c188c5aca6d272e8f3b25115c46e982f9bd2d1d",
+        "b4cb6fad3151f6cb229323ff7449d83ed4b0039e",
+        "c63bc5d28615106e5ae9650cfd3af55849d6726c",
+        "e5c5bea32ec951fedaf440408552e75006c3e758",
+        "fab9a6858a07c559696a18a2c870cbefcb4dd24e",
+        "fbd61c81433e37bd92fb4b36fc9877cac2e41f6a"
+      ]
+    }
+  },
+  {
+    "kit": "drs",
+    "repo": "sfzinstruments/DrumGizmo.DRSKit",
+    "revision": "b01448990a31f722542f1812e56159a97a6a2a82",
+    "group": "DrumGizmo",
+    "creator": "Lars Muldjord and Bent Bisballe Nyeng (DrumGizmo), DRSDrums kit by Jes Eiler, SFZ by kinwie",
+    "license": "CC-BY-4.0",
+    "licenseSourceUrl": "https://github.com/sfzinstruments/DrumGizmo.DRSKit/blob/b01448990a31f722542f1812e56159a97a6a2a82/LICENSE",
+    "noticeUrl": "https://github.com/sfzinstruments/DrumGizmo.DRSKit/blob/b01448990a31f722542f1812e56159a97a6a2a82/README.md",
+    "kind": "acoustic",
+    "hits": {
+      "crash cymbal": [
+        "0d3bbc3e075ee5ada3241844d94cf3953eeaac20",
+        "0dc3df99f299f1c5129417fb0328e5b2a824d364",
+        "17dd288a8aa51b1f9017d25d2fbbe230a903b4ac",
+        "4adf56085d8d4613891cc20f07597503b0478b7b",
+        "6a2327b1390b0ba6b39bb79a7c86930e2c2668f2",
+        "7b4ed90e7d3c6c9a2056f1423417cc1db7583f50",
+        "8cb7447667caccb88ebd97119d03ca97ef987773",
+        "92626700b72e8f80efdde6c71f927b8d09e93c2f",
+        "94d93491f9e6041db82a1356aaef5417ed29ace1",
+        "b99d403a62259f7b3aa850117439a1af217381e2",
+        "d6deb1971eb3ee17305dbad0bb84de4ec6643c86",
+        "f17c3cf8f26f3650b3b501cfe50bb4fd2dc6351f"
+      ],
+      "hi-hat": [
+        "199a548efd0ef57633af1e477bb318515fbb045e",
+        "2ae3a624b495874a530f52c4e618f675e0517690",
+        "35039358204c9967c078210af511ba6b619e31f5",
+        "3db215f1749105a34af7c7be137ff7a3b697ca05",
+        "4287abd6c74e903d6b497c3a14faeee35dbd178d",
+        "4a71f1f6e08443cb8a4b23cd8edfcd15377e01b8",
+        "63f8512a9c4adca526d90be280631562faefc407",
+        "674facabb4936a818540055f716ae4bf41acf6e1",
+        "70d4ecf531fb6fb5eee90ad67d3361b3780bf31e",
+        "7110631ca71111d2535f914f8c79c26a2d559d94",
+        "78dfe8a20ae35904b0607f0c10fe3d1b16fdc3ba",
+        "7ef37ad0d3885e65fced04493d833056d988bb27",
+        "7f0dbe349b85f2defbd0577e1b75091e13894249",
+        "7fff87361941abe2070db9047ea487a78c89b208",
+        "9d68a0c12046d98c7fdc034a890730ae489f38fa",
+        "9fcac2ce72cac08736128b824a47401a9c72f819",
+        "a5ce50e2276c4555fd33d902254b3890c9facecd",
+        "b142a0ed127a4c280cae92334e44b33e7ea05c87",
+        "c2257a20b5d44258d5560b9a6419eb31b17aea70",
+        "ccc37b5922c1022a321ec36d07ab934a27f14456",
+        "df63726929b14723b536c3115760b06a0e96b38d",
+        "ef65905f1b1aca6eec7f09358162c3191bdc3b09",
+        "f3639747496ca126e8bed548d66816dea6326f8e",
+        "f925bd90f54aecd46c77ea2d72de3ba03c634892"
+      ],
+      "kick": [
+        "05128cb0d74c498ca7d139c1696de79ad03b4a30",
+        "109cbc3438a4d7b70953d613d89c0b94351e2b04",
+        "1a6cfd81bbaa69737b2cbcf28d4b5ea5c0323e6e",
+        "1f99cf80b0ea519bdd63f17b2b69fe836c6449f3",
+        "3283a1b94ae5c04f26d898b33e1f3ceef08fb0a6",
+        "3e10eeec510db19a35a2d7a5316d562e469f929b",
+        "41477fb98e4faf07b4fe3f77bba4a3cceca5b5c5",
+        "4f7ff13247bab26380721c1250a10459e5061760",
+        "725cb383eeb73400e656fb6110434049561c0527",
+        "afd6b02ec4d059e520f9fc2972608e88943b9713",
+        "b5656d596a9149a8954a1273598490fdd1536068",
+        "fd8946d49f442d95c4f69477c87aa338349e22c2"
+      ],
+      "ride cymbal": [
+        "12f5efb3773758a433c1e80198cbd6bf13bcf06a",
+        "2b715333f12d485188501c3b2c53bc0a2d1534b4",
+        "4b0a975e0ddc5e02bb49f874494bba9d24b8aa5d",
+        "561bd2ea3975f6354e50021e99fa66d6085e70a2",
+        "6b39ab4ca3a768aa3b237b8f5ce5a6396c64963c",
+        "8b576cd72c63d2ea8cc0aee56a6b84a71dd8ec5b",
+        "8c3b6a41611dd4de49322ae472a9a23675d82ce2",
+        "94e57747f944554f1fc237eae65b4f86537532fd",
+        "ba2e33b1c172cea6dc01dc291576802a46fe3c20",
+        "e042630552d71c33dc5f9c51e806204a4e819bea",
+        "f69c1b1a187a09f36f024dffc547b69028b1de5d",
+        "fec3663022b0029df9e5f788f5e04fa1c92f26d8"
+      ],
+      "snare": [
+        "3c5569bc73ab6c70831c6885022d8327cfc3d92f",
+        "4a46319869dd38c93b0c827b31ef77455d2cbeb2",
+        "7db1f15889b9a39e43b213a850600e9f82cf8965",
+        "86b247c12a127a82b62b936d680483cbc3d81005",
+        "8b049683dcda7ed6668f9385fb745ca71c924832",
+        "96c2941aad2df878a43169293d13fb1a8f596d79",
+        "a06b85c72f8428ba5dfcca3fc989316033d266ac",
+        "acb3cad9b47b94a73479b3d7507a34c12824a40f",
+        "c618b038f8f70a21b79ebd9b9ca9037f3819dcbb",
+        "cb77a653caae992aec2aea21f535bdc785cbae43",
+        "e194ba702f1099139671c914f2e0d237f5777a58",
+        "e8a92def613959bab09adb606442fea770a8cd01"
+      ]
+    }
+  },
+  {
+    "kit": "muldjord",
+    "repo": "sfzinstruments/DrumGizmo.MuldjordKit",
+    "revision": "fc165714974aa843125ce88597f341b31376e1d5",
+    "group": "DrumGizmo",
+    "creator": "Lars Muldjord (DrumGizmo), SFZ by kinwie",
+    "license": "CC-BY-4.0",
+    "licenseSourceUrl": "https://github.com/sfzinstruments/DrumGizmo.MuldjordKit/blob/fc165714974aa843125ce88597f341b31376e1d5/LICENSE",
+    "noticeUrl": "https://github.com/sfzinstruments/DrumGizmo.MuldjordKit/blob/fc165714974aa843125ce88597f341b31376e1d5/README.md",
+    "kind": "acoustic",
+    "hits": {
+      "crash cymbal": [
+        "0c242e04af06a9aa56b031c54da01b9c7105a883",
+        "0ff6ea2a55659316dadcdce6157694132b05b536",
+        "1c61d2186ec11290b89b9e13a20ea827a8a340da",
+        "4fc8ad88b691d18cd9c22fde2125717986e95331",
+        "575f3e0f9e6df19e49e722a640590fae46f8ce92",
+        "676cb38f912b8a6d582e52e2e27a70a29c0261f1",
+        "8b7b35a15578a4a8189b8c6cbe37a7dc5c53cf76",
+        "9436ed5f8dbe5ffef01771e04785a26bf086b266",
+        "99bbe244bb7c6fd52203a40b76afd7d58804d363",
+        "e4ffee50515c053df33c150c3d53aaa8a8336f6b",
+        "e975aed549f3e22ca21caa46551e58aa91673300",
+        "fc6ec7784636c0192507a37022dec9dd6783a223"
+      ],
+      "hi-hat": [
+        "010d43abc381e40982471050572a4fe634556beb",
+        "071fdf37d267bbf8795e0cbc9b37a09d8a88d644",
+        "10728de645a1a86ef5cbf8ba465c89ec8b42838c",
+        "138fdb865f1da80619357df93bcc11059961c992",
+        "1d7dd8d9f93d9c7977564cd22990412cb4ed0ca0",
+        "26416678ecb027a7678510023eeff87ca58d9de4",
+        "2d2391efe9ae5b44734247ec69f31401e905be73",
+        "2e463dcc25cf46f122749a2cb6a6ea41021750c5",
+        "379315b780f8726a1bf5ec9107287f99e5bbff77",
+        "4d6e6402182b3675e51a6945afa04132f7d6f9bb",
+        "6031b6fd82c24020e308f669850300a2a0d21be2",
+        "681dc5ed3f2221b7607202d7660158a335bc0518",
+        "68ffd8f4fec8efad03b28c32b6dfc414a0857450",
+        "75dab17c3e4d7667c7d03aef5ce677111967f564",
+        "9a90a8ed10c1ff29d8dfd5a0ff0db43d299d319f",
+        "9b6ef32c2cd58a2aeba38db838060eb36f77ec48",
+        "abf9c52bd31785e10ed540b69f743cb65a5540ab",
+        "ac99fba68833020fbd4d80119573b11d2dfd6967",
+        "d14864fff0895d7279fcd4b1ebb3bcc1f258b348",
+        "da249c55946007fc5dc6718bfb29b4c994826db9",
+        "da9ede87b2ff3ef38eebe79c343c34616d9c26ae",
+        "dad199878651d08d43f85900ad0f17dc9d316ed7",
+        "ed90504bd95e980f7bc62540cd2e619e8fbfb186",
+        "f576b9a57f097b467e6ccfe387afa7b3f4ba2696"
+      ],
+      "kick": [
+        "094195fd9b741b2cccb17526a0214edad2f6595c",
+        "0ad7d899f71e9e721bfbe95ae78c6208d8c9c811",
+        "21743331c128c1c01dfa0efb8c5a08114d8d0e67",
+        "3d088af0c820f52535fd4e891f038347144d5419",
+        "483556fbb7a138ad26885bcbcd746d48d25411d4",
+        "56ad604ff9c9568a36029271f34196b3f7c98bb4",
+        "6e303d6e319c7d273f36aafe1982486648bae4d0",
+        "c0f6d90940743b78aad0a8c0cf24cbadd872c3c9",
+        "c9ff7eaf77bee9e2bf41407edaa93c734b0bd710",
+        "ebd8b7e9a5dcd25d224efa59ad301e48152b964f",
+        "ed1eeaf092ec56ca8558ab25db7194999e7ecc8f",
+        "f725230a2c822409aa3c7946ef2010288624910b"
+      ],
+      "ride cymbal": [
+        "109113b42e3f051f9c8acaaead9ecf84ebd35f99",
+        "1d5b866f6793614f514453f6c624429992cc1d2b",
+        "36d6194a755a6a77131790317eecff942dd2e3a3",
+        "5541c4da17c5389f4a74c5bf9f92f82148fcb2f5",
+        "74dc06dcbb5c6343156baa15fa281af620b6a859",
+        "7b8783aa7e929c33faaa326728c850d9b73240b1",
+        "8f1804d97f504b305a5abdb14df3e7008e0e5184",
+        "c54dc88aa4ec14e6c902778340b66c7c913602c4",
+        "c9cc38b2d41c9109cd37aa739f573542f109149a",
+        "dee5bc97b801729fe5e7432fdb739ce14de26ceb",
+        "f678c33197fd882bc04421a1d8e381ea2ad6beba",
+        "fd592bb8038e5cfafc9ec88a7d9e90a80bb0888a"
+      ],
+      "snare": [
+        "0bfe0319e223ef080725addd9ae5d43ae9a13b34",
+        "1328f1b331e3808d81f95d864b1fd6aaf39ade52",
+        "2d922823d4f5def412b4f5edb13f1eeab0a09d11",
+        "33a3d4499c55bb08d78198b937bc3936cbaf64fb",
+        "350287f3e7ab9e501c4b78f7c9cc90ee32e6afe0",
+        "8f693353d9ba498cb14297bb86bd67b3fde8b70a",
+        "aa06e5d7ef09ac1bec2240c17353a7cdb257deb6",
+        "b5228abea9875ebd2909e5b056dc71978c3e0cd5",
+        "bb41e21c1c28b59d7b3f57fa22213e8d420fe61b",
+        "e2e526327ebacf7e6b7af45f64bc50b489b546ca",
+        "f545e7f295e8eb5708f01d2e07b5e32d91efc8e6",
+        "f60cef45440ee28bf1a7baf6f0596f79a6f7b6d5"
+      ]
+    }
+  },
+  {
+    "kit": "naked",
+    "repo": "sfzinstruments/WilkinsonAudio.NakedDrums",
+    "revision": "407732a548606ac715ad8f3fbac63d9f4df77c0d",
+    "group": "Wilkinson Audio",
+    "creator": "Wilkinson Audio, SFZ by kinwie",
+    "license": "CC-BY-4.0",
+    "licenseSourceUrl": "https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums/blob/407732a548606ac715ad8f3fbac63d9f4df77c0d/LICENSE",
+    "noticeUrl": "https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums/blob/407732a548606ac715ad8f3fbac63d9f4df77c0d/README.md",
+    "kind": "acoustic",
+    "hits": {
+      "crash cymbal": [
+        "029241df217f4e3a6ae63b1937e11f8005525974",
+        "046b36171da99593dd955af30901019dfef58369",
+        "0c2438d18f67ee74279dcee8fb1d970205ae0e8f",
+        "335e4333ea7af29680ae9b0e92d2430408e8f200",
+        "390bbf09a80140da12709e9b3bb15fd1d2458be2",
+        "566e032f5b8613f1c7644fdad25719727e5491db",
+        "67a4c26026a9bf619ee7e6ea381c01a168767f9c",
+        "81b632fa9e7d9c507f0f18af1917a3f02dd629d8",
+        "838a64e19e9a04069615c029263fb68410a9c0e5",
+        "a95d817baab2948e0836cb4cbb191871588a93f3",
+        "bd6496ff8acb1b2d0186909a566090d3138d4870",
+        "e9c7bb34dddf2f1716d96ef2a6d931a10dcd8351"
+      ],
+      "hi-hat": [
+        "018b1b854d4aacc77437aef1b2729fd748318bb8",
+        "0ca85d0d8f7ba9c2451bc7c4fb9263a1ba615c34",
+        "105b80cbf8336e3e256eb82bf7fa61621739f680",
+        "244f23782646fbca1994ed4794d4313269ee76f9",
+        "2eb13a622e951bb23958b5d20eb7d733934567a7",
+        "51b7aa4d078e9b06e5ccd8e10de2de5277fc7d6a",
+        "63189d2eed1baad7df9f21805e22283f74f267b1",
+        "637c6edfbaacced142ac6ec044631981cc1924e2",
+        "784a689a2cd5dedcecd77bbd5e9c347fd77c6eab",
+        "834415127db975a3617b8deb9d7f52d3d154e3e2",
+        "8737c6eed2a4ccee0e44ed82cd99d483368b5948",
+        "8a9c7b6be4df6a2fce2fa9f9f827330967b842bb",
+        "95630b02d03ac06b87ed041d45d7b6f3449bd8cf",
+        "a29576e583b541d50b23293e72c2d07fc7bdf958",
+        "aae84baf6f4d45f204ae6ae534abe3994f20787a",
+        "abac6436d5018f7d299f5aa1c04de158f93c157f",
+        "c8f40efda2b275810300f8afc53f528225751db6",
+        "d0110575a3b1063176b8bac068b451acbe7c6f4b",
+        "d3d0ca509a14aa391abdf981ad20be876b4be4a5",
+        "d5d334fdbc3004d5ce7afae32df8fb2291449e94",
+        "da4c245bea9b5c95e5f5c0b98ac1843d26ebb7c0",
+        "dbb9b944bee42bbf589212eba4cd7d88eb08ca02",
+        "e6da4d05d40adae29c644034ea5144ea8b642657",
+        "f600dc6dc9cc2bb00fe773b9d373af28516f2e44"
+      ],
+      "kick": [
+        "0911ec243d19a179ecb020ec58b14b5f5c7d9eba",
+        "2a2a24b0bc7dc96a56053de4aa551627821f18c0",
+        "40d8deaf3d26d881d9f8c516f7ffad193bcdbd87",
+        "5ec2010563bb0e16587e2d750e347cb493f3e238",
+        "6723a3d4fa871caa3dab51130b9eab9a6f17ff51",
+        "703031d8b6a196ae4f501f47d4afecc3856cdf15",
+        "7c05f0dd90e5c555f6b1f294e7f07bc1f67c030f",
+        "7d71180f7ffa341c4a5af8a80a4e028013969159",
+        "7fbd08fec389534b470f04cd1b3df6dc8adb5bcc",
+        "b20abe73e709d8f82b937946a1d1bd8308e436e7",
+        "bd11148c62b8bd58cde915eb6d99600a34325ddd",
+        "cf38151fc5e5d9e17d29cf914a769cd7d7e363c0"
+      ],
+      "ride cymbal": [
+        "18bc3d3150bc3cb5ef049e16386bd95b877bc533",
+        "1d8f88657844681ae208a72fc843003925be5c9e",
+        "265861bd245b0fc9d3d074a59b9ca2ed35b39445",
+        "2f4e857d3052e3958a9702365a78295bd4ed9544",
+        "420e6185b202d6c049eda6e6f3726f341c83718d",
+        "65a7791ea6e7e50e7de8d4d3c068d81fbd24c658",
+        "91d4543f3ba4e323dc5e29eb6e9398ef69072f5a",
+        "9b121c8643ab6b784ec790904f01137ae92d59dd",
+        "db1bbd744587c22cc1ac771609403dc9fab82bd3",
+        "e701cea1071d5b771ccac3696fc6bd425fa175d9",
+        "f3a81aa05d2eb04cc2cb67e1187d447cdfe3be9e",
+        "ff34a27009b42cce35e1944a18e560444d3efee8"
+      ],
+      "snare": [
+        "531b9dd8638ba76df98b48cbe93098091aacf841",
+        "53b57627bdad09ece39322c5d43b8a331354e6d1",
+        "5b6f8d376893c35f010def702a913c2e78718f94",
+        "5ffb26ed316d558b928823e389de32980ee601da",
+        "677ce97e335fe0d10ce15aec68d5cd7515da8610",
+        "7e8e4650f3e6c7c0f24ce5e855c9be681110b4da",
+        "a19df67a8f8361b94627fe841d5743d490918bc6",
+        "bc14202d8bf53ff676bc3595de02fbe512b05f4e",
+        "cce01ddc360ba578edcafc5c1a6e34dffe443702",
+        "cdb51e1da7898625a61f2e7a6dc1f99607df9c20",
+        "e38a938f4feb4ad691d912ae605637758ffaacf8",
+        "fa73f46591bdfc79b1d64975ea59eea49528ae87"
+      ]
+    }
+  },
+  {
+    "kit": "swirly",
+    "repo": "sfzinstruments/karoryfer.swirly-drums",
+    "revision": "c40dafe0011cb2e54c0c220ff0fa308a11fc60f5",
+    "group": "Karoryfer",
+    "creator": "Drogomir Smolken and Adam Sobolewski (Karoryfer Lecolds, Swirly Drums)",
+    "license": "CC0-1.0",
+    "licenseSourceUrl": "https://github.com/sfzinstruments/karoryfer.swirly-drums/blob/c40dafe0011cb2e54c0c220ff0fa308a11fc60f5/license",
+    "noticeUrl": "https://github.com/sfzinstruments/karoryfer.swirly-drums/blob/c40dafe0011cb2e54c0c220ff0fa308a11fc60f5/Swirly_Drums_User_Guide_1.1.pdf",
+    "kind": "acoustic",
+    "hits": {
+      "crash cymbal": [
+        "29b8fd35b609d0ccf82be5fb19b0549a38449db5",
+        "499ddddc2928f550d826d76f8a9374e8ec04fe20",
+        "63aba2d643a1c032c7ccaefab23acde5cffdaa13",
+        "921815fdab67d5dde0b893adc7e3b0d598a589fb",
+        "b61de8e83aca1c2ad19802608dd1c39e151dcfc6",
+        "bcec1429830bb6053c7bc080f134553133f2927c",
+        "e22abb9112c2f2c6e607e60295b7785b0643efce",
+        "f27c79669bfc05ce0095fd16504109fde5f24fca"
+      ],
+      "hi-hat": [
+        "0cc67fc498ae80fed42f0531423e91893b028f34",
+        "1de572f7be76ad3302560884d6d3e708229f9f6b",
+        "2b9f2b153560564b4fba5bc4d22a09945fd84f9c",
+        "333385330ab54857129e3709df648b1253019e16",
+        "3c4927c433641b79723c8695017b8a5770292077",
+        "3cf31e3e50410028ed3edc74ed9b023922270e15",
+        "3e9e5a6adc3a9c9b8330aa61fafc0402cc72279f",
+        "3faeff0d2a7e5cf56b810f4f6f9c202d38ae4363",
+        "40a9313bd0c5759d1e5645e6b729481a1cfa0714",
+        "4dee2d9b0155a1933368ed7c395df66168c6759d",
+        "4f0e962d844f3b3227a082c47e54e67c4c8b01f4",
+        "555b24a6714581013468e62a3db0f2ec1ec40488",
+        "555fddeb42ad20f4959a20bd98cdf8e3b4951122",
+        "66144c63321fb71630e009ffd942b3359f59e717",
+        "7545af4858920892d6b62357d2e5fa624f411da4",
+        "7b3f437fd58a2e2a1274b809ef5f42633e087c22",
+        "7d352da0ffda766beb0f89059df71a5ab4cdff73",
+        "88239b41ee9131dd6167f1868f4aa5a6f184c748",
+        "ae3c68e79853877c319532b780f4f722b48fcc34",
+        "cee50eb2ade9ea0bb26d914413478a946747ca7d",
+        "d74365c092d4aab35941c58f3f68733f8962c7c8",
+        "e77b0f7af978ffb9b4939c9b5970c838cec42316",
+        "f2c31b137b8d609a447b0514174df002fdf5be4d",
+        "fa80859a90e8e6b01ab43fffad24968bea42a04e"
+      ],
+      "kick": [
+        "05d9d4cdecbcd10dbf1e3ce260a7d015718c025d",
+        "0ee3da41fc22c7ea6248c2b125f7fe4ce473692a",
+        "134659d6265169c8b52f3d792f8952fc91292d55",
+        "587a9e774b38ab8f16998a3ed4aab27a573a897b",
+        "5d1658f9b6a227541f321940acac2d6787a93635",
+        "8b86b2cf2fd857206635d256828da4c7c5df9792",
+        "a16c8bd5e207e25ee76be0d585b6406190630a9e",
+        "a397a564e2bca45776aa0cb20a47f60a9294ff95",
+        "b0157476309717952dd796850b2218e477800347",
+        "d2821626f9b5719ce42150bec7c96db46777addd",
+        "d5447b0c9b381ea6dda479686368f0e4a6d2997d",
+        "f33f54ab2260ac91f5e4e7d5c5bef528962fbe20"
+      ],
+      "ride cymbal": [
+        "1b7a065b81f6826a7e98b77a3001b06b5044e6c5",
+        "3c4c63e49f56d54dd26825cdd2863a2180d8a0a9",
+        "3cfb098b12605fcbaa0687b7623e6ba51ec39473",
+        "6c5bf26139452877397f3ddc872f3ec21f9ea186",
+        "877a1f0729f1e89d807b494825594ad555d7566e",
+        "a97452c854ddfb03fb2fc8bd3195d8c4d5640092",
+        "c4ef97ebfcb7bf9d455d0c8c935431d4daa5453e",
+        "d209c2c3175d3816dc8602ebfac0a04dc7c046f2"
+      ],
+      "snare": [
+        "1f5f783a88fbdcbc95ae39a627923a4fe495fed2",
+        "40239ea0bd28df0b4c6fdfeb863ed59fd10cc916",
+        "4b66f8c19d615918e94b9458bb557f573675730c",
+        "62d3f7dbce3505d28deab73f4866facb9144c533",
+        "738db8abcacb90f8d5a1912e7db4f885c012085b",
+        "79e7c8f7f0b9fddbdea77902601808cedfcc85fc",
+        "8cdc2deff28c1a5c62ff9c58bd272c1c052229d4",
+        "942c733794b61bae6b3fd41b88dfbb8237afda9e",
+        "b566df47413e7ff0602de07479deab498591f71f",
+        "ce00c5e4e1ecfceb5052d1105f7eecb559445657",
+        "e2510bfd444381d18c88ada87f2b75bdd1f4707b",
+        "e6a13551b9231f2b61fb9bdbd6f74115dbfd02fe"
+      ],
+      "splash cymbal": [
+        "0c524bdd450650d9f08c70f80ebb7e7081448bf2",
+        "171214507e895512a204b27f73883c6868b0ee72",
+        "5582c8bb5a5dfa981ee66d73a7152f08d12178a6",
+        "81c931761f73a3d027299bf97708a075781a0c1d",
+        "8d958c071bb8d1cb220b5ccb00c49c30cbfc1a95",
+        "bc58c4f0a0f3968f5712efd7b9a6caf4fa86390f",
+        "ce2c24abd403c6ce770da7b6f1cd69ab1cb2775b",
+        "f9816acda5cb13a4fb94b649ecb33f20f7c8fff4"
+      ]
+    }
+  },
+  {
+    "kit": "unruly",
+    "repo": "sfzinstruments/karoryfer.unruly-drums",
+    "revision": "9bf75c2a1392f190cd1c264645653629f0b3a097",
+    "group": "Karoryfer",
+    "creator": "Drogomir Smolken (Karoryfer, Unruly Drums)",
+    "license": "CC0-1.0",
+    "licenseSourceUrl": "https://github.com/sfzinstruments/karoryfer.unruly-drums/blob/9bf75c2a1392f190cd1c264645653629f0b3a097/LICENSE",
+    "noticeUrl": "https://github.com/sfzinstruments/karoryfer.unruly-drums/blob/9bf75c2a1392f190cd1c264645653629f0b3a097/Unruly_Drums_user_guide_1000.pdf",
+    "kind": "acoustic",
+    "hits": {
+      "crash cymbal": [
+        "1da9d345f3ad8a74751904f65b091a9cf8bad41b",
+        "22aec3c9cdd21cc96480818b8f025d849dae6329",
+        "604ade918aea6c273b7370e7b3b5323e15e0d230",
+        "6c54b485a8a952b942c2db90de51760cdf810e67",
+        "7103af93467c995bb901a0115c80f274bb24c399",
+        "98b7f68aa7b7df5c4f4ca4a4cb94388ab243ae40",
+        "a41c912cbcd7925c38d4e33053d3975805d8af73",
+        "beaaa4bbdbc8aa0e40d15ae2463dcc03c8e9331f",
+        "ce970d3344961d13fcc60abb1466b254d38bd4d7",
+        "d024f2807ff25362173db8e62a4a5615b2b108d3",
+        "d55df86db9e8b9d01c333ff86220e1c315fa7e4a",
+        "fd5624c1d9df0cd0efa04b675ccdc6be3c22b0f5"
+      ],
+      "hi-hat": [
+        "0a340752e9eb2ce74f39259e7df349e8ea66731f",
+        "12102c8bdd234ca74226659e0c946dc5042349cf",
+        "17aae821b61f68c17820fd3518aa2c3ff6bfd5e9",
+        "23db5416019a46f299b96db45ee2e9949131d949",
+        "25aff52871de2395691b9977371ba8a4f0b46fab",
+        "26a953a53b78c51f0892de3034d79509e862ac8b",
+        "2caf8b44596f4ed4e148938b216014de0ff0193a",
+        "3a5067e4ade369b16391dad95044714ccd95925d",
+        "3e0971225512b3f9d26dfb53713fa53574896e6c",
+        "49b0336c0661f0ead30f2a33381201428fa8e452",
+        "4fea7aec091a8aec13ff5fe4db4cbb18889d9b4e",
+        "64e28e8e57d0d995d47d09fa5f754a5d2d45488c",
+        "67095de290da394f6933847aa6d3f7d510940624",
+        "6e0b6f7fcebf0cc7490abfa8b6e9af7f69d4b189",
+        "78650599820792a1bb481d55149f36d5c9980a3a",
+        "7af93b60114902cd7a0fed8479004f1645e13e4c",
+        "9fa57eb559b1b67ef283409bf51d3d0aa648991d",
+        "ab8564c5704064da408c4a4e8930ab277f2efce8",
+        "b1eb8779b9810c5951768dc772648b320a3892a9",
+        "b4e69c983967ddf71dea6b65d43ca1de129f6c02",
+        "b68b033a9bfda2f40d9921eca152b9dcabd066a9",
+        "bb67562679fdc175bae7de413961e566c6841915",
+        "f461e09b034d4e0827f62d6de505e209af172fbe",
+        "fb13b98d0e61e35c39c4af1e74df57dcdddd8b8d"
+      ],
+      "kick": [
+        "0c953724dc5ff07a1b1258fe043d83056a6787e4",
+        "1196b1cc30c153a97f3a8e9d2e118d1b682f7795",
+        "1923390556708b3011e060dae58e8582d6a11987",
+        "542c5c0abd66750a152f35d7ab2536561bd1d1e7",
+        "592d1eb81c06b835b13973fccf455f7268109d1f",
+        "69973cbe942b995ceba60ae563fb8ba5e99d96c2",
+        "91e5b4d246d475c24bccbadf9764d7ec871c277f",
+        "a161490ea8c1267d951db62a6d6323b11232cd04",
+        "c4757a8efd43e8cccda8e277aec41686ed498c52",
+        "c9ab66b61945699c3c2111bdb94dab5f499e31fe",
+        "eb55170996bf3c8d2fc8dc4c95adf00dfbdac42b",
+        "f02c38a4ffb8cbd73b8b048162f79aed5024838c"
+      ],
+      "ride cymbal": [
+        "3e5287ce68b8920b5a7fce5eec793c57a07c5a34",
+        "5f0052a289e6be8737c0114881180d9f83d8e7b7",
+        "6a91852c22f1236cd62ee1c6a28082eebba83b95",
+        "76aaaa8cf140536317f8581cad72eeb5c6018de2",
+        "96e19209360842ec9c23883e304ec8329c6f442c",
+        "98812941b86b21bc1fb81fc0b98653e4cadb504f",
+        "c5c18ab713ad82a60f1bb2e97acef6c59aa02a49",
+        "cba9c711af32dd1a52c6f995580ca70e6c493615",
+        "d16bbb58664e53b205e457fafae2ba2e5bda8883",
+        "f536d2478e5b680400a6597a126d65f4f9828d29",
+        "f6a1cdd74bd348fab9d26725be063c8a5291d0ab",
+        "f888b2f297c01050581ffb6cc921c09da417ab29"
+      ],
+      "snare": [
+        "1151a8b9a2a8b634967ff4033ff65c3a29182acc",
+        "118cd642368a7a4ea76f1f915a2547453ed29b47",
+        "23bc75abe3f6905a3df84cca719576a0089a3faa",
+        "3d99b3585aaa4299fa62298a25fce4362386944e",
+        "532f0065138d91e343d0547743897ee8ea291ab4",
+        "7c8427d311c9adfbb2b4b188f30388d540e3a185",
+        "998fb5b0e5829c6f170de64bf3470f1b94ea4a19",
+        "a675660a6712167bf1efa7466111318761e7a050",
+        "b63ff0dd1985e6604713981242d40d154fac328d",
+        "d3e570cc803a97b242e30be6308402c16ecbf911",
+        "e0aeda0744a8253e49f4be6c024e358aa36a97a2",
+        "fd84a262014762c43cc6f0b97c9ed0cbb1563fed"
+      ]
+    }
+  },
+  {
+    "kit": "ajr909",
+    "repo": "areichow/zeroacid",
+    "revision": "1c84d80772b6cbc22ba7f40849f0b79a2e002a37",
+    "group": "Aaron Reichow",
+    "creator": "Aaron Reichow (AJR 909)",
+    "license": "CC0-1.0",
+    "licenseSourceUrl": "https://github.com/areichow/zeroacid/blob/1c84d80772b6cbc22ba7f40849f0b79a2e002a37/samples/ajr_909/LICENSE.md",
+    "noticeUrl": "https://github.com/areichow/zeroacid/blob/1c84d80772b6cbc22ba7f40849f0b79a2e002a37/third_party/schwung-9w9/samples/README.md",
+    "kind": "electronic",
+    "hits": {
+      "crash cymbal": [
+        "83840d14ae6ccde1fa96920704b80dd2d5f57b4f"
+      ],
+      "hi-hat": [
+        "792c3a165d6fb566b9aa1da8b96283ad49e58473"
+      ],
+      "ride cymbal": [
+        "12bcf835fe2631439f001a35b2644607ff038585"
+      ]
+    }
+  },
+  {
+    "kit": "freepats-synth",
+    "repo": "freepats/synthesizer-percussion",
+    "revision": "39bbabce8e0e10aa259d5d94fca329f668733185",
+    "group": "Roberto (FreePats)",
+    "creator": "Roberto (FreePats Synthesizer Percussion 2022-07-18)",
+    "license": "CC0-1.0",
+    "licenseSourceUrl": "https://github.com/freepats/synthesizer-percussion/blob/39bbabce8e0e10aa259d5d94fca329f668733185/README.md",
+    "noticeUrl": "https://github.com/freepats/synthesizer-percussion/blob/39bbabce8e0e10aa259d5d94fca329f668733185/SynthesizerPercussion-20220718.sfz",
+    "kind": "electronic",
+    "hits": {
+      "clap": [
+        "4f8f6de097fee742694f7b36b4e957c772b29217"
+      ],
+      "claves": [
+        "bf9707c312374678400fce2fe71be4ecec384d3b"
+      ],
+      "cymbal": [
+        "2eddc90a07ae763351390b8b692e5a3402ef188a",
+        "32aae177a0a8a3c2ef5a35bfc4ffccd993f5bf13",
+        "9fd7ba4fdf3ee34efd0561620a5e1eeeabef6612",
+        "a4a2d59580d3e65a66934448735a1bbd638a023d"
+      ],
+      "hi-hat": [
+        "2490cd4d35fc4fa0eed250cc7c703fc0ac7216c8",
+        "3f0ba8e9742f65b8ff414df7e64a650aea3ce9ac",
+        "6f99a0380b2ffc3d34da0c86536c7a2e17224fff"
+      ],
+      "kick": [
+        "1c3492531f0905fdd870664f32cf3b7aa0a1bb5e",
+        "3d79515e0f1208bc30c34bd61f9458da50a73001"
+      ],
+      "shaker": [
+        "6944669444532ccd6b268f17ecb0bd87c56c619c",
+        "8f596f47567354c5a9b767f5e5b23cbe63f313a3"
+      ],
+      "snare": [
+        "3e57796ec265e9db2fd2002c697680341161f4f3",
+        "99860df8b2c7035566ec2b9528b864ccdd205716"
+      ],
+      "tom": [
+        "0daa3d8999d5ce616ba1482830e01df55afb9da2",
+        "15e96996ffcd83c99d9e14bce2bc9312c837d1af",
+        "5196c1a1bce05ef258ce20ca4d80125d58352705",
+        "7f5c2ef17f5e8a174ceffb0eadd44a8beb73559a",
+        "e4db83ef826a43a03b77e1092e13d3520c21749e",
+        "fd253afe2db67977c3300abcf03e8286afe80a38"
+      ]
+    }
+  },
+  {
+    "kit": "murlab",
+    "repo": "robmurru/muRDrum",
+    "revision": "3cb52c2676f02785bd99eafe765779cbeaf7c1b4",
+    "group": "muR Lab",
+    "creator": "muR Lab (muRDrum starter kits SYN_808, SYN_909, SYN_DUST)",
+    "license": "CC0-1.0",
+    "licenseSourceUrl": "https://github.com/robmurru/muRDrum/blob/3cb52c2676f02785bd99eafe765779cbeaf7c1b4/kits/LICENSE",
+    "noticeUrl": "https://github.com/robmurru/muRDrum/blob/3cb52c2676f02785bd99eafe765779cbeaf7c1b4/kits/README.md",
+    "kind": "electronic",
+    "hits": {
+      "clap": [
+        "0bd6b5c4adb624aeb79c966ea5759e9081572e52",
+        "950daf66e8943292149825d6e3eea4b9d1877447",
+        "d0b0a0ca655a0048f973c23b251b4fcf646c04bc"
+      ],
+      "hi-hat": [
+        "665ef3a685d70229c6183ffcdf0248512a4a1c71",
+        "a2fad7ccdbf6302733acb1ab1cbfcca5981bfac0",
+        "a7224a2696f320f4862d43e9c282e6c0302f840c",
+        "a93956b66dbd5e84a23c1bd81abfb8f3babf593a",
+        "af15989573980e1d09cbbc5909a73644717c4938",
+        "d15a24c013c4ca629ab53a0b15d95063aca0ca82"
+      ],
+      "kick": [
+        "8737465ab623426fc7fdc70abc75c5d232a0cb94",
+        "ce02fa483ad820d1e412d9c18298482282ac7b82",
+        "f1f150ca3e12688d632da1c5c03558a73ef04361"
+      ],
+      "ride cymbal": [
+        "0b8ff925584c950a7a9b93d13c56a5169cb8ea79",
+        "85117bc5dccdaf00d73a61103f6b1eba437eedce",
+        "e44d6e5e930b03355df1bac7de10c57f7bfda3c7"
+      ],
+      "rimshot": [
+        "45e15798644a54179ea45dc7fad0b387e92bb867",
+        "67d7eac3569c98b024b64d009d94a14c237d374b",
+        "a852557b679470be71bfbf8fc9b305fde1e093dd"
+      ],
+      "snare": [
+        "38795f1de224c3be8ec9689da64d40088c955ebf",
+        "9f23bdb82464fc4e214e92f03561c6c836c6bb44",
+        "eea12a4bc8e4b99001595a1c6e0a8b4c2a7e9747"
+      ],
+      "tom": [
+        "bf7ed85a34ecd6a204a48230a7b59bc6de195b17",
+        "c113729706ccaf56f3eb0f90979bcfb44e4a76e0",
+        "fb0e77badd1b2b3bfc23dc39ad8e3c091f9630b0"
+      ]
+    }
+  },
+  {
+    "kit": "phazite",
+    "repo": "august-byrne/phazite-sounds",
+    "revision": "fc8450d7f43b1bebccc4c37e674318c20ae4bc19",
+    "group": "Phazite",
+    "creator": "Phazite Sounds contributors (phazite_soundkit synthesis)",
+    "license": "CC0-1.0",
+    "licenseSourceUrl": "https://github.com/august-byrne/phazite-sounds/blob/fc8450d7f43b1bebccc4c37e674318c20ae4bc19/README.md",
+    "noticeUrl": "https://github.com/august-byrne/phazite-sounds/blob/fc8450d7f43b1bebccc4c37e674318c20ae4bc19/pack/sources.json",
+    "kind": "electronic",
+    "hits": {
+      "clap": [
+        "f63ed7334dc4d01acba72a5581458f42d3d27d90"
+      ],
+      "cowbell": [
+        "a1563dfa0374400b4701cc1eade3fdb11802d65d"
+      ],
+      "hi-hat": [
+        "56bf666acac28f4d89f282a37bfcd9088393a9ef",
+        "93895911fb2dbf123d6fdde2fb547088caa301e9"
+      ],
+      "kick": [
+        "0b655d276d192bcf6d4a61795e5dbf33dda05859",
+        "11e56a316e5d6e59afe8da2ae5a31cd68286c748",
+        "fa2a56497ce09350028ab6da19a81ebb27109739"
+      ],
+      "snare": [
+        "1c9a908c7002fd075805cbc063b44b1b0bd7f2fe"
+      ]
+    }
+  },
+  {
+    "kit": "pss470",
+    "repo": "sykesgabri/PSS-470-Drums",
+    "revision": "dec02c1748d54b5d867f3fb84a28e3c3601bf63b",
+    "group": "sykesgabri",
+    "creator": "Gabe (sykesgabri), Yamaha PSS-470 drum samples",
+    "license": "CC0-1.0",
+    "licenseSourceUrl": "https://github.com/sykesgabri/PSS-470-Drums/blob/dec02c1748d54b5d867f3fb84a28e3c3601bf63b/README.md",
+    "noticeUrl": "https://github.com/sykesgabri/PSS-470-Drums/blob/dec02c1748d54b5d867f3fb84a28e3c3601bf63b/LICENSE",
+    "kind": "electronic",
+    "hits": {
+      "hi-hat": [
+        "c5a852bc85a058e99fa6a23820804863f669bfc6"
+      ],
+      "kick": [
+        "07abf2152c671c30d7f3199bbf2b8282b495811c"
+      ],
+      "ride cymbal": [
+        "3ee9321bc7d2fc380e86701e770bb33fa2c8530e"
+      ],
+      "snare": [
+        "176c474364fb07506c4b462860574fccb1823b2c"
+      ],
+      "tom": [
+        "2e5ff230bbe454d1e09bbb49c4c732d77ac1fb49"
+      ]
+    }
+  },
+  {
+    "kit": "zerkit",
+    "repo": "jpincas/zerkit-looper",
+    "revision": "3ff399db55c1a6b38b1ca332c29755c1196d036f",
+    "group": "Jonathan Pincas",
+    "creator": "Jonathan Pincas, Zerkit electronic kits (House, Techno, Dubstep, DnB)",
+    "license": "MIT",
+    "licenseSourceUrl": "https://github.com/jpincas/zerkit-looper/blob/3ff399db55c1a6b38b1ca332c29755c1196d036f/NOTICE.md",
+    "noticeUrl": "https://github.com/jpincas/zerkit-looper/blob/3ff399db55c1a6b38b1ca332c29755c1196d036f/kits/README.md",
+    "kind": "electronic",
+    "hits": {
+      "clap": [
+        "3efb41ffed0e7de0307b8b2c38ffa70826d78558",
+        "a9bf4651d838ca4132aecebc46396c072d2ee56b",
+        "c792b62a8bb4792b22fa5d5f702c4c8c836b4736",
+        "ea1ea481cd72c5f388cab3d5d8273a897663d893"
+      ],
+      "crash cymbal": [
+        "094bcf11313d286f0142f61479defca10db10cfd",
+        "2e1d3630a5157e585c406441e79f61e455b554fc",
+        "3454c70ee86e9ce609bb80bb1027a78ab9c218e1",
+        "6e8a897d83d82e03dd26e2fd3d6e03ea13f5b63c"
+      ],
+      "hi-hat": [
+        "00734679b765f46c0443213bbc695e84b7c8ec26",
+        "048b992f4ecc124d54b036c841bc626d36887345",
+        "4aa3b3ca7d42889b5090bc96771061051cf96bf3",
+        "760c20acbd7f6518b0fd87b03d7e42cbcfce07bf",
+        "7dc51f553e966cf2cfcb990119e77e94bd12189f",
+        "9f4c2050b9ce0ac3d90514ca871396053ade4e30",
+        "b25cb29f904f45e904a8688716acea203c2a9b1e",
+        "bc00873f08e4a4517869c896fc5d3ebf964727d3",
+        "cb2abb9f0b6eba5992097ad661cb61484d6ce667",
+        "d13853f22ebccff0aa818f9d2383c6d804c51eb2",
+        "d5ba5cf6c4ae6fb1794f26bab07738c097c429b1",
+        "e35542f8d53f7b4c3166e2b6e1977ab46ef44b58"
+      ],
+      "kick": [
+        "08a73e485d24b317f0a48b06f053e144f0dab886",
+        "21b9e4954720bf06f4d252b9bc9b0b4f85b87367",
+        "de5abdf5d9b0934053fad00abdc8e96eebc74422",
+        "f5324995976c96c511855be50030d929453d793f"
+      ],
+      "ride cymbal": [
+        "0d21f79ac4b3cd11a81409555e28632638b2c18d",
+        "837b203b2e06e73c24b65d90af4cf3c1afb64df6",
+        "bdec6e516f2fcfc0aecc8ff21711dda376ac4d35",
+        "ed68348a37cdb6a970ffed34ccfc858bb0200c7a"
+      ],
+      "shaker": [
+        "367269851ca27d1e256667a28144869368bf91be",
+        "c19b037052e747e53e87f132d5a4673ae4a852d9"
+      ],
+      "snare": [
+        "1f06ce273abc7e34415a82fcad1f43ae35c05e2d",
+        "636ffc928f59fa2173811384e1114cc830baf55a",
+        "7b4d56374fc9af48682b10c402df1af06fcb5e5a",
+        "9305e1184286bf8cc1b21d3cca023862dacb59f9"
+      ],
+      "tambourine": [
+        "abc2b240fc9eccd8f56c2dc01b474499cffff1f7"
+      ]
+    }
+  }
+]

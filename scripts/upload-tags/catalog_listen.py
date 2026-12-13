@@ -40,6 +40,8 @@ FLAC['ensemble-test'] = ('ensemble', 'test')
 FLAC['pedals-test'] = ('pedals', 'test')
 FLAC['producer-test'] = ('producer', 'test')
 SETS = [*REPEATS, *WAV, *FLAC]
+# Keep the independent, later drum-kit test out of the frozen catalog totals.
+SEPARATE = {'hats-test': ('hats', 'test')}
 SYNTHETIC = {'dev': '83ada1b7fa269b3fa4fc1e6047c5cd7da3fa3477e1985b2dbd100b9ac4121deb',
              'test': '66faab16577ab52f441b7506dcebb545146b6980134a33168ddd789b52677be4'}
 
@@ -118,7 +120,7 @@ def inputs(work, cohort):
         directory = work
         extension = '.wav'
     else:
-        name, split = FLAC[cohort]
+        name, split = SEPARATE[cohort] if cohort in SEPARATE else FLAC[cohort]
         directory = work / ('catalog-' + name)
         rows = load(directory / (split + '.json'), SYNTHETIC[split] if name == 'synthetic' else None)['items']
         for row in rows:
@@ -231,7 +233,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('work', type=Path)
     parser.add_argument('action', choices=('prepare', 'seal'))
-    parser.add_argument('cohort', choices=SETS)
+    parser.add_argument('cohort', choices=[*SETS, *SEPARATE])
     parser.add_argument('--lock', help='Pinned task digest, required for seal')
     args = parser.parse_args()
     if args.action == 'seal':
