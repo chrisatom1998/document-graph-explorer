@@ -3,7 +3,8 @@
   "framework": "vite",
   "buildCommand": "DGE_MODELS=full npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/((?!assets/)(?!.*\\.[A-Za-z0-9]+$).*)", "destination": "/index.html" }],
+  "functions": { "api/astra.ts": { "maxDuration": 60 } },
+  "rewrites": [{ "source": "/((?!assets/)(?!api/)(?!.*\\.[A-Za-z0-9]+$).*)", "destination": "/index.html" }],
   "headers": [
     {
       "source": "/assets/(.*)",

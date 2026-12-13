@@ -54,6 +54,31 @@ which is why the embed worker streams model downloads itself — see
 `prefetchModelAssets` in `src/workers/pipeline.worker.ts` before touching that
 path.
 
+### Astra tagging server (optional)
+
+`api/astra.ts` is a Vercel Function. It is the only place an OpenAI key is used
+for Astra sound tags: the browser signs in with an access code, sends the first
+30 seconds of a clip, and gets back tag probabilities. The key never reaches the
+browser. Until both variables below are set, the route answers "not available"
+and the app tags sounds on the device only.
+
+Set these in Vercel under **Settings > Environment Variables** (Production),
+then redeploy:
+
+| Variable | Required | Meaning |
+|---|---|---|
+| `ASTRA_OPENAI_API_KEY` | yes | An OpenAI API key. Use a key from its own OpenAI project and set a **monthly budget** on that project: that budget is the hard spend cap. |
+| `ASTRA_ACCESS_CODES` | yes | One or more access codes, separated by commas or new lines, each at least 16 characters (a long passphrase works). Give one to each person who may use Astra. Removing a code signs its users out. |
+| `ASTRA_DAILY_LIMIT` | no | Files one signed-in browser may tag per UTC day. Default 200 (about $2 to $4 a day at 1 to 2 cents a file). |
+| `ASTRA_SESSION_SECRET` | no | Secret used to sign session cookies. Defaults to a hash of the access-code list, so changing any code signs everyone out. |
+
+Never put these in a `VITE_` variable, in the repository, or in client code.
+The daily limit is carried in the signed session cookie: it stops a runaway
+library run, but a person who deliberately clears cookies and signs in again
+starts a new count, so keep the OpenAI project budget in place. Other hosts
+(Docker, Nginx, the desktop app, `dist-airgap/`) have no `/api/astra` route;
+there the Astra controls do not appear.
+
 ## Nginx Example
 
 ```nginx
