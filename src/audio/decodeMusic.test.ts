@@ -141,13 +141,27 @@ it('flushes codec tails at the thirty-second cache boundary without padding shor
  }
 });
 
+it('reads single-frame FLAC hits at the 32 kHz analysis rate without seeking past them', async () => {
+ mock.readFile.mockResolvedValue('{"format":{"duration":"0.019796"}}');
+ const decoder = await openMusicDecoder(new Blob(['audio']), 'hit.flac');
+ try {
+  mock.exec.mockResolvedValue(0);
+  const pcm = new Float32Array(634).fill(.125);
+  mock.readFile.mockResolvedValue(new Uint8Array(pcm.buffer));
+  expect(await decoder.read(0, decoder.durationSeconds, 32000)).toEqual(pcm.slice(0, 633));
+  expect(mock.exec.mock.calls[0][0]).not.toContain('-ss');
+  expect(mock.exec.mock.calls[0][0]).toEqual(expect.arrayContaining(['-i', 'input.flac', '-ar', '32000']));
+ } finally { decoder.close(); }
+});
+
 it('does not truncate unexpectedly long audio to the short-cache bound', async () => {
  audioFixture(30,31);
  const decoder = await openMusicDecoder(new Blob(['audio']), 'clip.wav');
  try {
   expect(await decoder.read(0, 60, 16000)).toHaveLength(31 * 16000);
   expect(mock.exec).toHaveBeenCalledTimes(2);
-  expect(mock.exec.mock.calls[1][0]).toEqual(expect.arrayContaining(['-ss','0','-t','61']));
+  expect(mock.exec.mock.calls[1][0]).not.toContain('-ss');
+  expect(mock.exec.mock.calls[1][0]).toEqual(expect.arrayContaining(['-t','61']));
   await decoder.read(20, 10, 16000);
   expect(mock.exec).toHaveBeenCalledTimes(3);
  } finally { decoder.close(); }

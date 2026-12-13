@@ -151,7 +151,10 @@ export async function openMusicDecoder(blob: Blob, name: string, signal?: AbortS
             decodes++;
             // Flush delayed codec/resampler samples, then crop by sample count.
             // Never pad a genuinely short endpoint.
-            const status = await ff.exec(['-ss', String(start), '-i', input, '-t', String(seconds + 1), '-map', '0:a:0', '-vn', '-ac', '1', '-ar', String(sampleRate), '-f', 'f32le', '-y', 'clip.f32'], 90_000);
+            // Seeking to zero can produce an empty stream on a single-frame FLAC.
+            // Reading from the start also avoids a redundant seek on the first window.
+            const seek = start === 0 ? [] : ['-ss', String(start)];
+            const status = await ff.exec([...seek, '-i', input, '-t', String(seconds + 1), '-map', '0:a:0', '-vn', '-ac', '1', '-ar', String(sampleRate), '-f', 'f32le', '-y', 'clip.f32'], 90_000);
             if (status !== 0) throw new Error('This audio could not be decoded for music analysis.');
             return await readSamples('clip.f32', Math.round(seconds * sampleRate));
           };

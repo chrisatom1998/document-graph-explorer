@@ -36,7 +36,8 @@ function duration(path, item, extension) {
 // Match its input-side seek, one second of codec flush and sample-count crop.
 // Decoding a whole file and slicing the PCM would move the resampling grid.
 function excerpt(path, start, seconds) {
-  const pcm = ffmpeg('-ss', String(start), '-i', path, '-t', String(seconds + 1),
+  const seek = start === 0 ? [] : ['-ss', String(start)];
+  const pcm = ffmpeg(...seek, '-i', path, '-t', String(seconds + 1),
     '-map', '0:a:0', '-vn', '-ac', '1', '-ar', String(TIMBRE_SAMPLE_RATE), '-f', 'f32le', 'pipe:1');
   const target = Math.round(seconds * TIMBRE_SAMPLE_RATE);
   const frames = Math.min(target, pcm.length / 4);

@@ -33,6 +33,10 @@ try {
   assert.equal(short.provenance.clips, 2);
   assert.match(short.provenance.inputSha256, /^[a-f\d]{64}$/);
   assert.deepEqual((await test([c, d], '.flac')).answers, { [c.id]: [], [d.id]: words });
+  // A single FLAC frame can decode to zero samples under input-side -ss 0.
+  const hit = tone('singleframe', '.flac', 873 / 44100, () => true);
+  const sameHit = tone('singleframe', '.wav', 873 / 44100, () => true);
+  assert.deepEqual((await test([hit], '.flac')).answers, (await test([sameHit])).answers);
   await assert.rejects(test([a, a]), /Repeated recording/);
   await assert.rejects(test([a, { id: 'another:short' }]), /Repeated recording/);
   await assert.rejects(test([{ id: 'escape:../short' }]), /Invalid recording/);
