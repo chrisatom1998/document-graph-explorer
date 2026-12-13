@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AIRGAP } from '../airgap';
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
-import { ASTRA_STORAGE_WARNING, astraPending, MAX_ASTRA_RESULTS, useAstraTags } from '../store/astraTags';
+import { ASTRA_STORAGE_WARNING, astraPending, astraSlot, MAX_ASTRA_RESULTS, useAstraTags } from '../store/astraTags';
 import { runAstraForNode } from '../ai/astraTagRun';
 import { isAstraEligible } from '../audio/astraEligibility';
 import './MusicBackgroundStatus.css';
@@ -39,7 +39,7 @@ export default function AstraAutoTagger() {
   useEffect(() => {
     const next = nextId ? useGraphStore.getState().nodes.find(n => n.id === nextId) : undefined;
     if (!next || next.audio?.recognition?.audioFingerprint !== fingerprint ||
-        Object.hasOwn(useAstraTags.getState().results, next.id)) return;
+        astraSlot(useAstraTags.getState().results, mode, next.id, next.audio)) return;
     const controller = new AbortController();
     setCurrent({ id: next.id, fingerprint });
     void runAstraForNode(next, apiKey, controller.signal, 'automatic')

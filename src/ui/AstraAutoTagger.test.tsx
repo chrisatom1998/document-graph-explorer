@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import type { DocNode } from '../model/types';
-import { MAX_ASTRA_RESULTS, astraResultFor, loadAstraState, refreshAstraStorage, useAstraTags } from '../store/astraTags';
+import { MAX_ASTRA_RESULTS, activeAstraResult, astraPending, astraResultFor, loadAstraState, refreshAstraStorage, useAstraTags } from '../store/astraTags';
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
 import AstraAutoTagger from './AstraAutoTagger';
@@ -30,6 +30,35 @@ afterEach(() => {
   localStorage.removeItem('dge:astra-tags:v1');
   refreshAstraStorage();
   useAstraTags.setState(loadAstraState(null));
+});
+
+it('charges once for equal audio with different names and reuses an empty answer after a rename', async () => {
+  const digest = 'a'.repeat(64);
+  const first = file('Piano.wav', digest), copy = file('Mallet.wav', digest);
+  const nodes = [first, copy];
+  useGraphStore.getState().addNodes(nodes);
+  expect(astraPending(nodes, useAstraTags.getState()).queue).toEqual([first]);
+  expect(astraPending(nodes, { ...useAstraTags.getState(), mode: 'review' }).queue).toEqual(nodes);
+  run.mockResolvedValueOnce({ ...answer(digest), primary: [] });
+  render(<AstraAutoTagger/>);
+  await waitFor(() => expect(useAstraTags.getState().results[first.id]?.primary).toEqual([]));
+  const state = loadAstraState(localStorage.getItem('dge:astra-tags:v1'));
+  expect(activeAstraResult({ ...state, consent: 'on', mode: 'primary' }, copy.id, copy.audio!)?.primary).toEqual([]);
+  expect(astraPending([copy], { ...state, mode: 'primary' }).queue).toEqual([]);
+  expect(astraPending([copy], { ...state, mode: 'review' }).queue).toEqual([copy]);
+  expect(run).toHaveBeenCalledOnce();
+});
+
+it('preserves pending charges across copies without sharing name-dependent reviews', () => {
+  const digest = 'b'.repeat(64), copy = file('second', digest);
+  const state = useAstraTags.getState();
+  const attempted = { ...answer(digest), invalid: true as const, attempted: true as const };
+  expect(astraPending([copy], { ...state, results: { first: attempted } }).queue).toEqual([]);
+  const reviewed = { first: { ...answer(digest), checked: { piano: .95 } } };
+  expect(astraPending([copy], { ...state, results: reviewed }).queue).toEqual([copy]);
+  expect(activeAstraResult({ ...state, mode: 'review', results: reviewed }, copy.id, copy.audio!)).toBeUndefined();
+  const different = { first: { ...answer('c'.repeat(64)), primary: ['piano'] } };
+  expect(astraPending([copy], { ...state, results: different }).queue).toEqual([copy]);
 });
 
 it('evicts inactive results first and stops when the active library exceeds capacity', async () => {

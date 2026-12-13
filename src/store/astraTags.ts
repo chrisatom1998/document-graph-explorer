@@ -1,5 +1,5 @@
 /**
- * Astra (OpenAI gpt-6.3-astra) sound tags, kept on this device only, keyed by DocNode.id (the file's content hash).
+ * Astra (OpenAI gpt-6.3-astra) sound tags, kept on this device only, keyed by DocNode.id (path and content).
  * consent: the one-time choice to send audio. 'unset' asks; 'on' tags eligible clips automatically when an
  * OpenRouter key is set and the app is online; 'off' keeps the local tagger alone.
  */
@@ -30,7 +30,38 @@ export const ASTRA_STORAGE_WARNING = 'Astra stopped because the browser could no
 /** Evict inactive files first, so an automatic run cannot evict its own progress. */
 export const MAX_ASTRA_RESULTS = 5000;
 
-/** Older answers rely on the content-based node id. New answers also bind to the analyzed audio. */
+// The primary prompt depends only on the audio. A renamed or copied file
+// can reuse that answer, including an empty one. An assisted verdict can
+// depend on the old filename and reviews, so never share it across IDs.
+type Results = Record<string, AstraResult>;
+const directIndexes = new WeakMap<Results, Map<string, string>>();
+export function directFingerprint(mode: AstraMode, audio?: MusicAnalysis) {
+  const hash = audio?.recognition?.audioFingerprint;
+  return mode === 'primary' && hash && /^[a-f0-9]{64}$/.test(hash) ? hash : undefined;
+}
+
+export function astraSlot(results: Results, mode: AstraMode, id: string, audio?: MusicAnalysis) {
+  // Even stale slots are protected against automatic rebilling.
+  if (Object.hasOwn(results, id)) return id;
+  const hash = directFingerprint(mode, audio);
+  if (!hash) return;
+  let index = directIndexes.get(results);
+  if (!index) {
+    index = new Map();
+    for (const [key, row] of Object.entries(results)) {
+      const fingerprint = row.audioFingerprint;
+      if (!fingerprint || (!row.attempted && (row.invalid || !validAstraPrimary(row.primary)))) continue;
+      const old = index.get(fingerprint);
+      if (!old || (!row.attempted && (results[old].attempted || results[old].at < row.at))) {
+        index.set(fingerprint, key);
+      }
+    }
+    directIndexes.set(results, index);
+  }
+  return index.get(hash);
+}
+
+/** Older answers rely on the node id. New answers also bind to the analyzed audio. */
 export function astraResultFor(results: Record<string, AstraResult>, id: string, audio?: MusicAnalysis) {
   const result = Object.hasOwn(results, id) ? results[id] : undefined;
   if (result?.invalid) return undefined;
@@ -43,7 +74,8 @@ type SavedAstraState = Pick<AstraState, 'consent' | 'mode' | 'localShort' | 'res
 export function activeAstraResult(state: SavedAstraState, id: string, audio: MusicAnalysis): AstraResult | undefined {
   if (state.consent !== 'on' || audio.stage === 'preview' ||
       !isAstraEligible(audio.durationSeconds, state.mode, state.localShort)) return undefined;
-  const result = astraResultFor(state.results, id, audio);
+  const slot = astraSlot(state.results, state.mode, id, audio);
+  const result = slot && astraResultFor(state.results, slot, audio);
   if (!result) return undefined;
   if (Object.hasOwn(result, 'primary')) return state.mode === 'primary' && validAstraPrimary(result.primary) ? result : undefined;
   return state.mode === 'review' ? result : undefined;
@@ -53,20 +85,28 @@ export function activeAstraResult(state: SavedAstraState, id: string, audio: Mus
  * Dropping a stale slot would put that file back on the paid queue. */
 export function astraPending(nodes: readonly DocNode[], { mode, localShort, results }: Omit<SavedAstraState, 'consent'>,
   failed?: ReadonlySet<string>) {
-  let remaining = MAX_ASTRA_RESULTS;
+  const reserved = new Set<string>();
+  const queued = new Set<string>();
   const pending = nodes.filter(node => {
     if (!node.audio || node.fileType !== 'audio') return false;
-    if (Object.hasOwn(results, node.id)) { remaining--; return false; }
-    return node.audio.stage !== 'preview' && isAstraEligible(node.audio.durationSeconds, mode, localShort) &&
-      !failed?.has(JSON.stringify([node.id, node.audio.recognition?.audioFingerprint]));
+    const slot = astraSlot(results, mode, node.id, node.audio);
+    if (slot) { reserved.add(slot); return false; }
+    if (node.audio.stage === 'preview' || !isAstraEligible(node.audio.durationSeconds, mode, localShort) ||
+      failed?.has(JSON.stringify([node.id, node.audio.recognition?.audioFingerprint]))) return false;
+    const hash = directFingerprint(mode, node.audio);
+    if (hash && queued.has(hash)) return false;
+    if (hash) queued.add(hash);
+    return true;
   });
+  const remaining = MAX_ASTRA_RESULTS - reserved.size;
   return { queue: pending.slice(0, Math.max(0, remaining)), limited: pending.length > remaining };
 }
 
-function bounded(results: Record<string, AstraResult>, newest?: string) {
+function bounded(results: Results, mode: AstraMode, newest?: string) {
   const ids = Object.keys(results);
   if (ids.length <= MAX_ASTRA_RESULTS) return results;
-  const active = new Set(useGraphStore.getState().nodes.filter(n => n.audio).map(n => n.id));
+  const active = new Set(useGraphStore.getState().nodes.filter(n => n.audio)
+    .map(n => astraSlot(results, mode, n.id, n.audio)));
   ids.sort((a, b) => Number(b === newest) - Number(a === newest) ||
     Number(active.has(b)) - Number(active.has(a)) || results[b].at - results[a].at);
   return Object.fromEntries(ids.slice(0, MAX_ASTRA_RESULTS).map(id => [id, results[id]]));
@@ -117,7 +157,7 @@ export function loadAstraState(raw: string | null): SavedAstraState {
         } else results[id] = { ...meta, checked: cleanScores(r.checked), extras: cleanScores(r.extras) };
       }
     }
-    return { consent, mode, localShort: parsed.localShort === true, results: bounded(results) };
+    return { consent, mode, localShort: parsed.localShort === true, results: bounded(results, mode) };
   } catch { return { consent: 'unset', mode: 'primary', localShort: false, results: {} }; }
 }
 
@@ -202,7 +242,7 @@ export const useAstraTags = create<AstraState>((set, get) => ({
   saveResult: (id, result) => {
     refreshAstraStorage();
     if (get().results[id] === result) return;
-    const results = bounded({ ...get().results, [id]: result }, id);
+    const results = bounded({ ...get().results, [id]: result }, get().mode, id);
     // A late reply may update the cache, never the persisted permission.
     if (!persist({ ...saved, results })) {
       // A failed reservation means no request was sent. Keep a paid answer

@@ -11,7 +11,7 @@ import { soundReviewKey } from '../audio/soundReviewIdentity';
 import { DJ_HIDDEN_LABELS, DJ_PICKER_LABELS } from '../audio/djTags';
 import { ASTRA_MODEL, ASTRA_SAMPLE_RATE, ASTRA_SECONDS, astraClip, checkTagsWithAstra } from './astraTagCheck';
 import { ASTRA_PRIMARY_RATE } from './astraPrimary';
-import { ASTRA_STORAGE_WARNING, refreshAstraStorage, useAstraTags, type AstraMode, type AstraResult } from '../store/astraTags';
+import { ASTRA_STORAGE_WARNING, astraSlot, directFingerprint, refreshAstraStorage, useAstraTags, type AstraMode, type AstraResult } from '../store/astraTags';
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
 
@@ -74,7 +74,7 @@ async function checkFile(node: AudioNode, apiKey: string, mode: AstraMode, signa
     if (primary && !isAstraEligible(samples.length / ASTRA_PRIMARY_RATE, mode, state.localShort)) {
       throw Error('The decoded audio is outside the selected Astra range.');
     }
-    if (Object.hasOwn(state.results, node.id)) {
+    if (astraSlot(state.results, mode, node.id, live.audio)) {
       if (!recheck) throw Error('Astra already checked this file in another tab.');
     } else {
       // Reserve the slot before the POST. A reload, timeout or interrupted
@@ -96,7 +96,8 @@ async function checkFile(node: AudioNode, apiKey: string, mode: AstraMode, signa
   // A per-file Web Lock covers concurrent tabs, including explicit rechecks.
   // Don't queue a second paid upload behind an unfinished one.
   if (typeof navigator === 'undefined' || !navigator.locks) return send();
-  return navigator.locks.request('dge:astra:' + node.id, { ifAvailable: true }, lock => {
+  const identity = directFingerprint(mode, node.audio) ?? node.id;
+  return navigator.locks.request('dge:astra:' + identity, { ifAvailable: true }, lock => {
     if (!lock) throw Error('Astra is checking this file in another tab.');
     return send();
   });
@@ -131,7 +132,7 @@ export async function runAstraForNode(node: AudioNode, apiKey: string, signal?: 
   if (!flight || flight.apiKey !== apiKey || flight.fingerprint !== fingerprint || flight.mode !== mode) {
     flight?.controller.abort();
     const controller = new AbortController();
-    const recheck = intent === 'manual' && Object.hasOwn(useAstraTags.getState().results, node.id);
+    const recheck = intent === 'manual' && !!astraSlot(useAstraTags.getState().results, mode, node.id, audio);
     const promise = checkFile(node, apiKey, mode, controller.signal, recheck).finally(() => {
       if (inFlight.get(node.id)?.controller === controller) inFlight.delete(node.id);
     });

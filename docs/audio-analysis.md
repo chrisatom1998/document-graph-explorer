@@ -255,7 +255,9 @@ until you opt back in. Earlier opt-ins to assisted review keep that method.
 
 Without a usable answer the app keeps local estimates. A valid empty list clears eligible guesses.
 Confirmed tags, corrections and labels outside the measured vocabulary remain in place.
-The app reuses saved answers and avoids automatic retries after a possible charge. To change a
+The app reuses direct answers for byte-identical copies and renamed files. Your edits stay with each
+file. Assisted answers stay with the original library entry because its name and local suggestions
+can affect the review. The app avoids automatic retries after a possible charge. To change a
 saved answer or retry an interrupted check, use **Ask Astra again**. A new request can cost extra.
 Switching Astra off restores local tagging. Offline mode prevents new requests. Air-gapped builds
 cannot send audio. See [the data-flow table](../SECURITY.md#where-data-can-go).

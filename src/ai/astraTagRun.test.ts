@@ -144,6 +144,21 @@ describe('Astra request safeguards', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
+  it('locks identical primary audio across paths and rechecks its slot before dispatch', async () => {
+    const fingerprint = node.audio!.recognition!.audioFingerprint;
+    useAstraTags.setState({ mode: 'primary' });
+    const request = vi.fn((_key, _options, callback) => {
+      useAstraTags.getState().saveResult('other-path', {
+        audioFingerprint: fingerprint, primary: [], model: ASTRA_MODEL, at: 1, checked: {}, extras: {},
+      });
+      return callback({});
+    });
+    vi.stubGlobal('navigator', { locks: { request } });
+    await expect(runAstraForNode(node, key, undefined, 'automatic')).rejects.toThrow('already checked');
+    expect(request).toHaveBeenCalledWith('dge:astra:' + fingerprint, { ifAvailable: true }, expect.any(Function));
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it('accepts an unchanged answer if an unrelated import starts while the provider is listening', async () => {
     send.mockImplementationOnce(() => {
       useGraphStore.getState().setPhase('parsing');

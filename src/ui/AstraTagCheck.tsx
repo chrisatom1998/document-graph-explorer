@@ -4,7 +4,7 @@ import type { DocNode } from '../model/types';
 import { isAstraEligible } from '../audio/astraEligibility';
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
-import { ASTRA_STORAGE_WARNING, activeAstraResult, astraPending, MAX_ASTRA_RESULTS, useAstraTags } from '../store/astraTags';
+import { ASTRA_STORAGE_WARNING, activeAstraResult, astraPending, astraSlot, MAX_ASTRA_RESULTS, useAstraTags } from '../store/astraTags';
 import { ASTRA_SECONDS, estimateAstraCost, formatCost } from '../ai/astraTagCheck';
 import { runAstraForNode } from '../ai/astraTagRun';
 
@@ -72,7 +72,8 @@ export default function AstraTagCheck({ node }: { node: DocNode }) {
   const apiKey = useSettingsStore(s => s.openRouterKey);
   const offline = useSettingsStore(s => s.offlineMode);
   const { consent, mode, localShort, results, saveResult } = useAstraTags();
-  const cached = Object.hasOwn(results, node.id);
+  const slot = astraSlot(results, mode, node.id, node.audio);
+  const cached = slot !== undefined;
   const active = node.audio && activeAstraResult({ consent, mode, localShort, results }, node.id, node.audio);
   const eligible = node.fileType === 'audio' && !!node.audio && node.audio.stage !== 'preview' &&
     isAstraEligible(node.audio.durationSeconds, mode, localShort);
@@ -108,7 +109,7 @@ export default function AstraTagCheck({ node }: { node: DocNode }) {
     {consent === 'on' && !eligible && <p className="sound-tags__note">This clip stays local under your current settings.</p>}
     {consent === 'on' && eligible && atLimit && <p className="sound-tags__note">This clip is outside the {LIMIT}-file limit.</p>}
     {consent === 'on' && eligible && cached && !active && <p className="sound-tags__note">
-      {results[node.id].attempted
+      {results[slot].attempted
         ? 'An Astra check started for this clip. Local tags stay in place until it answers. If the check was interrupted, asking again may cost extra.'
         : 'The saved answer uses different audio or settings. Local tags stay in place until you ask again.'}
     </p>}
