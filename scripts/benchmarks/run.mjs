@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { hash, inspectGraph, manifestDigest, percentile, validateManifest } from './core.mjs';
-import { exportGraph, importBatch, installObserver, writeReport } from './browser.mjs';
+import { exportGraph, importBatch, importButton, installObserver, writeReport } from './browser.mjs';
 
 const [mode, manifestPath, outputArg, ...args] = process.argv.slice(2);
 if (!['accuracy', 'import'].includes(mode) || !manifestPath || !outputArg) {
@@ -113,7 +113,7 @@ try {
     await page.addInitScript(() => globalThis.localStorage.setItem('knowledge-nebula-settings', JSON.stringify({ musicAnalysisMode: 'full' })));
     try {
       await page.goto(`http://127.0.0.1:${port}`, { waitUntil: 'domcontentloaded' });
-      await page.getByRole('button', { name: 'Add files', exact: true }).waitFor();
+      await importButton(page).waitFor();
       report.hardware = await page.evaluate(() => ({ cores: globalThis.navigator.hardwareConcurrency,
         deviceMemoryGiB: globalThis.navigator.deviceMemory ?? null, userAgent: globalThis.navigator.userAgent,
         isolated: globalThis.crossOriginIsolated }));
