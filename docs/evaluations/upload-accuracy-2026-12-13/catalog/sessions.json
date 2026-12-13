@@ -17,6 +17,12 @@
     "lockSha256": "c0f8d0edf8dcfce6e14c2270812f53c018600d7eb24da05c5e2ac55538b0affd",
     "batches": 51
   },
+  "ensemble-test": {
+    "clips": 26,
+    "groups": 1,
+    "lockSha256": "f6fc2fcf983d031c3070b5de2fb5991eb3fd077e8ff8ba803f3a186550e918f8",
+    "batches": 6
+  },
   "eval": {
     "clips": 1402,
     "groups": 29,

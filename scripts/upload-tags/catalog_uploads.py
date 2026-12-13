@@ -32,7 +32,7 @@ from verify_astra import require
 
 MATCHED = ('orchestra-test', 'percussion-test', 'strings-test', 'winds-test',
            'melodies-test', 'keys-test', 'voices-test', 'media-test')
-SUPPLEMENTS = ('solos-test', 'hits-test')
+SUPPLEMENTS = ('solos-test', 'hits-test', 'ensemble-test')
 FIRST = 'ccf7eae515151d8d87e4acaa31386a075560d06ff7c81d110c8ff0f1b5b66a26'
 SEED = 'dge-uploads-v1'
 

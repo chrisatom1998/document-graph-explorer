@@ -11,6 +11,7 @@ NAMES = {
     'media-test': 'Vinyl and radio noise',
     'solos-test': 'Instrument solos',
     'hits-test': 'Conga and clave',
+    'ensemble-test': 'Choir and solo voice',
     'voices-test': 'Voice and instrument comparisons',
     'keys-test': 'Steelpan, bowls and air horns',
     'melodies-test': 'Melody excerpts',
