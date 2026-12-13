@@ -4,7 +4,7 @@ import type { DocNode } from '../model/types';
 import { isAstraEligible } from '../audio/astraEligibility';
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
-import { activeAstraResult, astraPending, MAX_ASTRA_RESULTS, useAstraTags } from '../store/astraTags';
+import { ASTRA_STORAGE_WARNING, activeAstraResult, astraPending, MAX_ASTRA_RESULTS, useAstraTags } from '../store/astraTags';
 import { ASTRA_SECONDS, estimateAstraCost, formatCost } from '../ai/astraTagCheck';
 import { runAstraForNode } from '../ai/astraTagRun';
 
@@ -16,7 +16,7 @@ export function AstraSettings({ compact = false }: { compact?: boolean }) {
   const hasKey = useSettingsStore(s => !!s.openRouterKey.trim());
   const offline = useSettingsStore(s => s.offlineMode);
   const nodes = useGraphStore(s => s.nodes);
-  const { consent, mode, localShort, results, setConsent, setMode, setLocalShort } = useAstraTags();
+  const { consent, mode, localShort, results, storageIssue, setConsent, setMode, setLocalShort } = useAstraTags();
   const on = consent === 'on';
   const primary = mode === 'primary';
   const note = useId();
@@ -50,6 +50,7 @@ export function AstraSettings({ compact = false }: { compact?: boolean }) {
         : 'OpenRouter sends OpenAI the first 30 seconds of each file and local tag names, including hints from file and folder names. File names and paths stay on this device. Estimate about 2¢ per file.'}</p>
       <p>{on ? 'Astra tagging is on. ' : 'Local tagging is free and stays on this device. '}{ASTRA_NOTE}</p>
       {estimate && <p aria-live="polite"><strong>{estimate}</strong></p>}
+      {storageIssue && <p>{ASTRA_STORAGE_WARNING}</p>}
       <p>Changing methods pauses Astra and keeps saved answers. Files checked another way use local tags until you choose “Ask Astra again”.</p>
       {on && primary && localShort && <p>Including short clips again will also pause Astra until you turn it back on.</p>}
       {offline ? <p>Astra is paused in offline mode.</p> : !hasKey && <p>{on

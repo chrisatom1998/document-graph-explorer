@@ -19,10 +19,11 @@ beforeEach(() => {
   run.mockRejectedValue(new Error('Network error: unexpected extra request'));
   useGraphStore.getState().setPhase('ready');
   useSettingsStore.setState({ openRouterKey: 'test-key', offlineMode: false });
-  useAstraTags.setState({ consent: 'on', mode: 'primary', localShort: false, results: {} });
+  useAstraTags.setState({ consent: 'on', mode: 'primary', localShort: false, results: {}, storageIssue: false });
 });
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   run.mockReset();
   useGraphStore.getState().reset();
   useSettingsStore.setState({ openRouterKey: '', offlineMode: true });
@@ -133,6 +134,26 @@ it('keeps a dispatched attempt off the queue after an opt-out and reload', () =>
   expect(run).toHaveBeenCalledOnce();
 });
 
+it('pauses the whole queue when the paid answer no longer fits on disk', async () => {
+  useGraphStore.getState().addNodes([file('clip'), file('next')]);
+  useAstraTags.getState().setConsent('on');
+  const original = Storage.prototype.setItem;
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+    if (key === 'dge:astra-tags:v1' && !JSON.parse(value).results.clip?.attempted) throw Error('QuotaExceededError');
+    original.call(this, key, value);
+  });
+  run.mockImplementationOnce(async () => {
+    useAstraTags.getState().saveResult('clip', { ...answer('clip'), invalid: true, attempted: true });
+    return { ...answer('clip'), primary: ['guitar'] };
+  });
+  render(<AstraAutoTagger/>);
+  expect(await screen.findByRole('alert')).toHaveTextContent('browser could not save');
+  expect(useAstraTags.getState()).toMatchObject({ consent: 'off', results: { clip: { primary: ['guitar'] } } });
+  const disk = loadAstraState(localStorage.getItem('dge:astra-tags:v1'));
+  expect(disk).toMatchObject({ consent: 'off', results: { clip: { attempted: true } } });
+  expect(run).toHaveBeenCalledOnce();
+});
+
 it('applies the primary limits before queueing, with long excerpts only for explicit review', async () => {
   const nodes = [file('zero', '0', 0), file('bad', 'n', NaN), file('short', 's', 9.99),
     file('ten', '10', 10), file('thirty', '30', 30), file('long', '31', 30.001), file('preview')];
@@ -173,7 +194,7 @@ it('does not queue checks without consent, online access and a key', () => {
   expect(run).not.toHaveBeenCalled();
 });
 
-it.each(['OpenRouter HTTP 400', 'Astra returned an invalid tag list.', 'Astra took too long'])(
+it.each(['OpenRouter HTTP 400', 'Astra returned an invalid tag list.', 'Astra took too long', 'Astra did not return an answer'])(
   'stops paid processing after a service-wide error (%s)', async message => {
     useGraphStore.getState().addNodes([file('one'), file('two')]);
     run.mockRejectedValueOnce(new Error(message));

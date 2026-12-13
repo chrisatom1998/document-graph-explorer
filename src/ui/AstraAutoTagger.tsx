@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AIRGAP } from '../airgap';
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
-import { astraPending, MAX_ASTRA_RESULTS, useAstraTags } from '../store/astraTags';
+import { ASTRA_STORAGE_WARNING, astraPending, MAX_ASTRA_RESULTS, useAstraTags } from '../store/astraTags';
 import { runAstraForNode } from '../ai/astraTagRun';
 import { isAstraEligible } from '../audio/astraEligibility';
 import './MusicBackgroundStatus.css';
@@ -17,6 +17,7 @@ export default function AstraAutoTagger() {
   const apiKey = useSettingsStore(s => s.openRouterKey);
   const offline = useSettingsStore(s => s.offlineMode);
   const consent = useAstraTags(s => s.consent);
+  const storageIssue = useAstraTags(s => s.storageIssue);
   const mode = useAstraTags(s => s.mode);
   const localShort = useAstraTags(s => s.localShort);
   const results = useAstraTags(s => s.results);
@@ -54,6 +55,12 @@ export default function AstraAutoTagger() {
   }, [nextId, fingerprint, apiKey, mode]);
   // A new key or switching Astra back on retries after a stop.
   useEffect(() => { setStopped(''); setFailed(new Set()); }, [apiKey, consent]);
+  if (storageIssue && !AIRGAP) return <aside className="music-background-status" aria-label="Astra tagging">
+    <div role="alert">{ASTRA_STORAGE_WARNING}</div>
+    <div className="music-background-status-actions">
+      <button onClick={() => useAstraTags.setState({ storageIssue: false })}>Dismiss</button>
+    </div>
+  </aside>;
   if (stopped && consent === 'on') return <aside className="music-background-status" aria-label="Astra tagging">
     <div role="alert"><strong>Astra tagging stopped</strong><p>{stopped} Tags come from this device until it is fixed.</p></div>
     <div className="music-background-status-actions">

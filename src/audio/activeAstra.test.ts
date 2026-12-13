@@ -1,6 +1,6 @@
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { DocNode } from '../model/types';
-import { useAstraTags, type AstraResult } from '../store/astraTags';
+import { refreshAstraStorage, useAstraTags, type AstraResult } from '../store/astraTags';
 import { useGraphStore } from '../store/graphStore';
 import { DEFAULT_FILTER, useUiStore } from '../store/uiStore';
 import { primaryAstraFor } from './activeAstra';
@@ -24,7 +24,13 @@ const answer = (...primary: string[]): AstraResult => ({
 const activate = (result: AstraResult) => useAstraTags.setState({
   mode: 'primary', localShort: false, consent: 'on', results: { sound: result },
 });
+beforeEach(() => {
+  let disk: string | null = null;
+  vi.stubGlobal('localStorage', { getItem: () => disk, setItem: (_: string, value: string) => { disk = value; } });
+  refreshAstraStorage();
+});
 afterEach(() => {
+  vi.unstubAllGlobals();
   useAstraTags.setState({ consent: 'unset', mode: 'primary', localShort: false, results: {} });
   useGraphStore.getState().reset();
   useUiStore.setState({ filter: { ...DEFAULT_FILTER } });

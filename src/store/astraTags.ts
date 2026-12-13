@@ -26,6 +26,7 @@ export interface AstraResult extends AstraVerdict {
 }
 
 const STORAGE_KEY = 'dge:astra-tags:v1';
+export const ASTRA_STORAGE_WARNING = 'Astra stopped because the browser could not save its settings or answers. Allow browser storage or free up space before turning it on again.';
 /** Evict inactive files first, so an automatic run cannot evict its own progress. */
 export const MAX_ASTRA_RESULTS = 5000;
 
@@ -76,6 +77,7 @@ interface AstraState {
   mode: AstraMode;
   localShort: boolean;
   results: Record<string, AstraResult>;
+  storageIssue: boolean;
   setConsent: (consent: AstraConsent) => void;
   setMode: (mode: AstraMode) => void;
   setLocalShort: (localShort: boolean) => void;
@@ -129,9 +131,14 @@ function storedAstra() {
 // cannot opt it in or authorize a different method on its behalf.
 let lastStored = storedAstra();
 let saved = loadAstraState(lastStored ?? null);
+const storageFailure = { consent: 'off' as const, storageIssue: true };
 export function refreshAstraStorage() {
   const raw = storedAstra();
-  if (raw === undefined || raw === lastStored) return;
+  if (raw === undefined) {
+    if (useAstraTags.getState().consent === 'on') useAstraTags.setState(storageFailure);
+    return;
+  }
+  if (raw === lastStored) return;
   lastStored = raw;
   saved = loadAstraState(raw);
   const state = useAstraTags.getState();
@@ -143,13 +150,14 @@ export function refreshAstraStorage() {
   });
 }
 
-function persist({ consent, mode, localShort, results }: SavedAstraState) {
+function persist({ consent, mode, localShort, results }: SavedAstraState): boolean {
   try {
     const next = { consent, mode, localShort, results };
     const raw = JSON.stringify(next);
     localStorage.setItem(STORAGE_KEY, raw);
     lastStored = raw;
     saved = next;
+    return true;
   }
   catch {
     // A quota failure must not reload stale consent and charge again for missing
@@ -164,40 +172,51 @@ function persist({ consent, mode, localShort, results }: SavedAstraState) {
         saved = loadAstraState(raw);
       }
     } catch { /* Storage access itself is unavailable. */ }
+    return false;
   }
+}
+
+/** Never publish a new grant to the queue until it is durable. */
+function preferences(state: SavedAstraState, change: Partial<SavedAstraState>) {
+  return persist({ ...state, ...change }) ? { ...change, storageIssue: false } : { ...change, ...storageFailure };
 }
 
 export const useAstraTags = create<AstraState>((set, get) => ({
   ...saved,
-  setConsent: (consent) => { refreshAstraStorage(); set({ consent }); persist(get()); },
+  storageIssue: false,
+  setConsent: (consent) => { refreshAstraStorage(); set(preferences(get(), { consent })); },
   setMode: (mode) => {
     refreshAstraStorage();
     const state = get();
     if (state.mode === mode) return;
     // Review can send tag hints and excerpts of longer recordings. Ask again before changing scope.
-    set({ mode, consent: state.consent === 'on' ? 'off' : state.consent });
-    persist(get());
+    set(preferences(state, { mode, consent: state.consent === 'on' ? 'off' : state.consent }));
   },
   setLocalShort: (localShort) => {
     refreshAstraStorage();
     const state = get();
     if (state.localShort === localShort) return;
     const expandsScope = !localShort && state.mode === 'primary' && state.consent === 'on';
-    set({ localShort, ...(expandsScope ? { consent: 'off' } : {}) });
-    persist(get());
+    set(preferences(state, { localShort, ...(expandsScope ? { consent: 'off' } : {}) }));
   },
   saveResult: (id, result) => {
     refreshAstraStorage();
     if (get().results[id] === result) return;
     const results = bounded({ ...get().results, [id]: result }, id);
     // A late reply may update the cache, never the persisted permission.
-    set({ results }); persist({ ...saved, results });
+    if (!persist({ ...saved, results })) {
+      // A failed reservation means no request was sent. Keep a paid answer
+      // in memory, with its earlier reservation still protecting it on disk.
+      set(result.attempted ? storageFailure : { ...storageFailure, results });
+      return;
+    }
+    set({ results });
   },
   clearResults: () => {
     refreshAstraStorage();
     // Erasing the paid cache must not send every file again, including in other tabs.
-    set({ results: {}, consent: get().consent === 'unset' && saved.consent === 'unset' ? 'unset' : 'off' });
-    persist(get());
+    const consent = get().consent === 'unset' && saved.consent === 'unset' ? 'unset' : 'off';
+    set(preferences(get(), { results: {}, consent }));
   },
 }));
 

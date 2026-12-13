@@ -11,7 +11,7 @@ import { soundReviewKey } from '../audio/soundReviewIdentity';
 import { DJ_HIDDEN_LABELS, DJ_PICKER_LABELS } from '../audio/djTags';
 import { ASTRA_MODEL, ASTRA_SAMPLE_RATE, ASTRA_SECONDS, astraClip, checkTagsWithAstra } from './astraTagCheck';
 import { ASTRA_PRIMARY_RATE } from './astraPrimary';
-import { refreshAstraStorage, useAstraTags, type AstraMode, type AstraResult } from '../store/astraTags';
+import { ASTRA_STORAGE_WARNING, refreshAstraStorage, useAstraTags, type AstraMode, type AstraResult } from '../store/astraTags';
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
 
@@ -81,6 +81,7 @@ async function checkFile(node: AudioNode, apiKey: string, mode: AstraMode, signa
       // response cannot tell us whether the provider already charged for it.
       state.saveResult(node.id, { at: Date.now(), model: ASTRA_MODEL, audioFingerprint,
         checked: {}, extras: {}, invalid: true, attempted: true });
+      if (!useAstraTags.getState().results[node.id]?.attempted) throw Error(ASTRA_STORAGE_WARNING);
       currentNode(node, apiKey, mode, signal);
     }
     // Direct recognition receives no file identity, hints, reviews or local predictions.

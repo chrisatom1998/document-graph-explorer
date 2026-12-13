@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ASTRA_MODEL, astraClip, astraRequestBody, checkTagsWithAstra, estimateAstraCost, formatCost, OPENROUTER_RESPONSES_ENDPOINT, parseAstraVerdict, responseText } from './astraTagCheck';
 
 afterEach(() => vi.unstubAllGlobals());
+const completed = { status: 'completed', model: ASTRA_MODEL };
 
 describe('astraTagCheck', () => {
   it('prices only the first 30 seconds', () => {
@@ -15,6 +16,7 @@ describe('astraTagCheck', () => {
   it('sends one wav audio part and the tags, never a file name', () => {
     const body = astraRequestBody('QUJD', ['kick'], ['snare']);
     expect(body.model).toBe(ASTRA_MODEL);
+    expect(body.store).toBe(false);
     const parts = body.input[0].content;
     expect(parts[1]).toEqual({ type: 'input_audio', input_audio: { data: 'QUJD', format: 'wav' } });
     expect(parts[0].type).toBe('input_text');
@@ -45,14 +47,29 @@ describe('astraTagCheck', () => {
       .toEqual({ checked: { plucked: 0.7 }, extras: { horn: 0.5 } });
   });
 
-  it('reads output_text or output content', () => {
-    expect(responseText({ output_text: 'a' })).toBe('a');
-    expect(responseText({ output: [{ content: [{ text: 'b' }, { text: 'c' }] }] })).toBe('bc');
+  it('reads completed Astra text or message content and allows an explicitly empty review', () => {
+    expect(responseText({ ...completed, output_text: 'a' })).toBe('a');
+    expect(responseText({ ...completed, model: 'gpt-6.3-astra-2026-12-13', output: [{ type: 'message',
+      content: [{ type: 'output_text', text: 'b' }, { type: 'output_text', text: 'c' }] }] })).toBe('bc');
     expect(responseText(null)).toBe('');
+    expect(parseAstraVerdict('{"checked":{},"extras":{}}', [], [])).toEqual({ checked: {}, extras: {} });
+  });
+
+  it.each([
+    { output: {} }, { output: [null] }, { output: [{ type: 'message', content: {} }] },
+    { output_text: '{}' }, { output_text: '{"checked":[],"extras":{}}' }, { output_text: '{"checked":{},"extras":null}' },
+    ...[{ status: 'incomplete' }, { status: null }, { model: 'other' }, { error: {} }, { incomplete_details: {} }]
+      .map(fields => ({ ...fields, output_text: '{"checked":{},"extras":{}}' })),
+  ])('a malformed review response stops paid processing (%j)', async fields => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ ...completed, ...fields })));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(checkTagsWithAstra({ apiKey: 'k', wavBase64: 'QQ==', tags: [], candidates: [] }))
+      .rejects.toThrow('Astra did not return an answer');
+    expect(fetchMock).toHaveBeenCalledOnce();
   });
 
   it('calls OpenRouter responses with the user key and explains a bad key', async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ output_text: '{"checked":{"kick":0.8},"extras":{}}' }), { status: 200 }))
+    const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ ...completed, output_text: '{"checked":{"kick":0.8},"extras":{}}' }), { status: 200 }))
       .mockResolvedValueOnce(new Response('{}', { status: 401 }));
     vi.stubGlobal('fetch', fetchMock);
     const v = await checkTagsWithAstra({ apiKey: ' sk-or-x \n', wavBase64: 'QQ==', tags: ['kick'], candidates: [] });

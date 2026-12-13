@@ -4,7 +4,7 @@ import { ASTRA_MODEL } from './astraTagCheck';
 import { astraPrimaryRequestBody } from './astraPrimaryRequest';
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
-import { loadAstraState, useAstraTags } from '../store/astraTags';
+import { loadAstraState, refreshAstraStorage, useAstraTags } from '../store/astraTags';
 import { createRecognition } from '../audio/recognition';
 import type { MusicAnalysis } from '../audio/musicTypes';
 import { sha256Hex } from '../pipeline/hash';
@@ -41,10 +41,11 @@ describe('ASTRA_CANDIDATES', () => {
 describe('Astra request safeguards', () => {
   const key = 'test-only';
   const send = vi.fn();
+  const review = (output_text: string) => ({ ok: true, json: async () => ({ status: 'completed', model: ASTRA_MODEL, output_text }) });
   let node: DocNode;
   beforeEach(async () => {
     vi.stubGlobal('fetch', send);
-    send.mockResolvedValue({ ok: true, json: async () => ({ output_text: '{"checked":{},"extras":{}}' }) });
+    send.mockResolvedValue(review('{"checked":{},"extras":{}}'));
     const blob = new Blob(['example']);
     node = recording(await sha256Hex(await blob.arrayBuffer()));
     mocks.original.mockResolvedValue({ hash: node.id, blob, name: node.title });
@@ -52,7 +53,10 @@ describe('Astra request safeguards', () => {
     useGraphStore.getState().addNodes([node]);
     useGraphStore.getState().setPhase('ready');
     useSettingsStore.setState({ openRouterKey: key, offlineMode: false });
-    useAstraTags.setState({ consent: 'on', mode: 'review', localShort: false });
+    let disk: string | null = null;
+    vi.stubGlobal('localStorage', { getItem: () => disk, setItem: (_: string, value: string) => { disk = value; } });
+    refreshAstraStorage();
+    useAstraTags.setState({ consent: 'on', mode: 'review', localShort: false, storageIssue: false });
   });
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -105,6 +109,21 @@ describe('Astra request safeguards', () => {
     expect(send).toHaveBeenCalledTimes(2);
   });
 
+  it.each(['manual', 'automatic'] as const)('stops %s uploads before POST when a reservation exceeds quota', async intent => {
+    let disk = JSON.stringify({ consent: 'on', mode: 'review', localShort: false, results: {} });
+    const capacity = disk.length;
+    vi.stubGlobal('localStorage', { getItem: () => disk, setItem: (_: string, value: string) => {
+      if (value.length > capacity) throw new Error('QuotaExceededError');
+      disk = value;
+    } });
+    await expect(runAstraForNode(node, key, undefined, intent)).rejects.toThrow('browser could not save');
+    expect(useAstraTags.getState()).toMatchObject({ consent: 'off', storageIssue: true });
+    expect(useAstraTags.getState().results.track).toBeUndefined();
+    expect(loadAstraState(disk)).toMatchObject({ consent: 'off', results: {} });
+    await expect(runAstraForNode(node, key)).rejects.toThrow('disabled');
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it('checks disk for an opt-out during decoding before its storage event is delivered', async () => {
     let disk: string | null = null;
     vi.stubGlobal('localStorage', { getItem: () => disk, setItem: (_: string, value: string) => { disk = value; } });
@@ -128,7 +147,7 @@ describe('Astra request safeguards', () => {
   it('accepts an unchanged answer if an unrelated import starts while the provider is listening', async () => {
     send.mockImplementationOnce(() => {
       useGraphStore.getState().setPhase('parsing');
-      return { ok: true, json: async () => ({ output_text: '{"checked":{},"extras":{"voice":0.9}}' }) };
+      return review('{"checked":{},"extras":{"voice":0.9}}');
     });
     await expect(runAstraForNode(node, key, undefined, 'automatic')).resolves.toMatchObject({ extras: { voice: 0.9 } });
     expect(send).toHaveBeenCalledOnce();
@@ -239,7 +258,7 @@ describe('Astra request safeguards', () => {
     expect(send).not.toHaveBeenCalled();
     send.mockImplementationOnce(() => {
       useGraphStore.getState().removeNodes([node.id]);
-      return { ok: true, json: async () => ({ output_text: '{"checked":{}}' }) };
+      return review('{"checked":{},"extras":{}}');
     });
     await expect(runAstraForNode(node, key)).rejects.toThrow('changed');
   });

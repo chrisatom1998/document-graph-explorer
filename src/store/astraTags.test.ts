@@ -5,7 +5,7 @@ import { activeAstraResult, loadAstraState, useAstraTags } from './astraTags';
 const saved = { at: 1, model: 'astra', checked: { voice: .9 }, extras: {}, audioFingerprint: 'first' };
 afterEach(() => {
   vi.unstubAllGlobals();
-  useAstraTags.setState(loadAstraState(null));
+  useAstraTags.setState({ ...loadAstraState(null), storageIssue: false });
 });
 
 it.each(['turning Astra off', 'saving a new answer'])('drops persistent consent without losing saved answers when full storage prevents %s', action => {
@@ -22,7 +22,23 @@ it.each(['turning Astra off', 'saving a new answer'])('drops persistent consent 
   else useAstraTags.getState().saveResult('second', { ...saved, audioFingerprint: 'second' });
   expect(setItem).toHaveBeenCalledTimes(2);
   expect(loadAstraState(disk)).toEqual({ ...previous, consent: 'off', mode: 'primary', localShort: false });
+  expect(useAstraTags.getState().consent).toBe('off');
   if (action === 'saving a new answer') expect(useAstraTags.getState().results.second).toBeDefined();
+});
+
+it('requires a new opt-in after browser storage becomes available', () => {
+  let blocked = true;
+  let disk: string | null = null;
+  vi.stubGlobal('localStorage', { getItem: () => disk, setItem: (_: string, value: string) => {
+    if (blocked) throw new Error('QuotaExceededError');
+    disk = value;
+  } });
+  useAstraTags.getState().setConsent('on');
+  expect(useAstraTags.getState()).toMatchObject({ consent: 'off', storageIssue: true });
+  blocked = false;
+  useAstraTags.getState().setConsent('on');
+  expect(useAstraTags.getState()).toMatchObject({ consent: 'on', storageIssue: false });
+  expect(loadAstraState(disk).consent).toBe('on');
 });
 
 const clip = (durationSeconds = 15, audioFingerprint = 'first') =>

@@ -63,7 +63,7 @@ export function astraPrompt(tagIds: readonly string[], candidateIds: readonly st
 export function astraRequestBody(wavBase64: string, tags: readonly string[], candidates: readonly string[]) {
   return {
     model: ASTRA_MODEL,
-    max_output_tokens: 600,
+    store: false, max_output_tokens: 600,
     stream: false,
     input: [{ role: 'user', content: [
       { type: 'input_text', text: astraPrompt(tags, candidates) },
@@ -72,33 +72,43 @@ export function astraRequestBody(wavBase64: string, tags: readonly string[], can
   };
 }
 
-/** Pull the answer text out of a Responses API payload. */
+/** Accept only complete responses from the requested model. A malformed 200
+ * must stop the automatic run just like a failed request in either mode. */
 export function responseText(payload: unknown): string {
-  const p = payload as { output_text?: unknown; output?: { content?: { text?: unknown }[] }[] } | null;
-  if (typeof p?.output_text === 'string') return p.output_text;
-  return (p?.output ?? []).flatMap(o => o.content ?? []).map(c => typeof c.text === 'string' ? c.text : '').join('');
+  const p = payload as {
+    status?: string; model?: string; output_text?: string; error?: unknown; incomplete_details?: unknown;
+    output?: { type: string; content?: { type: string; text?: string }[] }[];
+  } | null;
+  if (p?.status !== 'completed' || p.error || p.incomplete_details || typeof p.model !== 'string' ||
+      !/^(?:openai\/)?gpt-6\.3-astra(?:-\d{4}-\d{2}-\d{2})?$/.test(p.model)) return '';
+  if (typeof p.output_text === 'string') return p.output_text;
+  const messages = Array.isArray(p.output) ? p.output : [];
+  return messages.filter(m => m?.type === 'message').flatMap(m => Array.isArray(m.content) ? m.content : [])
+    .filter(c => c?.type === 'output_text' && typeof c.text === 'string').map(c => c.text).join('');
 }
+
+const invalidVerdict = () => Error('Astra did not return an answer in the expected format.');
 
 /** Strictly parse Astra's JSON: only asked-for tags, only catalog extras, probabilities clamped to 0..1. */
 export function parseAstraVerdict(text: string, tags: readonly string[], candidates: readonly string[]): AstraVerdict {
   const start = text.indexOf('{'), end = text.lastIndexOf('}');
-  if (start < 0 || end <= start) throw Error('Astra did not return an answer in the expected format.');
+  if (start < 0 || end <= start) throw invalidVerdict();
   let raw: unknown;
-  try { raw = JSON.parse(text.slice(start, end + 1)); } catch { throw Error('Astra did not return an answer in the expected format.'); }
-  const obj = raw as { checked?: unknown; extras?: unknown };
+  try { raw = JSON.parse(text.slice(start, end + 1)); } catch { throw invalidVerdict(); }
+  const obj = raw as { checked?: unknown; extras?: unknown } | null;
+  if (!obj?.checked || typeof obj.checked !== 'object' || Array.isArray(obj.checked) ||
+      !obj.extras || typeof obj.extras !== 'object') throw invalidVerdict();
   const checked: Record<string, number> = {};
   const asked = byShownName(tags);
-  if (obj.checked && typeof obj.checked === 'object') {
-    for (const [shown, value] of Object.entries(obj.checked as Record<string, unknown>)) {
-      const tag = asked.get(shown);
-      const p = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
-      if (tag && Number.isFinite(p)) checked[tag] = Math.min(1, Math.max(0, p));
-    }
+  for (const [shown, value] of Object.entries(obj.checked as Record<string, unknown>)) {
+    const tag = asked.get(shown);
+    const p = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
+    if (tag && Number.isFinite(p)) checked[tag] = Math.min(1, Math.max(0, p));
   }
   const allowed = byShownName(candidates);
   // An object maps tag -> probability; a bare list (older reply shape) counts each name at the yes line.
   const pairs: [unknown, unknown][] = Array.isArray(obj.extras) ? obj.extras.map(t => [t, ASTRA_YES])
-    : obj.extras && typeof obj.extras === 'object' ? Object.entries(obj.extras as Record<string, unknown>) : [];
+    : Object.entries(obj.extras as Record<string, unknown>);
   const extras: Record<string, number> = {};
   for (const [shown, value] of pairs) {
     if (Object.keys(extras).length >= MAX_EXTRAS) break;
