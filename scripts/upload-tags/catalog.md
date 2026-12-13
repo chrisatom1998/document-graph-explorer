@@ -156,3 +156,36 @@ This is a diagnostic after the earlier listener and CPU comparisons. Keep the mo
 Use [reference-only selection](catalog_uploads.py) and [the original support rule](catalog_report.py) to choose a source for every tag. Include all 306 clips in the matched acoustic, instrument, voice and media sets. For remaining sources cover up to five positives and five negatives per target, giving priority to different positive source groups, or three positives for creator-only labels. Use original, unpadded audio in the browser. Six clips shorter than 100 ms had trailing silence added only for direct listening.
 
 Run all 649 files in 22 panels grouped by reference source. Verify the scored model files, graph and tagger policy against each browser import. Count automatic decisions and the measured timbre words shown separately in the app. Do not include search hints, display corrections or remote reviews. Compare the same stored full-catalog Astra answers. Score only known decisions. Keep the score for each tag with its own reference source and list the number of distinct groups with positives. Report recall only on creator-supplied evidence. Do not pool these different tasks into a single accuracy figure. Report any incomplete imports and investigate them before publishing counts.
+
+Follow the [production setup](README.md#browser-check), including the identical scoring scripts, the additional reliable-tier helper in the upstream scoring checkout and the two initial timing directories `browser-before` and `browser-after`. Keep the original builds for the following comparison. Copy `catalog-upload-evidence.mjs` into the upstream worktree under `scripts/upload-tags`. The `--prepare` step needs the locally verified sources and listening locks. The report uses the sealed answers from the earlier full-prompt study.
+
+```bash
+# Run in the candidate checkout with absolute paths in W and UPSTREAM
+python scripts/upload-tags/catalog_uploads.py "$W" --prepare
+out=$W/catalog-uploads
+mkdir -p "$out"/{before,after}
+export BENCHMARK_UNCOMPRESSED_ONNX=1
+release=$PWD
+for panel in p{01..22}; do
+  order=(before after)
+  if (( 10#${panel:1} % 2 == 0 )); then order=(after before); fi
+  for arm in "${order[@]}"; do
+    run=$out/$arm/$panel
+    manifest=$out/$panel/manifest.json
+    (
+      set -e
+      if [ "$arm" = before ]; then cd "$UPSTREAM"; else cd "$release"; fi
+      node scripts/benchmarks/run.mjs accuracy "$manifest" "$run" --timeout=14000
+      cp src/audio/taggerPolicy.json "$run/tagger-policy.json"
+      node_modules/.bin/vite-node scripts/benchmarks/score.mjs "$manifest" "$run/graph-export.json" "$run/scorecard.json"
+      node_modules/.bin/vite-node --script scripts/upload-tags/catalog-upload-evidence.mjs "$out/$panel" "$run"
+    ) || exit 1
+  done
+  node_modules/.bin/vite-node scripts/upload-tags/browser-report.mjs \
+    "$out/before/$panel" "$out/after/$panel" "$out/after/$panel/pair.json" || exit 1
+done
+python scripts/upload-tags/catalog_upload_report.py "$W/reports" --work "$W"
+python scripts/upload-tags/catalog_upload_report.py "$W/reports" --verify
+```
+
+Keep the input manifests, individual decisions, clips, graph exports, run logs and per-panel files private. Only the plan, per-label counts, label index and aggregate results are suitable for publishing. The browser evidence includes all displayed estimates and the separate measured timbre line, with duplicate labels counted once.

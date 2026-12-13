@@ -35,13 +35,25 @@ def one_score(r, model, recovery):
     return f'{float(Fraction(2 * tp, 2 * tp + fp + fn)):.1%}'
 
 
-def tag_index(rows, inventory):
+def tag_index(rows, inventory, *, uploads=False):
     eligible = defaultdict(list)
     for r in rows:
         if r['split'] == 'test' and r['catalog_tp'] is not None and r['positives'] > 0:
             eligible[r['key']].append(r)
     labels = inventory['labels']
     lines = [
+        '# Real browser uploads for all 172 sound tags', '',
+        'We imported the same 649 files on each production build. Before and Local show the original and revised '
+        'automatic results. These include the nine rule-based character descriptors from the separate sound line. '
+        'Astra is the earlier blind 172-tag listening test on the same recordings. It received no filenames '
+        'or local suggestions. The listening copies of six clips under 100 ms included trailing silence.', '',
+        'We selected recordings by reference label to cover rare sounds. This is a diagnostic on existing test audio. '
+        'Each row keeps the reference source chosen for the [full test](labels.md), even when another source has '
+        'more examples in this subset. See [all counts by source](upload-tags.csv) and the [upload plan](upload-plan.json).', '',
+        'Percentages show F1 on labeled positives and negatives. Fractions show the number of listed creator tags '
+        'recovered. Missing creator tags are unknown. Groups count distinct source identifiers with positives. '
+        'Many rows use only a few examples or one source. Differences in those rows need further testing.', '',
+    ] if uploads else [
         '# All sound tags', '',
         'The app offers 172 distinct sound tags after merging aliases. The 44 in the first experiment '
         'were a subset. This index covers the full picker, including search-only choices.', '',

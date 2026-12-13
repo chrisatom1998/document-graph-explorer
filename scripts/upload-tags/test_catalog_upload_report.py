@@ -1,0 +1,55 @@
+"""The browser subset cannot silently change the reference task."""
+import unittest
+
+from catalog_upload_report import BASE, check_inputs, group, primary_rows, rank, upload_answers
+
+
+class UploadReport(unittest.TestCase):
+    def test_projection_and_signal(self):
+        metadata = dict(taggerPolicySha256=BASE['policy'], graphSha256='g', classifiers={
+            k: BASE[k] for k in ('learned', 'shortClip')})
+        pair = dict(metadata, manifest='set', build='b', clips=1)
+        labels = dict(tags=['source:violin', 'source:violin / fiddle', 'source:other'], timbre=['character:airy'])
+        bundle = dict(metadata, manifestSha256='set', buildSha256='b', labels={'one': labels})
+        keys = {'source:violin / fiddle', 'character:airy'}
+        args = bundle, pair, 'set', BASE, {'source:violin': 'source:violin / fiddle'}, keys, {'character:airy'}
+        self.assertEqual(upload_answers(*args), {'one': keys})
+        labels['timbre'] = ['source:violin / fiddle']
+        with self.assertRaisesRegex(ValueError, 'timbre'):
+            upload_answers(*args)
+        bundle['graphSha256'] = 'stale'
+        with self.assertRaisesRegex(ValueError, 'evidence'):
+            upload_answers(*args)
+
+    def test_missing_audio_and_unknown_pairs(self):
+        row = dict(id='track', artist='source', dataset='notes', labels={'kick': 1}, seconds=1, split='test')
+        uid = rank(row, 'id')
+        clip = dict(id=uid, group=group(row), truth={'kick': 1, 'snare': None}, split='test', seconds=1,
+                    provenance={'reference': 'notes track'}, sha256='song')
+        bundles = [{'labels': {uid: dict(sha256='song')}} for _ in range(2)]
+        args = [clip], [row], {'kick', 'snare'}, bundles
+        check_inputs(*args)
+        clip['truth']['snare'] = 0
+        with self.assertRaisesRegex(ValueError, 'references'):
+            check_inputs(*args)
+        clip['truth']['snare'] = None
+        bundles[1]['labels'][uid]['sha256'] = 'other'
+        with self.assertRaisesRegex(ValueError, 'audio'):
+            check_inputs(*args)
+        bundles[0]['labels'].clear()
+        with self.assertRaisesRegex(ValueError, 'Missing'):
+            check_inputs(*args)
+
+    def test_reference_cannot_be_reselected_after_subsampling(self):
+        a = dict(key='cymbal', dataset='drum-hit', positives=2, negatives=4)
+        b = dict(a, dataset='eval', positives=5)
+        c = dict(key='kalimba', dataset='extra-test', positives=1, negatives=0)
+        plan = {'cymbal': 'drum-hit', 'kalimba': 'extra-test'}
+        self.assertEqual(primary_rows([a, b, c], plan), [a, c])
+        for rows in ([a, b], [a, a, c], [dict(a, negatives=0), b, c], [a, b, dict(c, negatives=1)]):
+            with self.assertRaisesRegex(ValueError, 'primary'):
+                primary_rows(rows, plan)
+
+
+if __name__ == '__main__':
+    unittest.main()
