@@ -217,7 +217,7 @@ def score_rows(dataset, rows, decisions, original):
     data, totals, paired95 = scores(rows, decisions, weak)
     result = dict(split=rows[0]['split'], clips=len(rows), groups=len(data['before']['groupCounts']),
                   creatorTags=weak, scores=totals, paired=paired95)
-    if dataset in FSD:
+    if dataset in FSD or dataset == 'short-test':
         _, result['original44'], result['original44Paired'] = narrowed(rows, decisions, original)
     return result, {arm: d['tags'] for arm, d in data.items()}
 
@@ -285,6 +285,19 @@ def tag_rows(dataset, tags, info):
     return rows
 
 
+def short_subset(rows, decisions, original):
+    """Keep a nested diagnostic subset out of the session and tag totals."""
+    require(all(type(r.get('strict')) is bool and 0 < r['seconds'] <= 2.25 for r in rows),
+            'Invalid short test scope')
+    subset = [r for r in rows if r['strict']]
+    require(0 < len(subset) < len(rows), 'Missing or invalid strict subset')
+    ids = {r['id'] for r in subset}
+    estimates = {arm: {i: v for i, v in labels.items() if i in ids} for arm, labels in decisions.items()}
+    result, tags = score_rows('short-test', subset, estimates, original)
+    result['labels'] = tag_rows('short-test', tags, result)
+    return result
+
+
 def coverage(rows, inventory):
     by_tag = defaultdict(list)
     for r in rows:
@@ -336,8 +349,10 @@ def all_scores(work, short):
     for dataset in datasets:
         rows, pred, hashes[dataset], _ = load_decisions(work, dataset, records, inventory, keys, listeners, selected)
         result, tags = score_rows(dataset, rows, pred, original)
-        if dataset in FSD:
+        if dataset in FSD or dataset == 'short-test':
             require(len(tags['before']) == 61, 'Incomplete FSD references')
+        if dataset == 'short-test':
+            result['strict'] = short_subset(rows, pred, original)
         results[dataset] = result
         labels.extend(tag_rows(dataset, tags, result))
         for r in rows:

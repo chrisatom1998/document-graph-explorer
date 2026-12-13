@@ -27,7 +27,8 @@ def parse_counts(lines, datasets, universe):
         seen.add((dataset, key))
         data = datasets[dataset]
         require(line['split'] == data['split'] in ('test', 'dev'), 'Invalid reference split')
-        row = {k: v if k in ('dataset', 'split', 'key') else int(v) if v else None for k, v in line.items()}
+        row = {k: v if k in ('dataset', 'split', 'key') else int(v) if v not in ('', None) else None
+               for k, v in line.items()}
         pos, neg, groups = (row[k] for k in ('positives', 'negatives', 'positiveGroups'))
         require(all(isinstance(n, int) for n in (pos, neg, groups)) and
                 0 < pos + neg <= data['clips'] and pos >= 0 and neg >= 0 and
@@ -93,6 +94,30 @@ def check_sessions(sessions, datasets):
         require(('catalog' in data['scores']) == (name in paired), 'Wrong paired scope')
 
 
+def check_narrower(info, tags, primary):
+    require(len(tags['release']) == 61 and primary <= tags['release'].keys(), 'Missing FSD tags')
+    original = info['original44']
+    check_table(original, {run: {k: v for k, v in data.items() if k in primary} for run, data in tags.items()})
+    require(all(row['unknownPredictions'] == 0 for row in original.values()), 'Incomplete primary labels')
+
+
+def check_short(info, tags, primary):
+    check_narrower(info, tags, primary)
+    subset = info['strict']
+    require(0 < subset['groups'] <= subset['clips'] < info['clips'] and subset['groups'] <= info['groups']
+            and subset['split'] == 'test' and not subset['creatorTags'], 'Invalid short subset')
+    rows = parse_counts(subset['labels'], {'short-test': subset}, tags['release'])
+    grouped = {arm: recover(rows, arm) for arm in tags}
+    check_table(subset['scores'], grouped)
+    check_narrower(subset, grouped, primary)
+    for arm, results in grouped.items():
+        for key, counts in results.items():
+            full = tags[arm][key]
+            require(all(v <= full[k] for k, v in counts.items())
+                    and counts['negatives'] - counts['fp'] <= full['negatives'] - full['fp'],
+                    'Short subset exceeds parent counts')
+
+
 def verify(directory, checkout=None, *, main_only=False):
     sessions = load(directory / 'sessions.json')
     answers = load(directory / 'answers.json')
@@ -133,17 +158,17 @@ def verify(directory, checkout=None, *, main_only=False):
         check_table(info['scores'], per_arm, info['creatorTags'])
         counts[name] = per_arm
     selected = verify_selection(directory, answers, counts['tune'], result)
+    if not main_only:
+        check_short(datasets['short-test'], counts['short-test'], primary)
     for name in FSD:
         tags = counts[name]
-        require(len(tags['release']) == 61 and primary <= tags['release'].keys(), 'Missing FSD tags')
+        check_narrower(datasets[name], tags, primary)
         for key in tags['release']:
             require(tags['selected'][key] == tags['catalog' if key in selected else 'release'][key],
                     'Different development routing')
             if key not in INCUMBENT:
                 require(tags['incumbent'][key] == tags['release'][key], 'Changed incumbent')
         original = datasets[name]['original44']
-        check_table(original, {run: {k: v for k, v in data.items() if k in primary} for run, data in tags.items()})
-        require(all(row['unknownPredictions'] == 0 for row in original.values()), 'Incomplete primary labels')
         if name != 'tune':
             for arm in ('before', 'release', 'incumbent'):
                 check_metrics(original[arm], prior['cohorts'][name]['scores']['bySound' if arm == 'incumbent' else arm])

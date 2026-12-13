@@ -2,7 +2,7 @@
 import unittest
 
 from catalog_score import (choose_policy, combine, count, coverage, narrowed,
-                           pick_label, score_rows, summarize, tag_rows)
+                           pick_label, score_rows, short_subset, summarize, tag_rows)
 
 
 def row(tp, fp=2, support=10):
@@ -61,6 +61,20 @@ class TestCatalogScore(unittest.TestCase):
         self.assertFalse(pick_label('effect:kick', dict(options, release=row(3))))
         self.assertFalse(pick_label('effect:kick', dict(options, incumbent=row(4))))
         self.assertEqual(combine({'a', 'b'}, {'c', 'd'}, {'b', 'd'}), {'a', 'd'})
+
+    def test_strict_uploaders_are_a_subset_of_short_samples(self):
+        rows = [dict(id='1', seconds=2.25, artist='a', split='test', strict=True, labels={'f': 1, 't': 0}),
+                dict(id='2', seconds=.5, artist='b', split='test', strict=False, labels={'f': 1, 't': 1})]
+        decisions = dict.fromkeys(('before', 'release', 'catalog'), {'1': {'f', 't'}, '2': set()})
+        subset = short_subset(rows, decisions, {'f'})
+        self.assertEqual(subset['clips'], 1)
+        self.assertEqual(subset['scores']['catalog']['fp'], 1)
+        self.assertEqual(subset['original44']['catalog']['fp'], 0)
+        self.assertEqual(subset['original44']['release']['recall'], 1)
+        with self.assertRaisesRegex(ValueError, 'subset'):
+            short_subset(rows[:1], decisions, {'f'})
+        with self.assertRaisesRegex(ValueError, 'scope'):
+            short_subset([rows[0], dict(rows[1], seconds=2.251)], decisions, {'f'})
 
     def test_guards_and_tie_break(self):
         d, a, b = cohort(), cohort(), cohort()
