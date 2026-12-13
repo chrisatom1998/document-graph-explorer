@@ -344,8 +344,10 @@ export const isTaggerScores = (value: unknown): value is Record<string, number> 
  * A guess, not tuned: it only lets the audio overrule a file or folder name (filenameSoundFallback), never add a tag. */
 export const TAGGER_CLEAR_NO = 0.1;
 const GROUP_OF: Record<TaggerTag['dimension'], DjGroup> = { source: 'source', effect: 'production', character: 'character' };
-const DIMENSION_OF: Record<DjGroup, TaggerTag['dimension']> = { source: 'source', production: 'effect', character: 'character' };
 function taggerCoversTarget(tag: TaggerTag, dimension: TaggerTag['dimension'], label: string): boolean {
+  // Instrument hints can use an old catalog name even when the policy already
+  // uses its surviving name (e.g. electric guitar and guitar).
+  const target = mergedDjLabel(GROUP_OF[dimension], label);
   const candidates: { dimension: TaggerTag['dimension']; label: string }[] = [
     { dimension: tag.dimension, label: tag.label },
     ...tag.decides.map(l => ({ dimension: tag.dimension, label: l })),
@@ -354,7 +356,7 @@ function taggerCoversTarget(tag: TaggerTag, dimension: TaggerTag['dimension'], l
   for (const c of candidates) {
     if (c.dimension === dimension && c.label === label) return true;
     const merged = mergedDjLabel(GROUP_OF[c.dimension], c.label);
-    if (DIMENSION_OF[merged.group] === dimension && merged.label === label) return true;
+    if (merged.group === target.group && merged.label === target.label) return true;
   }
   return false;
 }

@@ -42,6 +42,11 @@ describe('retrieval of the displayed local tagging decisions', () => {
     expect(searchSamples([corrected], { ...empty, terms: ['guitar'], confirmedOnly: true })[0].reasons)
       .toEqual(['Confirmed by you: guitar']);
   });
+  it.each(['acoustic guitar.wav', 'electric_guitar.wav'])('keeps vetoed guitar hints out of search for %s', title => {
+    const n = clip(title, { durationSeconds: 1, analyzedSeconds: 1, tagger: tagger({ 'cat:guitar': 0 }) });
+    expect(searchSamples([n], { ...empty, terms: ['guitar'] })).toEqual([]);
+    expect(searchSamples([n], { ...empty, exclude: ['guitar'] })).toHaveLength(1);
+  });
   it('retains filename hints as such when the audio is inconclusive', () => {
     const n = clip('violin.wav', { tagger: tagger({ 'cat:violin / fiddle': .5 }) });
     expect(sampleLabels(n)).toEqual([]);

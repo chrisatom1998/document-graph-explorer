@@ -127,6 +127,16 @@ it('drops a name tag the tested tagger clearly hears as absent across alsoDecide
   expect(labels('Vinyl_Scratch_01.wav',a)).toEqual([]);
   expect(labels('Turntable_01.wav',a)).toEqual([]);
 });
+it('checks merged instrument hints against their surviving detector without suppressing bass guitar', () => {
+  const a = audio();
+  a.durationSeconds = a.analyzedSeconds = 1;
+  a.tagger = { revision: TAGGER_REVISION, windows: 1, scores: { 'cat:guitar': 0 } };
+  expect(labels('acoustic guitar.wav', a)).toEqual([]);
+  expect(labels('electric_guitar.wav', a)).toEqual([]);
+  expect(labels('bass guitar.wav', a).map(r => r.label)).toContain('bass guitar');
+  delete a.tagger;
+  expect(labels('electric_guitar.wav', a).length).toBeGreaterThan(0);
+});
 it('drops song filename fallback tags when the tested tagger clearly hears them as absent',()=>{
   const scores=Object.fromEntries(TAGGER_POLICY.tags.map(t=>[t.output,0]));
   const a=audio();a.durationSeconds=a.analyzedSeconds=180;
