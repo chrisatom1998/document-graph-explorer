@@ -1,0 +1,655 @@
+{
+  "sources": "a6376c1026c8726f168fb070e9919993bcd8c9b23b92ff5e332cb649f3a3c046",
+  "manifest": "b511e1608d26b8d160d348da69b9f63912a61c4f56834998aa8d1d8b748d6354",
+  "prompt": "94162d6415fb2f16acc76d2df9860f09aaa89066028894c2814a8b30c15f1c59",
+  "task": "5188c17b16d921bd6d7545c460912106cfe50f79d80cca7ff3f4ca900442232e",
+  "answers": "5c851999cb758c2d5381f95a315cdc0a4a78f683bafa3876aefe7495a510f482",
+  "clips": 528,
+  "cropped": 209,
+  "cohorts": {
+    "acoustic": {
+      "hi-hat": {
+        "before": {
+          "tp": 138,
+          "fp": 74,
+          "fn": 6,
+          "negatives": 288,
+          "precision": 0.6509433962264151,
+          "recall": 0.9583333333333334,
+          "f1": 0.7752808988764045
+        },
+        "release": {
+          "tp": 144,
+          "fp": 111,
+          "fn": 0,
+          "negatives": 288,
+          "precision": 0.5647058823529412,
+          "recall": 1.0,
+          "f1": 0.7218045112781954
+        },
+        "trial": {
+          "tp": 144,
+          "fp": 114,
+          "fn": 0,
+          "negatives": 288,
+          "precision": 0.5581395348837209,
+          "recall": 1.0,
+          "f1": 0.7164179104477612
+        },
+        "astra": {
+          "tp": 79,
+          "fp": 18,
+          "fn": 65,
+          "negatives": 288,
+          "precision": 0.8144329896907216,
+          "recall": 0.5486111111111112,
+          "f1": 0.6556016597510373
+        }
+      },
+      "cymbal": {
+        "before": {
+          "tp": 143,
+          "fp": 144,
+          "fn": 1,
+          "negatives": 288,
+          "precision": 0.49825783972125437,
+          "recall": 0.9930555555555556,
+          "f1": 0.6635730858468677
+        },
+        "release": {
+          "tp": 143,
+          "fp": 144,
+          "fn": 1,
+          "negatives": 288,
+          "precision": 0.49825783972125437,
+          "recall": 0.9930555555555556,
+          "f1": 0.6635730858468677
+        },
+        "astra": {
+          "tp": 137,
+          "fp": 61,
+          "fn": 7,
+          "negatives": 288,
+          "precision": 0.6919191919191919,
+          "recall": 0.9513888888888888,
+          "f1": 0.8011695906432749
+        }
+      },
+      "kick": {
+        "before": {
+          "tp": 33,
+          "fp": 0,
+          "fn": 39,
+          "negatives": 360,
+          "precision": 1.0,
+          "recall": 0.4583333333333333,
+          "f1": 0.6285714285714286
+        },
+        "release": {
+          "tp": 49,
+          "fp": 0,
+          "fn": 23,
+          "negatives": 360,
+          "precision": 1.0,
+          "recall": 0.6805555555555556,
+          "f1": 0.8099173553719008
+        },
+        "astra": {
+          "tp": 68,
+          "fp": 5,
+          "fn": 4,
+          "negatives": 360,
+          "precision": 0.9315068493150684,
+          "recall": 0.9444444444444444,
+          "f1": 0.9379310344827586
+        }
+      },
+      "snare": {
+        "before": {
+          "tp": 71,
+          "fp": 0,
+          "fn": 1,
+          "negatives": 360,
+          "precision": 1.0,
+          "recall": 0.9861111111111112,
+          "f1": 0.993006993006993
+        },
+        "release": {
+          "tp": 71,
+          "fp": 1,
+          "fn": 1,
+          "negatives": 360,
+          "precision": 0.9861111111111112,
+          "recall": 0.9861111111111112,
+          "f1": 0.9861111111111112
+        },
+        "astra": {
+          "tp": 52,
+          "fp": 2,
+          "fn": 20,
+          "negatives": 360,
+          "precision": 0.9629629629629629,
+          "recall": 0.7222222222222222,
+          "f1": 0.8253968253968254
+        }
+      }
+    },
+    "electronic": {
+      "hi-hat": {
+        "before": {
+          "tp": 19,
+          "fp": 18,
+          "fn": 6,
+          "negatives": 71,
+          "precision": 0.5135135135135135,
+          "recall": 0.76,
+          "f1": 0.6129032258064516
+        },
+        "release": {
+          "tp": 23,
+          "fp": 18,
+          "fn": 2,
+          "negatives": 71,
+          "precision": 0.5609756097560976,
+          "recall": 0.92,
+          "f1": 0.696969696969697
+        },
+        "trial": {
+          "tp": 23,
+          "fp": 18,
+          "fn": 2,
+          "negatives": 71,
+          "precision": 0.5609756097560976,
+          "recall": 0.92,
+          "f1": 0.696969696969697
+        },
+        "astra": {
+          "tp": 24,
+          "fp": 8,
+          "fn": 1,
+          "negatives": 71,
+          "precision": 0.75,
+          "recall": 0.96,
+          "f1": 0.8421052631578947
+        }
+      },
+      "cymbal": {
+        "before": {
+          "tp": 14,
+          "fp": 19,
+          "fn": 4,
+          "negatives": 78,
+          "precision": 0.42424242424242425,
+          "recall": 0.7777777777777778,
+          "f1": 0.5490196078431373
+        },
+        "release": {
+          "tp": 14,
+          "fp": 19,
+          "fn": 4,
+          "negatives": 78,
+          "precision": 0.42424242424242425,
+          "recall": 0.7777777777777778,
+          "f1": 0.5490196078431373
+        },
+        "astra": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 1,
+          "negatives": 78,
+          "precision": 1.0,
+          "recall": 0.9444444444444444,
+          "f1": 0.9714285714285714
+        }
+      },
+      "kick": {
+        "before": {
+          "tp": 13,
+          "fp": 3,
+          "fn": 0,
+          "negatives": 83,
+          "precision": 0.8125,
+          "recall": 1.0,
+          "f1": 0.896551724137931
+        },
+        "release": {
+          "tp": 13,
+          "fp": 4,
+          "fn": 0,
+          "negatives": 83,
+          "precision": 0.7647058823529411,
+          "recall": 1.0,
+          "f1": 0.8666666666666667
+        },
+        "astra": {
+          "tp": 13,
+          "fp": 11,
+          "fn": 0,
+          "negatives": 83,
+          "precision": 0.5416666666666666,
+          "recall": 1.0,
+          "f1": 0.7027027027027027
+        }
+      },
+      "snare": {
+        "before": {
+          "tp": 9,
+          "fp": 4,
+          "fn": 2,
+          "negatives": 73,
+          "precision": 0.6923076923076923,
+          "recall": 0.8181818181818182,
+          "f1": 0.75
+        },
+        "release": {
+          "tp": 11,
+          "fp": 6,
+          "fn": 0,
+          "negatives": 73,
+          "precision": 0.6470588235294118,
+          "recall": 1.0,
+          "f1": 0.7857142857142857
+        },
+        "astra": {
+          "tp": 9,
+          "fp": 1,
+          "fn": 2,
+          "negatives": 73,
+          "precision": 0.9,
+          "recall": 0.8181818181818182,
+          "f1": 0.8571428571428571
+        }
+      }
+    }
+  },
+  "hiHatByCreator": {
+    "Aaron Reichow": {
+      "before": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 0,
+        "negatives": 2,
+        "precision": 0.3333333333333333,
+        "recall": 1.0,
+        "f1": 0.5
+      },
+      "release": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 0,
+        "negatives": 2,
+        "precision": 0.3333333333333333,
+        "recall": 1.0,
+        "f1": 0.5
+      },
+      "trial": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 0,
+        "negatives": 2,
+        "precision": 0.3333333333333333,
+        "recall": 1.0,
+        "f1": 0.5
+      },
+      "astra": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "negatives": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "DrumGizmo": {
+      "before": {
+        "tp": 47,
+        "fp": 20,
+        "fn": 1,
+        "negatives": 96,
+        "precision": 0.7014925373134329,
+        "recall": 0.9791666666666666,
+        "f1": 0.8173913043478261
+      },
+      "release": {
+        "tp": 48,
+        "fp": 34,
+        "fn": 0,
+        "negatives": 96,
+        "precision": 0.5853658536585366,
+        "recall": 1.0,
+        "f1": 0.7384615384615385
+      },
+      "trial": {
+        "tp": 48,
+        "fp": 35,
+        "fn": 0,
+        "negatives": 96,
+        "precision": 0.5783132530120482,
+        "recall": 1.0,
+        "f1": 0.732824427480916
+      },
+      "astra": {
+        "tp": 34,
+        "fp": 12,
+        "fn": 14,
+        "negatives": 96,
+        "precision": 0.7391304347826086,
+        "recall": 0.7083333333333334,
+        "f1": 0.723404255319149
+      }
+    },
+    "Jonathan Pincas": {
+      "before": {
+        "tp": 12,
+        "fp": 11,
+        "fn": 0,
+        "negatives": 23,
+        "precision": 0.5217391304347826,
+        "recall": 1.0,
+        "f1": 0.6857142857142857
+      },
+      "release": {
+        "tp": 12,
+        "fp": 11,
+        "fn": 0,
+        "negatives": 23,
+        "precision": 0.5217391304347826,
+        "recall": 1.0,
+        "f1": 0.6857142857142857
+      },
+      "trial": {
+        "tp": 12,
+        "fp": 11,
+        "fn": 0,
+        "negatives": 23,
+        "precision": 0.5217391304347826,
+        "recall": 1.0,
+        "f1": 0.6857142857142857
+      },
+      "astra": {
+        "tp": 12,
+        "fp": 3,
+        "fn": 0,
+        "negatives": 23,
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8888888888888888
+      }
+    },
+    "Karoryfer": {
+      "before": {
+        "tp": 68,
+        "fp": 38,
+        "fn": 4,
+        "negatives": 144,
+        "precision": 0.6415094339622641,
+        "recall": 0.9444444444444444,
+        "f1": 0.7640449438202247
+      },
+      "release": {
+        "tp": 72,
+        "fp": 58,
+        "fn": 0,
+        "negatives": 144,
+        "precision": 0.5538461538461539,
+        "recall": 1.0,
+        "f1": 0.7128712871287128
+      },
+      "trial": {
+        "tp": 72,
+        "fp": 60,
+        "fn": 0,
+        "negatives": 144,
+        "precision": 0.5454545454545454,
+        "recall": 1.0,
+        "f1": 0.7058823529411765
+      },
+      "astra": {
+        "tp": 34,
+        "fp": 6,
+        "fn": 38,
+        "negatives": 144,
+        "precision": 0.85,
+        "recall": 0.4722222222222222,
+        "f1": 0.6071428571428571
+      }
+    },
+    "Phazite": {
+      "before": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "negatives": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "release": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "negatives": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "trial": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "negatives": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "astra": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "negatives": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "Roberto (FreePats)": {
+      "before": {
+        "tp": 1,
+        "fp": 5,
+        "fn": 2,
+        "negatives": 18,
+        "precision": 0.16666666666666666,
+        "recall": 0.3333333333333333,
+        "f1": 0.2222222222222222
+      },
+      "release": {
+        "tp": 3,
+        "fp": 5,
+        "fn": 0,
+        "negatives": 18,
+        "precision": 0.375,
+        "recall": 1.0,
+        "f1": 0.5454545454545454
+      },
+      "trial": {
+        "tp": 3,
+        "fp": 5,
+        "fn": 0,
+        "negatives": 18,
+        "precision": 0.375,
+        "recall": 1.0,
+        "f1": 0.5454545454545454
+      },
+      "astra": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 0,
+        "negatives": 18,
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.75
+      }
+    },
+    "Wilkinson Audio": {
+      "before": {
+        "tp": 23,
+        "fp": 16,
+        "fn": 1,
+        "negatives": 48,
+        "precision": 0.5897435897435898,
+        "recall": 0.9583333333333334,
+        "f1": 0.7301587301587301
+      },
+      "release": {
+        "tp": 24,
+        "fp": 19,
+        "fn": 0,
+        "negatives": 48,
+        "precision": 0.5581395348837209,
+        "recall": 1.0,
+        "f1": 0.7164179104477612
+      },
+      "trial": {
+        "tp": 24,
+        "fp": 19,
+        "fn": 0,
+        "negatives": 48,
+        "precision": 0.5581395348837209,
+        "recall": 1.0,
+        "f1": 0.7164179104477612
+      },
+      "astra": {
+        "tp": 11,
+        "fp": 0,
+        "fn": 13,
+        "negatives": 48,
+        "precision": 1.0,
+        "recall": 0.4583333333333333,
+        "f1": 0.6285714285714286
+      }
+    },
+    "muR Lab": {
+      "before": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 4,
+        "negatives": 18,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "f1": 0.5
+      },
+      "release": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 2,
+        "negatives": 18,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+      },
+      "trial": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 2,
+        "negatives": 18,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+      },
+      "astra": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 1,
+        "negatives": 18,
+        "precision": 0.625,
+        "recall": 0.8333333333333334,
+        "f1": 0.7142857142857143
+      }
+    },
+    "sykesgabri": {
+      "before": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "negatives": 4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "release": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "negatives": 4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "trial": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "negatives": 4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "astra": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "negatives": 4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    }
+  },
+  "falseAlarmsByInstrument": {
+    "before": {
+      "crash cymbal": 42,
+      "ride cymbal": 34,
+      "splash cymbal": 8,
+      "cymbal": 4,
+      "shaker": 3,
+      "tambourine": 1
+    },
+    "release": {
+      "crash cymbal": 51,
+      "ride cymbal": 62,
+      "splash cymbal": 8,
+      "cymbal": 4,
+      "shaker": 3,
+      "tambourine": 1
+    },
+    "trial": {
+      "crash cymbal": 52,
+      "ride cymbal": 64,
+      "splash cymbal": 8,
+      "cymbal": 4,
+      "shaker": 3,
+      "tambourine": 1
+    },
+    "astra": {
+      "crash cymbal": 2,
+      "kick": 3,
+      "snare": 9,
+      "splash cymbal": 4,
+      "ride cymbal": 1,
+      "claves": 1,
+      "shaker": 3,
+      "clap": 1,
+      "tom": 1,
+      "tambourine": 1
+    }
+  },
+  "test": {
+    "newMatches": 0,
+    "newExtras": 3,
+    "positiveGroups": 0,
+    "incrementalPrecision": 0.0,
+    "neitherF1Decreased": false,
+    "passesKitTest": false
+  }
+}

@@ -94,3 +94,28 @@ The [source ledger](hi-hat-sources.json) pins 528 individual Git blobs and their
 - The input manifest SHA-256 is `b511e1608d26b8d160d348da69b9f63912a61c4f56834998aa8d1d8b748d6354`. The nine blind sessions use task SHA-256 `5188c17b16d921bd6d7545c460912106cfe50f79d80cca7ff3f4ca900442232e`. The tentative rule uses policy SHA-256 `444ebb7733a1923457f646ea992a88e5bb9ac0fe2ca422ec864c29541b8cfef4`.
 
 Use `python scripts/upload-tags/hi_hat_panel.py "$W" --fetch`, then repeat with `--prepare` and finally without a flag. Use `hats-test` as the standalone cohort for `catalog_listen.py`. The model receives no indication that the examples are percussion.
+
+### Checking the isolated hi-hat result
+
+The [result](../../docs/evaluations/upload-accuracy-2026-12-13/hi-hat.json) records a rejected trial. The nine blind sessions supplied answers with SHA-256 `5c851999cb758c2d5381f95a315cdc0a4a78f683bafa3876aefe7495a510f482`. A fresh listening run can produce different decisions. Check the published arithmetic without audio with the first command. For the paired replay, prepare the frozen local files and listening tasks first. Use the original full-precision sources and the same audio path in both worktrees. The local release in this test is `6009390`. The baseline uses the original decisions in `5f86805`.
+
+```bash
+python scripts/upload-tags/hi_hat_report.py docs/evaluations/upload-accuracy-2026-12-13/hi-hat.json --verify
+# Work in the candidate checkout with absolute paths W and BASELINE.
+mkdir -p "$W/hat-comparisons"
+cp "$W/catalog-hats/test.json" "$W/hat-comparisons/hats-test.json"
+for arm in before release; do
+  (
+    set -e
+    if [ "$arm" = before ]; then cd "$BASELINE"; fi
+    out=$W/hat-comparisons
+    node_modules/.bin/vite-node scripts/eval-tag.ts --set "$out/hats-test.json" \
+      --audio-dir "$W/catalog-hats/audio" --audio-ext .flac --tag hi-hat,cymbal,kick,snare \
+      --cache "$W/cache" --threads 1 --no-sweep --with-fast \
+      --out "$out/$arm.json" --decisions "$out/$arm-labels.json"
+  ) || exit 1
+done
+python scripts/upload-tags/hi_hat_report.py "$W/hi-hat.json" --work "$W"
+```
+
+The scorer recomputes the disputed cases on the complete one-shot windows from their verified cache. On these 528 files it gave the same three additions as an isolated copy of the TypeScript display code. We checked the reliable-only lists in that copy byte for byte. The raw one-shot score alone cannot identify a valid display decision on a user’s file with missing models or corrections. The app retains its existing behavior.

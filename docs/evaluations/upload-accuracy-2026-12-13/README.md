@@ -115,6 +115,19 @@ Astra had particular trouble with isolated instrument notes. On the NSynth crops
 
 For the late events, we put real 0.6–10 second sources or field events after 10 or 20 seconds of unrelated background. Listeners received no information about timing. On the field set, Astra found 120 annotated sounds and added 102 others, versus 56 and 18 locally. The difference in F1 favored Astra by 15.08 points (paired interval +6.99 to +23.93). For instruments and vocals the counts were 62 and 28 versus 46 and 22, a 10.48 point difference (+1.18 to +19.90). These constructed checks reuse public material and some backgrounds.
 
+### Isolated hi-hats and other cymbals
+
+The hip-hop pack gave the local system 95.8% precision and only 23% recall for hi-hat. On other recordings the risk ran in the opposite direction. We checked 528 single hits from nine other creator groups with a new blind 172-tag listening test. The [source and scoring protocol](../../../scripts/upload-tags/release.md#extra-test-for-isolated-hi-hats) was set before scoring. The tag for cymbal here means a ride, crash or splash. In the original FSD50K mapping it is also a parent of hi-hat, so those scores are not equivalent.
+
+| Hi-hat reference | Before F1 | Local F1 | Extra tentative rule F1 | Astra F1 |
+| --- | ---: | ---: | ---: | ---: |
+| 144 hats and 288 other acoustic hits | **77.53%** | 72.18% | 71.64% | 65.56% |
+| 25 hats and 71 other electronic hits | 61.29% | 69.70% | 69.70% | **84.21%** |
+
+**The additional rule failed.** Allowing the existing one-shot classifier to suggest a hi-hat when the tagger strongly disagreed added no correct tags and three false alarms on other cymbals. The release does not include this change. Its 129 false alarms included 125 other cymbals, three shakers and one tambourine. The [full comparison](hi-hat.json) separates the nine sources, the counts for each system, and the results for kick, snare and other cymbals.
+
+On acoustic recordings the local release found all 144 hats but added 111 others, compared with 138 correct and 74 extra before. Astra had 79 correct and 18 extra. On electronic recordings the local release had 23 correct and 18 extra versus Astra’s 24 and eight. These sources share instruments and repeated velocity layers. The number of independent recording projects is too small to infer a general advantage for Astra or to switch based on a presumed kit type.
+
 ### Where the classifiers are still weak
 
 - The [standalone classifier results](heads.csv) and [synthesizer checks](synth-heads.csv) are separate from the combined display. All newly selected normal CLAP classifiers reached 50% precision and recall on the corresponding overall checks. The synthesizer classifier improved from 62.55% to 79.40% F1 on four-second notes and from 67.23% to 78.95% on loops.
