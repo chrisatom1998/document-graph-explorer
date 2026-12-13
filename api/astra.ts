@@ -1,29 +1,34 @@
 /**
- * Astra sound-tag backend: a Vercel Function at /api/astra. It is the ONLY place an OpenAI key is used for
- * Astra tagging. The key lives in the ASTRA_OPENAI_API_KEY server environment variable and never reaches the
- * browser, the bundle, a response body or a log line.
+ * Astra sound-tag backend: a Vercel Function at /api/astra. Each person brings their own OpenAI API key.
  *
- * Who may call it: a browser that signed in with one of the owner's access codes (ASTRA_ACCESS_CODES). Sign-in
- * sets an HttpOnly, SameSite=Strict cookie signed with HMAC-SHA256. Removing a code ends its sessions.
+ * Where the key lives: the person pastes it once. This route checks it with OpenAI, then seals it with
+ * AES-256-GCM (a key only this server has) inside an HttpOnly, Secure, SameSite=Strict cookie. Page scripts
+ * cannot read that cookie, the browser's storage never holds the key, and this server keeps no copy: the
+ * sealed key comes back with each request and is opened only to call OpenAI. It never appears in a response
+ * body or a log line.
  *
  * What it will do: answer one fixed question ("which of these tags are audible?") about one clip of at most
  * 30 seconds (16 kHz mono WAV), and return only numbers for the tag names that were sent. It is not a general
  * proxy: the prompt is built here, the reply text is never passed through, and file names never arrive.
  *
- * Spend guards: every call is capped in size (about 1 to 2 cents), and each signed-in browser gets
- * ASTRA_DAILY_LIMIT tagged files per UTC day (default 200). The count rides in the signed cookie, so it stops
- * a runaway library run but not someone who signs in again on purpose: set a monthly budget on the OpenAI
- * project as the hard cap.
- * The app sends one tag request at a time (across tabs too), so ordinary use cannot lose a count; a caller that
- * deliberately overlaps requests can, which is again what the OpenAI budget is for.
+ * Spend guards (the person's own money): every call is capped in size (about 1 to 2 cents), and each browser
+ * gets ASTRA_DAILY_LIMIT tagged files per UTC day (default 200). The count rides in the sealed cookie, so it
+ * stops a runaway library run, not someone who signs in again on purpose. The app sends one tag request at a
+ * time (across tabs too), so ordinary use cannot lose a count.
+ *
+ * Server setting: ASTRA_SESSION_SECRET (16+ characters) is the sealing secret. Changing it signs everyone out.
+ * For deployments made before this version, ASTRA_OPENAI_API_KEY is accepted as the sealing secret when
+ * ASTRA_SESSION_SECRET is not set; it is no longer used to call OpenAI.
  *
  * Self-contained on purpose (no imports): Vercel compiles each file under /api on its own.
  */
 
 export const ASTRA_SERVER_MODEL = 'gpt-6.3-astra';
 export const OPENAI_RESPONSES_URL = 'https://api.openai.com/v1/responses';
+/** A free call that tells a working key from a rejected one. */
+export const OPENAI_MODELS_URL = 'https://api.openai.com/v1/models';
 export const ASTRA_COOKIE = 'dge_astra';
-export const MIN_ACCESS_CODE_LENGTH = 16;
+export const MIN_SECRET_LENGTH = 16;
 export const DEFAULT_DAILY_LIMIT = 200;
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
 const SAMPLE_RATE = 16000;
@@ -36,36 +41,33 @@ const MAX_TAGS = 60;
 const MAX_CANDIDATES = 400;
 const MAX_EXTRAS = 8;
 const UPSTREAM_TIMEOUT_MS = 50_000;
-const WRONG_CODE_DELAY_MS = 400;
+const KEY_CHECK_TIMEOUT_MS = 15_000;
+/** OpenAI keys: sk-, sk-proj-, sk-svcacct- and so on. Bounded so the sealed cookie stays well under 4 KB. */
+const OPENAI_KEY = /^sk-[A-Za-z0-9_-]{20,300}$/;
 /** A tag as people see it: letters, digits, spaces and a little punctuation. Keeps free text out of the prompt. */
 const TAG_NAME = /^[\p{L}\p{N}][\p{L}\p{N} '&/+.()-]{0,47}$/u;
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
 export interface AstraEnv {
-  ASTRA_OPENAI_API_KEY?: string;
-  ASTRA_ACCESS_CODES?: string;
   ASTRA_SESSION_SECRET?: string;
+  /** Legacy: only a fallback sealing secret now. Never used to call OpenAI. */
+  ASTRA_OPENAI_API_KEY?: string;
   ASTRA_DAILY_LIMIT?: string;
 }
-export interface AstraDeps { fetch: typeof fetch; now: () => number; sleep: (ms: number) => Promise<void> }
-interface Config { apiKey: string; codes: string[]; secret: string; dailyLimit: number }
-interface Session { k: string; exp: number; d: string; n: number }
+export interface AstraDeps { fetch: typeof fetch; now: () => number }
+interface Config { secret: string; dailyLimit: number }
+/** key: the person's own OpenAI key. Only ever exists sealed in the cookie or in memory during one request. */
+interface Session { key: string; exp: number; d: string; n: number }
 
 const encoder = new TextEncoder();
-const defaultDeps: AstraDeps = { fetch: (...args) => fetch(...args), now: () => Date.now(), sleep: ms => new Promise(resolve => setTimeout(resolve, ms)) };
+const defaultDeps: AstraDeps = { fetch: (...args) => fetch(...args), now: () => Date.now() };
 
-/** null until the owner has set both the OpenAI key and at least one long-enough access code. */
+/** null until the server has a sealing secret. */
 function readConfig(env: AstraEnv): Config | null {
-  const apiKey = (env.ASTRA_OPENAI_API_KEY ?? '').trim();
-  const codes = [...new Set((env.ASTRA_ACCESS_CODES ?? '').split(/[\n,]/).map(code => code.trim()).filter(code => code.length >= MIN_ACCESS_CODE_LENGTH))];
-  if (!apiKey || !codes.length) return null;
+  const secret = (env.ASTRA_SESSION_SECRET ?? '').trim() || (env.ASTRA_OPENAI_API_KEY ?? '').trim();
+  if (secret.length < MIN_SECRET_LENGTH) return null;
   const limit = Number.parseInt(env.ASTRA_DAILY_LIMIT ?? '', 10);
-  return {
-    apiKey, codes,
-    // Without a dedicated secret, sign with a hash of the whole code list: changing any code ends every session.
-    secret: (env.ASTRA_SESSION_SECRET ?? '').trim() || `codes\n${codes.join('\n')}`,
-    dailyLimit: Number.isFinite(limit) && limit > 0 ? Math.min(limit, 100_000) : DEFAULT_DAILY_LIMIT,
-  };
+  return { secret, dailyLimit: Number.isFinite(limit) && limit > 0 ? Math.min(limit, 100_000) : DEFAULT_DAILY_LIMIT };
 }
 
 function base64Url(bytes: ArrayBuffer | Uint8Array): string {
@@ -81,28 +83,28 @@ function fromBase64Url(text: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
-async function signingKey(secret: string): Promise<CryptoKey> {
-  const material = await crypto.subtle.digest('SHA-256', encoder.encode(`dge-astra-session-v1\n${secret}`));
-  return crypto.subtle.importKey('raw', material, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+async function sealingKey(secret: string): Promise<CryptoKey> {
+  const material = await crypto.subtle.digest('SHA-256', encoder.encode(`dge-astra-seal-v2\n${secret}`));
+  return crypto.subtle.importKey('raw', material, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
 }
-/** A keyed fingerprint of an access code: lets a session name its code without storing it, and compares safely. */
-async function codeFingerprint(key: CryptoKey, code: string): Promise<string> {
-  return base64Url(await crypto.subtle.sign('HMAC', key, encoder.encode(`code\n${code}`))).slice(0, 22);
+/** Seal a session (it holds the person's key) so only this server can open or change it. */
+async function sealSession(key: CryptoKey, session: Session): Promise<string> {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoder.encode(JSON.stringify(session)));
+  return `${base64Url(iv)}.${base64Url(sealed)}`;
 }
-async function signSession(key: CryptoKey, session: Session): Promise<string> {
-  const body = base64Url(encoder.encode(JSON.stringify(session)));
-  return `${body}.${base64Url(await crypto.subtle.sign('HMAC', key, encoder.encode(body)))}`;
-}
-async function readSession(key: CryptoKey, token: string, validCodes: ReadonlySet<string>, nowMs: number): Promise<Session | null> {
+async function openSession(key: CryptoKey, token: string, nowMs: number): Promise<Session | null> {
   const dot = token.indexOf('.');
-  if (dot <= 0 || token.length > 600) return null;
+  if (dot <= 0 || token.length > 2000) return null;
   try {
-    const body = token.slice(0, dot);
-    if (!await crypto.subtle.verify('HMAC', key, fromBase64Url(token.slice(dot + 1)), encoder.encode(body))) return null;
-    const s = JSON.parse(new TextDecoder().decode(fromBase64Url(body))) as Partial<Session>;
-    if (typeof s.k !== 'string' || typeof s.exp !== 'number' || typeof s.d !== 'string' || typeof s.n !== 'number') return null;
-    if (s.exp * 1000 <= nowMs || !validCodes.has(s.k) || !Number.isInteger(s.n) || s.n < 0) return null;
-    return { k: s.k, exp: s.exp, d: s.d, n: s.n };
+    const iv = fromBase64Url(token.slice(0, dot));
+    if (iv.length !== 12) return null;
+    // AES-GCM checks integrity too: a changed or forged cookie fails here.
+    const opened = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, fromBase64Url(token.slice(dot + 1)));
+    const s = JSON.parse(new TextDecoder().decode(opened)) as Partial<Session>;
+    if (typeof s.key !== 'string' || !OPENAI_KEY.test(s.key) || typeof s.exp !== 'number' || typeof s.d !== 'string' || typeof s.n !== 'number') return null;
+    if (s.exp * 1000 <= nowMs || !Number.isInteger(s.n) || s.n < 0) return null;
+    return { key: s.key, exp: s.exp, d: s.d, n: s.n };
   } catch { return null; }
 }
 
@@ -210,13 +212,13 @@ export function parseAstraReply(text: string, tags: readonly string[], candidate
   return { checked: { ...checked }, extras: { ...extras } };
 }
 
-async function askOpenAI(config: Config, audio: string, tags: string[], candidates: string[], deps: AstraDeps, signal: AbortSignal): Promise<Response | { checked: Record<string, number>; extras: Record<string, number> }> {
+async function askOpenAI(apiKey: string, audio: string, tags: string[], candidates: string[], deps: AstraDeps, signal: AbortSignal): Promise<Response | { checked: Record<string, number>; extras: Record<string, number> }> {
   let upstream: Response;
   try {
     upstream = await deps.fetch(OPENAI_RESPONSES_URL, {
       method: 'POST',
       signal: AbortSignal.any([signal, AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)]),
-      headers: { Authorization: `Bearer ${config.apiKey}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: ASTRA_SERVER_MODEL, max_output_tokens: 600, stream: false, store: false,
         input: [{ role: 'user', content: [
@@ -233,8 +235,9 @@ async function askOpenAI(config: Config, audio: string, tags: string[], candidat
     let code = '';
     try { const body = await upstream.json() as { error?: { code?: unknown; type?: unknown } }; code = String(body.error?.code ?? body.error?.type ?? ''); } catch { /* no JSON body */ }
     console.error(`astra: OpenAI answered HTTP ${upstream.status}${/^[\w.-]{1,60}$/.test(code) ? ` (${code})` : ''}`);
-    if (upstream.status === 401 || upstream.status === 403) return fail(502, 'Astra is not set up correctly on the server (the OpenAI key was rejected).');
-    if (code === 'insufficient_quota') return fail(502, 'Astra is out of credit on the server.');
+    if (upstream.status === 401) return fail(401, 'OpenAI rejected your API key. Sign in again with a working key.', setCookie('', 0));
+    if (upstream.status === 403) return fail(502, 'Your OpenAI key is not allowed to use this model. Check the key\'s permissions.');
+    if (code === 'insufficient_quota') return fail(502, 'Your OpenAI account is out of credit.');
     if (upstream.status === 429) return fail(429, 'Astra is busy. Try again in a minute.');
     return fail(502, `Astra could not tag this clip (OpenAI HTTP ${upstream.status}).`);
   }
@@ -243,17 +246,22 @@ async function askOpenAI(config: Config, audio: string, tags: string[], candidat
   return parseAstraReply(responseText(payload), tags, candidates) ?? fail(502, 'Astra did not return an answer in the expected format.');
 }
 
+/** true: OpenAI accepts the key. false: OpenAI says it is wrong. null: could not tell (let the first tag decide). */
+async function keyWorks(apiKey: string, deps: AstraDeps): Promise<boolean | null> {
+  try {
+    const res = await deps.fetch(OPENAI_MODELS_URL, { method: 'GET', headers: { Authorization: `Bearer ${apiKey}` }, signal: AbortSignal.timeout(KEY_CHECK_TIMEOUT_MS) });
+    return res.status === 401 ? false : res.ok ? true : null;
+  } catch { return null; }
+}
+
 export async function handleAstra(request: Request, env: AstraEnv, deps: AstraDeps = defaultDeps): Promise<Response> {
   const config = readConfig(env);
   if (request.method !== 'GET' && request.method !== 'POST') return fail(405, 'Method not allowed.');
   if (!config) return request.method === 'GET' ? json({ available: false }) : fail(503, 'Astra is not set up on this server.');
 
   const now = deps.now();
-  const key = await signingKey(config.secret);
-  const fingerprints = new Map<string, string>();
-  for (const code of config.codes) fingerprints.set(await codeFingerprint(key, code), code);
-  const valid = new Set(fingerprints.keys());
-  const session = await readSession(key, cookieValue(request), valid, now);
+  const key = await sealingKey(config.secret);
+  const session = await openSession(key, cookieValue(request), now);
   const status = (s: Session | null) => s
     ? { available: true, signedIn: true, limit: config.dailyLimit, remaining: Math.max(0, config.dailyLimit - usedToday(s, now)), model: ASTRA_SERVER_MODEL }
     : { available: true, signedIn: false, model: ASTRA_SERVER_MODEL };
@@ -265,23 +273,20 @@ export async function handleAstra(request: Request, env: AstraEnv, deps: AstraDe
   let text: string;
   try { text = await request.text(); } catch { return fail(400, 'Could not read the request.'); }
   if (text.length > MAX_BODY_CHARS) return fail(413, 'That clip is too large.');
-  let body: { action?: unknown; code?: unknown; audio?: unknown; tags?: unknown; candidates?: unknown };
+  let body: { action?: unknown; key?: unknown; audio?: unknown; tags?: unknown; candidates?: unknown };
   try { body = JSON.parse(text) as typeof body; } catch { return fail(400, 'Send JSON.'); }
   if (!body || typeof body !== 'object') return fail(400, 'Send JSON.');
 
   if (body.action === 'signout') return json({ available: true, signedIn: false, model: ASTRA_SERVER_MODEL }, 200, setCookie('', 0));
 
   if (body.action === 'signin') {
-    const code = typeof body.code === 'string' ? body.code.trim() : '';
-    const fingerprint = code.length >= MIN_ACCESS_CODE_LENGTH && code.length <= 200 ? await codeFingerprint(key, code) : '';
-    if (!valid.has(fingerprint)) {
-      await deps.sleep(WRONG_CODE_DELAY_MS);
-      return fail(401, 'That access code is not right.');
-    }
-    // Signing in again with the same code keeps today's count, so a sign-out is not a free refill.
-    const carried = session?.k === fingerprint ? usedToday(session, now) : 0;
-    const fresh: Session = { k: fingerprint, exp: Math.floor(now / 1000) + SESSION_SECONDS, d: utcDay(now), n: carried };
-    return json(status(fresh), 200, setCookie(await signSession(key, fresh), SESSION_SECONDS));
+    const apiKey = typeof body.key === 'string' ? body.key.trim() : '';
+    if (!OPENAI_KEY.test(apiKey)) return fail(400, 'That does not look like an OpenAI API key. It should start with sk-.');
+    if (await keyWorks(apiKey, deps) === false) return fail(401, 'OpenAI rejected that API key. Check it and try again.');
+    // Signing in again with the same key keeps today's count, so a sign-out is not a free refill.
+    const carried = session?.key === apiKey ? usedToday(session, now) : 0;
+    const fresh: Session = { key: apiKey, exp: Math.floor(now / 1000) + SESSION_SECONDS, d: utcDay(now), n: carried };
+    return json(status(fresh), 200, setCookie(await sealSession(key, fresh), SESSION_SECONDS));
   }
 
   if (body.action !== 'tag') return fail(400, 'Unknown action.');
@@ -293,11 +298,11 @@ export async function handleAstra(request: Request, env: AstraEnv, deps: AstraDe
   if (!tags || !candidates || tags.length + candidates.length === 0) return fail(400, 'The tag list is not valid.');
   if (!wavSeconds(body.audio)) return fail(400, 'Send at most 30 seconds of 16 kHz mono WAV audio.');
 
-  const answer = await askOpenAI(config, body.audio as string, tags, candidates.filter(name => !tags.includes(name)), deps, request.signal);
+  const answer = await askOpenAI(session.key, body.audio as string, tags, candidates.filter(name => !tags.includes(name)), deps, request.signal);
   if (answer instanceof Response) return answer;
   const next: Session = { ...session, d: utcDay(now), n: used + 1 };
   return json({ ...answer, model: ASTRA_SERVER_MODEL, limit: config.dailyLimit, remaining: Math.max(0, config.dailyLimit - next.n) },
-    200, setCookie(await signSession(key, next), session.exp - Math.floor(now / 1000)));
+    200, setCookie(await sealSession(key, next), session.exp - Math.floor(now / 1000)));
 }
 
 export default {

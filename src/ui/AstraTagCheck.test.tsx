@@ -28,26 +28,26 @@ describe('AstraTagCheck', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('asks for an access code, sends it once, keeps it out of storage, then offers the opt-in', async () => {
+  it('asks for the person\'s own OpenAI key, sends it once, keeps it out of storage, then offers the opt-in', async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(json({ available: true, signedIn: false }))
-      .mockResolvedValueOnce(json({ error: 'That access code is not right.' }, 401))
+      .mockResolvedValueOnce(json({ error: 'OpenAI rejected that API key. Check it and try again.' }, 401))
       .mockResolvedValueOnce(json({ available: true, signedIn: true, limit: 200, remaining: 200 }));
     vi.stubGlobal('fetch', fetchMock);
     render(<AstraTagCheck node={node} />);
-    const input = await screen.findByLabelText('Astra access code');
+    const input = await screen.findByLabelText('OpenAI API key for Astra');
     expect(input.getAttribute('type')).toBe('password');
     expect(screen.queryByText('Use Astra for tags')).toBeNull();
-    fireEvent.change(input, { target: { value: 'wrong code wrong code' } });
+    fireEvent.change(input, { target: { value: 'sk-wrong-key-wrong-key-wrong-key' } });
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/not right/);
-    fireEvent.change(input, { target: { value: 'correct horse battery staple' } });
+    expect((await screen.findByRole('alert')).textContent).toMatch(/rejected that API key/);
+    fireEvent.change(input, { target: { value: 'sk-proj-MyOwnSecretKey0123456789abcdef' } });
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     await screen.findByRole('button', { name: 'Use Astra for tags' });
     expect(screen.getByRole('button', { name: 'Keep tags on this device' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy();
-    expect(JSON.stringify({ ...localStorage })).not.toContain('correct horse');
-    expect(JSON.stringify(useAstraTags.getState())).not.toContain('correct horse');
+    expect(JSON.stringify({ ...localStorage })).not.toContain('MyOwnSecretKey');
+    expect(JSON.stringify(useAstraTags.getState())).not.toContain('MyOwnSecretKey');
   });
   it('turns Astra off and says so when sign-out cannot reach the server', async () => {
     useAstraTags.setState({ session: { available: true, signedIn: true, limit: 200, remaining: 5 }, consent: 'on' });
@@ -59,7 +59,7 @@ describe('AstraTagCheck', () => {
     expect(JSON.parse(localStorage.getItem('dge:astra-tags:v1') ?? '{}')).toMatchObject({ consent: 'off' });
     expect(useAstraTags.getState().session?.signedIn).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
-    await screen.findByLabelText('Astra access code');
+    await screen.findByLabelText('OpenAI API key for Astra');
     expect(useAstraTags.getState().consent).toBe('off');
   });
 });
