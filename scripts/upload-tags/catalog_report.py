@@ -12,6 +12,7 @@ NAMES = {
     'solos-test': 'Instrument solos',
     'hits-test': 'Conga and clave',
     'ensemble-test': 'Choir and solo voice',
+    'pedals-test': 'Guitar effects',
     'voices-test': 'Voice and instrument comparisons',
     'keys-test': 'Steelpan, bowls and air horns',
     'melodies-test': 'Melody excerpts',
@@ -58,7 +59,7 @@ def compare_labels(rows):
     return [(name, len(group), *compare(group, 'before'), *compare(group, 'catalog')) for name, group in groups]
 
 
-def tag_index(rows, inventory, *, uploads=False):
+def tag_index(rows, inventory, *, uploads=0):
     eligible = defaultdict(list)
     for r in rows:
         if r['split'] == 'test' and r['catalog_tp'] is not None and r['positives'] > 0:
@@ -66,13 +67,15 @@ def tag_index(rows, inventory, *, uploads=False):
     labels = inventory['labels']
     lines = [
         '# Real browser uploads for all 172 sound tags', '',
-        'We imported the same 649 files on each production build. Before and Local show the original and revised '
+        f'We imported the same {uploads} files on each production build. Before and Local show the original and revised '
         'automatic results. These include the nine rule-based character descriptors from the separate sound line. '
-        'Astra is the earlier blind 172-tag listening test on the same recordings. It received no filenames '
-        'or local suggestions. The listening copies of six clips under 100 ms included trailing silence.', '',
+        'Astra uses earlier blind agent judgments on the same recordings, with no filenames or local suggestions. '
+        'We did not make live API calls. The listening copies of six clips under 100 ms included trailing silence. '
+        'The listeners heard 64 copies at their native 16 kHz. The rest and the app’s direct route use 44.1 kHz.', '',
         'We selected recordings by reference label to cover rare sounds. This is a diagnostic on existing test audio. '
         'Each row keeps the reference source chosen for the [full test](labels.md), even when another source has '
-        'more examples in this subset. See [all counts by source](upload-tags.csv) and the [upload plan](upload-plan.json).', '',
+        'more examples in this subset. The [expanded plan](upload-expanded.json) keeps the first 649 files from '
+        'the [original plan](upload-plan.json). See [all counts by source](upload-tags.csv).', '',
         'Percentages show F1 on labeled positives and negatives. Fractions show the number of listed creator tags '
         'recovered. Missing creator tags are unknown. Groups count distinct source identifiers with positives. '
         'Many rows use only a few examples or one source. Differences in those rows need further testing.', '',

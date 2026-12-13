@@ -1,4 +1,4 @@
-"""Pair the 649 production uploads with frozen, sparse references and blind answers.
+"""Pair production uploads with frozen, sparse references and blind answers.
 
 Keep graphs and individual decisions in WORK. Only the three files written by
 publish() contain public aggregate results. Check their arithmetic without audio
@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 import csv
 import json
 from pathlib import Path
+import re
 
 from astra import LABELS, digest
 from astra_selection import POLICY
@@ -17,12 +18,12 @@ from catalog_listen import PROMPT, REFERENCES, load
 from catalog_report import MODELS, tag_index
 from catalog_score import (ARCHIVE, WEAK, inventory_keys, merged_answers, picker_aliases,
                            score_rows, table, tag_rows)
-from catalog_uploads import group, rank, select
+from catalog_uploads import FIRST, check_prefix, group, rank, select
 from focused_browser import read_manifest
 from verify_astra import BASE, require
 from verify_catalog import check_narrower, check_table, parse_counts, recover
 
-PLAN = 'ccf7eae515151d8d87e4acaa31386a075560d06ff7c81d110c8ff0f1b5b66a26'
+PLAN = '0fb9c7a30f57dd1d46e10caf419d9dce3f4248f140866bd6a24b97b5be212c1a'
 ARMS = dict(before=BASE, after=POLICY)
 SESSIONS = {'drum-hit': 'hits', 'test-hit': 'hits', 'test-note': 'notes', 'music-clips': 'music'}
 
@@ -140,18 +141,37 @@ def score(work):
                  builds=builds, graphs=graphs, untested=supplementary, cohorts=datasets), counts)
 
 
+def read_plan(archive):
+    plan = load(archive / 'upload-expanded.json', PLAN)
+    check_prefix(plan, load(archive / 'upload-plan.json', FIRST))
+    return plan
+
+
 def index(counts, archive):
-    chosen = primary_rows(counts, load(archive / 'upload-plan.json', PLAN)['primary'])
-    return tag_index(chosen, load(archive / 'inventory.json'), uploads=True)
+    plan = read_plan(archive)
+    chosen = primary_rows(counts, plan['primary'])
+    return tag_index(chosen, load(archive / 'inventory.json'), uploads=plan['clips'])
+
+
+def check_evidence(plan, result, mixed):
+    def sha(value):
+        return isinstance(value, str) and re.fullmatch('[a-f0-9]{64}', value)
+
+    expected = {arm: mixed[arm]['build'] for arm in ARMS}
+    require(all(map(sha, expected.values())) and result['builds'] == expected, 'Different benchmark builds')
+    graphs = result['graphs']
+    require(graphs.keys() == {p['name'] for p in plan['panels']} and all(
+        isinstance(row, dict) and row.keys() == {*ARMS, 'coverage'} and all(map(sha, row.values()))
+        for row in graphs.values()), 'Incomplete upload evidence')
 
 
 def verify(folder, archive=ARCHIVE):
-    plan = load(archive / 'upload-plan.json', PLAN)
+    plan = read_plan(archive)
     original = {tag['key'] for tag in load(archive / 'inventory.json')['labels'] if tag['primary']}
     result = load(folder / 'upload-results.json')
     require(result['planSha256'] == PLAN and result['promptSha256'] == PROMPT
-            and result['referencesSha256'] == REFERENCES and result['builds'].keys() == ARMS.keys()
-            and result['graphs'].keys() == {p['name'] for p in plan['panels']}, 'Incomplete upload evidence')
+            and result['referencesSha256'] == REFERENCES, 'Different upload plan or prompts')
+    check_evidence(plan, result, load(archive.parent / 'browser/mixed.json'))
     waveforms = Counter()
     for panel in plan['panels']:
         waveforms[panel['dataset']] += panel['clips']

@@ -1,10 +1,24 @@
 """The browser subset cannot silently change the reference task."""
 import unittest
 
-from catalog_upload_report import BASE, check_inputs, group, other_suggestions, primary_rows, rank, upload_answers
+from catalog_upload_report import (BASE, check_evidence, check_inputs, group, other_suggestions,
+                                   primary_rows, rank, upload_answers)
 
 
 class UploadReport(unittest.TestCase):
+    def test_missing_coverage_and_mismatched_browser_builds(self):
+        plan = dict(panels=[dict(name='p01')])
+        builds = dict(before='1' * 64, after='2' * 64)
+        pair = {k: dict(build=v) for k, v in builds.items()}
+        graphs = dict(before='a' * 64, after='b' * 64, coverage='c' * 64)
+        result = dict(builds=builds, graphs=dict(p01=graphs))
+        check_evidence(plan, result, pair)
+        with self.assertRaisesRegex(ValueError, 'builds'):
+            check_evidence(plan, dict(result, builds=dict(builds, after='3' * 64)), pair)
+        for row in ({}, None, dict(graphs, before=''), dict(graphs, coverage='x' * 64)):
+            with self.assertRaisesRegex(ValueError, 'evidence'):
+                check_evidence(plan, dict(result, graphs=dict(p01=row)), pair)
+
     def test_suggestions_are_counted_separately_and_match_aliases(self):
         data = dict(a=dict(tags=['source:harpsichord'], extras=['source:violin', 'role:pad']),
                     b=dict(tags=['source:violin / fiddle'], extras=[]))
