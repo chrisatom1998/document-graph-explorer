@@ -188,4 +188,4 @@ python scripts/upload-tags/catalog_upload_report.py "$W/reports" --work "$W"
 python scripts/upload-tags/catalog_upload_report.py "$W/reports" --verify
 ```
 
-Keep the input manifests, individual decisions, clips, graph exports, run logs and per-panel files private. Only the plan, per-label counts, label index and aggregate results are suitable for publishing. The browser evidence includes all displayed estimates and the separate measured timbre line, with duplicate labels counted once.
+Keep the input manifests, individual decisions, clips, graph exports, run logs and per-panel files private. Only the plan, per-label counts, label index and aggregate results are suitable for publishing. The browser evidence includes the main automatic estimates and the separate measured timbre line. It excludes untested suggestions and technical details. Duplicate labels count once.

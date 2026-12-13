@@ -5,7 +5,7 @@ Run `npx vite-node scripts/tag-decision-map.ts` after changing the model files o
 ## Reading the table
 
 - **Tagger** examines up to three whole 10-second windows at 32 kHz. The policy flags certain outputs with **tail** to include an overlapping window ending at the last sample of a 10–30 second clip. Most long recordings use the middle 30 seconds. A tagger cutoff maps to 0.5 for display.
-- **CLAP** creates a fingerprint for each 10-second window. Full scans advance by five seconds and include the end. Quick scans use a representative section. A trained classifier (head) tests each fingerprint. A vote count requires repeated evidence when enough windows are available. There are 0 stored example vectors.
+- **CLAP** creates a fingerprint for each 10-second window. Full scans advance by five seconds and include the end. Quick scans use a representative section. A trained classifier (head) tests each fingerprint. A vote count requires repeated evidence when enough windows are available. The nearest-neighbor classifier stores 119 example vectors and 1000 background vectors. The older examples list has 0 entries.
 - **One-shots** last up to 2.25 seconds. The 23 specialist heads and the regular heads marked “one-shot too” can contribute estimates. Tagger policy still applies.
 - **Raw prompts** can add an unverified suggestion only for longer clips without a calibrated detector or block. Fixed signal-processing rules describe timbre separately.
 - **Display** keeps listener confirmations and merges equivalent names. A tested estimate needs at least 0.5 on a one-shot and 0.4 on a longer clip. “Reliable sounds only” keeps confirmations and likely estimates backed by tested detectors with known coverage. It excludes filename and folder hints, maybe, possible and unverified estimates.
@@ -25,11 +25,12 @@ This table lists the catalog detectors and policy inputs. The display also uses 
 | tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | 12 |
 | DSP rule (timbreDescriptions), no model | 9 |
 | CLAP head + one-shot head (clips ≤ 2.25 s) | 4 |
-| nothing (blocked prompt) | 4 |
 | tagger + one-shot head (clips ≤ 2.25 s) | 4 |
+| nothing (blocked prompt) | 3 |
 | hidden until tested (never shown) | 2 |
 | tagger + CLAP head (maybe) + one-shot head (clips ≤ 2.25 s) | 2 |
 | CLAP neighbours | 1 |
+| derived from ambience tags | 1 |
 | one-shot head (clips ≤ 2.25 s) | 1 |
 
 ## Which detector decides
@@ -175,7 +176,7 @@ The table shows detector eligibility and cutoffs before listener corrections. �
 | **water ambience** | tagger + CLAP head (maybe) | `cat:water ambience` cutoff 0.1, tail, trust both, long rule detectors >30s | 0.800 maybe (votes 2), above 60s 0.935 maybe (votes 2) | — | 1 prompts, never shown (tested detector exists) |  |
 | **bird ambience** | tagger + CLAP head (maybe) | `cat:bird ambience` cutoff 0.1277 (maybe) | 0.980 maybe | — | 1 prompts, never shown (tested detector exists) |  |
 | **machine ambience** | tagger | `cat:machine ambience` cutoff 0.4, tail, long rule repeat >30s through 60s @0.35 | — | — | 1 prompts, shown as faded "possible" at similarity ≥ 0.5 on clips > 2.25 s |  |
-| **ambience** | nothing (blocked prompt) | — | — | — | 1 prompts, blocked (measured almost always wrong) |  |
+| **ambience** | derived from ambience tags | — | — | — | 1 prompts, blocked (measured almost always wrong) | inherits estimates from rain ambience, water ambience, bird ambience, crowd ambience, machine ambience, wind ambience |
 | **gunshot** | CLAP head | — | 0.780 one-shot too | — | 1 prompts, never shown (tested detector exists) |  |
 | **footsteps** | CLAP head | — | 0.880 one-shot too | — | 1 prompts, never shown (tested detector exists) |  |
 | **clock** | CLAP head | — | 0.710 one-shot too | — | 1 prompts, never shown (tested detector exists) |  |

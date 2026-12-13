@@ -9,7 +9,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DJ_CATALOG, DJ_HIDDEN_LABELS, DJ_PICKER_LABELS, MERGED_DJ_LABELS, soundLabelText, type DjGroup } from '../src/audio/djTags';
+import { AMBIENCE_KIDS, AMBIENCE_UMBRELLA, DJ_CATALOG, DJ_HIDDEN_LABELS, DJ_PICKER_LABELS, MERGED_DJ_LABELS,
+  soundLabelText, type DjGroup } from '../src/audio/djTags';
 import { TAGGER_POLICY } from '../src/audio/tagger';
 import { CALIBRATED_LABELS, HIDDEN_UNTIL_TESTED, SAMPLE_ONLY_CALIBRATION, UNVERIFIED_BLOCKED } from '../src/audio/confidentSoundSummary';
 import { SHORT_RECORDING_HEAD_GATES, type LearnedDjNeighbours } from '../src/audio/learnedDjModel';
@@ -45,6 +46,9 @@ const longRule = (t: typeof TAGGER_POLICY.tags[number]) => !t.long ? '' : `, lon
 interface Row { group: DjGroup; label: string; display: string; brain: string; tagger: string; head: string; short: string; prompt: string; notes: string }
 const rows: Row[] = [];
 const counts = new Map<string, number>();
+const vectorCount = (bank: string) => Buffer.from(bank, 'base64').length / 512;
+const examples = learned.neighbours?.heads.reduce((n, h) => n + vectorCount(h.examples), 0) ?? 0;
+const background = learned.neighbours ? vectorCount(learned.neighbours.background) : 0;
 for (const group of ['source', 'production', 'character'] as const) for (const label of DJ_PICKER_LABELS[group]) {
   const own = key(group, label), names = [own, ...(mergedInto.get(own) ?? [])];
   const tg = names.flatMap(k => (taggerFor.get(k) ?? []).map(t => ({ k, t })));
@@ -88,12 +92,16 @@ for (const group of ['source', 'production', 'character'] as const) for (const l
     if (tg.length) b.push('tagger');
     if (hd.length) b.push('CLAP head' + (hd.every(({ h }) => h.maybe) ? ' (maybe)' : ''));
     if (neighbours.length) b.push('CLAP neighbours');
+    if (own === key(AMBIENCE_UMBRELLA.group, AMBIENCE_UMBRELLA.label)) b.push('derived from ambience tags');
     if (sh.length) b.push(`one-shot head (clips ≤ ${SHORT_CLIP_MAX_SECONDS} s)`);
     if (!b.length) b.push(pc && !UNVERIFIED_BLOCKED.has(label) ? 'raw CLAP prompt only' : pc ? 'nothing (blocked prompt)' : 'nothing');
     brain = b.join(' + ');
   }
   counts.set(brain, (counts.get(brain) ?? 0) + 1);
   const notes: string[] = [];
+  if (own === key(AMBIENCE_UMBRELLA.group, AMBIENCE_UMBRELLA.label)) {
+    notes.push('inherits estimates from ' + [...AMBIENCE_KIDS].map(k => k.slice(k.indexOf(':') + 1)).join(', '));
+  }
   for (const h of neighbours) {
     const how = h.centroidK ? `top ${h.centroidK} centers by cosine` : `top ${learned.neighbours!.k} vs background`;
     const when = h.oneShot ? 'includes one-shots' : 'excludes one-shots';
@@ -116,7 +124,7 @@ out.push(`Run \`npx vite-node scripts/tag-decision-map.ts\` after changing the m
 ## Reading the table
 
 - **Tagger** examines up to three whole 10-second windows at 32 kHz. The policy flags certain outputs with **tail** to include an overlapping window ending at the last sample of a 10–30 second clip. Most long recordings use the middle 30 seconds. A tagger cutoff maps to 0.5 for display.
-- **CLAP** creates a fingerprint for each 10-second window. Full scans advance by five seconds and include the end. Quick scans use a representative section. A trained classifier (head) tests each fingerprint. A vote count requires repeated evidence when enough windows are available. There are ${learned.examples.length} stored example vectors.
+- **CLAP** creates a fingerprint for each 10-second window. Full scans advance by five seconds and include the end. Quick scans use a representative section. A trained classifier (head) tests each fingerprint. A vote count requires repeated evidence when enough windows are available. The nearest-neighbor classifier stores ${examples} example vectors and ${background} background vectors. The older examples list has ${learned.examples.length} entries.
 - **One-shots** last up to ${SHORT_CLIP_MAX_SECONDS} seconds. The ${shortClip.heads.length} specialist heads and the regular heads marked “one-shot too” can contribute estimates. Tagger policy still applies.
 - **Raw prompts** can add an unverified suggestion only for longer clips without a calibrated detector or block. Fixed signal-processing rules describe timbre separately.
 - **Display** keeps listener confirmations and merges equivalent names. A tested estimate needs at least 0.5 on a one-shot and 0.4 on a longer clip. “Reliable sounds only” keeps confirmations and likely estimates backed by tested detectors with known coverage. It excludes filename and folder hints, maybe, possible and unverified estimates.

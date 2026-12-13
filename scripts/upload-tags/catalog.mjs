@@ -66,12 +66,17 @@ export function inventory() {
       fusion: FUSION_LABELS.filter(matchesSource),
       testedFusionHeads: Object.keys(FULL_MIX_HEADS).filter(matchesSource),
     };
+    const parent = [DRUMS_UMBRELLA, AMBIENCE_UMBRELLA].some(p => keyOf(p) === key);
+    const blockedOnly = !signal && !manual && !parent && models.blockedPrompt &&
+      ![models.tagger, models.learned, models.oneShot, models.neighbours, models.fullMix,
+        models.jamendoFullMix, models.fusion, models.testedFusionHeads].some(items => items.length);
     return {
       label, shown: soundLabelText(label), key, dimension, group, reviewKey,
       family: details.family, description: details.description,
       mergedFrom: names.filter(row => row.key !== key).map(row => row.key),
       hidden: DJ_HIDDEN_LABELS.has(group + ':' + label), quickFix: quickFix.has(key),
-      automatic: !manual && !signal, signal, manual, ...(signal && { definition: TIMBRE_DEFINITIONS[label] }),
+      automatic: !manual && !signal && !blockedOnly, signal, manual, ...(blockedOnly && { blockedOnly }),
+      ...(signal && { definition: TIMBRE_DEFINITIONS[label] }),
       primary: ASTRA_PRIMARY_LABELS.includes(label), assisted: ASTRA_CANDIDATES.includes(label), models,
     };
   }));
@@ -92,7 +97,7 @@ export function inventory() {
   const counts = {
     raw: raw.length, rawByGroup: byGroup(raw), merged: raw.filter(r => r.key !== r.pickerKey).length,
     picker: labels.length, pickerByGroup: byGroup(labels),
-    ...Object.fromEntries(['hidden', 'quickFix', 'automatic', 'signal', 'manual', 'primary', 'assisted']
+    ...Object.fromEntries(['hidden', 'quickFix', 'automatic', 'blockedOnly', 'signal', 'manual', 'primary', 'assisted']
       .map(key => [key, count(labels, key)])),
     instruments: instruments.length, instrumentsWithoutPickerIdentity: instruments.filter(row => !row.pickerKey).length,
     recognition: recognition.length, recognitionWithoutPickerIdentity: recognition.filter(row => !row.pickerKey).length,
@@ -105,7 +110,8 @@ export function inventory() {
       hiddenEstimatesShownByDefault: areHiddenSoundTagsShown(),
       primary: 'Included in the original blind Astra vocabulary. Test coverage does not imply activation.',
       assisted: 'Can be proposed as an extra in the assisted prompt before display checks.',
-      automatic: 'Eligible for model estimates in principle. Some prompts remain blocked. This does not imply a trained or verified detector.',
+      automatic: 'Has a local model or derived parent path. This does not imply a trained or verified detector.',
+      blockedOnly: 'Only a blocked raw prompt exists. Local estimates cannot supply this tag.',
       signal: 'Timbre description calculated by a signal-processing rule, outside model estimates.',
       manual: 'Listener confirmation only until testing on real recordings clears the display restriction.',
       models: 'Detector inputs, including aliases. A tagger can veto other names. Fusion and full-mix decisions have separate recording requirements.',

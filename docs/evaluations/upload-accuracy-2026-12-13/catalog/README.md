@@ -23,9 +23,9 @@ Of the 100, **94** have at least five positive and five negative examples within
 
 The full prompt was used in 188 independent listening sessions across 25 panels, covering 3,695 development inputs and 4,952 test inputs. Some panels reuse notes or compositions. The 8,647 inputs include edited and generated probes. We count related comparisons separately in the results below.
 
-- The 172 include 161 potential model labels, nine descriptors computed from the signal, and two manual categories, **reverse effect** and **distorted**. We asked about all of them in the diagnostic. The app preserves the manual and signal-based rules. A missing local detection for a manual category reflects that policy.
+- Of 172 labels, **158** have a local model or a rule that derives a parent from model estimates. For example, rain ambience can imply ambience. The only prompts for **dry**, **filtered** and **syncopated** are blocked. The remaining 11 labels comprise nine signal descriptors and two manual categories, **reverse effect** and **distorted**. We asked about all of them in the diagnostic. The app preserves the manual and signal-based rules. A missing local detection for a manual category reflects that policy.
 - The instrument vocabulary has 67 names, 33 without an equivalent key in the DJ picker. The broader recognition record tracks 190 entries including roles and vocal labels. Of those, 51 lack a corresponding picker key. These lists overlap. For example, a confirmed harpsichord can remain a separate instrument when the listener saves a DJ change.
-- The 138 choices in the initial picker list and the 127 possible additions in assisted review describe different features. The [decision map](../../../tag-decision-map.md) lists the detectors and restrictions for each tag.
+- Separate [genre and energy estimates](../../genre-energy-2026-10-06/RESULTS.md), style scores and the untested suggestions list sit outside this test. The 138 choices in the initial picker list and the 127 possible additions in assisted review describe different features. The [decision map](../../../tag-decision-map.md) lists the detectors and restrictions for each tag.
 
 ## What changed on the same recordings
 
@@ -35,7 +35,7 @@ The local rows use the audio-only CPU replay. **Two labels** means the local rel
 
 ### Primary recordings
 
-There are 1,402 recordings, 744 uploaders and 2,633 positive annotations.
+There are 1,402 recordings, 744 uploaders and 2,633 positive annotations. The 61 labels cover only part of each model’s output. We could score **2,038 of 6,539** local predictions and **3,596 of 8,316** full-prompt Astra predictions. We omitted the 4,501 and 4,720 unjudged predictions respectively from precision. A prediction without a reference counts as neither correct nor incorrect.
 
 | System | Correct | Extra | Missed | Precision | Recall | Micro F1 | Macro F1 | F1 on original 44 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
