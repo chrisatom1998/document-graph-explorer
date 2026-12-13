@@ -11,7 +11,7 @@ import re
 from fractions import Fraction
 from pathlib import Path
 
-from astra import AGENT_SHA256, BATCH_SIZE, LABELS, MIXED, MODEL, digest, unique_fields
+from astra import AGENT_SHA256, BATCH_SIZE, LABELS, MIXED, MODEL, TRANSFER, digest, unique_fields
 from compare import COUNTS, metrics
 
 RUNS = ('before', 'phase4', 'phase5')
@@ -22,6 +22,8 @@ SCOPE = 'CLAP + tagger replay. Excludes AST, Jamendo, fusion, full-mix heads, ev
 # json.dumps({display_key: number_of_positives, ...}, sort_keys=True).
 ANNOTATIONS = 'c87f41c8a58c434ab01fae531481d0ecee3af7e9b8f047e007ae8730c6b3e26d'
 SUPPORT = '51ec31f2f1204608b9d183a9ee5118c11ae2b7de398a6e8cc47c18da8043264b'
+TRANSFER_ANNOTATIONS = '4bfc5314a9b8c86ece71afe927a933c01a0d08d5db2777abe8ba54454712ee5e'
+TRANSFER_SUPPORT = '040834253e45457a72536eaa3f814273c03896f941137609fbdade8b8fe550d6'
 MODELS = {
     'clap': '021dd4fb962b4ed20cc3a6730b09e0ccf9f9c49931047032118a3b64828513a6',
     'tagger': 'fc39eb42266c520514acbe4745e6aebe1d2b0dac1ab56f007e0d6e5b1411028a',
@@ -38,28 +40,28 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def table(path, *, paired=False, tagged=False):
+def table(path, dataset, clips, *, paired=False, tagged=False, part='all'):
     result = {}
     with path.open(newline='') as f:
         for row in csv.DictReader(f):
-            if row['part'] != 'all':
+            if row['part'] != part:
                 continue
-            if not paired and (row['dataset'], row['mode']) != ('eval', 'full'):
+            if not paired and (row['dataset'], row['mode']) != (dataset, 'full'):
                 continue
             key = row['local' if paired else 'run']
             if tagged:
                 key = key, row['tag']
             require(key not in result, f'Duplicate primary row in {path.name}')
             if not paired:
-                require(int(row['clips']) == CLIPS, f'Wrong sample size in {path.name}')
+                require(int(row['clips']) == clips, f'Wrong sample size in {path.name}')
             result[key] = row
     return result
 
 
-def counts(row, prefix=''):
+def counts(row, clips, prefix=''):
     data = {k: int(row[prefix + k if k in ('tp', 'fp', 'fn') else k]) for k in COUNTS}
     require(min(data.values()) >= 0 and data['tp'] + data['fn'] == data['positives']
-            and data['fp'] <= data['negatives'] and data['positives'] + data['negatives'] == CLIPS,
+            and data['fp'] <= data['negatives'] and data['positives'] + data['negatives'] == clips,
             'Impossible tag counts or incomplete support')
     return data
 
@@ -84,23 +86,33 @@ def exact_f1(row):
 
 
 def verify_release(folder, *, checkout=None, extra_run=None):
+    return verify_cohort(folder, 'eval', checkout=checkout, extra_run=extra_run)
+
+
+def verify_cohort(folder, dataset, *, checkout=None, extra_run=None):
+    require(dataset in ('eval', 'transfer'), 'Unknown cohort')
+    if dataset == 'eval':
+        task, clips, groups, sessions, annotations, support_hash = MIXED, CLIPS, GROUPS, 29, ANNOTATIONS, SUPPORT
+    else:
+        task, clips, groups, sessions = TRANSFER, 1193, 660, 26
+        annotations, support_hash = TRANSFER_ANNOTATIONS, TRANSFER_SUPPORT
     runs = RUNS + ((extra_run,) if extra_run else ())
     require(len(set(runs)) == len(runs) and MODEL not in runs, 'Expected distinct run names')
     summary, protocol = [json.loads((folder / filename).read_text(), object_pairs_hook=unique_fields)
-                         for filename in ('astra.json', 'protocol.json')]
-    identity = dict(model=MODEL, source='agents', dataset='eval', promptSha256=digest(MIXED.prompt.encode()),
-                    lockSha256=MIXED.sha256, sessionAnswersSha256=AGENT_SHA256[MIXED.folder],
-                    answersSha256=AGENT_SHA256[MIXED.folder], clips=CLIPS, sessionClips=CLIPS,
-                    paddedForDelivery=0, sessions=29, batchSize=BATCH_SIZE)
+                         for filename in (task.folder + '.json', 'protocol.json')]
+    identity = dict(model=MODEL, source='agents', dataset=dataset, promptSha256=digest(task.prompt.encode()),
+                    lockSha256=task.sha256, sessionAnswersSha256=AGENT_SHA256[task.folder],
+                    answersSha256=AGENT_SHA256[task.folder], clips=clips, sessionClips=clips,
+                    paddedForDelivery=0, sessions=sessions, batchSize=BATCH_SIZE)
     for key, expected in identity.items():
         require(summary[key] == expected, 'Wrong primary listening test ' + key)
-    pairs = [p for p in protocol['comparisons'] if (p['dataset'], p['mode']) == ('eval', 'full')]
+    pairs = [p for p in protocol['comparisons'] if (p['dataset'], p['mode']) == (dataset, 'full')]
     require(len(pairs) == 1, 'Expected one full evaluation in protocol')
     pair = pairs[0]
-    require(pair['clips'] == CLIPS and pair['groups'] == GROUPS and pair['annotations'] == ANNOTATIONS
+    require(pair['clips'] == clips and pair['groups'] == groups and pair['annotations'] == annotations
             and re.fullmatch('[0-9a-f]{64}', pair['input']), 'Unexpected primary inputs or annotations')
     versions, comparisons = protocol['versions'], summary['comparisons']
-    local = table(folder / 'scores.csv')
+    local = table(folder / 'scores.csv', dataset, clips)
     require(set(versions) == set(comparisons) == set(local) == set(runs), 'Incomplete or extra local runs')
     require(versions['before']['policyFiles'] == BASE, 'Unexpected original policy')
     if checkout:
@@ -109,20 +121,20 @@ def verify_release(folder, *, checkout=None, extra_run=None):
         require(versions[runs[-1]]['policyFiles'] == {k: digest((checkout / p).read_bytes()) for k, p in paths.items()},
                 'Release files differ from checkout')
 
-    tags = table(folder / 'tags.csv', tagged=True)
-    paired = table(folder / 'astra-tags.csv', paired=True, tagged=True)
+    tags = table(folder / 'tags.csv', dataset, clips, tagged=True)
+    paired = table(folder / (task.folder + '-tags.csv'), dataset, clips, paired=True, tagged=True)
     names = [key for run, key in tags if run == 'before']
     expected = {(run, key) for run in runs for key in names}
     require(set(paired) == set(tags) == expected and len(names) == len(LABELS)
             and {k.split(':', 1)[-1] for k in names} == set(LABELS), 'Incomplete or extra primary tags')
     support = {key: int(tags['before', key]['positives']) for key in names}
-    require(digest(json.dumps(support, sort_keys=True).encode()) == SUPPORT, 'Different reference support')
+    require(digest(json.dumps(support, sort_keys=True).encode()) == support_hash, 'Different reference support')
 
     scores, challenger = {}, {}
     for run in runs:
         result, version = comparisons[run], versions[run]
         policy = version['policyFiles']
-        require(result['input'] == pair['input'] and result['annotations'] == ANNOTATIONS
+        require(result['input'] == pair['input'] and result['annotations'] == annotations
                 and result['localModels'] == version['models'] == MODELS
                 and result['localScope'] == version['scope'] == SCOPE
                 and version['clapBackend'] == 'cpu' and result['localPolicy'] == policy
@@ -130,11 +142,11 @@ def verify_release(folder, *, checkout=None, extra_run=None):
                 'Unmatched replay or policy in ' + run)
         rows = []
         for key in names:
-            original = counts(tags[run, key])
-            require(original['positives'] == support[key] and original == counts(paired[run, key], 'before_'),
+            original = counts(tags[run, key], clips)
+            require(original['positives'] == support[key] and original == counts(paired[run, key], clips, 'before_'),
                     'Local tag counts differ for ' + key)
             rows.append(original)
-            heard = counts(paired[run, key], 'after_')
+            heard = counts(paired[run, key], clips, 'after_')
             require(challenger.setdefault(key, heard) == heard, 'Different Astra tag counts for ' + key)
         scores[run] = metrics(rows)
         scores[MODEL] = metrics(challenger.values())
@@ -143,7 +155,7 @@ def verify_release(folder, *, checkout=None, extra_run=None):
             check_metrics(result['parts']['all'][side], scores[model])
         interval = result['pairedBootstrap']
         low, high = interval['difference95']['f1']
-        require((interval['groups'], interval['draws'], interval['seed']) == (GROUPS, 2000, 1729)
+        require((interval['groups'], interval['draws'], interval['seed']) == (groups, 2000, 1729)
                 and -1 <= low <= high <= 1, 'Invalid paired interval')
         check_metrics(result['verdict'], dict(
             higherMicroF1=exact_f1(scores[MODEL]) > exact_f1(scores[run]),
@@ -153,7 +165,7 @@ def verify_release(folder, *, checkout=None, extra_run=None):
     best = max(exact_f1(scores[run]) for run in runs)
     replace = exact_f1(scores[MODEL]) > best
     require(summary['higherMicroF1ThanEveryLocalRun'] is replace, 'Incorrect release decision')
-    return dict(dataset='eval', mode='full', clips=CLIPS, labels=len(names),
+    return dict(dataset=dataset, mode='full', clips=clips, labels=len(names),
                 microF1={run: scores[run]['f1'] for run in (*runs, MODEL)},
                 bestLocalRuns=[run for run in runs if exact_f1(scores[run]) == best], replaceWithAstra=replace)
 
