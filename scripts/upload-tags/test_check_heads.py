@@ -52,6 +52,62 @@ class CheckHeadsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'duration'):
             ch.windows([clip(2.251, [0], VECTOR)], True)
 
+    def test_synth_notes_and_loops_use_current_head_and_one_vote_per_clip(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root)
+            base, candidate = path / 'base', path / 'candidate'
+            old = dict(head('synthesizer', oneShot=True), threshold=.99)
+            current = head('synthesizer', longTrack=old)
+            for folder, model in [(base, old), (candidate, current)]:
+                folder.mkdir()
+                target = folder / 'learned.json'
+                target.write_text(json.dumps(dict(encoder=ch.encoder()['id'], heads=[model])))
+                (folder / 'manifest.json').write_text(json.dumps({'sha256': {'learned.json': ch.sha(target)}}))
+            positive, negative = [{'source:synthesizer': value} for value in (1, 0)]
+            notes = [clip(4, [0], VECTOR, **positive), clip(4, [0], None, **negative)]
+            starts = range(0, 26, 5)
+            loops = [clip(35, starts, None, None, None, None, None, VECTOR, **positive),
+                     clip(35, starts, *([VECTOR] * 6), **negative),
+                     clip(35, starts, *([None] * 6), **positive)]
+            selection = dict(learned=['synthesizer', 'voice'], short=['organ'], centroids=['foley'])
+            with patch.object(ch, 'inputs', side_effect=[notes, loops]) as load, \
+                    patch.object(ch, 'LEARNED', ch.sha(base / 'learned.json')):
+                rows = list(ch.evaluate(path, base, candidate, selection, synth_only=True))
+            self.assertEqual([c.args[1] for c in load.call_args_list], ['test-note', 'test-loop'])
+            self.assertEqual(len(rows), 4)
+            self.assertTrue(all(r['part'] == 'all' and r['label'] == 'synthesizer' for r in rows))
+            self.assertTrue(all(r['tp'] == 0 for r in rows if r['run'] == 'before'))
+            note, loop = [r for r in rows if r['run'] == 'candidate']
+            self.assertEqual((note['clips'], note['maxScheduled'], note['f1']), (2, 1, 1.))
+            self.assertEqual((loop['clips'], loop['minScheduled'], loop['maxScheduled']), (3, 6, 6))
+            self.assertEqual((loop['tp'], loop['fp'], loop['fn'], loop['f1']), (1, 1, 1, .5))
+            self.assertEqual((loop['threshold'], loop['oneShotRoute']), (.6, 'prior'))
+
+    def test_rejects_unselected_synth_wrong_duration_and_missing_final_window(self):
+        with self.assertRaisesRegex(ValueError, 'sustained synthesizer'):
+            list(ch.evaluate(None, None, None, dict(learned=[]), synth_only=True))
+        with self.assertRaisesRegex(ValueError, 'duration'):
+            ch.windows([clip(4, [0], VECTOR)], False, expected_seconds=35)
+        with self.assertRaises(ValueError):
+            ch.windows([clip(35, range(0, 25, 5), *([VECTOR] * 5))], False, expected_seconds=35)
+        with self.assertRaisesRegex(ValueError, 'duration'):
+            ch.windows([clip(35, range(0, 26, 5), *([VECTOR] * 6))], False)
+        for seconds in (2.25, 61):
+            with self.assertRaisesRegex(ValueError, 'duration'):
+                ch.windows([], False, expected_seconds=seconds)
+
+    def test_rejects_different_nsynth_references_even_if_the_replay_matches(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root)
+            (path / 'test-note').mkdir()
+            items = [dict(id=str(i), artist='group', labels={'cat:synthesizer': 0}) for i in range(382)]
+            (path / 'test-note/test-note.json').write_text(json.dumps(dict(items=items)))
+            keys = {'source:synthesizer': 'synthesizer'}
+            report = dict(clapBackend='cpu', clips=382, current=keys, models={'clap': ch.encoder()['sha256']},
+                          annotationIdentity=ch.annotation_identity(items, keys, sparse=True))
+            with patch.object(ch, 'load', return_value=report), self.assertRaisesRegex(ValueError, 'evaluation inputs'):
+                ch.inputs(path, 'test-note')
+
     def test_aggregate_output_prior_absences_aliases_and_short_scaling(self):
         with tempfile.TemporaryDirectory() as root:
             path = Path(root)

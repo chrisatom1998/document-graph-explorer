@@ -1,11 +1,14 @@
 """After freezing, compare individual CLAP classifiers on their held-out inputs.
 
 python scripts/upload-tags/check_heads.py WORK ORIGINAL_SOUND_MODEL_DIR OUTPUT_DIR
+python scripts/upload-tags/check_heads.py WORK ORIGINAL_SOUND_MODEL_DIR SYNTH_OUTPUT_DIR --synth-only
 
 Uses the full audio-only before replay and its CPU cache. No fitting, tagger,
 other heads, listener feedback, or display rules. An absent or disabled head
 produces no predictions. Blank ratios have zero denominators. On mixed rows
 the main cutoff and tier describe longer clips, with one-shot routing separate.
+FSD50K has no synthesizer annotations. The separate sustained synthesizer
+check uses NSynth test notes and loops, with one decision per recording.
 """
 import argparse
 import json
@@ -21,14 +24,23 @@ from report import load, write_csv
 from short_instruments import check_model, features
 from train import MODEL, SHORT_CLIP_SECONDS, display_key, encoder, read_rows, scores, target_group, unit
 
+# Frozen IDs, instruments and sparse annotations from notes.py. Each loop
+# repeats one phrase, so count its six CLAP windows as a single observation.
+SYNTH_CHECKS = {
+    'test-note': (382, 4, '24b34fbd318470cd5c693ab986cc3ba052af333b5775ef664d617922db233117'),
+    'test-loop': (192, 35, '31b6c26d6bcc4de61d9d8dea85106e5f485ca8824dbd14be33bc22982a08b12c'),
+}
+
 
 def inputs(work, dataset):
     report = load(work, dataset, 'before', 'full')
     items = json.loads((work / dataset / (dataset + '.json')).read_text())['items']
     keys = {k: k.split(':', 1)[1] for k in report['current']}
-    sparse = dataset == 'test-hit'
+    sparse = dataset != 'eval'
+    expected = SYNTH_CHECKS[dataset][0] if dataset in SYNTH_CHECKS else {'eval': 1402, 'test-hit': 502}[dataset]
     if (report['clapBackend'] != 'cpu' or report['models']['clap'] != encoder()['sha256']
-            or report['clips'] != len(items) or len(items) != (502 if sparse else 1402)
+            or report['clips'] != len(items) or len(items) != expected
+            or (dataset in SYNTH_CHECKS and report['annotationIdentity'] != SYNTH_CHECKS[dataset][2])
             or annotation_identity(items, keys, sparse=sparse) != report['annotationIdentity']):
         raise ValueError('Unexpected evaluation inputs')
     suffix = '-'.join(report['models'][k][:8] for k in ('clap', 'tagger'))
@@ -43,11 +55,20 @@ def inputs(work, dataset):
     return rows
 
 
-def windows(rows, short):
+def windows(rows, short, *, expected_seconds=None):
     vectors, indices, scheduled, shots = [], [], [], []
+    maximum = SHORT_CLIP_SECONDS if short else 30
+    if expected_seconds is not None:
+        # The sustained classifiers apply from the end of the one-shot range
+        # through 60 s. A song would use the original coefficients.
+        if short or not SHORT_CLIP_SECONDS < expected_seconds <= 60:
+            raise ValueError('Invalid sustained recording duration')
+        maximum = expected_seconds
     for i, row in enumerate(rows):
         seconds = row['duration']
-        if not 0 < seconds <= (SHORT_CLIP_SECONDS if short else 30):
+        if expected_seconds is not None and seconds != expected_seconds:
+            raise ValueError('Incorrect NSynth recording duration')
+        if not 0 < seconds <= maximum:
             raise ValueError('Outside the evaluation duration range')
         last = max(0, seconds - 10)
         starts = [min(j * 5, last) for j in range(int(np.ceil(last / 5)) + 1)]
@@ -92,11 +113,16 @@ def measure(head, short, x, indices, scheduled, shots):
     return pred, hit, route
 
 
-def evaluate(work, base, candidate, selection):
-    for kind, dataset, filename, original in [('learned', 'eval', 'learned.json', LEARNED),
-                                              ('short', 'test-hit', 'short-clip.json', SHORT)]:
-        labels = [t for t in selection[kind] if t != 'synthesizer' or kind == 'short']
-        centroids = selection.get('centroids', []) if kind == 'learned' else []
+def evaluate(work, base, candidate, selection, *, synth_only=False):
+    if synth_only:
+        if selection['learned'].count('synthesizer') != 1:
+            raise ValueError('Expected one selected sustained synthesizer head')
+        checks = [('learned', dataset, 'learned.json', LEARNED) for dataset in SYNTH_CHECKS]
+    else:
+        checks = [('learned', 'eval', 'learned.json', LEARNED), ('short', 'test-hit', 'short-clip.json', SHORT)]
+    for kind, dataset, filename, original in checks:
+        labels = ['synthesizer'] if synth_only else [t for t in selection[kind] if t != 'synthesizer' or kind == 'short']
+        centroids = selection.get('centroids', []) if dataset == 'eval' else []
         labels.extend(centroids)
         if len(set(labels)) != len(labels):
             raise ValueError('Duplicate selection')
@@ -104,7 +130,8 @@ def evaluate(work, base, candidate, selection):
             continue
         short = kind == 'short'
         rows = inputs(work, dataset)
-        vectors, indices, scheduled, shots = windows(rows, short)
+        seconds = SYNTH_CHECKS[dataset][1] if synth_only else None
+        vectors, indices, scheduled, shots = windows(rows, short, expected_seconds=seconds)
         for run, folder in [('before', base), ('candidate', candidate)]:
             path = folder / filename
             digest = sha(path)
@@ -131,7 +158,7 @@ def evaluate(work, base, candidate, selection):
                 actual = np.array([row['labels'][key] for row in rows], dtype=bool)
                 pred, hit, route = measure(head, short, x, indices, scheduled, shots)
                 parts = {'all': np.ones(len(rows), dtype=bool)}
-                if not short:
+                if dataset == 'eval':
                     parts.update(oneShots=shots, longer=~shots)
                 for part, mask in parts.items():
                     y, p = actual[mask], pred[mask]
@@ -155,8 +182,10 @@ if __name__ == '__main__':
         parser.add_argument(name, type=Path)
     parser.add_argument('--candidate', type=Path, default=MODEL)
     parser.add_argument('--selection', type=Path, default=SELECTION)
+    parser.add_argument('--synth-only', action='store_true', help='Check only the sustained NSynth classifier')
     args = parser.parse_args()
-    results = list(evaluate(args.work, args.base, args.candidate, json.loads(args.selection.read_text())))
+    results = list(evaluate(args.work, args.base, args.candidate, json.loads(args.selection.read_text()),
+                            synth_only=args.synth_only))
     if not results:
         parser.error('No evaluable classifier selected')
     args.output.mkdir(exist_ok=True, parents=True)
