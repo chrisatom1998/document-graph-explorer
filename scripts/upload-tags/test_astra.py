@@ -6,9 +6,9 @@ import wave
 from pathlib import Path
 from unittest.mock import patch
 
-from astra import (AGENT_SHA256, HITS, LABELS, MODEL, REPO, REVISION, check_lock, checked_answer, collect, digest, prepare,
-                   request_body, run_api, verified_batches)
-from compare_astra import (MERGES, annotation_identity, browser_subset, count, duration, evaluate, local_labels,
+from astra import (AGENT_SHA256, HITS, LABELS, MODEL, REPO, REVISION, TRANSFER, check_lock, checked_answer, collect,
+                   digest, listening_audio, prepare, request_body, run_api, verified_batches)
+from compare_astra import (MERGES, annotation_identity, browser_subset, count, duration, evaluate, keep_short_local, local_labels,
                            read_decisions, truth, verdict, verify_local)
 
 
@@ -46,6 +46,36 @@ class TestBlind(unittest.TestCase):
         self.assertTrue(params['input'][0]['content'][2]['audio_url'].startswith('data:audio/wav;base64,'))
         for field in ('name', 'id', 'artist'):
             self.assertNotIn(self.item[field], json.dumps(params))
+
+    def test_lossless_transfer_uses_the_same_samples_and_strips_metadata(self):
+        root = self.work / 'transfer'
+        (root / 'records').mkdir(parents=True)
+        (root / 'transfer.json').write_bytes((self.work / 'eval/eval.json').read_bytes())
+        compressed = self.work / 'audio' / '12345.flac'
+        compressed.write_bytes(b'lossless')
+        pcm = b'\x80\x7f' * 22050
+        record = dict(fileSha256=digest(compressed.read_bytes()), pcmSha256=digest(pcm), seconds=.5)
+        (root / 'records/12345.json').write_text(json.dumps(record))
+        with patch('astra.transfer_pcm', return_value=pcm), patch('builtins.print'):
+            prepare(self.work, TRANSFER)
+            lock = check_lock(self.work, TRANSFER)
+            [(folder, _, batch)] = verified_batches(self.work, lock, TRANSFER)
+            self.assertEqual(folder.parent.name, 'astra-transfer')
+            self.assertEqual(batch['A0001'], (self.folder / 'A0001.wav').read_bytes())
+        with patch('astra.transfer_pcm', return_value=bytes(len(pcm))):
+            with self.assertRaisesRegex(ValueError, 'PCM'):
+                listening_audio(self.work, self.uid, TRANSFER)
+        compressed.write_bytes(b'wrong file')
+        with self.assertRaisesRegex(ValueError, 'Changed transfer'):
+            listening_audio(self.work, self.uid, TRANSFER)
+
+    def test_duration_option_uses_only_complete_ten_to_thirty_second_answers(self):
+        seconds = dict(enumerate((2.25, 9.999, 10, 30, 30.001)))
+        local, answer = dict.fromkeys(seconds, 'local'), dict.fromkeys(seconds, 'astra')
+        self.assertEqual(list(keep_short_local(local, answer, seconds).values()),
+                         ['local', 'local', 'astra', 'astra', 'local'])
+        with self.assertRaisesRegex(ValueError, 'Unpaired'):
+            keep_short_local(local, {}, seconds)
 
     def test_coverage_and_pcm(self):
         with self.assertRaisesRegex(ValueError, 'Missing predictions'):

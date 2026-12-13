@@ -11,7 +11,7 @@ import json
 import os
 from pathlib import Path
 
-from astra import (HITS, HIT_SETS, LABELS, MIXED, MODEL, answer_bytes, check_lock, collect, digest,
+from astra import (HITS, HIT_SETS, LABELS, MIXED, MODEL, TRANSFER, answer_bytes, check_lock, collect, digest,
                    require_public, unique_fields)
 from compare import COUNTS, PARTS, bootstrap, compare, compare_counts, metrics
 from report import load, write_csv
@@ -83,6 +83,13 @@ def duration(seconds):
     return 'longSamples' if seconds <= 60 else 'songs'
 
 
+def keep_short_local(local, answers, seconds):
+    """Check the separate application option using the original duration groups."""
+    if local.keys() != answers.keys() or local.keys() != seconds.keys():
+        raise ValueError('Unpaired inputs to the duration comparison')
+    return {uid: answers[uid] if duration(seconds[uid]) == 'medium' else local[uid] for uid in local}
+
+
 def count(items, seconds, predictions, keys, *, sparse=False):
     if set(predictions) != {i['id'] for i in items} or len(predictions) != len(items):
         raise ValueError('Missing, repeated or extra predictions')
@@ -113,14 +120,14 @@ def verify_local(counts, recorded):
         raise ValueError('Local decisions do not reproduce the benchmark')
 
 
-def input_identity(work, items):
+def input_identity(work, items, extension='.wav'):
     """Match eval-tag-input.ts for the file-based replay.sh protocol, including paths."""
     ids = [item['id'] for item in items]
     options = dict(interpretation=dict(rowSeconds=0, fromFiles=True, ids=ids), withFast=True, tail=True)
     h = hashlib.sha256(b'eval-tag-cache-v2')
     h.update(json.dumps(options, separators=(',', ':')).encode())
     for uid in ids:
-        path = work / 'audio' / (uid.split(':')[1] + '.wav')
+        path = work / 'audio' / (uid.split(':')[1] + extension)
         h.update(os.path.abspath(path).encode())
         with path.open('rb') as f:
             while block := f.read(1024 * 1024):
@@ -171,19 +178,19 @@ def verdict(parts, intervals):
 def evaluate(work, output, runs, source, dataset='eval'):
     if not runs or len(set(runs)) != len(runs):
         raise ValueError('Provide distinct local runs')
-    if dataset not in ('eval', *HIT_SETS):
+    if dataset not in ('eval', 'transfer', *HIT_SETS):
         raise ValueError('Unknown listening test')
-    task = MIXED if dataset == 'eval' else HITS
+    task = MIXED if dataset == 'eval' else TRANSFER if dataset == 'transfer' else HITS
     lock = check_lock(work, task)
     require_public(lock, task)
     answers = collect(work, lock, source, task)
     manifest = json.loads((work / dataset / (dataset + '.json')).read_text())
     items = manifest['items']
-    labels = LABELS if task is MIXED else manifest['tags']
+    labels = manifest['tags'] if task is HITS else LABELS
     if not set(labels).issubset(task.labels):
         raise ValueError('Missing tag in prompt')
     predictions = {i['id']: answers[i['id']] for i in items}
-    actual = input_identity(work, items)
+    actual = input_identity(work, items, '.flac') if task is TRANSFER else input_identity(work, items)
     seconds = {v['uid']: v['seconds'] for v in lock['clips'].values()}
     summary = dict(model=MODEL, source=source, dataset=dataset, promptSha256=lock['prompt'], lockSha256=task.sha256, clips=len(items),
                    sessionClips=len(answers), paddedForDelivery=sum(task is HITS and seconds[i] < .1 for i in predictions),
@@ -206,7 +213,8 @@ def evaluate(work, output, runs, source, dataset='eval'):
         if annotation_identity(items, keys, sparse=task is HITS) != base['annotationIdentity']:
             raise ValueError('Different reference annotations')
         displayed = read_decisions((work / dataset / (run + '-labels.json')).read_bytes())
-        verify_local(count(items, seconds, local_labels(displayed, keys), keys, sparse=task is HITS), base)
+        local = local_labels(displayed, keys)
+        verify_local(count(items, seconds, local, keys, sparse=task is HITS), base)
         other = count(items, seconds, predictions, keys, sparse=task is HITS)
         scores, rows = compare_counts(base, other)
         table.extend(dict(local=run, **row) for row in rows)
@@ -216,6 +224,12 @@ def evaluate(work, output, runs, source, dataset='eval'):
             localModels=base['models'], localPolicy=base['policyFiles'], localScope=base['scope'],
             input=base['inputIdentity'], annotations=base['annotationIdentity'],
             parts=scores, pairedBootstrap=intervals, verdict=result)
+        if task is not HITS:
+            option = count(items, seconds, keep_short_local(local, predictions, seconds), keys)
+            summary['comparisons'][run]['keepUnder10Local'] = dict(
+                astraClips=sum(duration(s) == 'medium' for s in seconds.values()),
+                scores=compare_counts(base, option)[0]['all']['after'],
+                pairedVsLocal=bootstrap(base, option), pairedVsAstra=bootstrap(other, option))
         print(run, scores['all']['before']['f1'], MODEL, scores['all']['after']['f1'], result)
     summary['higherMicroF1ThanEveryLocalRun'] = all(
         row['verdict']['higherMicroF1'] for row in summary['comparisons'].values())
@@ -236,7 +250,9 @@ if __name__ == '__main__':
     parser.add_argument('output', type=Path)
     parser.add_argument('--source', choices=['agents', 'api'], default='api')
     parser.add_argument('--runs', nargs='+', default=['before', 'phase4', 'phase5'])
-    parser.add_argument('--one-shots', action='store_true', help='Report instrument and drum probes separately')
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--one-shots', action='store_true', help='Report instrument and drum probes separately')
+    group.add_argument('--transfer', action='store_true', help='Report unused uploaders separately')
     args = parser.parse_args()
-    for dataset in HIT_SETS if args.one_shots else ['eval']:
+    for dataset in HIT_SETS if args.one_shots else ['transfer' if args.transfer else 'eval']:
         evaluate(args.work, args.output, args.runs, args.source, dataset)

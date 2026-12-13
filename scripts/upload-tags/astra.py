@@ -12,6 +12,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import wave
 from dataclasses import dataclass
 from urllib.request import Request, urlopen
@@ -109,6 +110,7 @@ class ListeningTest:
 
 
 MIXED = ListeningTest('astra', LABELS, PROMPT, 44100, 30, PUBLIC_LOCK_SHA256)
+TRANSFER = ListeningTest('astra-transfer', LABELS, PROMPT, 44100, 30, '8be2f7a162b53ac55c22212e1e683a733bb717c6beb43002bb06672f64985f08')
 HITS = ListeningTest('astra-hits', HIT_LABELS, HIT_PROMPT, 16000, 2.25, '888b76d50ef279ed628c475510b6e1148f2d2b28ae674296781016e6b1ebab1a')
 
 
@@ -145,6 +147,39 @@ def anonymous_wav(path, task=MIXED):
         return buffer.getvalue(), source.getnframes() / task.rate
 
 
+def transfer_pcm(path):
+    try:
+        import soundfile
+    except ImportError:
+        return subprocess.check_output(['ffmpeg', '-nostdin', '-v', 'error', '-threads', '1', '-i', str(path),
+                                        '-f', 's16le', 'pipe:1'])
+    with soundfile.SoundFile(path) as audio:
+        if (audio.samplerate, audio.channels, audio.subtype) != (44100, 1, 'PCM_16'):
+            raise ValueError('Unexpected transfer format')
+        return audio.read(dtype='int16').astype('<i2', copy=False).tobytes()
+
+
+def listening_audio(work, uid, task):
+    stem = uid.split(':')[1]
+    if task is not TRANSFER:
+        return anonymous_wav(work / 'audio' / (stem + '.wav'), task)
+    # The second cohort uses verified lossless FLACs. Check the original
+    # source PCM for every recording before writing a metadata-free WAV.
+    path = work / 'audio' / (stem + '.flac')
+    record = json.loads((work / 'transfer' / 'records' / (stem + '.json')).read_text())
+    if digest(path.read_bytes()) != record['fileSha256']:
+        raise ValueError('Changed transfer recording')
+    data = transfer_pcm(path)
+    if (digest(data) != record['pcmSha256'] or len(data) != 2 * round(record['seconds'] * task.rate)
+            or not 0 < record['seconds'] <= task.max_seconds):
+        raise ValueError('Different transfer PCM or duration')
+    buffer = io.BytesIO()
+    with wave.open(buffer, 'wb') as target:
+        target.setparams((1, 2, task.rate, 0, 'NONE', 'not compressed'))
+        target.writeframes(data)
+    return buffer.getvalue(), len(data) / (task.rate * 2)
+
+
 def manifest(work, task=MIXED):
     if task is HITS:
         ids = []
@@ -157,7 +192,8 @@ def manifest(work, task=MIXED):
         if len(set(ids)) != len(ids):
             raise ValueError('Duplicate clip')
         return sorted(ids, key=lambda uid: digest(('astra-hits-v1|' + uid).encode()))
-    data = json.loads((work / 'eval/eval.json').read_text())
+    name = 'transfer' if task is TRANSFER else 'eval'
+    data = json.loads((work / name / (name + '.json')).read_text())
     if data['source'] != 'https://huggingface.co/datasets/' + REPO or data['revision'] != REVISION:
         raise ValueError('Use the pinned public FSD50K dataset')
     ids = [row['id'] for row in data['items']]
@@ -172,7 +208,7 @@ def prepare(work, task=MIXED):
     seconds = 0
     parts, clips = [], {}
     for i, uid in enumerate(manifest(work, task), 1):
-        audio, duration = anonymous_wav(work / 'audio' / (uid.split(':')[1] + '.wav'), task)
+        audio, duration = listening_audio(work, uid, task)
         code = f'A{i:04d}'
         if not parts or seconds + duration > MAX_SECONDS or len(parts[-1]) >= MAX_CLIPS:
             parts.append([])
@@ -224,8 +260,7 @@ def verified_batches(work, lock, task=MIXED):
             audio = {}
             for code in batch:
                 info = lock['clips'][code]
-                source = work / 'audio' / (info['uid'].split(':')[1] + '.wav')
-                wav, seconds = anonymous_wav(source, task)
+                wav, seconds = listening_audio(work, info['uid'], task)
                 if (seconds != info['seconds'] or digest(wav) != info['sha256']
                         or (folder / (code + '.wav')).read_bytes() != wav):
                     raise ValueError('Mismatched recording ' + code)
@@ -317,9 +352,11 @@ if __name__ == '__main__':
     parser.add_argument('work', type=Path)
     parser.add_argument('action', choices=['prepare', 'run-api', 'collect'])
     parser.add_argument('--source', choices=['agents', 'api'], default='api')
-    parser.add_argument('--one-shots', action='store_true', help='Separate instrument and drum probe')
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--one-shots', action='store_true', help='Separate instrument and drum probe')
+    group.add_argument('--transfer', action='store_true', help='Separate unused-uploader comparison')
     args = parser.parse_args()
-    task = HITS if args.one_shots else MIXED
+    task = HITS if args.one_shots else TRANSFER if args.transfer else MIXED
     if args.action == 'prepare':
         prepare(args.work, task)
     elif args.action == 'run-api':
