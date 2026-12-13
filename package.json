@@ -39,7 +39,7 @@
     "setup:music": "npm run models:audio",
     "review:sounds": "python3 scripts/dj-review-server.py",
     "test:benchmarks": "node --test scripts/benchmarks/*.test.mjs",
-    "test:upload-tags": "python3 -m unittest discover -s scripts/upload-tags && vite-node scripts/upload-tags/assisted-astra.test.mjs && vite-node scripts/upload-tags/primary-browser.test.mjs && vite-node scripts/upload-tags/catalog.test.mjs",
+    "test:upload-tags": "python3 -m unittest discover -s scripts/upload-tags && vite-node scripts/upload-tags/assisted-astra.test.mjs && vite-node scripts/upload-tags/primary-browser.test.mjs && vite-node scripts/upload-tags/catalog.test.mjs && vite-node scripts/upload-tags/catalog-upload-evidence.test.mjs",
     "test:sound-demo": "node --test scripts/sound-demo.test.mjs",
     "bench:dj:prepare": "node scripts/benchmarks/prepare.mjs",
     "bench:dj:run": "node scripts/benchmarks/run.mjs accuracy",
