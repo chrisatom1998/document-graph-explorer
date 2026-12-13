@@ -68,7 +68,8 @@ async function post(body: unknown, signal?: AbortSignal): Promise<Response> {
 /** Sign in with the person's own OpenAI key. It goes to the server once and is not kept anywhere scripts can read. */
 export async function astraSignIn(apiKey: string): Promise<AstraSession> {
   let res: Response;
-  try { res = await post({ action: 'signin', key: apiKey.trim() }); } catch { throw Error('Network error: could not reach the Astra server.'); }
+  // Queued behind any tag request in flight: its answer re-seals the old key and would undo this sign-in.
+  try { res = await oneAtATime(() => post({ action: 'signin', key: apiKey.trim() })); } catch { throw Error('Network error: could not reach the Astra server.'); }
   const body = await jsonBody(res);
   if (!res.ok) throw Error(errorText(body) || `Sign-in failed (HTTP ${res.status}).`);
   const session = readSession(body);
@@ -78,12 +79,13 @@ export async function astraSignIn(apiKey: string): Promise<AstraSession> {
 
 /** Sign out. False when the server could not be reached or refused, so the session cookie may still be valid. */
 export async function astraSignOut(): Promise<boolean> {
-  try { return (await post({ action: 'signout' })).ok; } catch { return false; }
+  try { return (await oneAtATime(() => post({ action: 'signout' }))).ok; } catch { return false; }
 }
 
 /**
- * One tag request at a time, across this tab and every other tab of the site. The server counts the day's
- * files in the session cookie, so two overlapping requests would both read the same count and lose one.
+ * One session-changing request at a time, across this tab and every other tab of the site. The server keeps the
+ * key and the day's count in the session cookie, so overlapping requests would lose a count, or a late tag
+ * answer would put back the key that a sign-in or sign-out just replaced.
  */
 let queue: Promise<unknown> = Promise.resolve();
 function oneAtATime<T>(task: () => Promise<T>, signal?: AbortSignal): Promise<T> {

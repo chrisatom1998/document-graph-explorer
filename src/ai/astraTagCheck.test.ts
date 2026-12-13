@@ -92,4 +92,23 @@ describe('astraTagCheck', () => {
     await both;
     expect(order).toEqual(['first starts', 'first answers', 'second starts']);
   });
+
+  it('holds a sign-in or sign-out until the tag request in flight has answered, so its cookie cannot undo them', async () => {
+    for (const change of [() => astraSignIn('sk-proj-abcdefghijklmnopqrstuvwxyz'), () => astraSignOut()]) {
+      const order: string[] = [];
+      let release: (() => void) | undefined;
+      const fetchMock = vi.fn()
+        .mockImplementationOnce(() => { order.push('tag starts'); return new Promise<Response>(resolve => { release = () => { order.push('tag answers'); resolve(json({ checked: {}, extras: {} })); }; }); })
+        .mockImplementationOnce(() => { order.push('change starts'); return Promise.resolve(json({ available: true, signedIn: true })); });
+      vi.stubGlobal('fetch', fetchMock);
+      const tag = checkTagsWithAstra({ wavBase64: 'QQ==', tags: ['kick'], candidates: [] });
+      await vi.waitFor(() => expect(release).toBeDefined());
+      const changed = change();
+      await new Promise(resolve => setTimeout(resolve, 20));
+      expect(order).toEqual(['tag starts']);
+      release!();
+      await Promise.all([tag, changed]);
+      expect(order).toEqual(['tag starts', 'tag answers', 'change starts']);
+    }
+  });
 });
