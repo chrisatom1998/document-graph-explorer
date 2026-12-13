@@ -139,6 +139,27 @@ it('tags a clip near a neighbour head\'s examples and ignores background sounds 
  expect(learnedDjScores(mix(0,3,.5),m)).toEqual([]);
  expect(applyReviewedDecisions([],hit).map(t=>t.label)).toContain('shaker loop');
 });
+it('checks the mean of the two nearest centroids only on complete samples in the approved duration range', () => {
+  const prototype = { examples: bank(vector(0), vector(1), vector(4)), centroidK: 2, oneShot: true,
+    skipBackground: [], cutoff: .7, throughSeconds: 30 };
+  const model = sanitizeLearnedDjModel(neighbourModel(prototype))!;
+  const match = mix(0, 1, .5);
+  // Top two average .707, all three average .471. Background includes axis 0.
+  const result = learnedDjScores(match, model, { durationSeconds: 2 });
+  expect(result).toMatchObject([{ label: 'shaker loop', basis: 'head' }]);
+  expect(oneShotClipScores(result, model)).toEqual(result);
+  expect(learnedDjScores(vector(0), model, { durationSeconds: 2 })).toEqual([]);
+  expect(learnedDjScores(match, model, { durationSeconds: 30 })).toEqual(result);
+  expect(learnedDjScores(match, model, { durationSeconds: 30.01 })).toEqual([]);
+  expect(learnedDjScores(match, model)).toEqual([]);
+  expect(oneShotClipScores(result, sanitizeLearnedDjModel(neighbourModel()))).toEqual([]);
+});
+it('rejects malformed centroid and timing rules', () => {
+  for (const extra of [{centroidK:0}, {centroidK:3}, {centroidK:1.5}, {centroidK:2,cutoff:1.01},
+    {centroidK:2,skipBackground:[0]}, {throughSeconds:0}, {throughSeconds:Infinity}, {oneShot:'yes'}]) {
+    expect(sanitizeLearnedDjModel(neighbourModel({skipBackground:[], ...extra}))).toBeUndefined();
+  }
+});
 it('rejects a learned model with a malformed neighbour bank',()=>{
  expect(sanitizeLearnedDjModel(neighbourModel())).toBeDefined();
  expect(sanitizeLearnedDjModel(neighbourModel({examples:'not base64!'}))).toBeUndefined();

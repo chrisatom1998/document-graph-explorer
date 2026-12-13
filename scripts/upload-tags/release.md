@@ -20,3 +20,9 @@ Show uploader-paired 95% bootstrap intervals and macro F1 alongside the point es
 - Run the production browser builds on identical blinded uploads under comparable load. Check recognition completeness, asset identity and optional model coverage. Target less than 10% extra import time on the matched FSD sample. The browser uses additional models and is a separate end-to-end check. Never pool its counts with the replay.
 
 FSD50K is an annotated public proxy. Unlisted sounds can be audible, previous models have historical exposure to parts of these corpora, and a hand-picked library can have a different mix of sounds. These tests cannot establish a user's personal accuracy.
+
+## Additional check of the opt-in tag review
+
+While the experiment was running, upstream `6e81267` added an opt-in Astra check. It shows the model existing local suggestions and asks for probabilities and a few additions. This differs from identifying sounds from scratch. The local model files, tagger policy and unassisted decisions are unchanged from the original comparison.
+
+Run a separate diagnostic with the app's review prompt on the two fixed browser sets (36 mixed recordings and 54 controls), using the corresponding local tags and up to the first 30 seconds. Score the resulting displayed labels against each set's original annotations. Keep these figures separate from the primary test. A user who has explicitly enabled the remote review can still use it independently of the choice of default local tagger.

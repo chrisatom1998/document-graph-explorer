@@ -326,8 +326,13 @@ it('the ambience umbrella carries the child tag\'s tier and unknown coverage', (
 describe('per-tag trust (taggerPolicy trust)', () => {
   const withTrust = <T>(output: string, trust: TaggerTrust | undefined, run: () => T): T => {
     const tag = TAGGER_POLICY.tags.find(t => t.output === output)!, before = tag.trust;
+    const agreement = tag.agreementThroughSeconds;
+    delete tag.agreementThroughSeconds;
     if (trust) tag.trust = trust; else delete tag.trust;
-    try { return run(); } finally { if (before) tag.trust = before; else delete tag.trust; }
+    try { return run(); } finally {
+      if (before) tag.trust = before; else delete tag.trust;
+      if (agreement !== undefined) tag.agreementThroughSeconds = agreement;
+    }
   };
   // A 15 s clip: the tagger hears 0-10 s only, a native rain detection sits in the unheard tail.
   const tail = (taggerScore: number) => {
@@ -336,6 +341,11 @@ describe('per-tag trust (taggerPolicy trust)', () => {
   };
   it("default keeps a native positive in the unheard tail of a short clip", () => {
     expect(withTrust('cat:rain ambience', undefined, () => shown(tail(0)))).toEqual(['effect:rain ambience']);
+  });
+  it('uses the sample agreement rule for rain before the song handoff', () => {
+    expect(shown(tail(0))).toEqual([]);
+    expect(shown(tail(.99))).toEqual(['effect:rain ambience']);
+    expect(shown(native(audio(), 'rain ambience', [{ start: 0, end: 10 }]))).toEqual(['effect:rain ambience']);
   });
   it("'sole' lets the tagger's no stand for the whole clip up to 30 s", () => {
     expect(withTrust('cat:rain ambience', 'sole', () => shown(tail(0)))).toEqual([]);

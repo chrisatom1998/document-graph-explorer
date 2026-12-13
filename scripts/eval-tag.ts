@@ -125,6 +125,11 @@ if (opt('learned') || opt('short-clip')) {
     calibrated.add(head.label);
     if (head.longTrack === null && !existing.has(head.label)) limits.set(head.label, 60);
   }
+  for (const head of learned.neighbours?.heads ?? []) {
+    if (head.centroidK === undefined || calibrated.has(head.label)) continue;
+    calibrated.add(head.label);
+    if (head.throughSeconds !== undefined) limits.set(head.label, head.throughSeconds);
+  }
   for (const head of shortClip.heads) {
     if (!existing.has(head.label) && !calibrated.has(head.label)) limits.set(head.label, SHORT_CLIP_MAX_SECONDS);
     calibrated.add(head.label);

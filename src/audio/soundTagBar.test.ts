@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { confidentSoundSummary, SOUND_TAG_BAR } from './confidentSoundSummary';
-import { sanitizeLearnedDjModel } from './learnedDjModel';
+import { learnedHeadsForDuration, sanitizeLearnedDjModel } from './learnedDjModel';
 import type { MusicAnalysis } from './musicTypes';
 import { TAGGER_POLICY, TAGGER_REVISION } from './tagger';
 
@@ -83,8 +83,11 @@ const RUNTIME_DROPPED = ['conga', 'gliding', 'tambourine'];
  * confirm the shipped head; glassy is a timbre rule word. They keep their current tier. */
 const STILL_MAYBE = ['bright', 'dark', 'glassy', 'percussive', 'pulsing', 'swelling', 'wobbling', 'noise sweep', 'filter sweep'];
 
-interface Head { label: string; threshold: number; weights: number[]; bias: number; maybe?: boolean; oneShot?: boolean }
-const learned = (JSON.parse(readFileSync('public/sound-model/learned.json', 'utf8')) as { heads: Head[] }).heads;
+// The historical evaluations below describe the original coefficients.
+// The release keeps those exact classifiers for songs and evaluates the
+// shorter-sample replacements separately in scripts/upload-tags/.
+const model = sanitizeLearnedDjModel(JSON.parse(readFileSync('public/sound-model/learned.json', 'utf8')))!;
+const learned = learnedHeadsForDuration(model, 75);
 const head = (label: string) => learned.find(h => h.label === label)!;
 type Row = { label?: string; name?: string; threshold?: number | null; precision?: number | null; recall?: number | null };
 const rows = (report: string): Row[] => {
@@ -93,6 +96,18 @@ const rows = (report: string): Row[] => {
 };
 
 describe('the 50/50 shipping bar', () => {
+  it('preserves all 135 original classifiers on songs, including their thresholds and confidence flags', () => {
+    const withoutHitRouting = learned.map(h => {
+      const copy = { ...h };
+      delete copy.oneShot;
+      return copy;
+    });
+    // Computed from public/sound-model/learned.json in 0470ead. A one-shot
+    // eligibility flag has no effect on songs.
+    expect(learned).toHaveLength(135);
+    expect(createHash('sha256').update(JSON.stringify(withoutHitRouting)).digest('hex'))
+      .toBe('0844ca05ef5ae9a4239b04833d6c6da67d8c329d9b53babb3538d78980857e4f');
+  });
   it('is 0.50 precision and recall', () => { expect(SOUND_TAG_BAR).toBe(.5); });
 
   it.each(PROMOTED)('ships %s as a normal head, backed by its recorded held-out score', (label, threshold, precision, recall, report) => {
@@ -263,11 +278,13 @@ describe('the 50/50 shipping bar', () => {
     // Runs 5, 7 and 8 (tagger-run7/run8-results-2026-10-10): weakest real held-out set at 50/50 or better.
     expect(['synthesizer', 'cat:animal sound', 'cat:percussion', 'cat:tambourine', 'cat:vocal scream', 'cat:glockenspiel', 'cat:whistle'].map(tested))
       .toEqual([true, true, true, true, true, true, true]);
-    // Runs 3/5 (tagger-promotions-2026-10-10). The new foley cutoff, including
-    // partial endings, reached only 34/70 precision on development uploads.
+    // Runs 3/5 (tagger-promotions-2026-10-10). Foley now also requires
+    // agreement with the centroid classifier on short recordings.
     expect(['cat:environmental sound', 'cat:turntable', 'cat:finger snap', 'cat:water ambience'].map(tested))
       .toEqual([true, true, true, true]);
-    expect(tested('cat:foley')).toBe(false);
+    expect(TAGGER_POLICY.tags.find(t => t.output === 'cat:foley')).toMatchObject({
+      threshold: .15, tested: true, trust: 'both', long: { rule: 'detectors', afterSeconds: 30 },
+    });
     // Run 9 (tagger-run9): bell (0.72/0.62 on FSD50K eval; the old detector was 0.78/0.58, so a precision/recall trade), water ambience
     // and fm synth clear their bars on held-out audio.
     expect(['cat:bell', 'cat:fm synth'].map(tested)).toEqual([true, true]);

@@ -1,0 +1,30 @@
+{
+  "learned": [
+    "voice",
+    "drums",
+    "guitar",
+    "animal sound",
+    "clap",
+    "bell",
+    "hi-hat",
+    "kick",
+    "crowd ambience",
+    "wind ambience",
+    "vocal shout",
+    "vocal scream",
+    "whisper",
+    "vocal laugh",
+    "water ambience",
+    "rain ambience",
+    "vocal breath",
+    "synthesizer"
+  ],
+  "short": [
+    "flute",
+    "strings",
+    "organ"
+  ],
+  "centroids": [
+    "foley"
+  ]
+}

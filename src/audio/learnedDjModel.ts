@@ -37,6 +37,11 @@ export interface LearnedDjNeighbourHead {
   skipBackground: number[];
   /** Tagged when mean top-k similarity to the examples minus that to the background reaches this. */
   cutoff: number;
+  /** Cluster centers use absolute cosine similarity. They have no background term. */
+  centroidK?: number;
+  /** Only score complete recordings in the range used to validate this head. */
+  throughSeconds?: number;
+  oneShot?: boolean;
 }
 const VECTOR = 512;
 interface DecodedNeighbours { k: number; background: Float32Array[]; heads: { head: LearnedDjNeighbourHead; examples: Float32Array[]; skip: Set<number> }[] }
@@ -67,7 +72,15 @@ function sanitizeNeighbours(raw: unknown): LearnedDjNeighbours | undefined | nul
       !Number.isFinite(h.cutoff) || !Array.isArray(h.skipBackground) || !h.skipBackground.every(i => Number.isInteger(i) && i >= 0 && i < background.length)) return null;
     const examples = decodeBank(h.examples);
     if (!examples || examples.length > 1000) return null;
-    heads.push({ head: { group: h.group, label: h.label, examples: h.examples, skipBackground: h.skipBackground, cutoff: h.cutoff }, examples, skip: new Set(h.skipBackground) });
+    if (h.centroidK !== undefined && (!Number.isInteger(h.centroidK) || h.centroidK < 1 || h.centroidK > examples.length
+      || h.cutoff < 0 || h.cutoff > 1 || h.skipBackground.length > 0)) return null;
+    if (h.throughSeconds !== undefined && (!Number.isFinite(h.throughSeconds) || h.throughSeconds <= 0)) return null;
+    if (h.oneShot !== undefined && typeof h.oneShot !== 'boolean') return null;
+    const head = { group: h.group, label: h.label, examples: h.examples, skipBackground: h.skipBackground, cutoff: h.cutoff,
+      ...(h.centroidK !== undefined ? { centroidK: h.centroidK } : {}),
+      ...(h.throughSeconds !== undefined ? { throughSeconds: h.throughSeconds } : {}),
+      ...(h.oneShot !== undefined ? { oneShot: h.oneShot } : {}) };
+    heads.push({ head, examples, skip: new Set(h.skipBackground) });
   }
   const model: LearnedDjNeighbours = { k: n.k!, background: n.background, heads: heads.map(h => h.head) };
   decodedNeighbours.set(model, { k: model.k, background, heads });
@@ -78,14 +91,18 @@ const meanTop = (sims: number[], k: number): number => {
   for (let i = 0; i < n; i++) s += sims[i];
   return n ? s / n : -1;
 };
-/** Neighbour-head scores for one unit CLAP vector: positive when a tag's examples are nearer than the background. */
-export function neighbourMargins(unit: ArrayLike<number>, neighbours: LearnedDjNeighbours): { head: LearnedDjNeighbourHead; margin: number }[] {
+export function neighbourInRange(head: LearnedDjNeighbourHead, seconds?: number) {
+  return head.throughSeconds === undefined || (seconds !== undefined && seconds > 0 && seconds <= head.throughSeconds + 1e-6);
+}
+/** Background-relative similarity for example banks, absolute similarity for centroids. */
+export function neighbourMargins(unit: ArrayLike<number>, neighbours: LearnedDjNeighbours, seconds?: number): { head: LearnedDjNeighbourHead; margin: number }[] {
   const decoded = decodedNeighbours.get(neighbours);
   if (!decoded) return [];
   const dot = (v: Float32Array) => { let s = 0; for (let i = 0; i < VECTOR; i++) s += v[i] * unit[i]; return s; };
   const bg = decoded.background.map(dot);
-  return decoded.heads.map(({ head, examples, skip }) => ({
-    head, margin: meanTop(examples.map(dot), decoded.k) - meanTop(bg.filter((_, i) => !skip.has(i)), decoded.k),
+  return decoded.heads.filter(({ head }) => neighbourInRange(head, seconds)).map(({ head, examples, skip }) => ({
+    head, margin: head.centroidK !== undefined ? meanTop(examples.map(dot), head.centroidK)
+      : meanTop(examples.map(dot), decoded.k) - meanTop(bg.filter((_, i) => !skip.has(i)), decoded.k),
   }));
 }
 export interface LearnedDjHead {
@@ -177,6 +194,7 @@ export function sanitizeLearnedDjModel(raw: unknown): LearnedDjModel | undefined
 export function oneShotClipScores(scores: DescriptionScore[], model: LearnedDjModel | undefined): DescriptionScore[] {
   const heads = model ? learnedHeadsForDuration(model, SHORT_CLIP_MAX_SECONDS) : [];
   const oneShotHeads = new Set(heads.filter(h => h.oneShot).map(h => `${h.group}:${h.label}`));
+  for (const head of model?.neighbours?.heads ?? []) if (head.oneShot) oneShotHeads.add(`${head.group}:${head.label}`);
   return scores.filter(s => s.basis !== 'head' || oneShotHeads.has(`${s.learnedGroup}:${s.label}`));
 }
 /** On a recording shorter than the 10 s CLAP window, these heads stay quiet unless they outscore the sibling
@@ -237,7 +255,7 @@ export function learnedDjScores(embedding: ArrayLike<number>, model: LearnedDjMo
   // the same way. The score is a 0-1 squash of the margin over the cutoff (0.5 at the cutoff), not a probability.
   if (model.neighbours) {
     const unit = vector.map(v => v / norm);
-    for (const {head, margin} of neighbourMargins(unit, model.neighbours)) {
+    for (const {head, margin} of neighbourMargins(unit, model.neighbours, options?.durationSeconds)) {
       if (margin < head.cutoff || results.some(r => r.learnedGroup === head.group && r.label === head.label)) continue;
       results.push({group:'dj-learned',label:head.label,score:1 / (1 + Math.exp(-40 * (margin - head.cutoff))),learnedGroup:head.group,decision:'include',basis:'head'});
     }

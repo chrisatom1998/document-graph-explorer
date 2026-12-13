@@ -140,7 +140,7 @@ it('reads --clips folders named after the tag as typed, not only the merged dest
 it('replays a separate tail window in fast and full mode and honors alternative policy coverage', () => {
   const dir = mkdtempSync(join(tmpdir(), 'eval-tag-tail-'));
   try {
-    const { setPath, cache } = tinySet(dir, { 'cat:clap': 1, 'cat:violin / fiddle': 1 });
+    const { setPath, cache } = tinySet(dir, { 'cat:clap': 1, 'cat:machine ambience': 1, 'cat:violin / fiddle': 1 });
     const manifest = JSON.parse(readFileSync('public/sound-model/manifest.json', 'utf8'));
     const tagger = JSON.parse(readFileSync('public/tagger-model/model.json', 'utf8'));
     const policy = JSON.parse(readFileSync('src/audio/taggerPolicy.json', 'utf8'));
@@ -152,29 +152,32 @@ it('replays a separate tail window in fast and full mode and honors alternative 
       clap: [0, 5].map(start => ({ start, end: start + 10, embedding: null })),
       fast: { start: 2.5, end: 12.5, embedding: null },
       tagger: [{ start: 0, end: 10, scores: tagger.classes.map(k => k === 'cat:violin / fiddle' ? .98 : 0) }],
-      tail: { start: 5, end: 15, scores: tagger.classes.map(k => k === 'cat:clap' ? .98 : 0) },
+      tail: { start: 5, end: 15, scores: tagger.classes.map(k => ['cat:clap', 'cat:machine ambience'].includes(k) ? .98 : 0) },
     };
     writeFileSync(join(cache, `set.${identity}.${prefix}.shard-0-of-1.jsonl`), JSON.stringify(record) + '\n');
     const out = join(dir, 'report.json');
     const replay = (...extra) => {
-      const result = cli('--tag', 'clap,violin / fiddle', '--set', setPath, '--cache', cache, '--decide-only', '--with-fast', '--no-sweep', '--out', out, ...extra);
+      const result = cli('--tag', 'clap,machine ambience,violin / fiddle', '--set', setPath, '--cache', cache, '--decide-only', '--with-fast', '--no-sweep', '--out', out, ...extra);
       expect(result.status, result.stderr).toBe(0);
       return JSON.parse(readFileSync(out, 'utf8'));
     };
     const full = replay();
     expect(full.complete).toBe(true);
-    expect(full.current['effect:clap'].medium).toMatchObject({ tp: 1, fn: 0, f1: 1 });
+    // Clap requires independent audio evidence, absent from this silent CLAP cache.
+    expect(full.current['effect:clap'].medium).toMatchObject({ tp: 0, fn: 1 });
+    expect(full.current['effect:machine ambience'].medium).toMatchObject({ tp: 1, fn: 0, f1: 1 });
     expect(full.current['source:violin / fiddle'].medium).toMatchObject({ tp: 1, fn: 0, f1: 1 });
     expect(full.candidates).toEqual({});
     const fast = replay('--fast', '--reliable-only');
     expect(fast).toMatchObject({ mode: 'fast', reliableOnly: true, withNames: false, annotationIdentity: full.annotationIdentity });
-    expect(fast.current['effect:clap'].all.tp).toBe(1);
+    expect(fast.current['effect:machine ambience'].all.tp).toBe(1);
+    expect(fast.current['effect:clap'].all.tp).toBe(0);
     const alt = join(dir, 'alt.json');
-    delete policy.tags.find(t => t.output === 'cat:clap').tail;
+    delete policy.tags.find(t => t.output === 'cat:machine ambience').tail;
     writeFileSync(alt, JSON.stringify(policy));
     const without = replay('--policy', alt);
     expect(without.inputIdentity).toBe(full.inputIdentity);
     expect(without.policyFiles.policy).not.toBe(full.policyFiles.policy);
-    expect(without.current['effect:clap'].medium).toMatchObject({ tp: 0, fn: 1 });
+    expect(without.current['effect:machine ambience'].medium).toMatchObject({ tp: 0, fn: 1 });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }, 75000);

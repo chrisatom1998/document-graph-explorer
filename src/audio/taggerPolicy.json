@@ -72,7 +72,7 @@
    "output": "cat:guitar",
    "label": "guitar",
    "dimension": "source",
-   "threshold": 0.3,
+   "threshold": 0.02,
    "decides": [
     "guitar"
    ],
@@ -80,7 +80,10 @@
    "long": {
     "rule": "detectors",
     "afterSeconds": 30
-   }
+   },
+   "trust": "both",
+   "oneShotThreshold": 0.1,
+   "tail": true
   },
   {
    "output": "cat:cymbal",
@@ -212,7 +215,7 @@
    "output": "cat:animal sound",
    "label": "animal sound",
    "dimension": "source",
-   "threshold": 0.45,
+   "threshold": 0.15,
    "decides": [
     "animal sound"
    ],
@@ -221,7 +224,8 @@
     "rule": "detectors",
     "afterSeconds": 30
    },
-   "tail": true
+   "tail": true,
+   "trust": "both"
   },
   {
    "output": "cat:glockenspiel",
@@ -359,7 +363,8 @@
    ],
    "tested": true,
    "trust": "sole",
-   "tail": true
+   "tail": true,
+   "agreementThroughSeconds": 30
   },
   {
    "output": "cat:vocal breath",
@@ -370,7 +375,8 @@
     "vocal breath"
    ],
    "tested": false,
-   "tail": true
+   "tail": true,
+   "agreementThroughSeconds": 30
   },
   {
    "output": "cat:tambourine",
@@ -399,7 +405,7 @@
    "output": "cat:vocal scream",
    "label": "vocal scream",
    "dimension": "effect",
-   "threshold": 0.1959,
+   "threshold": 0.35,
    "decides": [
     "vocal scream"
    ],
@@ -408,7 +414,8 @@
     "rule": "detectors",
     "afterSeconds": 30
    },
-   "tail": true
+   "tail": true,
+   "trust": "either"
   },
   {
    "output": "cat:environmental sound",
@@ -431,24 +438,17 @@
    "output": "cat:foley",
    "label": "foley",
    "dimension": "source",
-   "threshold": 0.6,
+   "threshold": 0.15,
    "decides": [
     "foley"
    ],
-   "tested": false,
+   "tested": true,
    "long": {
     "rule": "detectors",
     "afterSeconds": 30
    },
    "tail": true,
-   "corroboration": {
-    "minScore": 0.15,
-    "by": [
-     "effect:door",
-     "effect:knock",
-     "effect:footsteps"
-    ]
-   }
+   "trust": "both"
   },
   {
    "output": "cat:turntable",
@@ -482,7 +482,7 @@
    "output": "cat:water ambience",
    "label": "water ambience",
    "dimension": "effect",
-   "threshold": 0.8,
+   "threshold": 0.1,
    "decides": [
     "water ambience"
    ],
@@ -491,13 +491,14 @@
     "rule": "detectors",
     "afterSeconds": 30
    },
-   "tail": true
+   "tail": true,
+   "trust": "both"
   },
   {
    "output": "cat:bell",
    "label": "bell",
    "dimension": "source",
-   "threshold": 0.4454,
+   "threshold": 0.1,
    "decides": [
     "bell"
    ],
@@ -505,7 +506,8 @@
    "long": {
     "rule": "detectors"
    },
-   "oneShotThreshold": 0.2
+   "oneShotThreshold": 0.2,
+   "trust": "both"
   },
   {
    "output": "cat:fm synth",
@@ -573,7 +575,7 @@
    "output": "cat:hi-hat",
    "label": "hi-hat",
    "dimension": "effect",
-   "threshold": 0.7,
+   "threshold": 0.05,
    "decides": [
     "hi-hat"
    ],
@@ -582,13 +584,8 @@
     "rule": "detectors",
     "afterSeconds": 30
    },
-   "oneShotThreshold": 0.2,
-   "corroboration": {
-    "minScore": 0.02,
-    "by": [
-     "effect:hi-hat"
-    ]
-   }
+   "oneShotThreshold": 0.01,
+   "trust": "both"
   },
   {
    "output": "cat:siren",
@@ -619,7 +616,13 @@
     "afterSeconds": 30
    },
    "oneShotThreshold": 0.4,
-   "risingTailThreshold": 0.15
+   "risingTailThreshold": 0.15,
+   "corroboration": {
+    "minScore": 0.3,
+    "by": [
+     "source:flute"
+    ]
+   }
   },
   {
    "output": "cat:marimba",
@@ -668,7 +671,7 @@
    "output": "cat:whisper",
    "label": "whisper",
    "dimension": "effect",
-   "threshold": 0.15,
+   "threshold": 0.2,
    "decides": [
     "whisper"
    ],
@@ -677,13 +680,14 @@
     "rule": "detectors",
     "afterSeconds": 30
    },
-   "tail": true
+   "tail": true,
+   "trust": "either"
   },
   {
    "output": "cat:voice",
    "label": "voice",
    "dimension": "source",
-   "threshold": 0.587,
+   "threshold": 0.6,
    "decides": [
     "voice"
    ],
@@ -696,8 +700,9 @@
    },
    "tail": true,
    "corroboration": {
-    "minScore": 0.3,
+    "minScore": 0.22,
     "by": [
+     "source:voice",
      "effect:whisper",
      "effect:spoken phrase",
      "effect:vocal scream",
@@ -711,7 +716,7 @@
    "output": "cat:kick",
    "label": "kick",
    "dimension": "effect",
-   "threshold": 0.8,
+   "threshold": 0.5,
    "decides": [
     "kick"
    ],
@@ -720,19 +725,14 @@
     "rule": "detectors",
     "afterSeconds": 30
    },
-   "oneShotThreshold": 0.6,
-   "corroboration": {
-    "minScore": 0.1,
-    "by": [
-     "effect:kick"
-    ]
-   }
+   "oneShotThreshold": 0.1,
+   "trust": "both"
   },
   {
    "output": "cat:clap",
    "label": "clap",
    "dimension": "effect",
-   "threshold": 0.35,
+   "threshold": 0.075,
    "decides": [
     "clap"
    ],
@@ -742,7 +742,8 @@
     "afterSeconds": 30
    },
    "tail": true,
-   "oneShotThreshold": 0.25
+   "oneShotThreshold": 0.1,
+   "trust": "both"
   },
   {
    "output": "cat:organ",
@@ -760,7 +761,8 @@
     "threshold": 0.78
    },
    "tail": true,
-   "oneShotThreshold": 0.75
+   "oneShotThreshold": 0.4,
+   "agreementThroughSeconds": 2.25
   },
   {
    "output": "cat:gong",
@@ -970,24 +972,25 @@
    "output": "cat:wind ambience",
    "label": "wind ambience",
    "dimension": "effect",
-   "threshold": 0.15,
+   "threshold": 0.35,
    "decides": [
     "wind ambience"
    ],
-   "tested": false,
+   "tested": true,
    "long": {
     "rule": "repeat",
     "afterSeconds": 30,
     "throughSeconds": 60,
     "threshold": 0.25
    },
-   "tail": true
+   "tail": true,
+   "trust": "either"
   },
   {
    "output": "cat:vocal shout",
    "label": "vocal shout",
    "dimension": "effect",
-   "threshold": 0.65,
+   "threshold": 0.9,
    "decides": [
     "vocal shout"
    ],
@@ -999,7 +1002,8 @@
     "threshold": 0.35
    },
    "tail": true,
-   "oneShotThreshold": 0.6
+   "oneShotThreshold": 0.85,
+   "trust": "either"
   },
   {
    "output": "cat:synth bass",
@@ -1023,7 +1027,7 @@
    "output": "cat:vocal laugh",
    "label": "vocal laugh",
    "dimension": "effect",
-   "threshold": 0.85,
+   "threshold": 0.95,
    "decides": [
     "vocal laugh"
    ],
@@ -1032,7 +1036,8 @@
     "rule": "detectors",
     "afterSeconds": 30
    },
-   "tail": true
+   "tail": true,
+   "trust": "either"
   },
   {
    "output": "cat:staccato",
@@ -1080,7 +1085,7 @@
    "output": "cat:crowd ambience",
    "label": "crowd ambience",
    "dimension": "effect",
-   "threshold": 0.35,
+   "threshold": 0.45,
    "decides": [
     "crowd ambience"
    ],

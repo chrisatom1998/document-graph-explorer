@@ -7,6 +7,7 @@
 "air horn",
 "airy",
 "ambient drone",
+"animal sound",
 "applause",
 "atmospheric pad",
 "bass growl",
@@ -51,6 +52,7 @@
 "finger snap",
 "flute",
 "foghorn bass",
+"foley",
 "footsteps",
 "glassy",
 "gong",
@@ -132,6 +134,7 @@
 "vocal gasp",
 "vocal laugh",
 "vocal phrase",
+"vocal scream",
 "vocal shout",
 "voice",
 "warm",
@@ -139,6 +142,7 @@
 "whisper",
 "whistle",
 "whoosh",
+"wind ambience",
 "wobbling",
 "xylophone"
 ]

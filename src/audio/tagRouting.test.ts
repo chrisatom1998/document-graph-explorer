@@ -19,7 +19,7 @@ import { combineSoundModels } from './ensemble';
 import { confidentSoundSummary } from './confidentSoundSummary';
 import { soundReviewKey } from './soundReviewIdentity';
 import { DescriptionAccumulator, type DescriptionScore } from './profileDescriptions';
-import { learnedHeadsForDuration, oneShotClipScores, sanitizeLearnedDjModel } from './learnedDjModel';
+import { learnedHeadsForDuration, neighbourInRange, oneShotClipScores, sanitizeLearnedDjModel } from './learnedDjModel';
 import { sanitizeShortClipModel, SHORT_CLIP_MAX_SECONDS } from './shortClipModel';
 import { instrumentWindowStarts } from './instrumentEvidence';
 import { descriptionStarts } from './analysisPlan';
@@ -51,7 +51,8 @@ const EVENT_SECONDS = 4;
 interface Detectors { heads: { group: DjGroup; label: string; threshold: number; maybe?: boolean; minWindows?: number }[]; short: { group: DjGroup; label: string; threshold: number; maybe?: boolean }[]; tagger: string[] }
 function detectorsFor(key: string, seconds?: number): Detectors {
   const heads = [...learnedHeadsForDuration(learned, seconds).map(h => ({ group: h.group, label: h.label, threshold: h.threshold, maybe: h.maybe, minWindows: h.minWindows })),
-    ...(learned.neighbours?.heads ?? []).map(h => ({ group: h.group, label: h.label, threshold: .5 }))].filter(h => shownAs(h.group, h.label) === key);
+    ...(learned.neighbours?.heads ?? []).filter(h => neighbourInRange(h, seconds))
+      .map(h => ({ group: h.group, label: h.label, threshold: .5 }))].filter(h => shownAs(h.group, h.label) === key);
   const short = shortClip.heads.filter(h => shownAs(h.group, h.label) === key).map(h => ({ group: h.group, label: h.label, threshold: h.threshold, maybe: h.maybe }));
   const tagger = TAGGER_POLICY.tags.filter(t => [...t.decides.map(label => ({ dimension: t.dimension, label })), ...(t.alsoDecides ?? [])]
     .some(n => shownAs(GROUP[n.dimension as Dim], n.label) === key)).map(t => t.output);
@@ -105,10 +106,12 @@ const TAGS = [...new Set((Object.entries(DJ_PICKER_LABELS) as [DjGroup, readonly
 function matrix(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const key of TAGS) {
-    const d = detectorsFor(key);
+    const d = detectorsFor(key, 1);
     if (!d.heads.length && !d.short.length && !d.tagger.length) { out[key] = 'no tested detector (raw CLAP prompt, file name or DSP rule only)'; continue; }
-    const song = detectorsFor(key, 300);
-    out[key] = CASES.map(c => { const s = shown(c.seconds > 60 ? song : d, c); return `${c.name} ${s.has(key) ? s.get(key) ? 'm' : 'Y' : '.'}`; }).join(' · ');
+    out[key] = CASES.map(c => {
+      const s = shown(detectorsFor(key, c.seconds), c);
+      return `${c.name} ${s.has(key) ? s.get(key) ? 'm' : 'Y' : '.'}`;
+    }).join(' · ');
   }
   return out;
 }

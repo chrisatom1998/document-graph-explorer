@@ -335,10 +335,21 @@ describe('trained tagger display', () => {
     expect(sources(track(1, { 'cat:strings': tag.threshold }))).toEqual(['strings']);
     expect(sources(track(3, { 'cat:strings': 0 }, [head]))).toEqual(['strings']);
   });
-  it('requires tested, likely supporting audio for a weak foley estimate', () => {
+  it('requires a matching classifier for foley while preserving independent corrections', () => {
+    const predicted = [{group: 'source' as const, label: 'foley', score: .8, model: 'Trained head' as const}];
+    for (const seconds of [1, 4, 10, 30]) {
+      expect(sources(track(seconds, { 'cat:foley': .99 }))).not.toContain('foley');
+      expect(sources(track(seconds, { 'cat:foley': .149 }, predicted))).not.toContain('foley');
+      expect(sources(track(seconds, { 'cat:foley': .15 }, predicted))).toContain('foley');
+      expect(sources({ ...track(seconds, { 'cat:foley': 0 }), confirmedInstruments: ['foley'] })).toContain('foley');
+    }
+  });
+  it('accepts only reliable support when a family rule allows a related label as corroboration', () => {
     const policy = TAGGER_POLICY.tags.find(t => t.output === 'cat:foley')!;
     const previous = policy.corroboration;
+    const previousTrust = policy.trust;
     const minScore = policy.threshold / 2;
+    delete policy.trust;
     policy.corroboration = { minScore, by: ['effect:knock'] };
     try {
       const knock = { group: 'production' as const, label: 'knock', score: .94, model: 'Trained head' as const };
@@ -353,6 +364,8 @@ describe('trained tagger display', () => {
       expect(sources({ ...track(4, weak), confirmedDjTags: { source: [], production: ['knock'], character: [] } })).toEqual([]);
       expect(sources({ ...track(4, weak), confirmedInstruments: ['foley'] })).toEqual(['foley']);
     } finally {
+      if (previousTrust) policy.trust = previousTrust;
+      else delete policy.trust;
       if (previous) policy.corroboration = previous;
       else delete policy.corroboration;
     }
@@ -410,29 +423,37 @@ describe('trained tagger display', () => {
     expect(shown.map(s => s.label).sort()).toEqual(['flute', 'guitar', 'marimba', 'siren', 'vibraphone', 'violin']);
     for (const s of shown) expect(s.scores, s.label).toMatchObject([{ model: TAGGER_SCORE }]);
   });
-  it('decides crash cymbal and whisper over their CLAP heads', () => {
+  it('keeps an independent whisper and requires a tagger hit for crash cymbal', () => {
     const effects = (a: MusicAnalysis) => confidentSoundSummary(a).filter(s => s.dimension === 'effect').map(s => s.label).sort();
     const heads = ['crash cymbal', 'whisper'].map(label => ({ group: 'production' as const, label, score: .9, model: 'Trained head' as const }));
     const outputs = ['cat:crash cymbal', 'cat:whisper'];
-    expect(effects(track(4, Object.fromEntries(outputs.map(o => [o, .01])), heads))).toEqual([]);
+    expect(effects(track(4, Object.fromEntries(outputs.map(o => [o, .01])), heads))).toEqual(['whisper']);
+    expect(effects(track(4, { 'cat:whisper': threshold('cat:whisper') }))).toEqual(['whisper']);
     const shown = confidentSoundSummary(track(4, Object.fromEntries(outputs.map(o => [o, threshold(o)])), heads)).filter(s => s.dimension === 'effect');
     expect(shown.map(s => s.label).sort()).toEqual(['crash cymbal', 'whisper']);
     for (const s of shown) expect(s.scores, s.label).toMatchObject([{ model: TAGGER_SCORE }]);
   });
-  it('decides cymbal on clips under 10 s, and wind ambience and vocal shout, over their CLAP heads', () => {
+  it('decides cymbal and accepts wind and shouting from either detector', () => {
     const shownLabels = (a: MusicAnalysis) => confidentSoundSummary(a).map(s => s.label).sort();
     const heads = [...['wind ambience', 'vocal shout'].map(label => ({ group: 'production' as const, label, score: .9, model: 'Trained head' as const })),
       { group: 'source' as const, label: 'cymbals', score: .9, model: 'Trained head' as const }];
     const outputs = ['cat:cymbal', 'cat:wind ambience', 'cat:vocal shout'];
     const low = shownLabels(track(4, Object.fromEntries(outputs.map(o => [o, .01])), heads));
-    for (const label of ['cymbals', 'wind ambience', 'vocal shout']) expect(low).not.toContain(label);
+    expect(low).not.toContain('cymbals');
+    expect(low).toEqual(expect.arrayContaining(['wind ambience', 'vocal shout']));
+    const byTagger = track(4, { 'cat:vocal shout': threshold('cat:vocal shout'), 'cat:wind ambience': threshold('cat:wind ambience') });
+    expect(shownLabels(byTagger)).toEqual(expect.arrayContaining(['wind ambience', 'vocal shout']));
     const shown = confidentSoundSummary(track(4, Object.fromEntries(outputs.map(o => [o, threshold(o)])), heads))
       .filter(s => ['cymbals', 'wind ambience', 'vocal shout'].includes(s.label));
     expect(shown.map(s => s.label).sort()).toEqual(['cymbals', 'vocal shout', 'wind ambience']);
-    for (const s of shown) {
-      const model = s.label === 'wind ambience' ? TAGGER_MAYBE_SCORE : TAGGER_SCORE;
-      expect(s.scores, s.label).toMatchObject([{ model }]);
-    }
+    for (const s of shown) expect(s.scores, s.label).toMatchObject([{ model: TAGGER_SCORE }]);
+  });
+  it('requires both detectors for one-shot organ, with the native cutoff for longer clips', () => {
+    const heads = [{ group: 'source' as const, label: 'organ', score: .91, model: 'Trained head' as const }];
+    expect(sources(track(2.25, { 'cat:organ': .4 }))).toEqual([]);
+    expect(sources(track(2.25, { 'cat:organ': .399 }, heads))).toEqual([]);
+    expect(sources(track(2.25, { 'cat:organ': .4 }, heads))).toEqual(['organ']);
+    expect(sources(track(2.251, { 'cat:organ': threshold('cat:organ') }))).toEqual(['organ']);
   });
   it('decides kick, clap, organ and gong over their CLAP heads', () => {
     const shownLabels = (a: MusicAnalysis) => confidentSoundSummary(a).map(s => s.label).sort();
@@ -811,12 +832,12 @@ describe('trained tagger revision and synth bass', () => {
 
 describe('trained tagger vocal laugh', () => {
   it('shows vocal laugh from the tagger when the recalibrated score passes', () => {
-    expect(threshold('cat:vocal laugh')).toBe(.85);
+    expect(threshold('cat:vocal laugh')).toBe(.95);
     const effects = (a: MusicAnalysis) => confidentSoundSummary(a).filter(s => s.dimension === 'effect').map(s => s.label);
-    expect(taggerDecisions({ revision: TAGGER_REVISION, windows: 1, scores: { 'cat:vocal laugh': .85 } }, 5)!.find(d => d.tag.output === 'cat:vocal laugh')!.shown).toBe(true);
-    expect(taggerDecisions({ revision: TAGGER_REVISION, windows: 1, scores: { 'cat:vocal laugh': .8499 } }, 5)!.find(d => d.tag.output === 'cat:vocal laugh')!.shown).toBe(false);
-    expect(effects(track(5, { 'cat:vocal laugh': .85 }))).toContain('vocal laugh');
-    expect(effects(track(5, { 'cat:vocal laugh': .8499 }))).not.toContain('vocal laugh');
+    expect(taggerDecisions({ revision: TAGGER_REVISION, windows: 1, scores: { 'cat:vocal laugh': .95 } }, 5)!.find(d => d.tag.output === 'cat:vocal laugh')!.shown).toBe(true);
+    expect(taggerDecisions({ revision: TAGGER_REVISION, windows: 1, scores: { 'cat:vocal laugh': .9499 } }, 5)!.find(d => d.tag.output === 'cat:vocal laugh')!.shown).toBe(false);
+    expect(effects(track(5, { 'cat:vocal laugh': .95 }))).toContain('vocal laugh');
+    expect(effects(track(5, { 'cat:vocal laugh': .9499 }))).not.toContain('vocal laugh');
   });
 });
 

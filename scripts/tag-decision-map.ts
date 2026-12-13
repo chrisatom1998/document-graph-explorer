@@ -12,14 +12,14 @@ import { fileURLToPath } from 'node:url';
 import { DJ_CATALOG, DJ_HIDDEN_LABELS, DJ_PICKER_LABELS, MERGED_DJ_LABELS, soundLabelText, type DjGroup } from '../src/audio/djTags';
 import { TAGGER_POLICY } from '../src/audio/tagger';
 import { CALIBRATED_LABELS, HIDDEN_UNTIL_TESTED, SAMPLE_ONLY_CALIBRATION, UNVERIFIED_BLOCKED } from '../src/audio/confidentSoundSummary';
-import { SHORT_RECORDING_HEAD_GATES } from '../src/audio/learnedDjModel';
+import { SHORT_RECORDING_HEAD_GATES, type LearnedDjNeighbours } from '../src/audio/learnedDjModel';
 import { SHORT_CLIP_MAX_SECONDS } from '../src/audio/shortClipModel';
 import { isRuleDescribedLabel } from '../src/audio/timbreDescriptions';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'docs/tag-decision-map.md');
 interface Head { group: DjGroup; label: string; threshold: number; maybe?: boolean; oneShot?: boolean; minWindows?: number; longTrack?: Head | null }
-const learned = JSON.parse(readFileSync(join(ROOT, 'public/sound-model/learned.json'), 'utf8')) as { heads: Head[]; examples: unknown[] };
+const learned = JSON.parse(readFileSync(join(ROOT, 'public/sound-model/learned.json'), 'utf8')) as { heads: Head[]; examples: unknown[]; neighbours?: LearnedDjNeighbours };
 const shortClip = JSON.parse(readFileSync(join(ROOT, 'public/sound-model/short-clip.json'), 'utf8')) as { heads: Head[] };
 const prompts = JSON.parse(readFileSync(join(ROOT, 'public/sound-model/prompts.json'), 'utf8')) as { group: string; label: string | null }[];
 const taggerClasses = JSON.parse(readFileSync(join(ROOT, 'public/tagger-model/model.json'), 'utf8')).classes as string[];
@@ -49,6 +49,7 @@ for (const group of ['source', 'production', 'character'] as const) for (const l
   const own = key(group, label), names = [own, ...(mergedInto.get(own) ?? [])];
   const tg = names.flatMap(k => (taggerFor.get(k) ?? []).map(t => ({ k, t })));
   const hd = names.flatMap(k => heads.has(k) ? [{ k, h: heads.get(k)! }] : []);
+  const neighbours = (learned.neighbours?.heads ?? []).filter(h => names.includes(key(h.group, h.label)));
   const sh = names.flatMap(k => shortHeads.has(k) ? [{ k, h: shortHeads.get(k)! }] : []);
   const pc = names.reduce((n, k) => { const cat = catalog.get(k); return n + (cat ? promptCount.get(key(cat.axis, cat.label)) ?? 0 : 0); }, 0);
   const tagger = tg.length ? tg.map(({ k, t }) => {
@@ -85,12 +86,18 @@ for (const group of ['source', 'production', 'character'] as const) for (const l
     const b: string[] = [];
     if (tg.length) b.push('tagger');
     if (hd.length) b.push('CLAP head' + (hd.every(({ h }) => h.maybe) ? ' (maybe)' : ''));
+    if (neighbours.length) b.push('CLAP neighbours');
     if (sh.length) b.push(`one-shot head (clips ≤ ${SHORT_CLIP_MAX_SECONDS} s)`);
     if (!b.length) b.push(pc && !UNVERIFIED_BLOCKED.has(label) ? 'raw CLAP prompt only' : pc ? 'nothing (blocked prompt)' : 'nothing');
     brain = b.join(' + ');
   }
   counts.set(brain, (counts.get(brain) ?? 0) + 1);
   const notes: string[] = [];
+  for (const h of neighbours) {
+    const how = h.centroidK ? `top ${h.centroidK} centers by cosine` : `top ${learned.neighbours!.k} vs background`;
+    const when = h.oneShot ? 'includes one-shots' : 'excludes one-shots';
+    notes.push(`${how} ≥ ${h.cutoff}, ${when}${h.throughSeconds ? ', through ' + h.throughSeconds + 's' : ''}`);
+  }
   if (DJ_HIDDEN_LABELS.has(own)) notes.push('hidden from picker list (searchable)');
   if (HIDDEN_UNTIL_TESTED.has(label)) notes.push('HIDDEN_UNTIL_TESTED');
   if (mergedInto.get(own)?.length) notes.push('also shows ' + mergedInto.get(own)!.map(k => k.slice(k.indexOf(':') + 1)).join(', '));
