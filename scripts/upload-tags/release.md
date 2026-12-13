@@ -170,3 +170,16 @@ python scripts/upload-tags/catalog_listen.py "$W" prepare water-test
 ```
 
 The recording manifest SHA-256 is `2a882b3b5f6759e6ed0375eff53e3bf75bf8b930cfc5ce08dee9cd7f7703c42d`. A separate GPT-6.3 Astra session processed the anonymous recordings with all 172 choices in 11 batches. It received no information about the target. The task SHA-256 is `b8b4372bca0b33ab1000376ad7a3322671f91b5a1c84b95a820c84e191991ad0` and the sealed answer SHA-256 is `0f1c9f1d089deaab1be35ffa8a4312f67df9532a057c2e2c2f53e8096c56181e`. The single-rule trial uses tagger policy SHA-256 `ee2ba1ed7dcd7ed73e6774763743d1f9a7f425b8de33c5b3a25d1ea174fc54e8`.
+
+### Conditional Astra substitution for short water sounds
+
+The full catalog test exposed a gap for short water sounds. Its prompt mentions splashes. The existing direct prompt mentions streams, trickles, ocean or surf instead. A win under the first prompt cannot establish how the second behaves.
+
+Before obtaining any direct answers on the water controls or 78 validation clips, fix the candidate to **water ambience only**, through 2.25 seconds inclusive, in the existing opt-in by-sound mode. Use the identical 44-choice direct prompt, one new GPT-6.3 Astra session per part of each existing blind listening task, at medium effort. Reuse the 51 plus 78 anonymous waveforms, order and batches exactly. Record hashes for the prompts, batches and predictions. Do not tell the listeners the hypothesis or scores. This tests a choice within the existing direct call. It does not modify the vocabulary of the full 172-choice study.
+
+Require all of the following before changing the opt-in recommendation.
+
+- On the 51 fresh examples, require improved F1 over the release, at least five correct from at least three creators, at least 60% precision and 30% recall.
+- Require a separate gain in F1 on the 78 short validation recordings under the broader positive references, and at least 60% precision and 30% recall across those recordings and the 170 short primary and transfer clips combined. These older sets are corroboration. We already inspected the original primary and transfer answers.
+- On the 250 earlier isolated instrument and drum controls allow no more than 1% false water tags. This is a specificity check using the slightly longer instrument vocabulary.
+- Retain the 25% reduction in extra tags on the primary local comparison and tolerate no more than a 0.5 percentage point F1 decline for either original 61-label cohort in the opt-in comparison. Preserve listener decisions, the reliable-only rule, offline behavior and the existing audio-sharing settings. Do not fall back to another threshold or prompt if this fails.
