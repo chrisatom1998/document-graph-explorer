@@ -1,0 +1,1880 @@
+{
+  "directStudy": {
+    "prompt": "df6956cdd8a34a2cdbfdd5da7e202905165bf54f7c84d9ffd3d476f9a77076d4",
+    "tasks": {
+      "water-test": "b8b4372bca0b33ab1000376ad7a3322671f91b5a1c84b95a820c84e191991ad0",
+      "short-test": "5a60bfa78ae8ca00b94ae5a906d165cc0404fea060a358c8910ee2cc064ccdee"
+    },
+    "answers": {
+      "water-test": "e2259c1aebed9b6af59a907484b939482831578c5ecf056f33f95319bc1aeedb",
+      "short-test": "3d9413127c7faed367f4c5546076d216a33fcc62b091bd7bd27c5ceba29c9883"
+    },
+    "negative": {
+      "drum-hit": {
+        "clips": 250,
+        "water": 0
+      },
+      "test-hit": {
+        "clips": 502,
+        "water": 1
+      }
+    },
+    "checks": {
+      "freshHigher": true,
+      "freshMatches": true,
+      "freshRates": true,
+      "validationHigher": true,
+      "otherRates": true,
+      "controls": true,
+      "primaryExtras": true,
+      "noMaterialLoss": true
+    }
+  },
+  "panel": "2a882b3b5f6759e6ed0375eff53e3bf75bf8b930cfc5ce08dee9cd7f7703c42d",
+  "task": "b8b4372bca0b33ab1000376ad7a3322671f91b5a1c84b95a820c84e191991ad0",
+  "answers": "0f1c9f1d089deaab1be35ffa8a4312f67df9532a057c2e2c2f53e8096c56181e",
+  "trial": "ee2ba1ed7dcd7ed73e6774763743d1f9a7f425b8de33c5b3a25d1ea174fc54e8",
+  "control": {
+    "total": {
+      "before": {
+        "tp": 12,
+        "fp": 2,
+        "fn": 9,
+        "exactF1": "24/35",
+        "f1": 0.6857142857142857
+      },
+      "release": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 21,
+        "exactF1": "0",
+        "f1": 0.0
+      },
+      "trial": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 18,
+        "exactF1": "1/4",
+        "f1": 0.25
+      },
+      "catalog": {
+        "tp": 11,
+        "fp": 0,
+        "fn": 10,
+        "exactF1": "11/16",
+        "f1": 0.6875
+      },
+      "direct": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 11,
+        "exactF1": "20/31",
+        "f1": 0.6451612903225806
+      }
+    },
+    "byGroup": {
+      "clap": {
+        "before": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "release": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "trial": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "catalog": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "direct": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        }
+      },
+      "coins": {
+        "before": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "release": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "trial": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "catalog": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "direct": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        }
+      },
+      "drop": {
+        "before": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "exactF1": "2/5",
+          "f1": 0.4
+        },
+        "release": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "exactF1": "0",
+          "f1": 0.0
+        },
+        "trial": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "exactF1": "0",
+          "f1": 0.0
+        },
+        "catalog": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "exactF1": "2/5",
+          "f1": 0.4
+        },
+        "direct": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "exactF1": "2/5",
+          "f1": 0.4
+        }
+      },
+      "flow": {
+        "before": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 2,
+          "exactF1": "4/5",
+          "f1": 0.8
+        },
+        "release": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "exactF1": "0",
+          "f1": 0.0
+        },
+        "trial": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 5,
+          "exactF1": "2/7",
+          "f1": 0.2857142857142857
+        },
+        "catalog": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 2,
+          "exactF1": "4/5",
+          "f1": 0.8
+        },
+        "direct": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 2,
+          "exactF1": "4/5",
+          "f1": 0.8
+        }
+      },
+      "foliage": {
+        "before": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "release": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "trial": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "catalog": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "direct": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        }
+      },
+      "glass": {
+        "before": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "release": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "trial": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "catalog": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "direct": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        }
+      },
+      "gravel": {
+        "before": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "exactF1": "0",
+          "f1": 0.0
+        },
+        "release": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "trial": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "catalog": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "direct": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        }
+      },
+      "keys": {
+        "before": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "release": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "trial": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "catalog": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "direct": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        }
+      },
+      "metal": {
+        "before": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "release": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "trial": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "catalog": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "direct": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        }
+      },
+      "paper": {
+        "before": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "exactF1": "0",
+          "f1": 0.0
+        },
+        "release": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "trial": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "catalog": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "direct": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        }
+      },
+      "shaker": {
+        "before": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "release": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "trial": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "catalog": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        },
+        "direct": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "exactF1": null,
+          "f1": null
+        }
+      },
+      "splash": {
+        "before": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 4,
+          "exactF1": "7/9",
+          "f1": 0.7777777777777778
+        },
+        "release": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 11,
+          "exactF1": "0",
+          "f1": 0.0
+        },
+        "trial": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 9,
+          "exactF1": "4/13",
+          "f1": 0.3076923076923077
+        },
+        "catalog": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 5,
+          "exactF1": "12/17",
+          "f1": 0.7058823529411765
+        },
+        "direct": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 6,
+          "exactF1": "5/8",
+          "f1": 0.625
+        }
+      }
+    }
+  },
+  "cohorts": {
+    "tune": {
+      "clips": 1704,
+      "changed": 48,
+      "additional": {
+        "source:foley": 31,
+        "effect:water ambience": 17,
+        "effect:ambience": 15
+      },
+      "frozen": {
+        "overall": {
+          "before": {
+            "tp": 1911,
+            "fp": 929,
+            "fn": 742,
+            "exactF1": "1274/1831",
+            "f1": 0.695794647733479
+          },
+          "release": {
+            "tp": 2069,
+            "fp": 636,
+            "fn": 584,
+            "exactF1": "2069/2679",
+            "f1": 0.7723030981709593
+          },
+          "trial": {
+            "tp": 2069,
+            "fp": 643,
+            "fn": 584,
+            "exactF1": "4138/5365",
+            "f1": 0.7712954333643989
+          }
+        },
+        "short": {
+          "before": {
+            "tp": 440,
+            "fp": 150,
+            "fn": 188,
+            "exactF1": "440/609",
+            "f1": 0.722495894909688
+          },
+          "release": {
+            "tp": 502,
+            "fp": 84,
+            "fn": 126,
+            "exactF1": "502/607",
+            "f1": 0.8270181219110379
+          },
+          "trial": {
+            "tp": 502,
+            "fp": 91,
+            "fn": 126,
+            "exactF1": "1004/1221",
+            "f1": 0.8222768222768223
+          }
+        },
+        "shortWater": {
+          "before": {
+            "tp": 0,
+            "fp": 8,
+            "fn": 0,
+            "exactF1": "0",
+            "f1": 0.0
+          },
+          "release": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "exactF1": null,
+            "f1": null
+          },
+          "trial": {
+            "tp": 0,
+            "fp": 4,
+            "fn": 0,
+            "exactF1": "0",
+            "f1": 0.0
+          }
+        },
+        "original44": {
+          "before": {
+            "tp": 1492,
+            "fp": 694,
+            "fn": 648,
+            "exactF1": "1492/2163",
+            "f1": 0.6897827092001849
+          },
+          "release": {
+            "tp": 1637,
+            "fp": 448,
+            "fn": 503,
+            "exactF1": "3274/4225",
+            "f1": 0.7749112426035503
+          },
+          "trial": {
+            "tp": 1637,
+            "fp": 452,
+            "fn": 503,
+            "exactF1": "3274/4229",
+            "f1": 0.7741782927406006
+          }
+        },
+        "short44": {
+          "before": {
+            "tp": 415,
+            "fp": 119,
+            "fn": 179,
+            "exactF1": "415/564",
+            "f1": 0.7358156028368794
+          },
+          "release": {
+            "tp": 479,
+            "fp": 59,
+            "fn": 115,
+            "exactF1": "479/566",
+            "f1": 0.8462897526501767
+          },
+          "trial": {
+            "tp": 479,
+            "fp": 63,
+            "fn": 115,
+            "exactF1": "479/568",
+            "f1": 0.8433098591549296
+          }
+        }
+      },
+      "expanded": {
+        "overall": {
+          "before": {
+            "tp": 1951,
+            "fp": 889,
+            "fn": 765,
+            "exactF1": "1951/2778",
+            "f1": 0.7023038156947444
+          },
+          "release": {
+            "tp": 2080,
+            "fp": 625,
+            "fn": 636,
+            "exactF1": "320/417",
+            "f1": 0.7673860911270983
+          },
+          "trial": {
+            "tp": 2086,
+            "fp": 626,
+            "fn": 630,
+            "exactF1": "1043/1357",
+            "f1": 0.7686072218128224
+          }
+        },
+        "short": {
+          "before": {
+            "tp": 454,
+            "fp": 136,
+            "fn": 197,
+            "exactF1": "908/1241",
+            "f1": 0.7316680096696213
+          },
+          "release": {
+            "tp": 505,
+            "fp": 81,
+            "fn": 146,
+            "exactF1": "1010/1237",
+            "f1": 0.8164915117219078
+          },
+          "trial": {
+            "tp": 511,
+            "fp": 82,
+            "fn": 140,
+            "exactF1": "511/622",
+            "f1": 0.8215434083601286
+          }
+        },
+        "shortWater": {
+          "before": {
+            "tp": 4,
+            "fp": 4,
+            "fn": 2,
+            "exactF1": "4/7",
+            "f1": 0.5714285714285714
+          },
+          "release": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 6,
+            "exactF1": "0",
+            "f1": 0.0
+          },
+          "trial": {
+            "tp": 3,
+            "fp": 1,
+            "fn": 3,
+            "exactF1": "3/5",
+            "f1": 0.6
+          }
+        }
+      }
+    },
+    "eval": {
+      "clips": 1402,
+      "changed": 39,
+      "additional": {
+        "source:foley": 27,
+        "effect:water ambience": 13,
+        "effect:ambience": 13
+      },
+      "frozen": {
+        "overall": {
+          "before": {
+            "tp": 1576,
+            "fp": 691,
+            "fn": 1057,
+            "exactF1": "788/1225",
+            "f1": 0.643265306122449
+          },
+          "release": {
+            "tp": 1620,
+            "fp": 424,
+            "fn": 1013,
+            "exactF1": "1080/1559",
+            "f1": 0.6927517639512508
+          },
+          "trial": {
+            "tp": 1620,
+            "fp": 426,
+            "fn": 1013,
+            "exactF1": "3240/4679",
+            "f1": 0.69245565291729
+          },
+          "catalog": {
+            "tp": 1899,
+            "fp": 1697,
+            "fn": 734,
+            "exactF1": "3798/6229",
+            "f1": 0.6097286883930004
+          },
+          "incumbent": {
+            "tp": 1657,
+            "fp": 442,
+            "fn": 976,
+            "exactF1": "1657/2366",
+            "f1": 0.7003381234150465
+          },
+          "directWater": {
+            "tp": 1657,
+            "fp": 443,
+            "fn": 976,
+            "exactF1": "3314/4733",
+            "f1": 0.7001901542362138
+          },
+          "routed": {
+            "tp": 1657,
+            "fp": 444,
+            "fn": 976,
+            "exactF1": "1657/2367",
+            "f1": 0.7000422475707647
+          }
+        },
+        "short": {
+          "before": {
+            "tp": 64,
+            "fp": 30,
+            "fn": 41,
+            "exactF1": "128/199",
+            "f1": 0.6432160804020101
+          },
+          "release": {
+            "tp": 72,
+            "fp": 14,
+            "fn": 33,
+            "exactF1": "144/191",
+            "f1": 0.7539267015706806
+          },
+          "trial": {
+            "tp": 72,
+            "fp": 16,
+            "fn": 33,
+            "exactF1": "144/193",
+            "f1": 0.7461139896373057
+          },
+          "catalog": {
+            "tp": 57,
+            "fp": 45,
+            "fn": 48,
+            "exactF1": "38/69",
+            "f1": 0.5507246376811594
+          },
+          "incumbent": {
+            "tp": 72,
+            "fp": 15,
+            "fn": 33,
+            "exactF1": "3/4",
+            "f1": 0.75
+          },
+          "directWater": {
+            "tp": 72,
+            "fp": 16,
+            "fn": 33,
+            "exactF1": "144/193",
+            "f1": 0.7461139896373057
+          },
+          "routed": {
+            "tp": 72,
+            "fp": 17,
+            "fn": 33,
+            "exactF1": "72/97",
+            "f1": 0.7422680412371134
+          }
+        },
+        "shortWater": {
+          "before": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 0,
+            "exactF1": "0",
+            "f1": 0.0
+          },
+          "release": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "exactF1": null,
+            "f1": null
+          },
+          "trial": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "exactF1": "0",
+            "f1": 0.0
+          },
+          "catalog": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "exactF1": "0",
+            "f1": 0.0
+          },
+          "incumbent": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "exactF1": null,
+            "f1": null
+          },
+          "directWater": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "exactF1": "0",
+            "f1": 0.0
+          },
+          "routed": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "exactF1": "0",
+            "f1": 0.0
+          }
+        },
+        "original44": {
+          "before": {
+            "tp": 1267,
+            "fp": 509,
+            "fn": 933,
+            "exactF1": "181/284",
+            "f1": 0.6373239436619719
+          },
+          "release": {
+            "tp": 1318,
+            "fp": 287,
+            "fn": 882,
+            "exactF1": "2636/3805",
+            "f1": 0.6927726675427069
+          },
+          "trial": {
+            "tp": 1318,
+            "fp": 288,
+            "fn": 882,
+            "exactF1": "1318/1903",
+            "f1": 0.6925906463478718
+          },
+          "catalog": {
+            "tp": 1543,
+            "fp": 1417,
+            "fn": 657,
+            "exactF1": "1543/2580",
+            "f1": 0.5980620155038759
+          },
+          "incumbent": {
+            "tp": 1355,
+            "fp": 305,
+            "fn": 845,
+            "exactF1": "271/386",
+            "f1": 0.7020725388601037
+          },
+          "directWater": {
+            "tp": 1355,
+            "fp": 306,
+            "fn": 845,
+            "exactF1": "2710/3861",
+            "f1": 0.7018907018907019
+          },
+          "routed": {
+            "tp": 1355,
+            "fp": 306,
+            "fn": 845,
+            "exactF1": "2710/3861",
+            "f1": 0.7018907018907019
+          }
+        },
+        "short44": {
+          "before": {
+            "tp": 59,
+            "fp": 25,
+            "fn": 37,
+            "exactF1": "59/90",
+            "f1": 0.6555555555555556
+          },
+          "release": {
+            "tp": 68,
+            "fp": 11,
+            "fn": 28,
+            "exactF1": "136/175",
+            "f1": 0.7771428571428571
+          },
+          "trial": {
+            "tp": 68,
+            "fp": 12,
+            "fn": 28,
+            "exactF1": "17/22",
+            "f1": 0.7727272727272727
+          },
+          "catalog": {
+            "tp": 54,
+            "fp": 43,
+            "fn": 42,
+            "exactF1": "108/193",
+            "f1": 0.5595854922279793
+          },
+          "incumbent": {
+            "tp": 68,
+            "fp": 12,
+            "fn": 28,
+            "exactF1": "17/22",
+            "f1": 0.7727272727272727
+          },
+          "directWater": {
+            "tp": 68,
+            "fp": 13,
+            "fn": 28,
+            "exactF1": "136/177",
+            "f1": 0.768361581920904
+          },
+          "routed": {
+            "tp": 68,
+            "fp": 13,
+            "fn": 28,
+            "exactF1": "136/177",
+            "f1": 0.768361581920904
+          }
+        }
+      },
+      "expanded": {
+        "overall": {
+          "before": {
+            "tp": 1605,
+            "fp": 662,
+            "fn": 1081,
+            "exactF1": "1070/1651",
+            "f1": 0.6480920654149
+          },
+          "release": {
+            "tp": 1623,
+            "fp": 421,
+            "fn": 1063,
+            "exactF1": "1623/2365",
+            "f1": 0.6862579281183933
+          },
+          "trial": {
+            "tp": 1625,
+            "fp": 421,
+            "fn": 1061,
+            "exactF1": "125/182",
+            "f1": 0.6868131868131868
+          },
+          "catalog": {
+            "tp": 1936,
+            "fp": 1660,
+            "fn": 750,
+            "exactF1": "1936/3141",
+            "f1": 0.6163642152180834
+          },
+          "incumbent": {
+            "tp": 1660,
+            "fp": 439,
+            "fn": 1026,
+            "exactF1": "664/957",
+            "f1": 0.6938349007314525
+          },
+          "directWater": {
+            "tp": 1661,
+            "fp": 439,
+            "fn": 1025,
+            "exactF1": "1661/2393",
+            "f1": 0.6941078144588383
+          },
+          "routed": {
+            "tp": 1662,
+            "fp": 439,
+            "fn": 1024,
+            "exactF1": "3324/4787",
+            "f1": 0.6943806141633591
+          }
+        },
+        "short": {
+          "before": {
+            "tp": 68,
+            "fp": 26,
+            "fn": 43,
+            "exactF1": "136/205",
+            "f1": 0.6634146341463415
+          },
+          "release": {
+            "tp": 73,
+            "fp": 13,
+            "fn": 38,
+            "exactF1": "146/197",
+            "f1": 0.7411167512690355
+          },
+          "trial": {
+            "tp": 75,
+            "fp": 13,
+            "fn": 36,
+            "exactF1": "150/199",
+            "f1": 0.7537688442211056
+          },
+          "catalog": {
+            "tp": 61,
+            "fp": 41,
+            "fn": 50,
+            "exactF1": "122/213",
+            "f1": 0.5727699530516432
+          },
+          "incumbent": {
+            "tp": 73,
+            "fp": 14,
+            "fn": 38,
+            "exactF1": "73/99",
+            "f1": 0.7373737373737373
+          },
+          "directWater": {
+            "tp": 74,
+            "fp": 14,
+            "fn": 37,
+            "exactF1": "148/199",
+            "f1": 0.7437185929648241
+          },
+          "routed": {
+            "tp": 75,
+            "fp": 14,
+            "fn": 36,
+            "exactF1": "3/4",
+            "f1": 0.75
+          }
+        },
+        "shortWater": {
+          "before": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0,
+            "exactF1": "1/2",
+            "f1": 0.5
+          },
+          "release": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "exactF1": "0",
+            "f1": 0.0
+          },
+          "trial": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "exactF1": "1",
+            "f1": 1.0
+          },
+          "catalog": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "exactF1": "1",
+            "f1": 1.0
+          },
+          "incumbent": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "exactF1": "0",
+            "f1": 0.0
+          },
+          "directWater": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "exactF1": "1",
+            "f1": 1.0
+          },
+          "routed": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "exactF1": "1",
+            "f1": 1.0
+          }
+        }
+      }
+    },
+    "transfer": {
+      "clips": 1193,
+      "changed": 25,
+      "additional": {
+        "effect:water ambience": 8,
+        "effect:ambience": 8,
+        "source:foley": 17
+      },
+      "frozen": {
+        "overall": {
+          "before": {
+            "tp": 1197,
+            "fp": 480,
+            "fn": 724,
+            "exactF1": "171/257",
+            "f1": 0.6653696498054474
+          },
+          "release": {
+            "tp": 1121,
+            "fp": 298,
+            "fn": 800,
+            "exactF1": "1121/1670",
+            "f1": 0.6712574850299401
+          },
+          "trial": {
+            "tp": 1121,
+            "fp": 300,
+            "fn": 800,
+            "exactF1": "1121/1671",
+            "f1": 0.6708557749850389
+          },
+          "catalog": {
+            "tp": 1605,
+            "fp": 1550,
+            "fn": 316,
+            "exactF1": "535/846",
+            "f1": 0.6323877068557919
+          },
+          "incumbent": {
+            "tp": 1124,
+            "fp": 302,
+            "fn": 797,
+            "exactF1": "2248/3347",
+            "f1": 0.6716462503734688
+          },
+          "directWater": {
+            "tp": 1124,
+            "fp": 302,
+            "fn": 797,
+            "exactF1": "2248/3347",
+            "f1": 0.6716462503734688
+          },
+          "routed": {
+            "tp": 1124,
+            "fp": 304,
+            "fn": 797,
+            "exactF1": "2248/3349",
+            "f1": 0.671245147805315
+          }
+        },
+        "short": {
+          "before": {
+            "tp": 68,
+            "fp": 31,
+            "fn": 16,
+            "exactF1": "136/183",
+            "f1": 0.7431693989071039
+          },
+          "release": {
+            "tp": 57,
+            "fp": 20,
+            "fn": 27,
+            "exactF1": "114/161",
+            "f1": 0.7080745341614907
+          },
+          "trial": {
+            "tp": 57,
+            "fp": 22,
+            "fn": 27,
+            "exactF1": "114/163",
+            "f1": 0.6993865030674846
+          },
+          "catalog": {
+            "tp": 56,
+            "fp": 57,
+            "fn": 28,
+            "exactF1": "112/197",
+            "f1": 0.5685279187817259
+          },
+          "incumbent": {
+            "tp": 57,
+            "fp": 20,
+            "fn": 27,
+            "exactF1": "114/161",
+            "f1": 0.7080745341614907
+          },
+          "directWater": {
+            "tp": 57,
+            "fp": 20,
+            "fn": 27,
+            "exactF1": "114/161",
+            "f1": 0.7080745341614907
+          },
+          "routed": {
+            "tp": 57,
+            "fp": 22,
+            "fn": 27,
+            "exactF1": "114/163",
+            "f1": 0.6993865030674846
+          }
+        },
+        "shortWater": {
+          "before": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0,
+            "exactF1": "0",
+            "f1": 0.0
+          },
+          "release": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "exactF1": null,
+            "f1": null
+          },
+          "trial": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "exactF1": "0",
+            "f1": 0.0
+          },
+          "catalog": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "exactF1": "0",
+            "f1": 0.0
+          },
+          "incumbent": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "exactF1": null,
+            "f1": null
+          },
+          "directWater": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "exactF1": null,
+            "f1": null
+          },
+          "routed": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "exactF1": "0",
+            "f1": 0.0
+          }
+        },
+        "original44": {
+          "before": {
+            "tp": 798,
+            "fp": 336,
+            "fn": 589,
+            "exactF1": "1596/2521",
+            "f1": 0.6330821102737009
+          },
+          "release": {
+            "tp": 729,
+            "fp": 179,
+            "fn": 658,
+            "exactF1": "54/85",
+            "f1": 0.6352941176470588
+          },
+          "trial": {
+            "tp": 729,
+            "fp": 180,
+            "fn": 658,
+            "exactF1": "729/1148",
+            "f1": 0.6350174216027874
+          },
+          "catalog": {
+            "tp": 1178,
+            "fp": 1204,
+            "fn": 209,
+            "exactF1": "2356/3769",
+            "f1": 0.6250994958875034
+          },
+          "incumbent": {
+            "tp": 732,
+            "fp": 183,
+            "fn": 655,
+            "exactF1": "732/1151",
+            "f1": 0.635968722849696
+          },
+          "directWater": {
+            "tp": 732,
+            "fp": 183,
+            "fn": 655,
+            "exactF1": "732/1151",
+            "f1": 0.635968722849696
+          },
+          "routed": {
+            "tp": 732,
+            "fp": 184,
+            "fn": 655,
+            "exactF1": "1464/2303",
+            "f1": 0.6356925749023014
+          }
+        },
+        "short44": {
+          "before": {
+            "tp": 40,
+            "fp": 22,
+            "fn": 15,
+            "exactF1": "80/117",
+            "f1": 0.6837606837606838
+          },
+          "release": {
+            "tp": 29,
+            "fp": 13,
+            "fn": 26,
+            "exactF1": "58/97",
+            "f1": 0.5979381443298969
+          },
+          "trial": {
+            "tp": 29,
+            "fp": 14,
+            "fn": 26,
+            "exactF1": "29/49",
+            "f1": 0.5918367346938775
+          },
+          "catalog": {
+            "tp": 39,
+            "fp": 52,
+            "fn": 16,
+            "exactF1": "39/73",
+            "f1": 0.5342465753424658
+          },
+          "incumbent": {
+            "tp": 29,
+            "fp": 13,
+            "fn": 26,
+            "exactF1": "58/97",
+            "f1": 0.5979381443298969
+          },
+          "directWater": {
+            "tp": 29,
+            "fp": 13,
+            "fn": 26,
+            "exactF1": "58/97",
+            "f1": 0.5979381443298969
+          },
+          "routed": {
+            "tp": 29,
+            "fp": 14,
+            "fn": 26,
+            "exactF1": "29/49",
+            "f1": 0.5918367346938775
+          }
+        }
+      },
+      "expanded": {
+        "overall": {
+          "before": {
+            "tp": 1211,
+            "fp": 466,
+            "fn": 743,
+            "exactF1": "2422/3631",
+            "f1": 0.6670338749655742
+          },
+          "release": {
+            "tp": 1123,
+            "fp": 296,
+            "fn": 831,
+            "exactF1": "2246/3373",
+            "f1": 0.6658760747109398
+          },
+          "trial": {
+            "tp": 1125,
+            "fp": 296,
+            "fn": 829,
+            "exactF1": "2/3",
+            "f1": 0.6666666666666666
+          },
+          "catalog": {
+            "tp": 1632,
+            "fp": 1523,
+            "fn": 322,
+            "exactF1": "1088/1703",
+            "f1": 0.6388725778038755
+          },
+          "incumbent": {
+            "tp": 1126,
+            "fp": 300,
+            "fn": 828,
+            "exactF1": "563/845",
+            "f1": 0.6662721893491125
+          },
+          "directWater": {
+            "tp": 1126,
+            "fp": 300,
+            "fn": 828,
+            "exactF1": "563/845",
+            "f1": 0.6662721893491125
+          },
+          "routed": {
+            "tp": 1128,
+            "fp": 300,
+            "fn": 826,
+            "exactF1": "1128/1691",
+            "f1": 0.6670609107037256
+          }
+        },
+        "short": {
+          "before": {
+            "tp": 70,
+            "fp": 29,
+            "fn": 16,
+            "exactF1": "28/37",
+            "f1": 0.7567567567567568
+          },
+          "release": {
+            "tp": 57,
+            "fp": 20,
+            "fn": 29,
+            "exactF1": "114/163",
+            "f1": 0.6993865030674846
+          },
+          "trial": {
+            "tp": 59,
+            "fp": 20,
+            "fn": 27,
+            "exactF1": "118/165",
+            "f1": 0.7151515151515152
+          },
+          "catalog": {
+            "tp": 58,
+            "fp": 55,
+            "fn": 28,
+            "exactF1": "116/199",
+            "f1": 0.5829145728643216
+          },
+          "incumbent": {
+            "tp": 57,
+            "fp": 20,
+            "fn": 29,
+            "exactF1": "114/163",
+            "f1": 0.6993865030674846
+          },
+          "directWater": {
+            "tp": 57,
+            "fp": 20,
+            "fn": 29,
+            "exactF1": "114/163",
+            "f1": 0.6993865030674846
+          },
+          "routed": {
+            "tp": 59,
+            "fp": 20,
+            "fn": 27,
+            "exactF1": "118/165",
+            "f1": 0.7151515151515152
+          }
+        },
+        "shortWater": {
+          "before": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
+            "exactF1": "2/3",
+            "f1": 0.6666666666666666
+          },
+          "release": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "exactF1": "0",
+            "f1": 0.0
+          },
+          "trial": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "exactF1": "1",
+            "f1": 1.0
+          },
+          "catalog": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "exactF1": "1",
+            "f1": 1.0
+          },
+          "incumbent": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "exactF1": "0",
+            "f1": 0.0
+          },
+          "directWater": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "exactF1": "0",
+            "f1": 0.0
+          },
+          "routed": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "exactF1": "1",
+            "f1": 1.0
+          }
+        }
+      }
+    },
+    "short-test": {
+      "clips": 78,
+      "changed": 13,
+      "additional": {
+        "effect:water ambience": 10,
+        "effect:ambience": 10,
+        "source:foley": 3
+      },
+      "frozen": {
+        "overall": {
+          "before": {
+            "tp": 36,
+            "fp": 46,
+            "fn": 14,
+            "exactF1": "6/11",
+            "f1": 0.5454545454545454
+          },
+          "release": {
+            "tp": 30,
+            "fp": 17,
+            "fn": 20,
+            "exactF1": "60/97",
+            "f1": 0.6185567010309279
+          },
+          "trial": {
+            "tp": 30,
+            "fp": 25,
+            "fn": 20,
+            "exactF1": "4/7",
+            "f1": 0.5714285714285714
+          },
+          "catalog": {
+            "tp": 33,
+            "fp": 71,
+            "fn": 17,
+            "exactF1": "3/7",
+            "f1": 0.42857142857142855
+          },
+          "directWater": {
+            "tp": 30,
+            "fp": 22,
+            "fn": 20,
+            "exactF1": "10/17",
+            "f1": 0.5882352941176471
+          }
+        },
+        "short": {
+          "before": {
+            "tp": 36,
+            "fp": 46,
+            "fn": 14,
+            "exactF1": "6/11",
+            "f1": 0.5454545454545454
+          },
+          "release": {
+            "tp": 30,
+            "fp": 17,
+            "fn": 20,
+            "exactF1": "60/97",
+            "f1": 0.6185567010309279
+          },
+          "trial": {
+            "tp": 30,
+            "fp": 25,
+            "fn": 20,
+            "exactF1": "4/7",
+            "f1": 0.5714285714285714
+          },
+          "catalog": {
+            "tp": 33,
+            "fp": 71,
+            "fn": 17,
+            "exactF1": "3/7",
+            "f1": 0.42857142857142855
+          },
+          "directWater": {
+            "tp": 30,
+            "fp": 22,
+            "fn": 20,
+            "exactF1": "10/17",
+            "f1": 0.5882352941176471
+          }
+        },
+        "shortWater": {
+          "before": {
+            "tp": 0,
+            "fp": 8,
+            "fn": 0,
+            "exactF1": "0",
+            "f1": 0.0
+          },
+          "release": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "exactF1": null,
+            "f1": null
+          },
+          "trial": {
+            "tp": 0,
+            "fp": 4,
+            "fn": 0,
+            "exactF1": "0",
+            "f1": 0.0
+          },
+          "catalog": {
+            "tp": 0,
+            "fp": 4,
+            "fn": 0,
+            "exactF1": "0",
+            "f1": 0.0
+          },
+          "directWater": {
+            "tp": 0,
+            "fp": 5,
+            "fn": 0,
+            "exactF1": "0",
+            "f1": 0.0
+          }
+        },
+        "original44": {
+          "before": {
+            "tp": 21,
+            "fp": 35,
+            "fn": 6,
+            "exactF1": "42/83",
+            "f1": 0.5060240963855421
+          },
+          "release": {
+            "tp": 15,
+            "fp": 15,
+            "fn": 12,
+            "exactF1": "10/19",
+            "f1": 0.5263157894736842
+          },
+          "trial": {
+            "tp": 15,
+            "fp": 19,
+            "fn": 12,
+            "exactF1": "30/61",
+            "f1": 0.4918032786885246
+          },
+          "catalog": {
+            "tp": 21,
+            "fp": 60,
+            "fn": 6,
+            "exactF1": "7/18",
+            "f1": 0.3888888888888889
+          },
+          "directWater": {
+            "tp": 15,
+            "fp": 20,
+            "fn": 12,
+            "exactF1": "15/31",
+            "f1": 0.4838709677419355
+          }
+        },
+        "short44": {
+          "before": {
+            "tp": 21,
+            "fp": 35,
+            "fn": 6,
+            "exactF1": "42/83",
+            "f1": 0.5060240963855421
+          },
+          "release": {
+            "tp": 15,
+            "fp": 15,
+            "fn": 12,
+            "exactF1": "10/19",
+            "f1": 0.5263157894736842
+          },
+          "trial": {
+            "tp": 15,
+            "fp": 19,
+            "fn": 12,
+            "exactF1": "30/61",
+            "f1": 0.4918032786885246
+          },
+          "catalog": {
+            "tp": 21,
+            "fp": 60,
+            "fn": 6,
+            "exactF1": "7/18",
+            "f1": 0.3888888888888889
+          },
+          "directWater": {
+            "tp": 15,
+            "fp": 20,
+            "fn": 12,
+            "exactF1": "15/31",
+            "f1": 0.4838709677419355
+          }
+        }
+      },
+      "expanded": {
+        "overall": {
+          "before": {
+            "tp": 51,
+            "fp": 31,
+            "fn": 22,
+            "exactF1": "102/155",
+            "f1": 0.6580645161290323
+          },
+          "release": {
+            "tp": 30,
+            "fp": 17,
+            "fn": 43,
+            "exactF1": "1/2",
+            "f1": 0.5
+          },
+          "trial": {
+            "tp": 38,
+            "fp": 17,
+            "fn": 35,
+            "exactF1": "19/32",
+            "f1": 0.59375
+          },
+          "catalog": {
+            "tp": 43,
+            "fp": 61,
+            "fn": 30,
+            "exactF1": "86/177",
+            "f1": 0.4858757062146893
+          },
+          "directWater": {
+            "tp": 35,
+            "fp": 17,
+            "fn": 38,
+            "exactF1": "14/25",
+            "f1": 0.56
+          }
+        },
+        "short": {
+          "before": {
+            "tp": 51,
+            "fp": 31,
+            "fn": 22,
+            "exactF1": "102/155",
+            "f1": 0.6580645161290323
+          },
+          "release": {
+            "tp": 30,
+            "fp": 17,
+            "fn": 43,
+            "exactF1": "1/2",
+            "f1": 0.5
+          },
+          "trial": {
+            "tp": 38,
+            "fp": 17,
+            "fn": 35,
+            "exactF1": "19/32",
+            "f1": 0.59375
+          },
+          "catalog": {
+            "tp": 43,
+            "fp": 61,
+            "fn": 30,
+            "exactF1": "86/177",
+            "f1": 0.4858757062146893
+          },
+          "directWater": {
+            "tp": 35,
+            "fp": 17,
+            "fn": 38,
+            "exactF1": "14/25",
+            "f1": 0.56
+          }
+        },
+        "shortWater": {
+          "before": {
+            "tp": 7,
+            "fp": 1,
+            "fn": 3,
+            "exactF1": "7/9",
+            "f1": 0.7777777777777778
+          },
+          "release": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 10,
+            "exactF1": "0",
+            "f1": 0.0
+          },
+          "trial": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 6,
+            "exactF1": "4/7",
+            "f1": 0.5714285714285714
+          },
+          "catalog": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 6,
+            "exactF1": "4/7",
+            "f1": 0.5714285714285714
+          },
+          "directWater": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 5,
+            "exactF1": "2/3",
+            "f1": 0.6666666666666666
+          }
+        }
+      }
+    }
+  },
+  "checks": {
+    "newMatches": false,
+    "freshPrecision": true,
+    "freshRecall": false,
+    "primaryExtras": true,
+    "noMaterialLoss": true,
+    "improvedWater": true
+  }
+}

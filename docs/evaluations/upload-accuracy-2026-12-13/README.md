@@ -1,6 +1,6 @@
 # Accuracy of uploaded sound tags
 
-[All 172 tags](catalog/labels.md) · [Offline explorer](catalog/explorer.html) · [Expanded test](catalog/) · [Browser results](browser/) · [Scores by scan and duration](scores.csv) · [Reproduction](../../../scripts/upload-tags/README.md)
+[All 172 tags](catalog/labels.md) · [Offline explorer](catalog/explorer.html) · [Expanded test](catalog/) · [Browser results](browser/) · [Follow-up on short sounds](short-clips/) · [Scores by scan and duration](scores.csv) · [Reproduction](../../../scripts/upload-tags/README.md)
 
 **Use the updated local classifiers by default.** They made fewer false alarms while finding more of the annotated sounds in the main comparison. After explicit consent, the app can use GPT-6.3 Astra for **drums and siren** on eligible clips. This was the only tested combination that improved both original cohorts while retaining at least a 25% reduction in extra tags on the primary set. The gain on the second cohort was small and uncertain.
 
@@ -129,6 +129,8 @@ The hip-hop pack gave the local system 95.8% precision and only 23% recall for h
 **The additional rule failed.** Allowing the existing one-shot classifier to suggest a hi-hat when the tagger strongly disagreed added no correct tags and three false alarms on other cymbals. The release does not include this change. Its 129 false alarms included 125 other cymbals, three shakers and one tambourine. The [full comparison](hi-hat.json) separates the nine sources, the counts for each system, and the results for kick, snare and other cymbals.
 
 On acoustic recordings the local release found all 144 hats but added 111 others, compared with 138 correct and 74 extra before. Astra had 79 correct and 18 extra. On electronic recordings the local release had 23 correct and 18 extra versus Astra’s 24 and eight. These sources share instruments and repeated velocity layers. The number of independent recording projects is too small to infer a general advantage for Astra or to switch based on a presumed kit type.
+
+In a [later, separate test](short-clips/) we checked whether strong evidence for another cymbal could remove false hi-hat tags. This approach raised F1 from 68.72% to 84.27% on two reserved kits. It also recovered acoustic F1 on the original diagnostic to 83.81%. The earlier table describes the experiment before this change.
 
 ### Where the classifiers are still weak
 
