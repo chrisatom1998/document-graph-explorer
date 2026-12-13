@@ -155,7 +155,7 @@ This is a diagnostic after the earlier listener and CPU comparisons. Keep the mo
 
 Use [reference-only selection](catalog_uploads.py) and [the original support rule](catalog_report.py) to choose a source for every tag. Include all 306 clips in the matched acoustic, instrument, voice and media sets. For remaining sources cover up to five positives and five negatives per target, giving priority to different positive source groups, or three positives for creator-only labels. Use original, unpadded audio in the browser. Six clips shorter than 100 ms had trailing silence added only for direct listening.
 
-Keep the 649 files in the initial 22 panels. Append all recordings from the four supplemental sets below. This gives 733 files in 26 panels, grouped by reference source. The expanded plan checks each original manifest before adding any new panel. The per-label index may now use a supplemental set when it gives better reference support. Verify the scored model files, graph and tagger policy against each browser import. Count automatic decisions and the measured timbre words shown separately in the app. Do not include search hints, display corrections or remote reviews. Compare the same stored full-catalog Astra answers. Score only known decisions. Keep the score for each tag with its own reference source and list the number of distinct groups with positives. Report recall only on creator-supplied evidence. Do not pool these different tasks into a single accuracy figure. Report any incomplete imports and investigate them before publishing counts.
+Keep the 649 files in the initial 22 panels. Append all recordings from the first four supplemental sets below to obtain the [733-file plan](../../docs/evaluations/upload-accuracy-2026-12-13/catalog/upload-733.json). The final producer panel adds 42 recordings. The 775-file test keeps both previous plans intact, grouped by reference source. The expanded plan checks each original manifest before adding any new panel. The per-label index may now use a supplemental set when it gives better reference support. Verify the scored model files, graph and tagger policy against each browser import. Count automatic decisions and the measured timbre words shown separately in the app. Do not include search hints, display corrections or remote reviews. Compare the same stored full-catalog Astra answers. Score only known decisions. Keep the score for each tag with its own reference source and list the number of distinct groups with positives. Report recall only on creator-supplied evidence. Do not pool these different tasks into a single accuracy figure. Report any incomplete imports and investigate them before publishing counts.
 
 Follow the [production setup](README.md#browser-check), including the identical scoring scripts, the additional reliable-tier helper in the upstream scoring checkout and the two initial timing directories `browser-before` and `browser-after`. Keep the original builds for the following comparison. Copy `catalog-upload-evidence.mjs` into the upstream worktree under `scripts/upload-tags`. The `--prepare` step needs the locally verified sources and listening locks. The report uses the sealed answers from the earlier full-prompt study.
 
@@ -167,7 +167,7 @@ mkdir -p "$out"/{before,after}
 export BENCHMARK_UNCOMPRESSED_ONNX=1
 release=$PWD
 cmp "$out/plan.json" docs/evaluations/upload-accuracy-2026-12-13/catalog/upload-expanded.json || exit 1
-for panel in p{01..26}; do
+for panel in p{01..27}; do
   order=(before after)
   if (( 10#${panel:1} % 2 == 0 )); then order=(after before); fi
   for arm in "${order[@]}"; do
@@ -189,7 +189,7 @@ python scripts/upload-tags/catalog_upload_report.py "$W/reports" --work "$W"
 python scripts/upload-tags/catalog_upload_report.py "$W/reports" --verify
 ```
 
-Sum the elapsed import times for the 26 panels on each build, then divide the updated total by the original total and subtract one. Retain the separate panel times and counts of analyzed windows. Each pair must include the same model coverage, including any windows where fusion explicitly abstained.
+Sum the elapsed import times for the 27 panels on each build, then divide the updated total by the original total and subtract one. Retain the separate panel times and counts of analyzed windows. Each pair must include the same model coverage, including any windows where fusion explicitly abstained.
 
 Keep the input manifests, individual decisions, clips, graph exports, run logs and per-panel files private. Only the plan, per-label counts, label index and aggregate results are suitable for publishing. The verifier also checks each panel for a measured timbre summary, fusion evidence on eligible clips (at least 2.048 seconds) and full-mix evidence on eligible clips (at least 9.999 seconds). It checks the builds against the mixed browser run. The browser evidence includes the main automatic estimates and the separate measured timbre line. It excludes untested suggestions and technical details. Duplicate labels count once.
 
@@ -220,3 +220,9 @@ Use `python "$P/catalog_ensemble.py" "$W" --download` and rerun without the flag
 [The effects panel](catalog_pedals.py) contains 19 excerpts from ten licensed demonstrations by four creators. It compares five chorus passages with their bypasses, four flanger passages with theirs and one effect-free passage with an amp reverb demonstration. Two examples have the same bypass audio, counted once. Only the last contrast tests dry and reverberant. The paired demonstrations repeat phrases and equipment. Their narrow contrasts help diagnose failures, with limited evidence on other sounds.
 
 Run `python "$P/catalog_pedals.py" "$W" --download` after preparing the other controls. Repeat without the flag for offline verification. Use `pedals-test` for both the CPU replay and listening. The private workspace keeps authors, license notices, links and exact edits. The published counts do not redistribute audio.
+
+### Producer recordings
+
+[Four same-creator comparisons](catalog_producer.py) check laser effects against game cues, drum loops against individual drum hits, synth leads against matching pad stems and documented FM synthesis against an analog synthesizer. Each has one creator. The clips include timbre, duration and equipment differences. Count only the one explicit tag on each file and keep every other decision unknown. A pad stem alone does not establish atmospheric pad. These sources are test material only.
+
+Run `python "$P/catalog_producer.py" "$W" --download` after preparing the other controls. Repeat without the flag for offline verification. Use `producer-test` for replay and the full listening comparison. The private folder retains source credits, licences and edit boundaries. Do not use the results for selection, training or recalibration.

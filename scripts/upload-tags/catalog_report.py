@@ -13,6 +13,7 @@ NAMES = {
     'hits-test': 'Conga and clave',
     'ensemble-test': 'Choir and solo voice',
     'pedals-test': 'Guitar effects',
+    'producer-test': 'Producer recordings',
     'voices-test': 'Voice and instrument comparisons',
     'keys-test': 'Steelpan, bowls and air horns',
     'melodies-test': 'Melody excerpts',

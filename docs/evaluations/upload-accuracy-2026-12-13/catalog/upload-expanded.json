@@ -1,6 +1,6 @@
 {
-  "bytes": 357458937,
-  "clips": 733,
+  "bytes": 363996832,
+  "clips": 775,
   "labels": [
     "character:airy",
     "character:bitcrushed",
@@ -357,6 +357,13 @@
       "manifestSha256": "8cdf42a0025d5b68afd0fa211885ad21f8bf84a22b0bc53326a8d02b67383fa1",
       "name": "p26",
       "seconds": 258.6555102040816
+    },
+    {
+      "clips": 42,
+      "dataset": "producer-test",
+      "manifestSha256": "71641f422091ce8c0697808f04404da962135afea23b43c24c27a600dc2482cd",
+      "name": "p27",
+      "seconds": 156.5324716553288
     }
   ],
   "primary": {
@@ -418,12 +425,12 @@
     "effect:cymbal": "eval",
     "effect:door": "transfer",
     "effect:drum fill": "freesound-test",
-    "effect:drum loop": "freesound-test",
+    "effect:drum loop": "producer-test",
     "effect:explosion": "eval",
     "effect:female vocal": "eval",
     "effect:filter sweep": "freesound-test",
     "effect:finger snap": "eval",
-    "effect:fm synth": "extra-test",
+    "effect:fm synth": "producer-test",
     "effect:foghorn bass": "rare-test",
     "effect:footsteps": "transfer",
     "effect:glitch effect": "freesound-test",
@@ -432,7 +439,7 @@
     "effect:impact": "freesound-test",
     "effect:kick": "drum-hit",
     "effect:knock": "transfer",
-    "effect:laser": "freesound-test",
+    "effect:laser": "producer-test",
     "effect:machine ambience": "transfer",
     "effect:male vocal": "transfer",
     "effect:percussion loop": "extra-test",
@@ -460,7 +467,7 @@
     "effect:synth bass": "test-hit",
     "effect:synth chord": "extra-test",
     "effect:synth hit": "test-hit",
-    "effect:synth lead": "extra-test",
+    "effect:synth lead": "producer-test",
     "effect:synth pluck": "rare-test",
     "effect:tambourine": "eval",
     "effect:thunder": "eval",
@@ -533,6 +540,6 @@
     "source:waterphone": "solos-test",
     "source:whistle": "winds-test"
   },
-  "seconds": 7877.164921201814,
+  "seconds": 8033.697392857142,
   "version": 1
 }

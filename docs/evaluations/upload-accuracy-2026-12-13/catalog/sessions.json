@@ -113,6 +113,12 @@
     "lockSha256": "85832009f6b899c856ae038755b426dcae0f459bd0d8ac0c02f57476da329727",
     "batches": 8
   },
+  "producer-test": {
+    "clips": 42,
+    "groups": 1,
+    "lockSha256": "a3d511d72a34ce96aef02ec08bc467a481888819fce1330eaf4af795ff7fe38b",
+    "batches": 9
+  },
   "rare-test": {
     "clips": 31,
     "groups": 1,

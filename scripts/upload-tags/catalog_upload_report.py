@@ -19,12 +19,12 @@ from catalog_listen import PROMPT, REFERENCES, load
 from catalog_report import MODELS, tag_index
 from catalog_score import (ARCHIVE, WEAK, inventory_keys, merged_answers, picker_aliases,
                            score_rows, table, tag_rows)
-from catalog_uploads import FIRST, check_prefix, group, rank, select
+from catalog_uploads import FIRST, SECOND, check_prefix, group, rank, select
 from focused_browser import read_manifest
 from verify_astra import BASE, require
 from verify_catalog import check_narrower, check_table, parse_counts, recover
 
-PLAN = '0fb9c7a30f57dd1d46e10caf419d9dce3f4248f140866bd6a24b97b5be212c1a'
+PLAN = '774c85b5d658f0575984ae0c2f2cf0106370f4725fda0969e23bbd3a63992063'
 ARMS = dict(before=BASE, after=POLICY)
 SESSIONS = {'drum-hit': 'hits', 'test-hit': 'hits', 'test-note': 'notes', 'music-clips': 'music'}
 COVERAGE = ('clips', 'taggerWindows', 'tails', 'fullMix', 'fusion', 'fullMixWindows', 'fusionWindows',
@@ -174,6 +174,7 @@ def score(work):
 def read_plan(archive):
     plan = load(archive / 'upload-expanded.json', PLAN)
     check_prefix(plan, load(archive / 'upload-plan.json', FIRST))
+    check_prefix(plan, load(archive / 'upload-733.json', SECOND))
     return plan
 
 

@@ -32,8 +32,10 @@ from verify_astra import require
 
 MATCHED = ('orchestra-test', 'percussion-test', 'strings-test', 'winds-test',
            'melodies-test', 'keys-test', 'voices-test', 'media-test')
-SUPPLEMENTS = ('solos-test', 'hits-test', 'ensemble-test', 'pedals-test')
+# Keep the original 26 panels in order. Each new contrast appends one or more panels.
+SUPPLEMENTS = ('ensemble-test', 'hits-test', 'pedals-test', 'solos-test', 'producer-test')
 FIRST = 'ccf7eae515151d8d87e4acaa31386a075560d06ff7c81d110c8ff0f1b5b66a26'
+SECOND = '0fb9c7a30f57dd1d46e10caf419d9dce3f4248f140866bd6a24b97b5be212c1a'
 SEED = 'dge-uploads-v1'
 
 
@@ -57,7 +59,7 @@ def references(work, keys, supplements=()):
             locks[clip['uid']] = clip
             datasets.add(clip['dataset'])
     groups = {}
-    for dataset in sorted(datasets, key=lambda d: (d in supplements, d)):
+    for dataset in [*sorted(datasets.difference(supplements)), *supplements]:
         rows = source_rows(work, dataset, source, keys)
         for r in rows:
             require(r['split'] == 'test' and not r['localOnly'], 'Forbidden audio')
@@ -178,7 +180,7 @@ def select(work, *, original=False):
 
 
 def check_prefix(plan, first):
-    """Allow only new panels at the end. Keep every file and truth value in the first 22 panels."""
+    """Allow only new panels at the end. Keep every file and truth value in prior panels."""
     size = len(first['panels'])
     require(plan['labels'] == first['labels'] and plan['panels'][:size] == first['panels']
             and plan['clips'] == first['clips'] + sum(p['clips'] for p in plan['panels'][size:])
@@ -199,6 +201,25 @@ def checked_audio(path, row):
     return sha
 
 
+def prepare_panel(work, stage, panel, labels, inventory):
+    clips, hashes = [], []
+    for r in panel.pop('rows'):
+        path = path_for(work, r)
+        hashes.append(checked_audio(path, r))
+        clips.append(dict(id=rank(r, 'id'), group=group(r), path=str(path), split='test',
+                          kind='one-shot' if r['seconds'] <= 2.25 else 'sample',
+                          truth={k: r['labels'].get(k) for k in labels},
+                          provenance=dict(type='published-annotation', reference=r['dataset'] + ' ' + r['id'])))
+    inventory.write_text(json.dumps(dict(labels=labels, clips=clips)))
+    directory = stage / panel['name']
+    subprocess.run(['node', PREPARE, inventory, directory], check=True)
+    frozen = load(directory / 'manifest.json')['clips']
+    require(hashes == [clip['sha256'] for clip in frozen]
+            and all(digest((directory / 'audio' / clip['file']).read_bytes()) == clip['sha256'] for clip in frozen),
+            'Changed browser inputs')
+    panel['manifestSha256'] = (directory / 'manifest.sha256').read_text().strip()
+
+
 def prepare(work, plan):
     target = work / 'catalog-uploads'
     require(not target.exists(), 'Use a fresh output directory')
@@ -207,24 +228,11 @@ def prepare(work, plan):
         stage.mkdir()
         inventory = Path(tmp) / 'inventory.json'
         for panel in plan['panels']:
-            clips, hashes = [], []
-            for r in panel.pop('rows'):
-                path = path_for(work, r)
-                hashes.append(checked_audio(path, r))
-                clips.append(dict(id=rank(r, 'id'), group=group(r), path=str(path), split='test',
-                                  kind='one-shot' if r['seconds'] <= 2.25 else 'sample',
-                                  truth={k: r['labels'].get(k) for k in plan['labels']},
-                                  provenance=dict(type='published-annotation', reference=r['dataset'] + ' ' + r['id'])))
-            inventory.write_text(json.dumps(dict(labels=plan['labels'], clips=clips)))
-            directory = stage / panel['name']
-            subprocess.run(['node', PREPARE, inventory, directory], check=True)
-            frozen = load(directory / 'manifest.json')['clips']
-            require(hashes == [clip['sha256'] for clip in frozen]
-                    and all(digest((directory / 'audio' / clip['file']).read_bytes()) == clip['sha256'] for clip in frozen),
-                    'Changed browser inputs')
-            panel['manifestSha256'] = (directory / 'manifest.sha256').read_text().strip()
+            prepare_panel(work, stage, panel, plan['labels'], inventory)
         if any(p['dataset'] in SUPPLEMENTS for p in plan['panels']):
             check_prefix(plan, load(ARCHIVE / 'upload-plan.json', FIRST))
+        if any(p['dataset'] == 'producer-test' for p in plan['panels']):
+            check_prefix(plan, load(ARCHIVE / 'upload-733.json', SECOND))
         (stage / 'plan.json').write_text(json.dumps(plan, indent=2, sort_keys=True, allow_nan=False) + '\n')
         stage.rename(target)
 
