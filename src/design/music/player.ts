@@ -84,16 +84,16 @@ export function audioClips() {
   return useGraphStore.getState().nodes.filter(n => n.kind === 'document' && n.fileType === 'audio');
 }
 
-/** Step through the visible samples, starting at an end if the current clip is filtered out. */
-export function skip(step: 1 | -1, clips = audioClips()): void {
+/** Step through visible samples. Map previews leave the selection and camera in place. */
+export function skip(step: 1 | -1, clips = audioClips(), options?: { previewFrom: string }): void {
   if (!clips.length) return;
-  const from = usePlayerStore.getState().currentId ?? useUiStore.getState().selectedId;
+  const from = options?.previewFrom ?? usePlayerStore.getState().currentId ?? useUiStore.getState().selectedId;
   // With no selection, the footer already displays the first sample.
   // If the current clip is outside the results, start at the first or last match.
   const index = from === null ? 0 : clips.findIndex(c => c.id === from);
   const start = index < 0 && step < 0 ? 0 : index;
   const next = clips[(start + step + clips.length) % clips.length];
-  selectClip(next.id);
+  if (!options) selectClip(next.id);
   if (next.id === usePlayerStore.getState().currentId) send('play', 0);
   else startClip(next.id);
 }

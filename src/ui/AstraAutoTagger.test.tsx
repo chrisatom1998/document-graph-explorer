@@ -15,21 +15,24 @@ const file = (id: string, fingerprint = id, durationSeconds = 12) => ({
 const answer = (fingerprint: string, at = 1) => ({
   at, model: 'test', checked: {}, extras: {}, audioFingerprint: fingerprint,
 });
+const signedIn = { available: true, signedIn: true, limit: 200, remaining: 200 };
 beforeEach(() => {
   run.mockRejectedValue(new Error('Network error: unexpected extra request'));
   useGraphStore.getState().setPhase('ready');
-  useSettingsStore.setState({ openRouterKey: 'test-key', offlineMode: false });
-  useAstraTags.setState({ consent: 'on', mode: 'primary', localShort: false, results: {}, storageIssue: false });
+  useSettingsStore.setState({ offlineMode: false });
+  useAstraTags.setState({ consent: 'on', mode: 'primary', localShort: false, results: {}, storageIssue: false, session: signedIn });
 });
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
   run.mockReset();
   useGraphStore.getState().reset();
-  useSettingsStore.setState({ openRouterKey: '', offlineMode: true });
+  useSettingsStore.setState({ offlineMode: true });
   localStorage.removeItem('dge:astra-tags:v1');
   refreshAstraStorage();
-  useAstraTags.setState(loadAstraState(null));
+  useAstraTags.setState({ ...loadAstraState(null), session: null, storageIssue: false });
 });
 
 it('charges once for equal audio with different names and reuses an empty answer after a rename', async () => {
@@ -103,7 +106,7 @@ it('cancels an in-flight check when the recording changes before there is a save
   render(<AstraAutoTagger/>);
   expect(run).toHaveBeenCalledTimes(1);
   act(() => useGraphStore.getState().patchNodes(new Map([['clip', file('clip', 'second')]])));
-  expect(run.mock.calls[0][2].aborted).toBe(true);
+  expect(run.mock.calls[0][1].aborted).toBe(true);
   await waitFor(() => expect(useAstraTags.getState().results.clip).toEqual(answer('second')));
   await act(async () => finish(answer('first')));
   expect(useAstraTags.getState().results.clip).toEqual(answer('second'));
@@ -120,7 +123,7 @@ it('lets a dispatched request finish when another import starts, without startin
   render(<AstraAutoTagger/>);
   expect(run).toHaveBeenCalledOnce();
   act(() => useGraphStore.getState().setPhase('parsing'));
-  expect(run.mock.calls[0][2].aborted).toBe(false);
+  expect(run.mock.calls[0][1].aborted).toBe(false);
   expect(run).toHaveBeenCalledOnce();
   await act(async () => finish(answer('clip', 2)));
   expect(useAstraTags.getState().results.clip).toEqual(answer('clip', 2));
@@ -140,10 +143,10 @@ it('honors another tab narrowing or revoking permission and never starts on its 
   run.mockImplementation(() => new Promise(() => {}));
   render(<AstraAutoTagger/>);
   notify('on', true);
-  expect(run.mock.calls[0][2].aborted).toBe(true);
+  expect(run.mock.calls[0][1].aborted).toBe(true);
   expect(run.mock.calls[1][0].id).toBe('long');
   notify('off', true);
-  expect(run.mock.calls[1][2].aborted).toBe(true);
+  expect(run.mock.calls[1][1].aborted).toBe(true);
   notify('on', false);
   expect(useAstraTags.getState()).toMatchObject({ consent: 'off', localShort: true });
   expect(run).toHaveBeenCalledTimes(2);
@@ -155,7 +158,7 @@ it('keeps a dispatched attempt off the queue after an opt-out and reload', () =>
   const { unmount } = render(<AstraAutoTagger/>);
   act(() => useAstraTags.getState().saveResult('clip', { ...answer('clip'), invalid: true, attempted: true }));
   act(() => useAstraTags.getState().setConsent('off'));
-  expect(run.mock.calls[0][2].aborted).toBe(true);
+  expect(run.mock.calls[0][1].aborted).toBe(true);
   unmount();
   useAstraTags.setState(loadAstraState(localStorage.getItem('dge:astra-tags:v1')));
   useAstraTags.getState().setConsent('on');
@@ -207,11 +210,11 @@ it('stops sending short clips as soon as the user chooses to keep them local', (
   render(<AstraAutoTagger/>);
   expect(run).toHaveBeenCalledOnce();
   act(() => useAstraTags.getState().setLocalShort(true));
-  expect(run.mock.calls[0][2].aborted).toBe(true);
+  expect(run.mock.calls[0][1].aborted).toBe(true);
   expect(screen.queryByText(/Astra is tagging/)).toBeNull();
 });
 
-it('does not queue checks without consent, online access and a key', () => {
+it('only queues files with consent, an online app and an authenticated server session', () => {
   useGraphStore.getState().addNodes([file('clip')]);
   useAstraTags.setState({ consent: 'unset' });
   render(<AstraAutoTagger/>);
@@ -219,11 +222,61 @@ it('does not queue checks without consent, online access and a key', () => {
     useSettingsStore.setState({ offlineMode: true });
     useAstraTags.setState({ consent: 'on' });
   });
-  act(() => useSettingsStore.setState({ offlineMode: false, openRouterKey: ' ' }));
+  act(() => {
+    useAstraTags.getState().setSession({ available: false, signedIn: false });
+    useSettingsStore.setState({ offlineMode: false });
+  });
+  act(() => useAstraTags.getState().setSession({ available: true, signedIn: false }));
   expect(run).not.toHaveBeenCalled();
+  run.mockReturnValueOnce(new Promise(() => {}));
+  act(() => useAstraTags.getState().setSession(signedIn));
+  expect(run).toHaveBeenCalledWith(expect.objectContaining({ id: 'clip' }), expect.objectContaining({ aborted: false }), 'automatic');
+  act(() => useAstraTags.getState().setSession({ available: true, signedIn: false }));
+  expect(run.mock.calls[0][1].aborted).toBe(true);
 });
 
-it.each(['OpenRouter HTTP 400', 'Astra returned an invalid tag list.', 'Astra took too long', 'Astra did not return an answer'])(
+it('cancels an active run on a mode change and waits for fresh permission', () => {
+  useGraphStore.getState().addNodes([file('clip')]);
+  run.mockImplementation(() => new Promise(() => {}));
+  render(<AstraAutoTagger/>);
+  act(() => useAstraTags.getState().setMode('catalog'));
+  expect(run.mock.calls[0][1].aborted).toBe(true);
+  expect(useAstraTags.getState().consent).toBe('off');
+  expect(run).toHaveBeenCalledOnce();
+  act(() => useAstraTags.getState().setConsent('on'));
+  expect(run).toHaveBeenCalledTimes(2);
+});
+
+it('saves the last paid reply if quota reaches zero before the answer is stored', async () => {
+  useGraphStore.getState().addNodes([file('first'), file('later')]);
+  useAstraTags.getState().setSession({ ...signedIn, remaining: 1 });
+  let finish!: (value: ReturnType<typeof answer>) => void;
+  run.mockImplementationOnce(() => {
+    useAstraTags.getState().saveResult('first', { ...answer('first'), invalid: true, attempted: true });
+    return new Promise(resolve => { finish = resolve; });
+  });
+  render(<AstraAutoTagger/>);
+  expect(screen.getByRole('status')).toHaveTextContent('Astra is tagging 1 file');
+  act(() => useAstraTags.getState().setSession({ ...signedIn, remaining: 0 }));
+  expect(run.mock.calls[0][1].aborted).toBe(false);
+  await act(async () => finish(answer('first', 2)));
+  expect(useAstraTags.getState().results.first).toEqual(answer('first', 2));
+  expect(screen.getByRole('status')).toHaveTextContent('midnight UTC');
+  expect(run).toHaveBeenCalledOnce();
+});
+
+it('stops on a daily-limit refusal from a different tab’s spend', async () => {
+  useGraphStore.getState().addNodes([file('one'), file('two')]);
+  run.mockRejectedValueOnce(new Error('The daily limit of 200 files is used up.'));
+  render(<AstraAutoTagger/>);
+  await screen.findByText(/midnight UTC/);
+  expect(useAstraTags.getState().session?.remaining).toBe(0);
+  expect(run).toHaveBeenCalledOnce();
+});
+
+it.each(['Astra could not tag this clip (OpenAI HTTP 400).', 'Astra returned an invalid tag list.', 'Astra took too long',
+  'Astra did not return an answer', 'Astra is busy', 'Your OpenAI key is not allowed to use this model.',
+  'Astra is not set up', 'Network error', 'Your OpenAI account is out of credit.'])(
   'stops paid processing after a service-wide error (%s)', async message => {
     useGraphStore.getState().addNodes([file('one'), file('two')]);
     run.mockRejectedValueOnce(new Error(message));
@@ -233,3 +286,36 @@ it.each(['OpenRouter HTTP 400', 'Astra returned an invalid tag list.', 'Astra to
     expect(screen.getByRole('button', { name: 'Turn Astra off' })).toBeVisible();
   },
 );
+
+it('asks the server again after midnight UTC once the day’s allowance is used up', async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(Date.UTC(2026, 11, 13, 23, 0)));
+  useGraphStore.getState().addNodes([file('clip')]);
+  run.mockResolvedValueOnce(answer('clip'));
+  const fetchMock = vi.fn(() => Promise.resolve(new Response(JSON.stringify(signedIn), { headers: { 'Content-Type': 'application/json' } })));
+  vi.stubGlobal('fetch', fetchMock);
+  useAstraTags.getState().setSession({ ...signedIn, remaining: 0 });
+  render(<AstraAutoTagger />);
+  await act(() => vi.advanceTimersByTimeAsync(59 * 60_000));
+  expect(fetchMock).not.toHaveBeenCalled();
+  expect(run).not.toHaveBeenCalled();
+  await act(() => vi.advanceTimersByTimeAsync(2 * 60_000));
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(useAstraTags.getState().session?.remaining).toBe(200);
+  expect(run).toHaveBeenCalledOnce();
+});
+
+it('does not ask the server at start-up unless Astra was turned on', async () => {
+  const fetchMock = vi.fn(() => Promise.resolve(new Response('{}')));
+  vi.stubGlobal('fetch', fetchMock);
+  useAstraTags.setState({ consent: 'unset', results: {}, session: null });
+  render(<AstraAutoTagger />);
+  act(() => {
+    useSettingsStore.setState({ offlineMode: true });
+    useAstraTags.setState({ consent: 'on' });
+  });
+  expect(fetchMock).not.toHaveBeenCalled();
+  await act(async () => useSettingsStore.setState({ offlineMode: false }));
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(fetchMock).toHaveBeenCalledWith('/api/astra', expect.objectContaining({ method: 'GET' }));
+});

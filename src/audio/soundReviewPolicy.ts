@@ -5,6 +5,7 @@ import type { MusicAnalysis } from './musicTypes';
 import type { Dimension } from './recognition';
 import { canonicalReviewLabel, latestSoundReview, sharedSoundReviewIdentity } from './soundReviewIdentity';
 export { latestSoundReview } from './soundReviewIdentity';
+import { blockedEstimate } from './soundEstimatePolicy';
 import { isRuleDescribedLabel } from './timbreDescriptions';
 
 export const EFFECT_EVENT_LABELS = DJ_CATALOG.filter(c => c.group === 'production' && c.source === 'sound effect').map(c => c.label);
@@ -23,7 +24,8 @@ export interface ResolvedDjLabel {
   source: 'confirmed' | 'estimated' | 'suggested'; score?: number;
 }
 /** A read-only consumer projection. Never turn unknown/rejected evidence into absent truth. */
-export function resolvedNonSourceLabels(analysis: MusicAnalysis, includeSuggestions = false): ResolvedDjLabel[] {
+export function resolvedNonSourceLabels(analysis: MusicAnalysis, includeSuggestions = false,
+  estimates: 'all' | 'reviewable' = 'all'): ResolvedDjLabel[] {
   const labels = new Map<string,ResolvedDjLabel>();
   const priority = { suggested: 0, estimated: 1, confirmed: 2 };
   const evidence = new Map<string,DjTag>();
@@ -44,6 +46,9 @@ export function resolvedNonSourceLabels(analysis: MusicAnalysis, includeSuggesti
       if (!merged || merged.group !== group || merged.label !== label) return;
     }
     const origin = review ? 'confirmed' : source;
+    // Technical scores remain available. A blocked estimate cannot outrank
+    // a suggestion, turn into a saved correction or become Copilot evidence.
+    if (estimates === 'reviewable' && origin === 'estimated' && blockedEstimate(canonical, label, model)) return;
     // warm, airy, metallic… are described by DSP rules (timbreDescriptions.ts); only your confirmation keeps one as a label.
     if (group === 'character' && origin !== 'confirmed' && isRuleDescribedLabel(label)) return;
     const key = `${group}:${label}`;
@@ -108,7 +113,7 @@ export function semanticCategoryReviewAllows(analysis: Pick<MusicAnalysis,'sound
 export function projectedCopilotProperties(analysis: MusicAnalysis) {
   const current: {group:DjGroup;label:string}[]=[];
   const historical: {group:DjGroup;label:string;reason:string}[]=[];
-  const nonSource=resolvedNonSourceLabels(analysis,true);
+  const nonSource=resolvedNonSourceLabels(analysis, true, 'reviewable');
   for(const rawGroup of ['source','production','character'] as const) for(const raw of analysis.copilotProperties?.tags[rawGroup]??[]) {
     const canonical=canonicalDjLabel(rawGroup,raw)??raw;
     const merged=mergedDjLabel(rawGroup,canonical);

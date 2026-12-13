@@ -79,6 +79,52 @@ it('keeps legacy estimates of manual-only labels unchecked until the listener pi
   }
 });
 
+it('never saves a blocked prompt as a listener correction when editing a different tag', async () => {
+  const node = { id: 'clip', audio: {
+    durationSeconds: 8, instruments: [],
+    soundProfile: { character: ['dry'], djTags: [
+      { group: 'character', label: 'filtered', model: 'Music CLAP', score: .95 },
+      { group: 'character', label: 'syncopated', model: 'Music CLAP', score: .95 },
+      { group: 'production', label: 'texture', model: 'Music CLAP', score: .95 },
+      { group: 'production', label: 'ambience', model: 'Music CLAP', score: .95 },
+      { group: 'production', label: 'synth stab', model: 'Trained head', score: .95 },
+    ] },
+  } } as unknown as DocNode;
+  useGraphStore.getState().setPhase('ready');
+  setAudioDjTags.mockResolvedValueOnce(true);
+  render(<DjTagCorrection node={node}/>);
+  for (const label of ['dry', 'filtered', 'atmospheric pad', 'ambience']) {
+    expect(screen.getByLabelText(label)).not.toBeChecked();
+  }
+  expect(screen.queryByLabelText('syncopated')).toBeNull();
+  expect(screen.getByLabelText('synth hit')).toBeChecked();
+  fireEvent.click(screen.getByLabelText('piano'));
+  fireEvent.click(screen.getByText('Save DJ tags'));
+  await screen.findByText('Your DJ tags are saved.');
+  expect(setAudioDjTags).toHaveBeenCalledWith('clip', {
+    source: ['piano'], production: ['synth hit'], character: [],
+  });
+});
+
+it('preselects displayed ambience and drums even when only their children have direct evidence', () => {
+  const node = { id: 'clip', audio: {
+    durationSeconds: 1, instruments: [],
+    soundProfile: { djTags: [{ group: 'production', label: 'snare', model: 'Trained head', score: .95 }] },
+    tagger: { revision: TAGGER_REVISION, windows: 1, scores: { 'cat:rain ambience': .95 } },
+  } } as unknown as DocNode;
+  const view = render(<DjTagCorrection node={node}/>);
+  for (const label of ['rain ambience', 'ambience', 'snare', 'drums']) {
+    expect(screen.getByLabelText(label)).toBeChecked();
+  }
+  const audio = { ...node.audio!, tagger: {
+    revision: TAGGER_REVISION, windows: 1, scores: { 'cat:drums': 0, 'cat:rain ambience': 0 },
+  } };
+  view.rerender(<DjTagCorrection node={{ ...node, audio }}/>);
+  expect(screen.getByLabelText('snare')).toBeChecked();
+  expect(screen.getByLabelText('drums')).not.toBeChecked();
+  expect(screen.getByLabelText('ambience')).not.toBeChecked();
+});
+
 it('leaves a rejected instrument unchecked even if the production model used an old alias', () => {
   const node = { id: 'clip', audio: {
     durationSeconds: 4, instruments: [],
@@ -131,6 +177,21 @@ it('keeps other confirmed instruments separate and sends only explicit removals'
   expect(screen.getByRole('checkbox', { name: 'Keep bagpipes' })).toBeChecked();
   fireEvent.click(screen.getByText('Save DJ tags'));
   await waitFor(() => expect(setAudioDjTags).toHaveBeenLastCalledWith('clip', tags, ['harpsichord']));
+});
+
+it('preselects an active water answer only for eligible short clips', () => {
+  const clip = (durationSeconds: number) => ({ id: 'clip', audio: { durationSeconds, instruments: [] } }) as unknown as DocNode;
+  useAstraTags.setState({ consent: 'on', mode: 'primary', allLabels: false, localShort: false, results: {
+    clip: { at: 1, model: 'astra', checked: {}, extras: {}, primary: ['water ambience'] },
+  } });
+  const view = render(<DjTagCorrection node={clip(2.25)} />);
+  expect(screen.getByLabelText('water ambience')).toBeChecked();
+  view.rerender(<DjTagCorrection node={clip(2.251)} />);
+  expect(screen.getByLabelText('water ambience')).not.toBeChecked();
+  view.rerender(<DjTagCorrection node={clip(1)} />);
+  expect(screen.getByLabelText('water ambience')).toBeChecked();
+  act(() => useAstraTags.getState().setConsent('off'));
+  expect(screen.getByLabelText('water ambience')).not.toBeChecked();
 });
 
 it('applies incoming primary tags without overwriting an unsaved choice', () => {
@@ -212,8 +273,11 @@ it.each([
   { source: ['piano'], override: ['voice'] },
 ])('resets DJ sources $source while respecting instrument override $override', async ({ source, override }) => {
   const node = { id: 'clip', audio: {
+    version: 2, durationSeconds: 4, analyzedSeconds: 4, instruments: [], notes: [],
     confirmedInstruments: override ?? [...source], confirmedDjTags: { source, production: ['kick'], character: [] },
-    soundProfile: { djTags: [{ group: 'source', label: 'guitar' }, { group: 'production', label: 'snare' }] },
+    soundProfile: { version: 1, roles: [], models: [], character: [], disagreement: false, djTags: [
+      { group: 'source', label: 'guitar', score: .8 }, { group: 'production', label: 'snare', score: .7 },
+    ] },
   } } as unknown as DocNode;
   const store = useGraphStore.getState();
   store.addNodes([node]);

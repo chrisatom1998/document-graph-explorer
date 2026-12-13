@@ -34,7 +34,7 @@ function automaticTags(node: DocNode, showHidden: boolean, answer?: ReturnType<t
   const audio=node.audio;
   if(!audio)return {source:[],production:[],character:[]};
   const visible = (group: DjGroup, label: string) => showHidden || !DJ_HIDDEN_LABELS.has(`${group}:${label}`);
-  const nonSource = resolvedNonSourceLabels(audio).filter(t => t.source === 'confirmed' || visible(t.group, t.label));
+  const nonSource = resolvedNonSourceLabels(audio, false, 'reviewable').filter(t => t.source === 'confirmed' || visible(t.group, t.label));
   const tags = mergedTags({
     source: confirmedInstrumentList(audio) ?? audio.soundProfile?.djTags
       ?.filter(t => t.group === 'source' && visible(t.group, t.label) && sourceReviewAllows(audio, t.label))
@@ -43,7 +43,8 @@ function automaticTags(node: DocNode, showHidden: boolean, answer?: ReturnType<t
     character: nonSource.filter(t => t.group === 'character').map(t => t.label),
   });
   if (audio.confirmedDjTags) return tags;
-  const decided = localDecisionLabels(audio);
+  const { affected, profileOnly } = localDecisionLabels(audio);
+  const decided = new Set([...affected, ...profileOnly]);
   if (!primary && !audio.soundTagFixes?.length && !decided.size) return tags;
   // Saving a snapshot must not bring back a replaced tag. Keep unrelated
   // DJ fields and earlier explicit listener decisions, including empty lists.
@@ -57,7 +58,7 @@ function automaticTags(node: DocNode, showHidden: boolean, answer?: ReturnType<t
     for (const label of DJ_PICKER_LABELS[group]) {
       const key = soundReviewKey(dimension, label);
       const updated = decided.has(soundFilterKey(label)) || fixed.has(key)
-        || (primary && inPrimaryScope(dimension, label, answer?.allLabels));
+        || (primary && inPrimaryScope(dimension, label, answer?.allLabels, audio.durationSeconds));
       if (!updated || !allowed({ dimension, label })) continue;
       if (shown.has(key)) choices.add(label);
       else choices.delete(label);

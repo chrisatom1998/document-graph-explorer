@@ -6,7 +6,7 @@ import { usePlayerStore, loadDemo } from './player';
 import { neighborsOf } from './library';
 
 /** Library, focus clip and its neighbours: the state every music design renders from. */
-export function useLibrary() {
+export function useLibrary({ mapCenter }: { mapCenter?: string | null } = {}) {
   const nodes = useGraphStore(s => s.nodes);
   const nodeIndex = useGraphStore(s => s.nodeIndex);
   const edges = useGraphStore(s => s.edges);
@@ -21,8 +21,11 @@ export function useLibrary() {
   const samples = useMemo(() => matching ? audio.filter(n => matching.has(n.id)) : audio, [audio, matching]);
   const selected = selectedId !== null ? nodes[nodeIndex[selectedId]] : undefined;
   const playing = playingId !== null ? nodes[nodeIndex[playingId]] : undefined;
-  // A selection or current track stays in focus. Otherwise feature the first matching sample.
-  const focus = selected ?? playing ?? samples[0] ?? visible[0];
+  // Outside the map, follow playback. Closing the inspector on the map
+  // returns to its last center if that sound still matches the filters.
+  const anchor = mapCenter && (!matching || matching.has(mapCenter)) ? nodes[nodeIndex[mapCenter]] : undefined;
+  const fallback = mapCenter === undefined ? playing : anchor?.fileType === 'audio' ? anchor : undefined;
+  const focus = selected ?? fallback ?? samples[0] ?? visible[0];
   const neighbors = useMemo(() => {
     const nearby = focus ? neighborsOf(focus.id, nodes, nodeIndex, edges, filter) : [];
     return matching ? nearby.filter(n => matching.has(n.node.id)) : nearby;

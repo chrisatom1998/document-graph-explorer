@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { DocNode } from '../model/types';
+import { ASTRA_PRIMARY_LABELS } from '../ai/astraPrimary';
 import { refreshAstraStorage, useAstraTags, type AstraResult } from '../store/astraTags';
 import { useGraphStore } from '../store/graphStore';
 import { DEFAULT_FILTER, useUiStore } from '../store/uiStore';
 import { primaryAstraFor } from './activeAstra';
 import { createRecognition } from './recognition';
-import { EMPTY_SAMPLE_QUERY, sampleLabels, searchSamples } from './sampleSearch';
+import { EMPTY_SAMPLE_QUERY, sampleLabelKey, sampleLabels, searchSamples } from './sampleSearch';
 import { nodeSoundTags, nodeSoundTagsWithOrigin } from './soundFilterTags';
 import { soundMatchLabels } from './soundMatchLabels';
 import { nodeStemRoles } from './stemRole';
@@ -111,6 +112,33 @@ it('only publishes eligible matching primary answers and leaves review activity 
   expect(nodeSoundTags(node)).toEqual(['drums']);
   useAstraTags.getState().setMode('review');
   expect(nodeSoundTags(node)).toEqual(['piano']);
+});
+
+it('uses the same canonical spellings for direct answers and search', () => {
+  expect(ASTRA_PRIMARY_LABELS.map(sampleLabelKey)).toEqual(ASTRA_PRIMARY_LABELS);
+});
+
+it('uses short water answers in filters and search only while the clip is eligible', () => {
+  const node = clip();
+  node.title = 'sample.wav';
+  node.audio!.durationSeconds = 2.25;
+  node.audio!.analyzedSeconds = 2.25;
+  node.audio!.recognition = createRecognition(2.25, 'full', 'hash');
+  const long = { ...node, audio: { ...node.audio!, durationSeconds: 2.26 } };
+  const find = (item: DocNode) => searchSamples([item], { ...EMPTY_SAMPLE_QUERY, terms: ['water'] });
+  const store = useAstraTags.getState();
+  store.setConsent('on');
+  store.saveResult(node.id, answer('water ambience'));
+  expect(nodeSoundTags(node)).toEqual(['water ambience']);
+  expect(nodeSoundTags(node, true)).toEqual([]);
+  expect(find(node)[0].reasons).toEqual(['Estimated from audio: water ambience']);
+  expect(find(long)).toEqual([]);
+  store.setAllLabels(true);
+  expect(find(long)).toHaveLength(1);
+  store.setAllLabels(false);
+  store.setLocalShort(true);
+  expect(nodeSoundTags(node)).toEqual([]);
+  expect(find(node)).toEqual([]);
 });
 
 it('searches primary tags as estimates, keeps unrelated labels and avoids reviving omitted tags from filenames', () => {

@@ -593,6 +593,10 @@
     "afterSeconds": 30
    },
    "oneShotThreshold": 0.2,
+   "oneShotCrashVeto": {
+    "crash": 0.5,
+    "cymbal": 0.09
+   },
    "corroboration": {
     "oneShotOnly": true,
     "minScore": 0.02,

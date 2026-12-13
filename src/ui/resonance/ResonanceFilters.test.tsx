@@ -31,6 +31,17 @@ describe('Resonance audio filters', () => {
     useUiStore.setState({ filter: { ...DEFAULT_FILTER } });
   });
 
+  it('keeps the outside target in place through pointer down and dismisses even if Play stops bubbling', () => {
+    render(<><ResonanceFilters floating /><button onClick={e => e.stopPropagation()}>Play</button></>);
+    const filters = screen.getByRole('button', { name: 'Filters' });
+    const play = screen.getByRole('button', { name: 'Play' });
+    fireEvent.click(filters);
+    fireEvent.pointerDown(play);
+    expect(filters.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(play);
+    expect(filters.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('offers filename and folder key values, and name tempos and keys only where the audio backs them', async () => {
     useGraphStore.getState().addNodes([
       // The audio hears F major, D minor's relative major (same notes), so the name's D minor is offered.
@@ -131,9 +142,21 @@ const clip = (id: string, confirmedInstruments: string[]): DocNode => ({
 describe('Sounds filter', () => {
   afterEach(() => {
     cleanup();
-    useAstraTags.setState({ consent: 'unset', results: {} });
+    useAstraTags.setState({ consent: 'unset', allLabels: false, results: {} });
     useGraphStore.getState().reset();
     useUiStore.setState({ filter: { ...DEFAULT_FILTER } });
+  });
+
+  it('keeps local hints outside the selected scope and counts short water suggestions only for hits', () => {
+    const nodes = [track('short', 'piano.wav', { durationSeconds: 2.25 }), track('long', 'piano.wav')];
+    useGraphStore.getState().addNodes(nodes);
+    const answer = { at: 1, model: 'astra', checked: {}, extras: {}, primary: ['water ambience', 'voice'] };
+    useAstraTags.setState({ consent: 'on', mode: 'primary', allLabels: false, localShort: false,
+      results: { short: answer, long: answer } });
+    render(<ResonanceFilters />);
+    expect(screen.getByRole('checkbox', { name: 'piano 2' })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'water ambience 1' })).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: 'voice 2' })).toBeNull();
   });
 
   it('refreshes sound and part counts as primary results change without losing selected tags', async () => {
@@ -144,7 +167,7 @@ describe('Sounds filter', () => {
     const part = within(screen.getByRole('combobox', { name: 'Part' }));
     const result = { at: 1, model: 'astra', checked: {}, extras: {}, primary: ['drums'] };
     expect(screen.getByRole('checkbox', { name: 'piano 1' })).toBeChecked();
-    act(() => useAstraTags.setState({ consent: 'on', mode: 'primary', localShort: false, results: { clip: result } }));
+    act(() => useAstraTags.setState({ consent: 'on', mode: 'primary', allLabels: true, localShort: false, results: { clip: result } }));
     expect(screen.getByRole('checkbox', { name: 'piano 0' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'drums 1' })).not.toBeChecked();
     expect(part.getByRole('option', { name: 'Drums (1)' })).toBeInTheDocument();

@@ -88,6 +88,20 @@ describe('music copilot', () => {
     expect(find('animal sound').sources).toHaveLength(0);
     expect(find('siren').sources).toHaveLength(0);
   });
+  it('uses short water estimates locally and keeps them out of text-provider prompts', () => {
+    const short = sample('Alpha');
+    short.audio!.durationSeconds = short.audio!.analyzedSeconds = 2.25;
+    const long = sample('Beta');
+    publishPrimaryAstra(() => ({ at: 1, model: 'astra', primary: ['water ambience'], checked: {}, extras: {} }));
+    try {
+      const result = musicCopilotAnswer('Find water ambience', [short, long], [], null);
+      expect(result.sources.map(s => s.docId)).toEqual(['Alpha']);
+      expect(result.text).toContain('water ambience (estimated, possible)');
+      expect(result.chunks[0].text).not.toMatch(/water ambience|astra/i);
+    } finally {
+      publishPrimaryAstra(undefined);
+    }
+  });
   it('uses active primary decisions for local answers and keeps the answer out of text-provider prompts', () => {
     const n = sample('drums.wav');
     delete n.audio!.confirmedInstruments;

@@ -55,12 +55,13 @@ export function clock(seconds: number | null): string {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }
 
-export interface Neighbor { node: DocNode; strength: number; reasons: string[] }
+export interface Neighbor { node: DocNode; strength: number; reasons: string[]; edges: Edge[] }
 
-const REASON: Partial<Record<Edge['kind'], string>> = {
+export const CONNECTION_REASON: Record<Edge['kind'], string> = {
   similar: 'Sounds alike', instrument: 'Same instruments', sound: 'Similar character', title: 'Similar name',
   tempo: 'Similar tempo', key: 'Compatible key', semantic: 'Similar meaning', keyword: 'Shared keywords',
-  entity: 'Shared names', reference: 'Linked', topic: 'Shared topic',
+  entity: 'Shared names', reference: 'Direct link', topic: 'Shared topic',
+  version: 'Versions', genre: 'Same genre',
 };
 
 /** Neighbours of `id`, strongest shared connection first, with a short reason per edge. */
@@ -76,8 +77,9 @@ export function neighborsOf(
     if (!other || (filter && !edgeMatchesFilter(edge, filter))) continue;
     const node = nodes[nodeIndex[other]];
     if (!node || node.kind !== 'document') continue;
-    const entry = byId.get(other) ?? { node, strength: 0, reasons: [] };
-    const reason = REASON[edge.kind] ?? edge.kind;
+    const entry: Neighbor = byId.get(other) ?? { node, strength: 0, reasons: [], edges: [] };
+    entry.edges.push(edge);
+    const reason = CONNECTION_REASON[edge.kind];
     if (!entry.reasons.includes(reason)) entry.reasons.push(reason);
     entry.strength = Math.max(entry.strength, edge.weight);
     byId.set(other, entry);

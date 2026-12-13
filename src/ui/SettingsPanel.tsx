@@ -58,11 +58,10 @@ import { retryableLazy } from './retryableLazy';
 
 const AstraSettings = retryableLazy(async () => ({ default: (await import('./AstraTagCheck')).AstraSettings }));
 
-/** Keep incomplete keys out of storage and the automatic audio queue. */
+/** Keep incomplete keys out of storage and OpenRouter catalog requests. */
 function OpenRouterKeyField() {
   const key = useSettingsStore(s => s.openRouterKey);
   const setKey = useSettingsStore(s => s.setOpenRouterKey);
-  const automatic = useAstraTags(s => s.consent === 'on');
   const help = useId();
   const draft = useRef<string | undefined>(undefined);
   const commit = useCallback(() => {
@@ -99,8 +98,7 @@ function OpenRouterKeyField() {
       />
     </label>
     <p className="settings-help" id={help}>
-      Press Enter or leave this field to apply the key.
-      {automatic && ' Astra is on. Applying a key resumes automatic audio uploads billed to that key.'}
+      Press Enter or leave this field to apply the key for OpenRouter chat and document AI.
     </p>
   </>;
 }
@@ -475,8 +473,7 @@ export default function SettingsPanel() {
               <option value="ollama">Ollama (local)</option>
             </select>
           </label>
-          {/* Astra can use the key independently of chat and enrichment. */}
-          {!offlineMode && (
+          {!offlineMode && needsOpenRouter && (
             <>
               <OpenRouterKeyField />
               <label
@@ -522,7 +519,7 @@ export default function SettingsPanel() {
                   )}
                   {openRouterModelsNote && <p className="settings-help">{openRouterModelsNote}</p>}
                 </>
-              ) : needsOpenRouter && (
+              ) : (
                 <p className="settings-help">Paste your OpenRouter API key to choose a model.</p>
               )}
             </>

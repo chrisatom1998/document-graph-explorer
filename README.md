@@ -39,7 +39,7 @@
 > **Your files stay on your device by default.** Decoding, tempo/key/instrument detection, parsing,
 > OCR, embeddings, similarity, clustering, search and rendering all run client-side. You can opt in
 > to document AI through OpenRouter or a local Ollama server. **Astra sound tagging requires a
-> separate opt-in and sends audio through OpenRouter to OpenAI.** Collaboration, share links and
+> separate opt-in and sends audio through the site’s server to OpenAI.** Collaboration, share links and
 > the developer-only sound assistant under `npm run dev` have their own controls.
 > `npm run build:airgap` produces a build whose browser policy permits no external hosts.
 > [SECURITY.md](SECURITY.md) has the data-flow table.
@@ -139,6 +139,16 @@ distribution must enforce zero external destinations.
 play it in the inspector; **Prepare playback** converts formats your browser cannot play, using the
 bundled FFmpeg decoder on your device.
 
+**Sound Map.** Play a card or click its waveform to preview the sound while keeping your
+map in place. Select a connected sound’s title to explore its map. **Back** restores your
+previous layout. Select the center title to open details. The line color and matching label
+show the strongest connection that passes your filters. Select the line or label to see why the
+sounds match and what else they share.
+
+Drag a card to move it, or focus its title and use the arrow keys. On phones, drag a
+connected sound’s cover to reorder the list. **Reset layout** returns the cards to their
+starting positions.
+
 **Analysis.** New audio is analyzed during import, with a background status card you can minimize or
 stop. **Settings → Music analysis mode** chooses between **Full — whole track** and
 **Quick → Full in background**, which shows early estimates and then verifies the whole track.
@@ -158,16 +168,16 @@ as `Dm_140` when the audio supports them.
 it for that file. The library, sound filters and Rekordbox export reflect the fix. See
 [Correcting tags](docs/audio-analysis.md#correcting-tags) for full corrections that also affect links.
 
-**Optional Astra tagging.** Local tagging works without a key. To use GPT-6.3 Astra, enter an
-OpenRouter key in **Settings → AI connections**, then review the method, eligible files and cost
-in **Settings → Music analysis**. Direct listening uses Astra for **drums and siren** by default.
-The same answer covers 44 benchmark labels. Applying them all found more sounds and produced
-more false alarms in the test. Choose **Full catalog** to request suggestions across
-[all 172 sound categories](docs/evaluations/upload-accuracy-2026-12-13/catalog/labels.md)
-for manual review. This uses a different prompt and can incur a separate charge.
-Turning Astra on automatically sends eligible files already in
-your library and future additions. OpenRouter bills your key. You can turn it off to restore local
-estimates. Your own corrections take priority. See [what is sent](docs/audio-analysis.md#optional-astra-tagging)
+**Optional Astra tagging.** On sites with the [Astra server](DEPLOYMENT.md#astra-tagging-server-optional),
+sign in with your own OpenAI key in **Settings → Music analysis**. Review the selected method,
+eligible file count and cost before turning it on. OpenAI bills your account. This can send audio
+from both the open library and future uploads. Local tagging works without sign-in.
+
+After opt-in, **Direct listening** uses GPT-6.3 Astra for drums, siren and, on clips up to 2.25 seconds,
+water ambience. Using all 44 labels from this prompt finds more sounds at the cost of more false
+alarms. **Full catalog** asks a different question covering [all 172 sound categories](docs/evaluations/upload-accuracy-2026-12-13/catalog/labels.md)
+and offers additions for your review. Switching methods can incur a separate charge.
+Your corrections take priority. See [what gets sent](docs/audio-analysis.md#optional-astra-tagging)
 and the [accuracy comparison](docs/evaluations/upload-accuracy-2026-12-13/).
 
 **Sample assistant.** Opens from the top bar once audio is loaded. **My library** filters by labels

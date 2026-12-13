@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hash, manifestDigest, scoreClips, soundClassifierHashes, stableJSON, validateManifest } from '../benchmarks/core.mjs';
 import { ASTRA_CANDIDATES, localShownTags } from '../../src/ai/astraTagRun';
-import { ASTRA_MODEL, ASTRA_SAMPLE_RATE, ASTRA_SECONDS, ASTRA_YES, astraClip, astraPrompt, parseAstraVerdict } from '../../src/ai/astraTagCheck';
+import { ASTRA_MODEL, ASTRA_SAMPLE_RATE, ASTRA_SECONDS, ASTRA_YES, astraClip, readAstraVerdict } from '../../src/ai/astraTagCheck';
+import { astraPrompt, parseAstraReply } from '../../api/astra';
 import { applyAstraTags } from '../../src/audio/astraSoundSummary';
 import { confidentSoundSummary, SOUND_DISPLAY_POLICY } from '../../src/audio/confidentSoundSummary';
 import { validateCopilotWave } from '../../src/audio/copilotWave';
@@ -27,7 +28,13 @@ const sha = value => hash(sealText(value));
 const write = (dir, file, contents) => writeFileSync(join(dir, file), contents, { flag: 'wx' });
 const candidates = tags => ASTRA_CANDIDATES.filter(label => !tags.includes(label));
 const asked = tags => new Set(tags.map(soundLabelText)).size;
-export const instructions = Object.freeze({ model: ASTRA_MODEL, threshold: ASTRA_YES, sampleRate: ASTRA_SAMPLE_RATE,
+function shown(tags) {
+  const checked = [...new Set(tags.map(soundLabelText))];
+  const possible = [...new Set(candidates(tags).map(soundLabelText))].filter(t => !checked.includes(t));
+  return [checked, possible];
+}
+// Preserve the provider-prefixed ID recorded by the original offline sessions.
+export const instructions = Object.freeze({ model: 'openai/' + ASTRA_MODEL, threshold: ASTRA_YES, sampleRate: ASTRA_SAMPLE_RATE,
   seconds: ASTRA_SECONDS, candidatesSha256: sha(ASTRA_CANDIDATES) });
 
 // Use the same FFmpeg channel mix and resampling as decodeMusic.ts. Consume
@@ -74,7 +81,7 @@ export function localTask(clip, audio, vocabulary) {
   const tags = localShownTags(audio, { path: '', title: '' });
   assert.deepEqual(tags, [...new Set(rows.map(r => r.label))], 'Unexpected filename or display evidence');
   const code = 'C' + hash('assisted-v1|' + clip.sha256).slice(0, 12);
-  const prompt = astraPrompt(tags, candidates(tags));
+  const prompt = astraPrompt(...shown(tags));
   const prediction = { id: clip.id, status: 'complete', labels: displayKeys(rows, vocabulary) };
   return { code, clip, tags, rows, audio, prompt, prediction };
 }
@@ -136,7 +143,7 @@ export function parseAnswer(raw, tags) {
     && answer.extras && typeof answer.extras === 'object', 'Expected checked and extras in one JSON object');
   // A valid reply can omit a tag. The app keeps it. Use the production
   // parser for shown names, probability bounds and the limit on extra tags.
-  return parseAstraVerdict(raw, tags, candidates(tags));
+  return readAstraVerdict(parseAstraReply(raw, ...shown(tags)), tags, candidates(tags));
 }
 
 function checkDigest(bytes, expected, name) {

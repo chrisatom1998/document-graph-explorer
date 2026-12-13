@@ -7,7 +7,7 @@ import type {DocNode} from '../model/types';
 import { useAstraTags } from '../store/astraTags';
 afterEach(() => {
   cleanup();
-  useAstraTags.setState({ consent: 'unset', results: {} });
+  useAstraTags.setState({ consent: 'unset', allLabels: false, results: {} });
 });
 const fixture=():DocNode=>({id:'qa',kind:'document',fileType:'audio',title:'Piano distorted 140BPM Cminor.wav',topics:[],entities:[],keywords:[],wordCount:0,cluster:0,degree:0,status:'ok',audio:{version:2,durationSeconds:8,analyzedSeconds:8,instruments:[{label:'piano',score:.49,status:'possible'}],notes:[],tempo:{bpm:90,confidence:.2},key:{tonic:0,mode:'minor',strength:.2}}});
 it('shows filename fallback separately from weak audio scores',()=>{
@@ -22,20 +22,24 @@ it('removes review controls even inside diagnostics while retaining evidence see
 
 it('shows glass hit filename fallback without changing the node',()=>{const n=fixture();n.title='249196_glass_hit.wav';const before=JSON.stringify(n);render(<MusicFeatures node={n}/>);const summary=screen.getByRole('region',{name:'Sound identification'});expect(within(summary).getByText('glass hit')).toBeVisible();expect(within(summary).getByText(/from the file name/)).toBeVisible();expect(JSON.stringify(n)).toBe(before);});
 
-it('updates technical exclusions when a new primary result changes the visible Sounds row', () => {
+it.each([
+  { label: 'snare', durationSeconds: 8, allLabels: true },
+  { label: 'water ambience', durationSeconds: 2.25, allLabels: false },
+])('updates technical exclusions when Astra adds $label to the Sounds row', ({ label, durationSeconds, allLabels }) => {
   const node = fixture();
   node.title = 'sample.wav';
+  node.audio!.durationSeconds = node.audio!.analyzedSeconds = durationSeconds;
   node.audio!.soundProfile = {
     version: 1, character: [], roles: [], models: [], disagreement: false,
-    djTags: [{ group: 'production', label: 'snare', model: 'Music CLAP', score: .11 }],
+    djTags: [{ group: 'production', label, model: 'Music CLAP', score: .11 }],
   };
   render(<MusicFeatures node={node} />);
   fireEvent.click(screen.getByText('Technical details'));
-  expect(screen.getByRole('region', { name: 'Other model guesses' })).toHaveTextContent('snare');
-  const result = { at: 1, model: 'astra', checked: {}, extras: {}, primary: ['snare'] };
-  act(() => useAstraTags.setState({ consent: 'on', mode: 'primary', localShort: false, results: { [node.id]: result } }));
-  expect(screen.getByRole('region', { name: 'Sound identification' })).toHaveTextContent('snare');
+  expect(screen.getByRole('region', { name: 'Other model guesses' })).toHaveTextContent(label);
+  const result = { at: 1, model: 'astra', checked: {}, extras: {}, primary: [label] };
+  act(() => useAstraTags.setState({ consent: 'on', mode: 'primary', localShort: false, allLabels, results: { [node.id]: result } }));
+  expect(screen.getByRole('region', { name: 'Sound identification' })).toHaveTextContent(label);
   expect(screen.queryByRole('region', { name: 'Other model guesses' })).toBeNull();
   act(() => useAstraTags.getState().setConsent('off'));
-  expect(screen.getByRole('region', { name: 'Other model guesses' })).toHaveTextContent('snare');
+  expect(screen.getByRole('region', { name: 'Other model guesses' })).toHaveTextContent(label);
 });

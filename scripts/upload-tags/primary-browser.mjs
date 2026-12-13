@@ -134,7 +134,7 @@ export function replay(manifest, graph, answers, scorecard) {
 export function score(setDir, runDir, answerFile, singleFile) {
   const { manifest, origin } = benchmark(setDir, runDir);
   assert.ok(['mixed', 'focused'].includes(origin.cohort), 'Expected an FSD50K browser set');
-  assert.equal(ASTRA_MODEL, 'openai/gpt-6.3-astra');
+  assert.equal(ASTRA_MODEL, 'gpt-6.3-astra');
   assert.equal(hash(ASTRA_PRIMARY_PROMPT), PROMPT, 'The direct listening prompt changed');
   assert.deepEqual(manifest.labels.map(key => key.split(':')[1]).sort(), [...ASTRA_PRIMARY_LABELS].sort());
   for (const clip of manifest.clips) {
@@ -175,7 +175,7 @@ export function score(setDir, runDir, answerFile, singleFile) {
     origin.sourceSha256[name] = hash(readFileSync(new URL('../../src/' + name, import.meta.url)));
   }
   return { diagnostic: 'Blind audio answers replayed on full browser evidence. No live provider requests.',
-    ...origin, model: ASTRA_MODEL, source: 'agents', promptSha256: PROMPT, answersSha256: ANSWERS,
+    ...origin, model: 'openai/' + ASTRA_MODEL, source: 'agents', promptSha256: PROMPT, answersSha256: ANSWERS,
     labels: manifest.labels.length, primaryScope, comparisons, repeat };
 }
 

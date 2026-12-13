@@ -52,7 +52,7 @@ export default function ConfidentSoundSummary({audio,mode,node,onFix}:{audio:Mus
   }
   // Separate, dimmed group: untested but probability-like model scores >= 0.5. Only in the real music panel (node given).
   const extras = node ? likelyExtraSounds(audio, node, seen)
-    .filter(row => !astra?.primary || !inPrimaryScope(row.dimension, row.label, astra.allLabels)) : [];
+    .filter(row => !astra?.primary || !inPrimaryScope(row.dimension, row.label, astra.allLabels, audio.durationSeconds)) : [];
   return <section aria-label="Sound identification" data-display-policy={SOUND_DISPLAY_POLICY} data-filename-policy="missing-dimension-v8" className="sound-tags">
     <h4 className="sound-tags__title">Sounds</h4>
     {node && <p className="sound-tags__note">A checkmark means you confirmed the tag. Likely tags come from tested models. Scores use each model’s own scale and missing evidence does not prove a sound is absent.</p>}

@@ -7,7 +7,8 @@ import { dimensionLabels, type Dimension, type Interval } from './recognition';
 import { SHORT_CLIP_MAX_SECONDS } from './shortClipModel';
 import calibratedLabelList from './calibratedLabels.json';
 import sampleOnlyLimits from './sampleOnlyCalibration.json';
-import unverifiedBlocked from './unverifiedBlocked.json';
+import { HIDDEN_UNTIL_TESTED, UNVERIFIED_BLOCKED } from './soundEstimatePolicy';
+export { HIDDEN_UNTIL_TESTED, UNVERIFIED_BLOCKED } from './soundEstimatePolicy';
 import { djReviewAllows, latestSoundReview, resolvedNonSourceLabels } from './soundReviewPolicy';
 import { soundReviewKey } from './soundReviewIdentity';
 import { FULL_MIX_FAMILY, FULL_MIX_REVISION } from './fullMixHeads';
@@ -52,12 +53,6 @@ const calibratedForDuration = (label: string, seconds: number) =>
 /** Raw-CLAP fallback floor. Measured on 9,000 clips: at 0.40 only 23% of fallback tags agreed with the clip's own
  * labels, at 0.50 41% (docs/evaluations/open-vocab-2026-10-05/unverified-fallback-cost.json), so the floor is raised. */
 export const UNVERIFIED_SOUND_FLOOR = .5;
-/** Labels whose fallback tags were measured as almost always wrong (>= 15 firings, < 10% agreement): never shown. */
-export const UNVERIFIED_BLOCKED: ReadonlySet<string> = new Set(unverifiedBlocked.blocked);
-/** Labels hidden from every model until a detector passes held-out REAL clips (Chris, 2026-10-10). On 2,927 free-tag-set
- * test clips the shipped tagger scored distorted 4% precision and reverse effect 0 of 76 found; its high scores came from
- * code-made renders. A listener's own confirmation still shows. Remove a label once a run passes 50/50 on real clips. */
-export const HIDDEN_UNTIL_TESTED: ReadonlySet<string> = new Set(['distorted', 'reverse effect']);
 /** One-shots (≤ SHORT_CLIP_MAX_SECONDS) keep the 0.50 rule; longer audio uses the 0.40 floor. */
 export const soundDisplayFloor=(durationSeconds:number|undefined)=>Number.isFinite(durationSeconds)&&durationSeconds!>SHORT_CLIP_MAX_SECONDS?TRACK_SOUND_FLOOR:LIKELY_SOUND_CUTOFF;
 export const soundTier=(score:number):SoundTier=>score>=LIKELY_SOUND_CUTOFF?'likely':'possible';
@@ -259,7 +254,7 @@ function detectorSummary(audio: MusicAnalysis, fusionMode?: string): DisplaySoun
     // honor explicit negatives, e.g. a rejected kick cannot rescue weak drums.
     // A hit that already has its own reliable head and enough matching tagger
     // evidence can support the drum family. Never recurse into other parents.
-    return !tagger?.some(d => d.tag !== proposal && !d.shown && tagKeys(d.tag).includes(key)
+    return !tagger?.some(d => d.tag !== proposal && !d.shown && !d.supportsFamily && tagKeys(d.tag).includes(key)
       && !d.needsCorroboration?.includes(key));
   };
   const taggerShown=new Set<string>();

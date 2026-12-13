@@ -15,7 +15,7 @@ const estimate = (label: string, extra: Partial<DisplaySound> = {}): DisplaySoun
 afterEach(() => setHiddenSoundTagsShown(true));
 
 describe('direct Astra tag selection', () => {
-  it('routes exactly the measured pair by default and keeps the rest local', () => {
+  it('routes exactly the measured pair on longer clips and keeps the rest local', () => {
     const local = [estimate('guitar'), estimate('piano'), estimate('drums')];
     const mixed = primarySounds(audio, local, ['voice', 'siren']);
     expect(mixed).toEqual([local[0], local[1],
@@ -24,6 +24,42 @@ describe('direct Astra tag selection', () => {
     expect(all.map(s => s.dimension + ':' + s.label)).toEqual(['source:drums', 'effect:siren']);
     expect(primarySounds(audio, local, [])).toEqual(local.slice(0, 2));
     expect(primarySounds(audio, local, ['invalid'])).toBe(local);
+  });
+
+  it('only delegates water through the one-shot boundary in the standard direct mode', () => {
+    const water = estimate('water ambience', { dimension: 'effect' });
+    const short = { ...audio, durationSeconds: 2.25 };
+    expect(primarySounds(short, [], [...ASTRA_PRIMARY_LABELS]).map(s => s.label))
+      .toEqual(['drums', 'siren', 'water ambience']);
+    expect(inPrimaryScope('effect', 'water', false, .1)).toBe(true);
+    expect(primarySounds(short, [water], [])).toEqual([]);
+    expect(primarySounds(short, [], [water.label])).toEqual([
+      expect.objectContaining({ label: water.label, tier: 'possible', astraPrimary: true }),
+    ]);
+    expect(primarySounds(short, [water], [water.label]).filter(isReliableSound)).toHaveLength(1);
+    for (const durationSeconds of [2.250001, 10, 0, -1, NaN, Infinity]) {
+      const other = { ...audio, durationSeconds };
+      expect(primarySounds(other, [water], [])).toEqual([water]);
+      expect(primarySounds(other, [], [water.label])).toEqual([]);
+    }
+    expect(primarySounds(audio, [], [water.label], true)).toHaveLength(1);
+  });
+
+  it('keeps water reviews and fallback hints separate from a valid empty answer', () => {
+    const short = { ...audio, durationSeconds: 1 };
+    const node = { title: 'river.wav' };
+    const hints = (answer?: string[]) => displayedSounds(short, node, undefined, answer).hints.map(s => s.label);
+    expect(hints()).toContain('water ambience');
+    expect(hints(['unknown'])).toEqual(hints());
+    expect(hints([])).not.toContain('water ambience');
+    expect(displayedSounds(audio, node, undefined, []).hints.map(s => s.label)).toContain('water ambience');
+    const rejected: MusicAnalysis = { ...short, soundReviews: [{ dimension: 'effect', labelId: 'water ambience',
+      decision: 'rejected', scope: 'track', evidenceRunId: 'r', at }] };
+    expect(displayedSounds(rejected, node, undefined, ['water ambience']).scored).toEqual([]);
+    const kept: MusicAnalysis = { ...short, soundTagFixes: [{ dimension: 'effect', label: 'water ambience', action: 'keep', at }] };
+    expect(displayedSounds(kept, node, undefined, []).scored).toContainEqual(
+      expect.objectContaining({ label: 'water ambience', origin: 'confirmed by you' }),
+    );
   });
 
   it('accepts all 44 measured labels and can save a correction for every one', () => {

@@ -66,7 +66,7 @@ export default function ResonanceFilters({ floating = false }: { floating?: bool
 
   useEffect(() => {
     if (!floating || !narrowOpen) return;
-    function dismiss(event: PointerEvent | KeyboardEvent) {
+    function dismiss(event: MouseEvent | KeyboardEvent) {
       if (event instanceof KeyboardEvent) {
         if (event.key !== 'Escape') return;
         event.stopPropagation();
@@ -75,10 +75,12 @@ export default function ResonanceFilters({ floating = false }: { floating?: bool
       setNarrowOpen(false);
     }
     document.addEventListener('keydown', dismiss, true);
-    document.addEventListener('pointerdown', dismiss);
+    // Closing can move the whole studio while the analysis notice is visible.
+    // Wait for the click target to be settled, even for Play (which stops bubbling).
+    document.addEventListener('click', dismiss, true);
     return () => {
       document.removeEventListener('keydown', dismiss, true);
-      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('click', dismiss, true);
     };
   }, [floating, narrowOpen]);
 

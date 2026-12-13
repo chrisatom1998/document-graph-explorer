@@ -54,6 +54,56 @@ describe('retrieval of the displayed local tagging decisions', () => {
     expect(searchSamples([raw], { ...empty, terms })).toHaveLength(0);
     expect(searchSamples([manual], { ...empty, terms, confirmedOnly: true })).toHaveLength(1);
   });
+  it('excludes blocked prompts before merging aliases, retaining tested evidence and explicit choices', () => {
+    const soundProfile = { ...profile('guitar'), character: ['dry'], djTags: [
+      { group: 'character' as const, label: 'filtered', score: .9, model: 'Music CLAP' as const },
+      { group: 'character' as const, label: 'syncopated', score: .9, model: 'Music CLAP' as const },
+      { group: 'production' as const, label: 'texture', score: .9, model: 'Music CLAP' as const },
+      { group: 'production' as const, label: 'ambience', score: .9, model: 'Music CLAP' as const },
+      { group: 'production' as const, label: 'synth stab', score: .9, model: 'Trained head' as const },
+    ] };
+    const raw = clip('neutral.wav', { soundProfile });
+    expect(sampleLabels(raw)).toEqual([{ label: 'synth hit', source: 'estimated' }]);
+    for (const term of ['dry', 'filtered', 'syncopated', 'texture', 'atmospheric pad', 'ambience']) {
+      expect(searchSamples([raw], { ...empty, terms: [term] })).toEqual([]);
+    }
+    const saved = clip('neutral.wav', { soundProfile, confirmedDjTags: {
+      source: [], production: ['ambience'], character: ['dry', 'filtered', 'syncopated'],
+    } });
+    const terms = ['dry', 'filtered', 'syncopated', 'ambience'];
+    expect(searchSamples([saved], { ...empty, terms, confirmedOnly: true })).toHaveLength(1);
+  });
+  it('keeps a separate draft searchable as a suggestion when the matching prompt is blocked', () => {
+    const soundProfile = { ...profile('guitar'), character: ['dry', 'distorted'], djTags: [
+      { group: 'production' as const, label: 'texture', score: .9, model: 'Music CLAP' as const },
+    ] };
+    const terms = ['dry', 'distorted', 'atmospheric pad'];
+    const n = clip('neutral.wav', { soundProfile, tagger: tagger({ 'cat:distorted': .99 }), copilotProperties: {
+      model: 'draft', tags: { source: [], production: ['atmospheric pad'], character: ['dry', 'distorted'] },
+    } });
+    expect(searchSamples([n], { ...empty, terms })[0].reasons)
+      .toEqual(terms.map(label => `AI-suggested property: ${label}`));
+    expect(searchSamples([n], { ...empty, terms, confirmedOnly: true })).toEqual([]);
+    const removed = clip('neutral.wav', { ...n.audio, soundTagFixes: [
+      { dimension: 'character', label: 'dry', action: 'remove', at: '2026-12-13T00:00:00Z' },
+    ] });
+    expect(searchSamples([removed], { ...empty, terms: ['dry'] })).toEqual([]);
+  });
+  it('finds derived parents, keeping a missing parent distinct from a direct veto', () => {
+    const soundProfile = { ...profile('guitar'), djTags: [
+      { group: 'production' as const, label: 'snare', score: .9, model: 'Trained head' as const },
+    ] };
+    const n = clip('neutral.wav', { soundProfile, durationSeconds: 1, analyzedSeconds: 1,
+      tagger: tagger({ 'cat:rain ambience': .95 }) });
+    const terms = ['drums', 'ambience'];
+    expect(searchSamples([n], { ...empty, terms })[0].reasons)
+      .toEqual(terms.map(label => `Estimated from audio: ${label}`));
+    const other = clip('neutral.wav', { soundProfile, tagger: tagger({ 'cat:drums': 0, 'cat:rain ambience': 0 }),
+      copilotProperties: { model: 'draft', tags: { source: ['drums'], production: ['ambience'], character: [] } } });
+    expect(searchSamples([other], { ...empty, terms: ['drums'] })).toEqual([]);
+    expect(searchSamples([other], { ...empty, terms: ['ambience'] })[0].reasons)
+      .toEqual(['AI-suggested property: ambience']);
+  });
   it('finds a confirmed horn by the displayed name brass without matching brass synth', () => {
     const horn = clip('first.wav', { confirmedInstruments: ['horn'] });
     const synth = clip('second.wav', { confirmedDjTags: { source: [], production: ['brass synth'], character: [] } });

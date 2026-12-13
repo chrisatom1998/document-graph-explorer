@@ -239,19 +239,21 @@ modes on public recordings, see the [upload benchmark](../scripts/upload-tags/RE
 
 ## Optional Astra tagging
 
-**Settings → Music analysis** and the track inspector share one opt-in. Both require an
-OpenRouter key in **Settings → AI connections**. The key alone does not turn on audio uploads.
-Check the file count and estimated charge before enabling the option. This checks eligible
-files in the open library and future additions, up to 5,000 active files. OpenRouter bills
-your account. The estimates use assumed token rates and actual charges vary.
+**Settings → Music analysis** and the track inspector share a single opt-in. On a site with
+the [Astra server](../DEPLOYMENT.md#astra-tagging-server-optional), sign in with your OpenAI API key.
+This step verifies the key. Turn on tagging separately after checking the eligible files and estimated
+charge. OpenAI bills your account for use. The app can check existing recordings and future additions
+up to the site's daily allowance and 5,000 active files in the browser's cache.
 
-| Method | What GPT-6.3 Astra receives through OpenRouter | Where the result appears |
+| Method | What the site sends to GPT-6.3 Astra | Where the result appears |
 | --- | --- | --- |
 | Direct listening | The complete eligible clip, at most 30 seconds, as mono 44.1 kHz WAV with a fixed prompt and code. File identity, local estimates and title hints stay on this device. | The inspector, sound filters and sample search use the selected Astra labels. A match also supported by a reliable local estimate can be **Likely**. Astra alone gives **Possible**. |
 | Full catalog | The same eligible audio as direct listening, with descriptions of all 172 sound categories and a different prompt. | Open **Astra suggestions** in Sounds to review additions. Only your accepted changes affect tags. Hidden categories, manually assigned tags and signal-based descriptions retain their usual rules. |
 | Assisted review | The first 30 seconds or the whole shorter clip as mono 16 kHz WAV, plus local tag names. Those names can include hints derived from a title or folder. | The inspector shows review results. Local tags remain in filters and exports. |
 
-Direct listening replaces the **drums** and **siren** estimates by default after opt-in. The pair
+Direct listening replaces the **drums** and **siren** estimates after opt-in. On clips lasting
+up to 2.25 seconds it also uses **water ambience**, which improved recall for short splashes.
+The drums and siren combination
 scored better together on both public tests. Most of the gain came from drums. Siren had more
 false alarms. **Use Astra for the 44 benchmark labels** favors finding more sounds at the cost of
 more extra tags. Both choices use the same answer. You can switch without another request.
@@ -272,7 +274,7 @@ Switching Astra off restores local tagging. Offline mode prevents new requests. 
 cannot send audio. See [the data-flow table](../SECURITY.md#where-data-can-go).
 
 The [comparison](evaluations/upload-accuracy-2026-12-13/) uses public recordings and blind
-listening sessions. It does not measure your personal library or a live OpenRouter account.
+listening sessions. It does not measure your personal library or live API performance.
 
 ## Correcting tags
 

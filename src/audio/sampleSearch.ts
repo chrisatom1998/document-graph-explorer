@@ -7,8 +7,7 @@ import { measuredTempo } from './resolvedTempoKey';
 import { energyFromScore, genreFromScores, genreFamily, genreText } from './genreEnergy';
 import { confirmedInstrumentList, reliableInstruments, sourceReviewAllows } from './instrumentEvidence';
 import { primaryAstraFor } from './activeAstra';
-import { DEFAULT_ASTRA_LABELS } from './primarySounds';
-import { ASTRA_PRIMARY_LABELS } from '../ai/astraPrimary';
+import { primaryScope } from './primarySounds';
 import { localDecisionLabels, nodeSoundTagsWithOrigin, soundFilterKey } from './soundFilterTags';
 import { soundTagFixState } from './soundTagFixes';
 
@@ -31,8 +30,6 @@ function canonical(s: string): string {
   return soundFilterKey(names.get(v) ?? v);
 }
 export { canonical as sampleLabelKey };
-const primaryLabels = new Set(DEFAULT_ASTRA_LABELS.map(canonical));
-const allAstraLabels = new Set(ASTRA_PRIMARY_LABELS.map(canonical));
 const categoryLabels = new Set(DJ_CATALOG.map(c => canonical(c.label)));
 const sourceLabels = new Set([...INSTRUMENT_LABELS, ...DJ_CATALOG.filter(c => c.group === 'source').map(c => c.label)].map(canonical));
 const ENERGY_TERMS: Record<string, 'low' | 'medium' | 'high'> = { 'high energy': 'high', energetic: 'high', 'peak time': 'high', 'banger': 'high',
@@ -56,24 +53,33 @@ export function sampleSoundDecisions(node: DocNode) {
   const a = node.audio;
   if (!a) return;
   const primary = primaryAstraFor(node.id, a);
-  const affected = new Set(primary && (primary.allLabels ? allAstraLabels : primaryLabels));
-  for (const label of localDecisionLabels(a)) affected.add(canonical(label));
+  // Direct choices are already canonical. Normalize aliases on lookup only.
+  const affected = new Set(primary && primaryScope(a.durationSeconds, primary.allLabels).labels);
+  const { affected: decisions, profileOnly } = localDecisionLabels(a);
+  for (const label of decisions) affected.add(canonical(label));
   for (const fix of soundTagFixState(a.soundTagFixes).values()) affected.add(canonical(fix.label));
   const snapshot = a.confirmedDjTags !== undefined;
-  if (!affected.size && !snapshot) return;
+  if (!affected.size && !profileOnly.size && !snapshot) return;
+  const estimates = new Set([...profileOnly].map(canonical));
   const has = (label: string) => {
     const key = canonical(label);
-    return affected.has(key) || (snapshot && categoryLabels.has(key));
+    return affected.has(key) || estimates.has(key) || (snapshot && categoryLabels.has(key));
   };
   const shown = nodeSoundTagsWithOrigin(node).filter(t => has(t.label));
-  return { has, shown };
+  // A blocked prompt has no authority over a separate metadata proposal.
+  // Listener corrections and active tagger decisions still outrank both.
+  const allowDraft = !snapshot && estimates.size && a.copilotProperties ? (label: string) => {
+    const key = canonical(label);
+    return estimates.has(key) && !affected.has(key);
+  } : undefined;
+  return { has, shown, allowDraft };
 }
 
 export function sampleLabels(node: DocNode, overrides = sampleSoundDecisions(node)): Evidence[] {
   const a = node.audio;
   if (!a) return [];
   const confirmedInstruments = confirmedInstrumentList(a);
-  let tags: Evidence[] = resolvedNonSourceLabels(a, true).map(({label,source})=>({label,source}));
+  let tags: Evidence[] = resolvedNonSourceLabels(a, true, 'reviewable').map(({label,source})=>({label,source}));
   if (a.confirmedDjTags === undefined && confirmedInstruments === undefined) tags.push(...(a.soundProfile?.djTags ?? []).filter(t=>t.group==='source'&&mergedDjLabel(t.group,t.label).group==='source'&&sourceReviewAllows(a,t.label)).map(t=>({label:t.label,source:'estimated' as const})));
   // Confirmed DJ labels supersede inconsistent automatic instrument names too.
   if (confirmedInstruments !== undefined) tags.push(...confirmedInstruments.map(label => ({ label, source: 'confirmed' as const })));
@@ -84,7 +90,8 @@ export function sampleLabels(node: DocNode, overrides = sampleSoundDecisions(nod
       .map(label => ({ label, source: 'suggested' as const })));
   }
   if (overrides) {
-    tags = tags.filter(tag => tag.source === 'confirmed' || !overrides.has(tag.label));
+    tags = tags.filter(tag => tag.source === 'confirmed' || !overrides.has(tag.label) ||
+      (tag.source === 'suggested' && overrides.allowDraft?.(tag.label)));
     for (const tag of overrides.shown) {
       if (!tag.fromName) {
         tags.push({ label: tag.label, source: tag.confidence === 'confirmed' ? 'confirmed' : 'estimated' });

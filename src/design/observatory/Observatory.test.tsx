@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { DocNode } from '../../model/types';
 import { useGraphStore } from '../../store/graphStore';
 import { DEFAULT_FILTER, useUiStore } from '../../store/uiStore';
+import { EDGE_KIND_HEX } from '../../scene/palette';
 import { resetPlayer, usePlayerStore } from '../music/player';
 import Observatory from './Observatory';
 
@@ -20,13 +21,122 @@ beforeEach(() => {
   useGraphStore.getState().reset();
   useGraphStore.getState().addNodes([readme]);
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  resetPlayer();
+  vi.unstubAllGlobals();
+});
+
+function prepareSoundMap() {
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+  useUiStore.setState({ dims: 2 });
+}
+
+function openSoundMap() {
+  prepareSoundMap();
+  useGraphStore.getState().addNodes([audio, { ...audio, id: 'bass', title: 'Soft bass' }]);
+  useGraphStore.getState().setEdges([
+    { id: 'bpm', kind: 'tempo', weight: .9, source: 'pad', target: 'bass', evidence: ['118 and 120 BPM'] },
+    { id: 'key', kind: 'key', weight: .7, source: 'bass', target: 'pad', evidence: ['Both in A minor'] },
+  ]);
+  render(<Observatory graph={null} onSwitch={() => {}} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Sound Map' }));
+  return screen.getByRole('region', { name: 'Sound connections' });
+}
+
+it('keeps the map independent of playback without an initial selection, including after closing details', () => {
+  const map = openSoundMap();
+  const center = () => screen.getByText('Map center').closest('article');
+  expect(center()).toHaveAccessibleName('Warm pad');
+  fireEvent.click(within(map).getByRole('button', { name: 'Play Soft bass' }));
+  expect(usePlayerStore.getState().currentId).toBe('bass');
+  expect(center()).toHaveAccessibleName('Warm pad');
+  fireEvent.click(screen.getByRole('button', { name: 'Next sample' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Previous sample' }));
+  expect(useUiStore.getState().selectedId).toBeNull();
+  expect(within(map).queryByRole('button', { name: /^Back to / })).toBeNull();
+  fireEvent.click(within(map).getByRole('button', { name: 'Soft bass' }));
+  expect(center()).toHaveAccessibleName('Soft bass');
+  fireEvent.click(within(center()!).getByRole('button', { name: 'Soft bass' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Close panel' }));
+  expect(center()).toHaveAccessibleName('Soft bass');
+  fireEvent.click(screen.getByRole('button', { name: 'Back to Warm pad' }));
+  expect(center()).toHaveAccessibleName('Warm pad');
+  expect(usePlayerStore.getState().currentId).toBe('bass');
+});
+
+it('starts playback from the displayed center after closing details before the first preview', () => {
+  const map = openSoundMap();
+  fireEvent.click(within(map).getByRole('button', { name: 'Soft bass' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Connection details' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Close panel' }));
+  const player = screen.getByLabelText('Player');
+  expect(player).toHaveTextContent('Soft bass');
+  fireEvent.click(within(player).getByRole('button', { name: 'Play' }));
+  expect(usePlayerStore.getState().currentId).toBe('bass');
+});
+
+it('keeps the inspected sound and its map history while skipping through previews', () => {
+  const map = openSoundMap();
+  fireEvent.click(within(map).getByRole('button', { name: 'Soft bass' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Connection details' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Previous sample' }));
+  expect(usePlayerStore.getState().currentId).toBe('pad');
+  expect(useUiStore.getState().selectedId).toBe('bass');
+  expect(useUiStore.getState().cameraCommand).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Back to connections' }));
+  expect(screen.getByRole('button', { name: 'Reset zoom' })).toHaveTextContent('115%');
+  expect(screen.getByRole('button', { name: 'Back to Warm pad' })).toBeVisible();
+});
+
+it('updates the line, legend and explanation when a filter changes the strongest visible reason', () => {
+  const map = openSoundMap();
+  const legend = within(map).getByLabelText('Line colors');
+  expect(map.querySelector('.st-cables g')).toHaveStyle({ color: EDGE_KIND_HEX.tempo });
+  expect(legend).toHaveTextContent('Similar tempo');
+  expect(within(map).getByRole('button', { name: /Why Soft bass connects/ })).toHaveAccessibleName(/Similar tempo, Compatible key/);
+  act(() => useUiStore.getState().setFilter({ edgeKinds: ['key'] }));
+  expect(map.querySelector('.st-cables g')).toHaveStyle({ color: EDGE_KIND_HEX.key });
+  expect(legend).toHaveTextContent('Compatible key');
+  expect(map).not.toHaveTextContent('Similar tempo');
+  expect(within(map).getByRole('button', { name: /Why Soft bass connects/ })).toHaveAccessibleName(/Compatible key/);
+});
 
 function clip(id: string, confirmedInstruments?: string[]): DocNode {
   return { ...audio, id, title: id, path: id, audio: {
     version: 2, durationSeconds: 8, analyzedSeconds: 8, instruments: [], notes: [], confirmedInstruments,
   } };
 }
+
+it('limits map cards and previews to reliable matches while keeping the center in place', () => {
+  prepareSoundMap();
+  const mixed = clip('mixed');
+  mixed.audio!.soundProfile = { version: 1, models: [], roles: [], character: [], disagreement: false, djTags: [
+    { group: 'source', label: 'drums', score: .91, model: 'Trained head (maybe)' },
+    { group: 'source', label: 'voice', score: .88, model: 'Trained head' },
+  ] };
+  useGraphStore.getState().addNodes([mixed, clip('voice.wav'), clip('clean', ['voice'])]);
+  useGraphStore.getState().setEdges([
+    { id: 'a', kind: 'similar', source: 'mixed', target: 'voice.wav', weight: .9, evidence: [] },
+    { id: 'b', kind: 'similar', source: 'mixed', target: 'clean', weight: .8, evidence: [] },
+  ]);
+  useUiStore.getState().setFilter({ sounds: ['voice'], reliableSounds: true });
+  render(<Observatory graph={null} onSwitch={() => {}} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Sound Map' }));
+  const map = screen.getByRole('region', { name: 'Sound connections' });
+  const player = screen.getByRole('contentinfo', { name: 'Player' });
+  expect(within(map).getByRole('article', { name: 'mixed' })).toHaveTextContent(/voice/i);
+  expect(map).not.toHaveTextContent(/drums|voice\.wav/i);
+  expect(player).not.toHaveTextContent(/drums/i);
+  fireEvent.click(within(player).getByRole('button', { name: 'Next sample' }));
+  expect(usePlayerStore.getState().currentId).toBe('clean');
+  expect(useUiStore.getState()).toMatchObject({ selectedId: null, cameraCommand: null });
+  expect(screen.getByText('Map center').closest('article')).toHaveAccessibleName('mixed');
+  fireEvent.click(within(player).getByRole('button', { name: 'Previous sample' }));
+  expect(usePlayerStore.getState().currentId).toBe('mixed');
+});
 
 it('applies reliable sounds to instrument choices, suggestions and playback without interrupting the current clip', () => {
   const mixed = clip('first.wav');

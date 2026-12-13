@@ -18,14 +18,16 @@ vi.mock('./LibrarySettings', () => ({ default: () => null }));
 const clips = ['one', 'two'].map(id => ({
   id, title: id, kind: 'document', fileType: 'audio', audio: { durationSeconds: 12 },
 } as DocNode));
+const signedIn = { available: true, signedIn: true, limit: 200, remaining: 200 };
 
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('No network in settings tests')));
   run.mockImplementation(() => new Promise(() => {}));
   useGraphStore.getState().setPhase('ready');
   useUiStore.getState().setSettingsOpen(true);
-  useSettingsStore.setState({ openRouterKey: '', rememberOpenRouterKey: true, offlineMode: false });
-  useAstraTags.setState({ ...loadAstraState(null), consent: 'on' });
+  useSettingsStore.setState({ chatProvider: 'local', enrichProvider: 'openrouter',
+    openRouterKey: '', rememberOpenRouterKey: true, offlineMode: false });
+  useAstraTags.setState({ ...loadAstraState(null), session: signedIn, storageIssue: false });
 });
 
 afterEach(() => {
@@ -33,24 +35,24 @@ afterEach(() => {
   run.mockReset();
   useGraphStore.getState().reset();
   useUiStore.getState().setSettingsOpen(false);
-  useSettingsStore.setState({ openRouterKey: '', rememberOpenRouterKey: false });
-  useAstraTags.setState(loadAstraState(null));
+  useSettingsStore.setState({ chatProvider: 'local', enrichProvider: 'openrouter', openRouterKey: '', rememberOpenRouterKey: false });
+  useAstraTags.setState({ ...loadAstraState(null), session: null, storageIssue: false });
   localStorage.clear();
   vi.unstubAllGlobals();
 });
 
-async function openKeyField() {
+async function openConnections(controls: 'group' | 'form' = 'group') {
   render(<><SettingsPanel /><AstraAutoTagger /></>);
-  await screen.findByRole('group', { name: 'Astra tagging' });
+  await screen.findByRole(controls, { name: 'Astra tagging' });
   fireEvent.click(screen.getByText('AI connections (optional)'));
-  return screen.getByLabelText('OpenRouter API key');
 }
 
-it.each(['blur', 'Enter', 'close'])('only starts automatic checks with the key committed on %s', async commit => {
+it.each(['blur', 'Enter', 'close'])('commits the OpenRouter key on %s without granting Astra permission', async commit => {
   useGraphStore.getState().addNodes(clips);
-  const input = await openKeyField();
-  expect(input).toHaveAccessibleDescription(/Astra is on.*automatic audio uploads billed to that key/);
-  expect(screen.getByRole('button', { name: 'Turn Astra off' })).toHaveAccessibleDescription(/OpenRouter bills your key/);
+  await openConnections();
+  const input = screen.getByLabelText('OpenRouter API key');
+  expect(input).toHaveAccessibleDescription(/OpenRouter chat and document AI/);
+  expect(screen.getByRole('button', { name: 'Use Astra for tags' })).toHaveAccessibleDescription(/OpenAI bills your account/);
   input.focus();
   for (const value of ['s', 'sk-', 'sk-test', 'sk-test-complete']) {
     fireEvent.change(input, { target: { value } });
@@ -62,28 +64,57 @@ it.each(['blur', 'Enter', 'close'])('only starts automatic checks with the key c
   if (commit === 'blur') fireEvent.blur(input);
   else if (commit === 'Enter') fireEvent.keyDown(input, { key: 'Enter' });
   else act(() => useUiStore.getState().setSettingsOpen(false));
-  expect(run).toHaveBeenCalledOnce();
-  expect(run.mock.calls[0][1]).toBe('sk-test-complete');
+  expect(run).not.toHaveBeenCalled();
+  expect(useAstraTags.getState()).toMatchObject({ session: signedIn, consent: 'unset' });
   expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).openRouterKey).toBe('sk-test-complete');
 });
 
-it('pauses the old key during replacement, supports session-only keys and commits deletion', async () => {
+it('does not sign into Astra with an OpenRouter key even if an older consent is still on', async () => {
+  const session = { available: true, signedIn: false };
+  useAstraTags.setState({ session, consent: 'on' });
+  useGraphStore.getState().addNodes(clips);
+  await openConnections('form');
+  const input = screen.getByLabelText('OpenRouter API key');
+  fireEvent.change(input, { target: { value: 'text-only-key' } });
+  fireEvent.keyDown(input, { key: 'Enter' });
+  expect(useSettingsStore.getState().openRouterKey).toBe('text-only-key');
+  expect(screen.getByLabelText('OpenAI API key for Astra')).toHaveValue('');
+  expect(useAstraTags.getState().session).toEqual(session);
+  expect(fetch).not.toHaveBeenCalledWith('/api/astra', expect.anything());
+  expect(run).not.toHaveBeenCalled();
+});
+
+it('keeps OpenRouter keys private to the tab and leaves an active Astra request alone', async () => {
   useSettingsStore.setState({ openRouterKey: 'old-key', rememberOpenRouterKey: false });
-  const input = await openKeyField();
+  useAstraTags.setState({ consent: 'on' });
+  useGraphStore.getState().addNodes(clips);
+  await openConnections();
+  const input = screen.getByLabelText('OpenRouter API key');
+  expect(run).toHaveBeenCalledOnce();
+  expect(run).toHaveBeenCalledWith(clips[0], expect.any(AbortSignal), 'automatic');
   expect(input).toHaveValue('old-key');
   fireEvent.change(input, { target: { value: 'new-' } });
-  act(() => useGraphStore.getState().addNodes(clips));
   expect(input).toHaveValue('new-');
-  expect(run).not.toHaveBeenCalled();
+  expect(useSettingsStore.getState().openRouterKey).toBe('');
   fireEvent.change(input, { target: { value: 'new-key' } });
   fireEvent.keyDown(input, { key: 'Enter' });
   fireEvent.blur(input);
-  expect(run).toHaveBeenCalledOnce();
-  expect(run.mock.calls[0][1]).toBe('new-key');
+  expect(useSettingsStore.getState().openRouterKey).toBe('new-key');
   expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).openRouterKey).toBe('');
   fireEvent.change(input, { target: { value: '' } });
-  expect(run.mock.calls[0][2].aborted).toBe(true);
   fireEvent.click(screen.getByRole('button', { name: 'Close settings' }));
   expect(useSettingsStore.getState().openRouterKey).toBe('');
   expect(run).toHaveBeenCalledOnce();
+  expect(run.mock.calls[0][1].aborted).toBe(false);
+  expect(useAstraTags.getState()).toMatchObject({ session: signedIn, consent: 'on' });
+});
+
+it('offers the OpenRouter key only when a document provider uses it', async () => {
+  useSettingsStore.setState({ chatProvider: 'local', enrichProvider: 'ollama' });
+  await openConnections();
+  expect(screen.queryByLabelText('OpenRouter API key')).toBeNull();
+  fireEvent.change(screen.getByLabelText('Chat provider'), { target: { value: 'openrouter' } });
+  expect(screen.getByLabelText('OpenRouter API key')).toBeVisible();
+  expect(useAstraTags.getState().consent).toBe('unset');
+  expect(run).not.toHaveBeenCalled();
 });

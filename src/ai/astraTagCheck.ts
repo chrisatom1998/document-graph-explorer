@@ -1,6 +1,6 @@
 /**
- * Shared OpenRouter transport and the original opt-in tag review (16 kHz and tag names).
- * Direct recognition has its own audio-only prompt and parser in astraPrimaryRequest.ts.
+ * Same-origin server transport for assisted reviews and direct recognition.
+ * The server holds the session key. Direct recognition resends no local tags.
  */
 import { AIRGAP } from '../airgap';
 import type { AstraMode } from '../audio/astraEligibility';
@@ -14,15 +14,16 @@ function byShownName(labels: readonly string[]): Map<string, string> {
   return map;
 }
 
-export const ASTRA_MODEL = 'openai/gpt-6.3-astra';
-export const OPENROUTER_RESPONSES_ENDPOINT = 'https://openrouter.ai/api/v1/responses';
+/** Same-origin server route that holds the key. Missing on desktop, Docker and air-gapped builds. */
+export const ASTRA_API = '/api/astra';
+export const ASTRA_MODEL = 'gpt-6.3-astra';
 export const ASTRA_SECONDS = TRANSCRIPTION_SECONDS;
 export const ASTRA_SAMPLE_RATE = TRANSCRIPTION_RATE;
 export const ASTRA_PRIMARY_MAX_OUTPUT_TOKENS = 2048;
 export const ASTRA_CATALOG_MAX_OUTPUT_TOKENS = 4096;
 /** Probability at or above which Astra "agrees" a tag is audible (the pilot's yes line). */
 export const ASTRA_YES = 0.5;
-/** OpenRouter list price, Dec 13 2026: $8 per 1M input tokens, $40 per 1M output tokens. */
+/** OpenAI standard rates, Dec 13 2026: $8 per 1M input tokens, $40 per 1M output tokens. */
 const INPUT_PER_TOKEN = 8 / 1e6;
 const OUTPUT_PER_TOKEN = 40 / 1e6;
 /** OpenAI audio input runs about 1,200 tokens per minute. */
@@ -54,72 +55,87 @@ export interface AstraVerdict {
   extras: Record<string, number>;
 }
 
-export function astraPrompt(tagIds: readonly string[], candidateIds: readonly string[]): string {
-  const tags = [...byShownName(tagIds).keys()];
-  const candidates = [...byShownName(candidateIds).keys()].filter(c => !tags.includes(c));
-  return [
-    "This is a clip from a music producer's sample library. Judge only from what you hear, not from any file name.",
-    `For each of these tags, give your probability (0 to 1) that it is clearly audible somewhere in the clip: ${JSON.stringify(tags)}.`,
-    `Then name up to ${MAX_EXTRAS} other tags, only from this list, that are clearly audible, each with your probability: ${JSON.stringify(candidates)}.`,
-    'Reply with JSON only: {"checked": {"<tag>": <probability>}, "extras": {"<tag>": <probability>}}',
-  ].join('\n');
+/** What the server says about this browser. available: false means there is no Astra server here. */
+export interface AstraSession { available: boolean; signedIn: boolean; limit?: number; remaining?: number }
+export const NO_ASTRA: AstraSession = { available: false, signedIn: false };
+
+const count = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : undefined;
+function readSession(body: unknown): AstraSession {
+  const b = body as { available?: unknown; signedIn?: unknown; limit?: unknown; remaining?: unknown } | null;
+  if (!b || b.available !== true) return NO_ASTRA;
+  return { available: true, signedIn: b.signedIn === true, limit: count(b.limit), remaining: count(b.remaining) };
+}
+/** Parse a JSON answer; a static host answers /api/astra with the app's HTML page, which counts as "no server". */
+async function jsonBody(res: Response): Promise<unknown> {
+  if (!(res.headers.get('content-type') ?? '').includes('application/json')) return null;
+  try { return await res.json() as unknown; } catch { return null; }
+}
+const errorText = (body: unknown) => typeof (body as { error?: unknown } | null)?.error === 'string' ? (body as { error: string }).error : '';
+
+/** Ask the server whether Astra exists here and whether this browser is signed in. Never throws. */
+export async function astraSession(signal?: AbortSignal): Promise<AstraSession> {
+  if (AIRGAP) return NO_ASTRA;
+  try {
+    const res = await fetch(ASTRA_API, { method: 'GET', credentials: 'same-origin', redirect: 'error', cache: 'no-store', signal });
+    return res.ok ? readSession(await jsonBody(res)) : NO_ASTRA;
+  } catch { return NO_ASTRA; }
 }
 
-export function astraRequestBody(wavBase64: string, tags: readonly string[], candidates: readonly string[]) {
-  return {
-    model: ASTRA_MODEL,
-    store: false, max_output_tokens: 600,
-    stream: false,
-    input: [{ role: 'user', content: [
-      { type: 'input_text', text: astraPrompt(tags, candidates) },
-      { type: 'input_audio', input_audio: { data: wavBase64, format: 'wav' } },
-    ] }],
-  };
+async function post(body: unknown, signal?: AbortSignal): Promise<Response> {
+  if (AIRGAP) throw Error('Astra is unavailable offline.');
+  return fetch(ASTRA_API, { method: 'POST', credentials: 'same-origin', redirect: 'error', cache: 'no-store', signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 }
 
-/** Accept only complete responses from the requested model. A malformed 200
- * must stop the automatic run just like a failed request in either mode. */
-export function responseText(payload: unknown): string {
-  const p = payload as {
-    status?: string; model?: string; output_text?: string; error?: unknown; incomplete_details?: unknown;
-    output?: { type: string; content?: { type: string; text?: string }[] }[];
-  } | null;
-  if (p?.status !== 'completed' || p.error || p.incomplete_details || typeof p.model !== 'string' ||
-      !/^(?:openai\/)?gpt-6\.3-astra(?:-\d{4}-\d{2}-\d{2})?$/.test(p.model)) return '';
-  if (typeof p.output_text === 'string') return p.output_text;
-  const messages = Array.isArray(p.output) ? p.output : [];
-  return messages.filter(m => m?.type === 'message').flatMap(m => Array.isArray(m.content) ? m.content : [])
-    .filter(c => c?.type === 'output_text' && typeof c.text === 'string').map(c => c.text).join('');
+/** Sign in with the person's own OpenAI key. It goes to the server once and is not kept anywhere scripts can read. */
+export async function astraSignIn(apiKey: string): Promise<AstraSession> {
+  let res: Response;
+  // Queued behind any tag request in flight: its answer re-seals the old key and would undo this sign-in.
+  try { res = await oneAtATime(() => post({ action: 'signin', key: apiKey.trim() })); } catch { throw Error('Network error: could not reach the Astra server.'); }
+  const body = await jsonBody(res);
+  if (!res.ok) throw Error(errorText(body) || `Sign-in failed (HTTP ${res.status}).`);
+  const session = readSession(body);
+  if (!session.signedIn) throw Error('Sign-in failed.');
+  return session;
 }
 
-const invalidVerdict = () => Error('Astra did not return an answer in the expected format.');
+/** Sign out. False when the server could not be reached or refused, so the session cookie may still be valid. */
+export async function astraSignOut(): Promise<boolean> {
+  try { return (await oneAtATime(() => post({ action: 'signout' }))).ok; } catch { return false; }
+}
 
-/** Strictly parse Astra's JSON: only asked-for tags, only catalog extras, probabilities clamped to 0..1. */
-export function parseAstraVerdict(text: string, tags: readonly string[], candidates: readonly string[]): AstraVerdict {
-  const start = text.indexOf('{'), end = text.lastIndexOf('}');
-  if (start < 0 || end <= start) throw invalidVerdict();
-  let raw: unknown;
-  try { raw = JSON.parse(text.slice(start, end + 1)); } catch { throw invalidVerdict(); }
-  const obj = raw as { checked?: unknown; extras?: unknown } | null;
-  if (!obj?.checked || typeof obj.checked !== 'object' || Array.isArray(obj.checked) ||
-      !obj.extras || typeof obj.extras !== 'object') throw invalidVerdict();
-  const checked: Record<string, number> = {};
+/**
+ * One session-changing request at a time, across this tab and every other tab of the site. The server keeps the
+ * key and the day's count in the session cookie, so overlapping requests would lose a count, or a late tag
+ * answer would put back the key that a sign-in or sign-out just replaced.
+ */
+let queue: Promise<unknown> = Promise.resolve();
+function oneAtATime<T>(task: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
+  if (locks) return locks.request('dge-astra-tag', signal ? { signal } : {}, task) as Promise<T>;
+  const run = queue.then(() => { signal?.throwIfAborted(); return task(); });
+  queue = run.catch(() => undefined);
+  return run;
+}
+
+/** Map the server's answer (shown names -> probability) back to stored ids: only asked tags, only catalog extras. */
+export function readAstraVerdict(body: unknown, tags: readonly string[], candidates: readonly string[]): AstraVerdict {
+  const obj = body as { checked?: unknown; extras?: unknown } | null;
+  const scores = (v: unknown) => v && typeof v === 'object' && !Array.isArray(v);
+  if (!scores(obj?.checked) || !scores(obj?.extras) || !obj) throw Error('Astra did not return an answer in the expected format.');
+  const probability = (value: unknown) => typeof value === 'number' && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : undefined;
+  const pairs = (raw: unknown): [string, unknown][] => raw && typeof raw === 'object' && !Array.isArray(raw) ? Object.entries(raw) : [];
   const asked = byShownName(tags);
-  for (const [shown, value] of Object.entries(obj.checked as Record<string, unknown>)) {
-    const tag = asked.get(shown);
-    const p = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
-    if (tag && Number.isFinite(p)) checked[tag] = Math.min(1, Math.max(0, p));
+  const checked: Record<string, number> = {};
+  for (const [shown, value] of pairs(obj.checked)) {
+    const tag = asked.get(shown), p = probability(value);
+    if (tag && p !== undefined) checked[tag] = p;
   }
   const allowed = byShownName(candidates);
-  // An object maps tag -> probability; a bare list (older reply shape) counts each name at the yes line.
-  const pairs: [unknown, unknown][] = Array.isArray(obj.extras) ? obj.extras.map(t => [t, ASTRA_YES])
-    : Object.entries(obj.extras as Record<string, unknown>);
   const extras: Record<string, number> = {};
-  for (const [shown, value] of pairs) {
+  for (const [shown, value] of pairs(obj.extras)) {
     if (Object.keys(extras).length >= MAX_EXTRAS) break;
-    const tag = typeof shown === 'string' && !asked.has(shown) ? allowed.get(shown) : undefined;
-    const p = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
-    if (tag && !(tag in extras) && Number.isFinite(p)) extras[tag] = Math.min(1, Math.max(0, p));
+    const tag = asked.has(shown) ? undefined : allowed.get(shown), p = probability(value);
+    if (tag && !(tag in extras) && p !== undefined) extras[tag] = p;
   }
   return { checked, extras };
 }
@@ -136,41 +152,53 @@ export function astraClip(samples: Float32Array): string {
   return base64Wave(copilotWave(samples));
 }
 
-export async function checkTagsWithAstra(opts: {
-  apiKey: string; wavBase64: string; tags: readonly string[]; candidates: readonly string[]; signal?: AbortSignal;
-}): Promise<AstraVerdict> {
-  const result = await requestAstra(opts, astraRequestBody(opts.wavBase64, opts.tags, opts.candidates));
-  return parseAstraVerdict(responseText(result), opts.tags, opts.candidates);
+export interface AstraAnswer extends AstraVerdict { model: string; remaining?: number; limit?: number }
+
+/** Thrown when the server no longer knows this browser, so the UI can show the sign-in box again. */
+export class AstraSignedOutError extends Error {}
+/** The daily guard rejected a file before the server asked OpenAI. */
+export class AstraDailyLimitError extends Error {}
+
+export interface AstraDispatch {
+  signal?: AbortSignal;
+  /** The session lock may have waited behind a sign-out or settings change. */
+  beforeSend?: () => void;
 }
 
-export async function requestAstra(opts: { apiKey: string; signal?: AbortSignal }, body: unknown): Promise<unknown> {
-  if (AIRGAP || !opts.apiKey.trim()) throw Error('Astra tagging is disabled.');
-  opts.signal?.throwIfAborted();
+/** Dispatch both recognition and review through the same signed-in session.
+ * Read the complete response before releasing the cross-tab lock. */
+export async function requestAstra(request: object, opts: AstraDispatch) {
   const timeout = AbortSignal.timeout(TIMEOUT_MS);
   const signal = opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout;
   let res: Response;
+  let body: unknown;
   try {
-    res = await fetch(OPENROUTER_RESPONSES_ENDPOINT, {
-      method: 'POST', signal, redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer',
-      headers: { Authorization: `Bearer ${opts.apiKey.trim()}`, 'Content-Type': 'application/json', 'X-OpenRouter-Title': 'Knowledge Nebula' },
-      body: JSON.stringify(body),
-    });
+    [res, body] = await oneAtATime(async () => {
+      signal.throwIfAborted();
+      opts.beforeSend?.();
+      const r = await post(request, signal);
+      return [r, await jsonBody(r)] as const;
+    }, signal);
   } catch (error) {
     if (opts.signal?.aborted) throw Error('Cancelled');
     if (timeout.aborted) throw Error('Astra took too long to answer. Try again.');
-    throw Error(`Network error: ${error instanceof Error ? error.message : 'could not reach OpenRouter'}`);
+    if (error instanceof Error && !(error instanceof TypeError)) throw error;
+    throw Error('Network error: could not reach the Astra server.');
   }
-  if (!res.ok) {
-    let detail = '';
-    try { const body = await res.json() as { error?: { message?: unknown } }; if (typeof body.error?.message === 'string') detail = body.error.message; } catch { /* no JSON body */ }
-    if (res.status === 401) throw Error('OpenRouter rejected the API key. Check it in Settings.');
-    if (res.status === 402) throw Error('OpenRouter says the account is out of credit.');
-    throw Error(`OpenRouter HTTP ${res.status}${detail ? `: ${detail}` : ''}`);
-  }
-  try { return await res.json(); }
-  catch {
-    if (opts.signal?.aborted) throw Error('Cancelled');
-    if (timeout.aborted) throw Error('Astra took too long to answer. Try again.');
-    throw Error('Astra returned an invalid tag list. Keeping local tags.');
-  }
+  if (res.status === 401) throw new AstraSignedOutError(errorText(body) || 'Sign in to use Astra.');
+  if (res.status === 429 && errorText(body).includes('daily limit')) throw new AstraDailyLimitError(errorText(body));
+  if (!res.ok) throw Error(errorText(body) || `Astra could not tag this clip (HTTP ${res.status}).`);
+  const extra = body as { model?: unknown; remaining?: unknown; limit?: unknown } | null;
+  if (!extra || extra.model !== ASTRA_MODEL) throw Error('Astra did not return an answer in the expected format.');
+  const usage = { model: ASTRA_MODEL, remaining: count(extra.remaining), limit: count(extra.limit) };
+  return { body, usage };
+}
+
+export async function checkTagsWithAstra(opts: AstraDispatch & {
+  wavBase64: string; tags: readonly string[]; candidates: readonly string[];
+}): Promise<AstraAnswer> {
+  const tags = [...byShownName(opts.tags).keys()];
+  const candidates = [...byShownName(opts.candidates).keys()].filter(name => !tags.includes(name));
+  const { body, usage } = await requestAstra({ action: 'tag', audio: opts.wavBase64, tags, candidates }, opts);
+  return { ...readAstraVerdict(body, opts.tags, opts.candidates), ...usage };
 }

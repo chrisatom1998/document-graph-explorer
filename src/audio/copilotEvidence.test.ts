@@ -188,3 +188,21 @@ describe('effect labels merged into sources', () => {
     expect(sample.estimates).toEqual([]);
   });
 });
+
+it('keeps blocked prompts and manual-only estimates out of Copilot evidence without suppressing a real head', () => {
+  const raw: DocNode = { ...node, audio: { ...node.audio!, confirmedDjTags: undefined, instruments: [],
+    soundProfile: { version: 1, roles: [], character: [], disagreement: false, models: [], djTags: [
+      { group: 'character', label: 'dry', score: .99, model: 'Music CLAP' },
+      { group: 'production', label: 'texture', score: .99, model: 'Music CLAP' },
+      { group: 'production', label: 'reverse impact', score: .92, model: 'Trained head' },
+      { group: 'production', label: 'atmospheric pad', score: .65, model: 'Trained head' },
+    ] },
+  } };
+  const before = structuredClone(raw);
+  expect(copilotEvidence(raw, 0)?.estimates).toEqual([{ label: 'atmospheric pad', score: .65 }]);
+  expect(raw).toEqual(before);
+  const reviewed = { ...raw, audio: { ...raw.audio!, confirmedDjTags: {
+    source: [], production: ['reverse effect'], character: ['dry'],
+  } } };
+  expect(copilotEvidence(reviewed, 0)?.confirmedTags).toEqual(['reverse effect', 'dry']);
+});

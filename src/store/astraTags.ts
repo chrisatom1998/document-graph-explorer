@@ -1,12 +1,12 @@
 /**
  * Astra (OpenAI gpt-6.3-astra) sound tags, kept on this device only, keyed by DocNode.id (path and content).
- * consent: the one-time choice to send audio. 'unset' asks; 'on' tags eligible clips automatically when an
- * OpenRouter key is set and the app is online; 'off' keeps the local tagger alone.
+ * consent: the one-time choice to send audio. 'unset' asks; 'on' tags eligible clips automatically when signed in
+ * to the site's Astra server and the app is online; 'off' keeps the local tagger alone.
  */
 import { create } from 'zustand';
 import { validAstraCatalog } from '../ai/astraCatalog';
 import { validAstraPrimary } from '../ai/astraPrimary';
-import type { AstraVerdict } from '../ai/astraTagCheck';
+import { astraSession, type AstraSession, type AstraVerdict } from '../ai/astraTagCheck';
 import { publishPrimaryAstra } from '../audio/activeAstra';
 import { isAstraEligible, type AstraMode } from '../audio/astraEligibility';
 import type { MusicAnalysis } from '../audio/musicTypes';
@@ -134,6 +134,11 @@ function bounded(results: Results, mode: AstraMode, newest?: string) {
 }
 
 interface AstraState {
+  /** Transient only. Never persist account information or keys here. */
+  session: AstraSession | null;
+  setSession: (session: AstraSession) => void;
+  refreshSession: () => Promise<void>;
+  cancelReservation: (id: string, slot: AstraResult) => void;
   consent: AstraConsent;
   mode: AstraMode;
   localShort: boolean;
@@ -249,9 +254,30 @@ function preferences(state: SavedAstraState, change: Partial<SavedAstraState>) {
   return persist({ ...state, ...change }) ? { ...change, storageIssue: false } : { ...change, ...storageFailure };
 }
 
+let sessionRequest: Promise<void> | undefined;
 export const useAstraTags = create<AstraState>((set, get) => ({
   ...saved,
+  session: null,
+  setSession: (session) => set({ session }),
+  refreshSession: () => {
+    // Concurrent views share a status check. A late GET cannot undo a newer
+    // sign-in, sign-out, or paid request that already updated the counter.
+    const initial = get().session;
+    sessionRequest ??= astraSession().then(session => {
+      if (get().session === initial) set({ session });
+    }).finally(() => { sessionRequest = undefined; });
+    return sessionRequest;
+  },
   storageIssue: false,
+  cancelReservation: (id, slot) => {
+    // Only release an unbilled attempt, and never another tab's completed answer.
+    refreshAstraStorage();
+    const live = get().results[id];
+    if (!live?.attempted || live.at !== slot.at || live.audioFingerprint !== slot.audioFingerprint) return;
+    const results = { ...get().results };
+    delete results[id];
+    set(persist({ ...saved, results }) ? { results } : storageFailure);
+  },
   setConsent: (consent) => { refreshAstraStorage(); set(preferences(get(), { consent })); },
   setMode: (mode) => {
     refreshAstraStorage();

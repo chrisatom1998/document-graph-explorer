@@ -121,10 +121,18 @@ describe('shared player', () => {
   it('steps from the first visible sample before playback has started', () => {
     skip(1);
     expect(usePlayerStore.getState().currentId).toBe('snare');
+    expect(useUiStore.getState().selectedId).toBe('snare');
     resetPlayer();
     useUiStore.setState({ selectedId: 'notes' });
     skip(-1);
     expect(usePlayerStore.getState().currentId).toBe('snare');
+  });
+
+  it('can step through audio without moving the map or its camera', () => {
+    useUiStore.setState({ selectedId: 'kick', cameraCommand: null });
+    skip(1, undefined, { previewFrom: 'kick' });
+    expect(usePlayerStore.getState().currentId).toBe('snare');
+    expect(useUiStore.getState()).toMatchObject({ selectedId: 'kick', cameraCommand: null });
   });
 
   it('stops and forgets the clip when it leaves the workspace', async () => {

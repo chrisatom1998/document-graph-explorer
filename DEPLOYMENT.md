@@ -54,6 +54,43 @@ which is why the embed worker streams model downloads itself — see
 `prefetchModelAssets` in `src/workers/pipeline.worker.ts` before touching that
 path.
 
+### Astra tagging server (optional)
+
+`api/astra.ts` is a Vercel Function. Each person signs in with their own OpenAI API key.
+The server checks it and returns it sealed with AES-256-GCM in an HttpOnly cookie.
+The app retains no plaintext copy. Audio requires a separate grant in the app.
+Direct requests use complete clips up to 30 seconds, with one of two fixed prompts.
+The server checks the SHA-256 of the public question and vocabulary before sending.
+A review request sends up to 30 seconds with local tag names. In all modes the route
+uses [OpenAI Responses with inline audio](https://developers.openai.com/api/docs/guides/audio-understanding).
+The browser only receives allowed labels, scores and usage information.
+
+Set this in Vercel under **Settings > Environment Variables** (Production),
+then redeploy. Until a sealing secret exists, the route answers "not
+available" and the app tags sounds on the device only.
+
+| Variable | Required | Meaning |
+|---|---|---|
+| `ASTRA_SESSION_SECRET` | yes | The sealing secret: any random text of 16 or more characters (32+ recommended). Changing it signs everyone out. |
+| `ASTRA_DAILY_LIMIT` | no | Files one signed-in browser may tag per UTC day. Default 200. This counts files, so the daily bill varies by method and token usage. |
+
+OpenAI bills each person. At the [assumed standard prices](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
+of $8 per million input tokens and $40 per million output tokens, budget about 10¢ for direct listening
+or 21¢ for the full catalog at the output limits. With 200 requests these estimates reach roughly
+$20 or $42. Assisted review is typically cheaper. Actual charges depend on tokens and prices.
+
+Upgrading from the access-code version: `ASTRA_OPENAI_API_KEY` is still read,
+but only as the sealing secret when `ASTRA_SESSION_SECRET` is not set. It is no
+longer used to call OpenAI, and `ASTRA_ACCESS_CODES` is ignored. To tidy up,
+add `ASTRA_SESSION_SECRET`, then delete both old variables.
+
+Never put the sealing secret in a `VITE_` variable, in the repository, or in
+client code. The daily limit is carried in the sealed cookie: it stops a
+runaway library run, but a person who deliberately clears cookies and signs in
+again starts a new count, so people should also set a budget on their own
+OpenAI project. Other hosts (Docker, Nginx, the desktop app, `dist-airgap/`)
+have no `/api/astra` route; there the Astra controls do not appear.
+
 ## Nginx Example
 
 ```nginx

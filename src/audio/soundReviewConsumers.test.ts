@@ -30,7 +30,10 @@ it('reconfirmation is human evidence across consumers even when fresh machine ev
 });
 it('unreviewed labels keep their original provenance and unrelated dimensions remain independent',()=>{
  const n=node('rejected');n.audio!.soundReviews=[{dimension:'source',labelId:'piano',decision:'rejected',scope:'track',at:'2026-10-03T00:00:00Z',evidenceRunId:'old'}];
- expect(sampleLabels(n)).toContainEqual({label:'distorted',source:'estimated'});
+ // Distorted is manual-only. An independent draft remains a suggestion.
+ expect(sampleLabels(n)).toContainEqual({label:'distorted',source:'suggested'});
+ expect(sampleLabels(n)).not.toContainEqual({label:'distorted',source:'estimated'});
+ expect(copilotEvidence(n,0)?.estimates.map(t=>t.label)).not.toContain('distorted');
  expect(sampleLabels(n)).toContainEqual({label:'riser',source:'estimated'});
  expect(sampleLabels(n).some(t=>t.label==='piano')).toBe(false);
 });

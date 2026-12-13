@@ -18,8 +18,17 @@ export function uploadInsight(node: DocNode) {
     reasons.push(Math.abs(ratio - 2) < .08 || Math.abs(ratio - .5) < .04 ? 'Filename tempo and measured tempo differ by half/double time.' : 'Filename tempo conflicts with the measured estimate.');
   }
   if (hints.key && a?.key && a.key.strength >= .6 && (hints.key.value.tonic !== a.key.tonic || hints.key.value.mode !== a.key.mode)) reasons.push('Filename key differs from the audio estimate.');
+  const sounds: string[] = [];
+  if (confirmed.length) sounds.push(`Confirmed: ${confirmed.map(l => l.label).join(', ')}`);
+  else {
+    const estimates = labels.filter(l => l.source === 'estimated').slice(0, 4);
+    const drafts = labels.filter(l => l.source === 'suggested').slice(0, 4 - estimates.length);
+    if (estimates.length) sounds.push(`Estimated: ${estimates.map(l => l.label).join(', ')}`);
+    if (drafts.length) sounds.push(`AI suggested ${drafts.map(l => l.label).join(', ')}`);
+    if (!sounds.length) sounds.push('Sound source not identified');
+  }
   const descriptions = [
-    confirmed.length ? `Confirmed: ${confirmed.map(l => l.label).join(', ')}` : labels.length ? `Estimated: ${labels.slice(0, 4).map(l => l.label).join(', ')}` : 'Sound source not identified',
+    ...sounds,
     a?.stage !== 'preview' && a?.tempo && a.tempo.confidence >= .5 ? `${a.tempo.bpm.toFixed(1)} BPM` : 'tempo unconfirmed',
     a?.stage !== 'preview' && a?.key && a.key.strength >= .6 ? keyName(a.key) : 'key unconfirmed',
   ];

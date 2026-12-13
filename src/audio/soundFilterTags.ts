@@ -1,7 +1,9 @@
 import type { DocNode } from '../model/types';
+import { validAstraPrimary } from '../ai/astraPrimary';
 import type { MusicAnalysis } from './musicTypes';
-import { confidentSoundSummary, HIDDEN_UNTIL_TESTED, isReliableSound, type DisplaySound } from './confidentSoundSummary';
-import { DJ_PICKER_LABELS, MERGED_DJ_LABELS } from './djTags';
+import { confidentSoundSummary, isReliableSound, type DisplaySound } from './confidentSoundSummary';
+import { blockedEstimate, HIDDEN_UNTIL_TESTED } from './soundEstimatePolicy';
+import { AMBIENCE_KIDS, AMBIENCE_UMBRELLA, DJ_PICKER_LABELS, DRUM_KIT_LABELS, DRUMS_UMBRELLA, MERGED_DJ_LABELS } from './djTags';
 import { filenameSoundFallback } from './filenameSoundFallback';
 import { areHiddenSoundTagsShown } from './hiddenSoundTagsSwitch';
 import { applySoundTagFixes, listenerSoundNames, soundTagFixState } from './soundTagFixes';
@@ -43,9 +45,10 @@ export function displayedSounds(audio: MusicAnalysis, node?: Pick<DocNode, 'path
     return true;
   }) : local;
   const scored = primarySounds(audio, visible, primary, allLabels);
+  const direct = node && primary && validAstraPrimary(primary);
   const hints = node ? filenameSoundFallback(audio, node, scored)
     .filter(h => !duplicate(h.label) && !fixed?.has(soundReviewKey(h.dimension, h.label)) &&
-      (!primary || !inPrimaryScope(h.dimension, h.label, allLabels))) : [];
+      (!direct || !inPrimaryScope(h.dimension, h.label, allLabels, audio.durationSeconds))) : [];
   return { scored, hints };
 }
 
@@ -73,13 +76,26 @@ export function soundFilterKey(label: string): string {
 
 const durationGated = TAGGER_POLICY.tags.filter(tag => tag.minSeconds !== undefined);
 
-/** For these labels the displayed result supersedes raw profile estimates in
- * both search and the editor. A decision can be an explicit absence. */
-export function localDecisionLabels(a: MusicAnalysis): Set<string> {
-  const affected = new Set<string>();
-  for (const { tag } of taggerDecisions(a.tagger, a.durationSeconds) ?? []) {
-    for (const label of tag.decides) affected.add(soundFilterKey(label));
-    for (const alias of tag.alsoDecides ?? []) affected.add(soundFilterKey(alias.label));
+/**
+ * A negative detector decision also rules out an AI draft. A disabled prompt
+ * only suppresses that raw estimate. Both consult the main list for the
+ * active detector, an umbrella tag, or the listener's own correction.
+ */
+export function localDecisionLabels(a: MusicAnalysis) {
+  const affected = new Set<string>(), profileOnly = new Set<string>();
+  // Read each parent from the displayed decisions. A raw child alone cannot
+  // establish a parent, and a direct drums decision can veto the kit fallback.
+  const includeParent = (label: string) => {
+    const child = `production:${label}`;
+    if (AMBIENCE_KIDS.has(child)) profileOnly.add(AMBIENCE_UMBRELLA.label);
+    if (DRUM_KIT_LABELS.has(child)) profileOnly.add(DRUMS_UMBRELLA.label);
+  };
+  for (const { tag, shown } of taggerDecisions(a.tagger, a.durationSeconds) ?? []) {
+    // A disabled output cannot decide a label, even if its score was high.
+    const decisions = HIDDEN_UNTIL_TESTED.has(soundFilterKey(tag.label)) ? profileOnly : affected;
+    for (const label of tag.decides) decisions.add(soundFilterKey(label));
+    for (const alias of tag.alsoDecides ?? []) decisions.add(soundFilterKey(alias.label));
+    if (shown && tag.dimension === 'effect') includeParent(tag.label);
   }
   // A short keyboard veto still rules out a name hint when the trained head
   // is absent and the tagger is below its independent minimum duration.
@@ -91,7 +107,10 @@ export function localDecisionLabels(a: MusicAnalysis): Set<string> {
   // independently decide their label. Read the displayed result in that case.
   for (const head of a.soundProfile?.djTags ?? []) {
     const label = soundFilterKey(head.label);
-    if (HIDDEN_UNTIL_TESTED.has(label)) affected.add(label);
+    // Prompt restrictions apply to the original name (texture), while the
+    // listener sees the merged choice (atmospheric pad). Tested heads survive.
+    if (blockedEstimate(head.label, label, head.model)) profileOnly.add(label);
+    if (head.group === 'production') includeParent(label);
     if (head.group !== 'source' || (head.model !== 'Trained head' && head.model !== 'Trained head (maybe)')) continue;
     if (a.durationSeconds <= SHORT_CLIP_MAX_SECONDS ||
       TAGGER_POLICY.tags.some(t => t.label === head.label && requiresKeyboardAgreement(t, a.durationSeconds))) {
@@ -100,7 +119,7 @@ export function localDecisionLabels(a: MusicAnalysis): Set<string> {
   }
   for (const word of a.soundProfile?.character ?? []) {
     const label = soundFilterKey(word);
-    if (HIDDEN_UNTIL_TESTED.has(label)) affected.add(label);
+    if (blockedEstimate(word, label)) profileOnly.add(label);
   }
   // A source review can also suppress a same-name production estimate, even
   // on an older upload with no active tagger decision (for example hi-hat).
@@ -109,7 +128,7 @@ export function localDecisionLabels(a: MusicAnalysis): Set<string> {
       affected.add(soundFilterKey(review.labelId));
     }
   }
-  return affected;
+  return { affected, profileOnly };
 }
 
 function filterKeys(labels: string[]): string[] {

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { DocNode } from '../model/types';
 import MusicFeatures from './MusicFeatures';
@@ -220,14 +220,15 @@ describe('Astra check in the Sounds row', () => {
   });
   const sounds = () => within(screen.getByRole('region', { name: 'Sound identification' }));
   const at = '2026-10-03T00:00:00Z';
+  beforeEach(() => {
+    useAstraTags.setState({ session: { available: true, signedIn: true, limit: 200, remaining: 200 } });
+  });
   afterEach(() => {
-    useAstraTags.setState({ consent: 'unset', mode: 'primary', localShort: false, allLabels: false, results: {} });
-    useSettingsStore.setState({ openRouterKey: '' });
+    useAstraTags.setState({ consent: 'unset', mode: 'primary', localShort: false, allLabels: false, results: {}, session: null });
   });
 
   it('shows the consent choice and keeps local tags while Astra is unset or off', () => {
     useGraphStore.getState().setPhase('ready');
-    useSettingsStore.setState({ openRouterKey: 'test-key' });
     useAstraTags.setState({ consent: 'unset', results: result({ kick: .01 }, { flute: .9 }) });
     render(<MusicFeatures node={clip} />);
     expect(screen.getByRole('button', { name: 'Use Astra for tags' })).toBeVisible();

@@ -411,6 +411,49 @@ describe('trained tagger display', () => {
       expect(found(track(seconds, scores(min), [hit]))).toBe(false);
     }
   });
+  it('keeps the crash and removes a weaker hi-hat estimate even with a supporting trained head', () => {
+    const head = { group: 'production' as const, label: 'closed hi-hat', score: .9, model: 'Trained head' as const };
+    for (const hat of [.02, .2, .4999]) {
+      const audio = track(2.25, { 'cat:hi-hat': hat, 'cat:crash cymbal': .5, 'cat:cymbal': .09 }, [head]);
+      const labels = confidentSoundSummary(audio).map(t => t.label);
+      expect(labels).toContain('crash cymbal');
+      expect(labels).not.toContain('hi-hat');
+      const confirmed = { ...audio, confirmedDjTags: { source: [], production: ['hi-hat'], character: [] } };
+      expect(confidentSoundSummary(confirmed)).toContainEqual(expect.objectContaining({
+        label: 'hi-hat', origin: 'confirmed by you',
+      }));
+      expect(audio.tagger?.scores['cat:hi-hat']).toBe(hat);
+    }
+  });
+  it('keeps independent drum evidence without enabling a new parent tag', () => {
+    const shot = (hat: number) => track(1,
+      { 'cat:hi-hat': hat, 'cat:crash cymbal': .8, 'cat:cymbal': .1, 'cat:drums': .2 },
+      [{ group: 'production', label: 'hi-hat', score: .98, model: 'Trained head' }]);
+    for (const value of [.02, .3]) {
+      expect(sources(shot(value))).toContain('drums');
+      expect(confidentSoundSummary(shot(value)).map(s => s.label)).not.toContain('hi-hat');
+    }
+    expect(sources(shot(.01))).not.toContain('drums');
+  });
+  it('uses only a stronger crash, corroborated on the same complete one-shot', () => {
+    const scores = { 'cat:hi-hat': .3, 'cat:crash cymbal': .5, 'cat:cymbal': .09 };
+    const audio = track(1, scores).tagger!;
+    const hat = (tagger = audio, seconds = 1) =>
+      taggerDecisions(tagger, seconds)?.find(d => d.tag.label === 'hi-hat')?.shown;
+    const windowScores = Object.fromEntries(Object.entries(scores).map(([key, value]) => [key, [value]]));
+    expect(hat({ ...audio, windowScores, intervals: [{ start: 0, end: 1 }] })).toBe(false);
+    for (const patch of [
+      { 'cat:hi-hat': .5 }, { 'cat:hi-hat': .6 }, { 'cat:crash cymbal': .4999 },
+      { 'cat:crash cymbal': 2 }, { 'cat:cymbal': .0899 }, { 'cat:cymbal': NaN },
+    ]) expect(hat({ ...audio, scores: { ...scores, ...patch } })).toBe(true);
+    expect(hat({ ...audio, scores: { 'cat:hi-hat': .3, 'cat:crash cymbal': 1 } })).toBe(true);
+    expect(hat({ ...audio, windows: 2 })).toBe(true);
+    expect(hat({ ...audio, intervals: [{ start: .1, end: 1 }] })).toBe(true);
+    expect(hat({ ...audio, intervals: [{ start: 0, end: .8 }] })).toBe(true);
+    expect(hat({ ...audio, windowScores: { ...windowScores, 'cat:cymbal': [.11] } })).toBe(true);
+    expect(hat({ ...audio, windowScores: { ...windowScores, 'cat:cymbal': [] } })).toBe(true);
+    for (const seconds of [2.25001, 5, 30, 0, NaN]) expect(hat(audio, seconds)).toBe(true);
+  });
   it('decides hi-hat over its CLAP head, including the merged closed hi-hat', () => {
     const effects = (a: MusicAnalysis) => confidentSoundSummary(a).filter(s => s.dimension === 'effect').map(s => s.label).sort();
     const heads = [{ group: 'production' as const, label: 'hi-hat', score: .9, model: 'Trained head' as const },

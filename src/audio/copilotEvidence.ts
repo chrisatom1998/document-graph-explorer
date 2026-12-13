@@ -34,7 +34,7 @@ export function copilotEvidence(node: DocNode, index: number): CopilotSample | n
   // The measured tempo over the sanitized analysis: a one-shot has none to send, and a BPM from the file name goes
   // only in filenameHints, never here where evidenceSummary calls it "Measured tempo" (measuredTempo).
   const tempo = measuredTempo({ path: node.path, title: node.title, fileType: node.fileType, audio: a });
-  const nonSource = resolvedNonSourceLabels(a);
+  const nonSource = resolvedNonSourceLabels(a, false, 'reviewable');
   const projected = nonSource.map(t => ({ ...t, ...mergedDjLabel(t.group, t.label) }));
   const confirmed = projected.filter(t=>t.source==='confirmed').map(t=>t.label);
   const savedInstruments = confirmedInstrumentList(a)?.filter(label=>mergedDjLabel('source',label).group==='source');

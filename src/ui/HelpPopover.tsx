@@ -1,7 +1,9 @@
-import { useRef } from 'react';
+import { useContext, useRef } from 'react';
+import { ObservatoryContext } from '../design/designMode';
 import type { EdgeKind } from '../model/types';
 import { EDGE_KIND_LABEL } from '../scene/palette';
 import { useEdgeColors } from '../scene/useGraphPalette';
+import { useGraphStore } from '../store/graphStore';
 import { useUiStore } from '../store/uiStore';
 import { useFocusTrap } from './useFocusTrap';
 import CloseButton from './CloseButton';
@@ -13,6 +15,8 @@ export default function HelpPopover() {
   const setOpen = useUiStore((state) => state.setHelpOpen);
   const dims = useUiStore((state) => state.dims);
   const edgeColors = useEdgeColors();
+  const studio = useContext(ObservatoryContext);
+  const hasSoundMap = useGraphStore(s => studio && s.nodes.some(node => node.fileType === 'audio'));
   const flatEdgeDetail = useUiStore((state) => state.flatEdgeDetail);
   const dialogRef = useRef<HTMLElement>(null);
   useFocusTrap(dialogRef, open);
@@ -40,6 +44,18 @@ export default function HelpPopover() {
         </header>
 
         <div className="help-popover__scroll">
+          {hasSoundMap && <section className="help-popover__section" aria-labelledby="help-sound-map">
+            <h3 id="help-sound-map">Sound Map cards</h3>
+            <p className="help-popover__hint">
+              Play previews a sound and keeps the map in place. Select a connected title to explore its map.
+              Back returns to your previous layout. Select the center title for details.
+            </p>
+            <p className="help-popover__hint">
+              The color key below the cards shows the strongest match for each line. Select a line
+              or its colored label to see why the sounds match. Drag cards or use the arrow keys on a title.
+              On a phone, drag the covers to reorder sounds.
+            </p>
+          </section>}
           <p className="help-popover__hint">Select a node to see its details. Drag the map to explore, scroll to zoom, and use Library to browse your files.</p>
 
           <section className="help-popover__section" aria-labelledby="help-nodes-title">
@@ -53,7 +69,7 @@ export default function HelpPopover() {
           </section>
 
           <section className="help-popover__section" aria-labelledby="help-edges-title">
-            <h3 id="help-edges-title">Connections</h3>
+            <h3 id="help-edges-title">{hasSoundMap ? 'Full graph connections' : 'Connections'}</h3>
             <div className="help-popover__edge-list">
               {EDGE_KINDS.map((kind) => (
                 <div className="help-popover__edge" key={kind}>

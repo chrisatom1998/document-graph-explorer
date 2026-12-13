@@ -5,15 +5,17 @@ import { DJ_HIDDEN_LABELS, DJ_PICKER_LABELS } from './djTags';
 import { areHiddenSoundTagsShown } from './hiddenSoundTagsSwitch';
 import type { MusicAnalysis } from './musicTypes';
 import type { Dimension } from './recognition';
+import { SHORT_CLIP_MAX_SECONDS } from './shortClipModel';
 import { soundReviewKey } from './soundReviewIdentity';
 import { listenerSoundNames, soundFixPermission, soundTagFixState } from './soundTagFixes';
 
 export type ScoredSound = DisplaySound & { astraPrimary?: true };
 
-// The listening prompt always covers the same 44 labels. The evidence in
-// scripts/upload-tags/verify_routing.py decides which ones replace local tags.
+// The direct prompt always covers the same 44 labels. verify_routing.py
+// checks the general selection and water_trial.py checks the short exception.
 export const DEFAULT_ASTRA_LABELS: readonly string[] =
   policy.method === 'bySound' ? policy.labels : ASTRA_PRIMARY_LABELS;
+export const SHORT_ASTRA_LABEL = 'water ambience';
 
 // Use the same identity for a saved correction, an older spelling and the
 // measured catalog label. In particular, cymbals can be a source or an effect.
@@ -21,11 +23,21 @@ const catalog = new Map(ASTRA_PRIMARY_LABELS.map(label => {
   const dimension = DJ_PICKER_LABELS.source.includes(label) ? 'source' : 'effect';
   return [label, { dimension, label, key: soundReviewKey(dimension, label) }] as const;
 }));
-const allKeys = new Set([...catalog.values()].map(s => s.key));
-const defaultKeys = new Set(DEFAULT_ASTRA_LABELS.map(label => catalog.get(label)!.key));
+function scope(labels: readonly string[]) {
+  const keys: ReadonlySet<string> = new Set(labels.map(label => catalog.get(label)!.key));
+  return { labels, keys };
+}
+const allScope = scope(ASTRA_PRIMARY_LABELS);
+const defaultScope = scope(DEFAULT_ASTRA_LABELS);
+const shortScope = scope([...DEFAULT_ASTRA_LABELS, SHORT_ASTRA_LABEL]);
 
-export function inPrimaryScope(dimension: Dimension, label: string, allLabels = false): boolean {
-  return (allLabels ? allKeys : defaultKeys).has(soundReviewKey(dimension, label));
+export function primaryScope(durationSeconds: number, allLabels = false) {
+  if (allLabels || policy.method !== 'bySound') return allScope;
+  return durationSeconds > 0 && durationSeconds <= SHORT_CLIP_MAX_SECONDS ? shortScope : defaultScope;
+}
+
+export function inPrimaryScope(dimension: Dimension, label: string, allLabels = false, durationSeconds = 0): boolean {
+  return primaryScope(durationSeconds, allLabels).keys.has(soundReviewKey(dimension, label));
 }
 
 /**
@@ -36,7 +48,7 @@ export function inPrimaryScope(dimension: Dimension, label: string, allLabels = 
  */
 export function primarySounds(audio: MusicAnalysis, local: DisplaySound[], labels?: string[], allLabels = false): ScoredSound[] {
   if (!validAstraPrimary(labels)) return local;
-  const keys = allLabels ? allKeys : defaultKeys;
+  const { keys } = primaryScope(audio.durationSeconds, allLabels);
   const allowed = soundFixPermission(audio);
   const fixed = soundTagFixState(audio.soundTagFixes);
   const protectedKeys = new Set(fixed.keys());

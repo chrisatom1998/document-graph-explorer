@@ -14,3 +14,19 @@ it('does not present a preview tempo as a finished measurement or group', () => 
   expect(result.summary).toContain('tempo unconfirmed');
   expect(result.groups.some(g => g.includes('BPM'))).toBe(false);
 });
+
+it('keeps suggestions separate from detected sounds in the upload summary', () => {
+  const audio = { ...node.audio!, confirmedInstruments: undefined,
+    copilotProperties: { model: 'draft', tags: { source: ['piano'], production: [], character: [] } } };
+  const draft = uploadInsight({ ...node, audio });
+  expect(draft.summary).toContain('AI suggested piano');
+  expect(draft.summary).not.toContain('Estimated:');
+  const mixed = uploadInsight({ ...node, audio: { ...audio, soundProfile: {
+    version: 1, roles: [], character: [], disagreement: false, models: [],
+    djTags: [{ group: 'production', label: 'riser', score: .9 }],
+  } } });
+  expect(mixed.summary).toContain('Estimated: riser · AI suggested piano');
+  const confirmed = uploadInsight({ ...node, audio: { ...audio, confirmedInstruments: ['violin'] } });
+  expect(confirmed.summary).toContain('Confirmed: violin');
+  expect(confirmed.summary).not.toContain('AI suggested');
+});

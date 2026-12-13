@@ -20,6 +20,8 @@ export interface TaggerTag {
   threshold: number;
   /** Optional separate cutoff for isolated hits at or below the short-clip limit. */
   oneShotThreshold?: number;
+  /** On a single complete hit, a stronger crash with cymbal support can overrule hi-hat. */
+  oneShotCrashVeto?: { crash: number; cymbal: number };
   /** Restrict the ordinary decision to one-shots. A rising tail can still add evidence. */
   oneShotOnly?: boolean;
   /** Display labels this output replaces within its sampled coverage. */
@@ -239,6 +241,8 @@ export interface TaggerDisplay {
   needsAgreement?: boolean;
   /** Below the independent threshold: require one of these tested native estimates. */
   needsCorroboration?: string[];
+  /** Hit type disputed within a family. Preserve existing support for parent tags only. */
+  supportsFamily?: boolean;
 }
 /** Below the full-mix handoff, the keyboard heads check the tagger before they can display a sound. */
 export function requiresKeyboardAgreement(tag: TaggerTag, durationSeconds: number): boolean {
@@ -325,11 +329,30 @@ export function taggerPolicyForDuration(tag: TaggerTag, seconds: number): Tagger
   }
   return tag;
 }
+/** Don't infer a conflict from maxima collected at different times. The
+ * thresholds in cymbal_trial.py apply only to a single, fully heard hit. */
+function dominantCrash(tag: TaggerTag, tagger: TaggerAnalysis, seconds: number): boolean {
+  const veto = tag.oneShotCrashVeto;
+  if (!veto || tag.output !== 'cat:hi-hat' || !(seconds > 0 && seconds <= SHORT_CLIP_MAX_SECONDS)
+    || tagger.windows !== 1) return false;
+  const [interval] = taggerIntervals(tagger, seconds);
+  if (!interval || interval.start !== 0 || Math.abs(interval.end - seconds) > 1e-6) return false;
+  for (const key of [tag.output, 'cat:crash cymbal', 'cat:cymbal']) {
+    const score = tagger.scores[key];
+    if (!finite(score) || score < 0 || score > 1) return false;
+    if (tagger.windowScores) {
+      const values = tagger.windowScores[key];
+      if (values?.length !== 1 || values[0] !== score) return false;
+    }
+  }
+  const crash = tagger.scores['cat:crash cymbal'];
+  return crash >= veto.crash && crash > tagger.scores[tag.output] && tagger.scores['cat:cymbal'] >= veto.cymbal;
+}
 /** All current decisions, including those that need a second detector. A qualifying score starts at 0.5. */
 export function taggerDecisions(tagger: TaggerAnalysis | undefined, durationSeconds: number): TaggerDisplay[] | undefined {
   if (!tagger || tagger.revision !== TAGGER_REVISION) return;
   const tail = taggerTail(tagger, durationSeconds);
-  return TAGGER_POLICY.tags.filter(tag => !tag.minSeconds || (Number.isFinite(durationSeconds) && durationSeconds >= tag.minSeconds - 1e-6)).flatMap(base => {
+  return TAGGER_POLICY.tags.filter(tag => !tag.minSeconds || (Number.isFinite(durationSeconds) && durationSeconds >= tag.minSeconds - 1e-6)).flatMap<TaggerDisplay>(base => {
     const tag = taggerPolicyForDuration(base, durationSeconds);
     const rule = decisionRule(tag, tagger, tail, durationSeconds);
     if (!rule) return [];
@@ -337,6 +360,12 @@ export function taggerDecisions(tagger: TaggerAnalysis | undefined, durationSeco
     const backed = corroborationForDuration(tag, durationSeconds);
     const needsCorroboration = backed && raw < threshold && raw >= backed.minScore ? backed.by : undefined;
     const shown = raw >= threshold;
+    // Both sounds support drums. Dispute only the specific hit and don't
+    // create new parent evidence if this head previously abstained.
+    if (dominantCrash(tag, tagger, durationSeconds)) {
+      return [{ tag: { ...tag, trust: 'sole' as const }, shown: false, score: 0,
+        supportsFamily: shown || !!needsCorroboration }];
+    }
     // A supported detection below the normal cutoff gets the minimum likely score.
     const score = needsCorroboration ? 0.5 : !shown ? 0 : Math.min(1, Math.round((0.5 + 0.5 * (raw - threshold) / (1 - threshold)) * 1e4) / 1e4);
     return [{ tag, shown, score, ...(rule.additive ? { additive: true } : {}),
