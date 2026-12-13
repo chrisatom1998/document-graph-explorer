@@ -59,6 +59,11 @@ def compare(a, b):
                 'reliableOnly', 'withNames', 'models', 'durations']:
         if a[key] != b[key]:
             raise ValueError('Reports differ in ' + key)
+    return compare_counts(a, b)
+
+
+def compare_counts(a, b):
+    """Aggregate two aligned tables after the caller validates the matched inputs."""
     if not a['current'] or a['current'].keys() != b['current'].keys():
         raise ValueError('Tag sets differ')
     summary, tags = {}, []

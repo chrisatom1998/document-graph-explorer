@@ -13,8 +13,14 @@ import wave
 from pathlib import Path
 
 BASELINE = Path(__file__).resolve().parents[1] / 'tag-baseline'
-sys.path.insert(0, str(BASELINE))
-from build_set import REPO, REVISION  # noqa: E402
+# build_set also prepends scripts/audio-model, which has its own train.py.
+# Avoid shadowing the upload classifiers when importing multiple helpers.
+original_path = sys.path[:]
+try:
+    sys.path.insert(0, str(BASELINE))
+    from build_set import REPO, REVISION
+finally:
+    sys.path[:] = original_path
 
 BASE = f'https://huggingface.co/datasets/{REPO}/resolve/{REVISION}'
 
