@@ -189,14 +189,16 @@ def notices(directory):
     return sources
 
 
-def encode(raw, entry, audio, *, excerpt=None):
+def encode(raw, entry, audio, *, excerpt=None, source_rates=None):
     import numpy as np
     import soundfile as sf
 
+    if source_rates is None:
+        source_rates = (RATE, 48000)
     info = sf.info(io.BytesIO(raw))
     if excerpt is not None:
         verify(0 < excerpt <= SECONDS and info.duration >= excerpt, 'Invalid excerpt')
-    verify(info.channels in (1, 2) and info.samplerate in (RATE, 48000) and info.format in ('WAV', 'FLAC')
+    verify(info.channels in (1, 2) and info.samplerate in source_rates and info.format in ('WAV', 'FLAC')
            and 0 < info.duration < (90 if excerpt is not None else 61), 'Unexpected source audio')
     # Decode the whole file to check length before any excerpt. No gain
     # changes or extra silence. Discard embedded metadata.

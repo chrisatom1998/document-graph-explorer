@@ -142,3 +142,9 @@ python "$P/browser_catalog.py" "$W" "$W/browser-set" "$W/browser-before" "$W/bro
 python "$P/browser_catalog.py" "$W" "$W/browser-focused-set" "$W/browser-focused-before" "$W/browser-focused-after" \
   "$W/reports/primary-focused.json" "$out/browser-focused.json"
 ```
+
+## Additional recorded effects
+
+[Vinyl and radio noise](catalog_media.py) adds three LP starts or endings with crackle, three radio recordings and four cassette fast-forward or rewind controls. Vinyl crackle is scored against the radio and cassette mechanisms. Only two radio recordings have positive references for static noise. The four cassette mechanisms are negatives. We leave the LP surface noise and one ambiguous radio example unknown for static. One radio clip is a 30-second excerpt of an 8 kHz receiver. Some recordings share a creator with the bowl and vocal controls. Use this set only for diagnosis, with the same prompt and exclusions as the other matched controls.
+
+After preparing those sets, use `python "$P/catalog_media.py" "$W" --download` and `bash "$P/catalog_replay.sh" "$W" "$BASELINE" media-test 2`. The corresponding listening set is `media-test`.

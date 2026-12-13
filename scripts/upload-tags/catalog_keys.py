@@ -113,13 +113,14 @@ def plan():
     return entries
 
 
-def credit(entry, page):
+def credit(entry, page, *, author=AUTHOR, expected=None):
     kind, path = entry['library'], entry['path']
     description = re.search(r"""<meta name='description' content="([^"]+)">""", page)
     length = re.search(r'<strong>Length</strong>: 00:(\d\d)<br>', page)
-    verify('CC0 (public domain)' in page and '>' + AUTHOR + '</a><br><strong>Sound number' in page,
+    byline = ('>' + AUTHOR + '</a>' if author == AUTHOR else '<strong>Author</strong>: ' + author)
+    verify('CC0 (public domain)' in page and byline + '<br><strong>Sound number' in page,
            'Unexpected licence or creator')
-    verify(description and DESCRIPTIONS[kind] in description[1].lower() and length
+    verify(description and (expected or DESCRIPTIONS[kind]) in description[1].lower() and length
            and '"contentUrl":"' + entry['url'] + '"' in page, 'Unexpected recording')
     return dict(url=BANK + '/' + path, description=description[1], listedSeconds=int(length[1]))
 
@@ -151,17 +152,19 @@ def recordings(directory, entries):
     return paths, digest(hashes)
 
 
-def collect(directory, entries, sources):
+def collect(directory, entries, sources, *, expected=ORIGINALS, extra_pages=None):
     audio = directory / 'audio'
     audio.mkdir(exist_ok=True)
     paths, originals = recordings(directory, entries)
-    verify(originals == ORIGINALS, 'Changed originals')
+    verify(originals == expected, 'Changed originals')
+    pages = sources['bank']['pages'] | (extra_pages or {})
     rows = []
     for entry, source in zip(entries, paths):
         target = audio / (entry['id'].split(':')[1] + '.flac')
-        page = sources['bank']['pages'].get(entry['path'])
+        page = pages.get(entry['path'])
         excerpt = SECONDS if page and page['listedSeconds'] > SECONDS else None
-        encoded = encode(source.read_bytes(), entry, target, excerpt=excerpt)
+        rates = (page['rate'],) if page and 'rate' in page else None
+        encoded = encode(source.read_bytes(), entry, target, excerpt=excerpt, source_rates=rates)
         if page:
             verify(abs(encoded['sourceSeconds'] - page['listedSeconds']) <= 1, 'Unexpected BWF duration')
         rows.append(dict(entry, **encoded))
@@ -170,7 +173,12 @@ def collect(directory, entries, sources):
 
 def check(rows, seen, allowed):
     entries = plan()
-    verify(digest(entries) == PLAN and len(rows) == len(entries), 'Changed sample selection')
+    verify(digest(entries) == PLAN, 'Changed sample selection')
+    check_controls(rows, seen, allowed, entries, 'singing bowl')
+
+
+def check_controls(rows, seen, allowed, entries, cropped_library):
+    verify(len(rows) == len(entries), 'Changed sample selection')
     for key in ('id', 'url', 'sourceSha256', 'pcmSha256'):
         verify(len({row[key] for row in rows}) == len(rows), 'Repeated ' + key)
     verify(not seen.intersection(r['pcmSha256'] for r in rows), 'Recording used in another set')
@@ -179,7 +187,7 @@ def check(rows, seen, allowed):
                and all(type(v) is int for v in row['labels'].values()), 'Changed source or labels')
         verify(0 < row['seconds'] <= SECONDS and abs(row['seconds'] - min(SECONDS, row['sourceSeconds'])) <= 1 / RATE
                and row['cropped'] == (row['sourceSeconds'] > SECONDS)
-               and (not row['cropped'] or row['library'] == 'singing bowl'), 'Unexpected excerpt')
+               and (not row['cropped'] or row['library'] == cropped_library), 'Unexpected excerpt')
 
 
 def verify_set(work, sources, rows):
