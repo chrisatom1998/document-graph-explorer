@@ -1,0 +1,115 @@
+"""Audit the public browser summaries without private audio or graphs."""
+import argparse
+from pathlib import Path
+
+from astra_selection import POLICY
+from browser_catalog import PANELS
+from catalog_listen import PROMPT, load
+from catalog_score import INCUMBENT, SCOPES
+from compare import ratio
+from verify_astra import BASE, check_metrics, require
+from verify_catalog import check_narrower, check_table, parse_counts, recover
+
+CONTROL = '9824ff339699403f4e3aa9ac191c12e80d08e13694e04a99d14bb8ab22ccfb96'
+SIZES = dict(mixed=36, controls=54, focused=80)
+METRICS = ('tp', 'fp', 'fn', 'precision', 'recall', 'f1', 'macroF1')
+
+
+def arithmetic(row):
+    tp, fp, fn = (row[k] for k in ('tp', 'fp', 'fn'))
+    require(min(tp, fp, fn) >= 0, 'Invalid counts')
+    check_metrics(row, dict(precision=ratio(tp, tp + fp), recall=ratio(tp, tp + fn),
+                            f1=ratio(2 * tp, 2 * tp + fp + fn)))
+
+
+def matched(expected, actual):
+    check_metrics(actual, {k: expected[k] for k in METRICS})
+    arithmetic(actual)
+
+
+def paired(pair, panel):
+    left, right = pair['before'], pair['after']
+    for row, model in [(left, BASE), (right, POLICY)]:
+        require(row['manifest'] == PANELS.get(panel, CONTROL) and row['clips'] == SIZES[panel]
+                and row['seconds'] > 0 and row['taggerPolicySha256'] == model['policy']
+                and all(row['classifiers'][k] == model[k] for k in ('learned', 'shortClip')),
+                'Wrong browser cohort or classifier')
+        for tier in ('all', 'likely'):
+            total = row[tier]['overall']
+            arithmetic(total)
+            slices = [entry for k, entry in row[tier].items() if k != 'overall']
+            require(sum(s['clips'] for s in slices) == row['clips']
+                    and all(sum(s[k] for s in slices) == total[k] for k in ('tp', 'fp', 'fn', 'tn', 'unknown')),
+                    'Unmatched slices')
+    require(all(left[k] == right[k] for k in ('browser', 'hardware', 'identityOnnx', 'coverageDigest', 'tagger'))
+            and all(left['classifiers'][k] == right['classifiers'][k] for k in ('fullMix', 'prompts')),
+            'Different browser, coverage or shared assets')
+    check_metrics(pair, dict(relativeTimeChange=right['seconds'] / left['seconds'] - 1))
+
+
+def same_run(panel, source, row):
+    require(source['cohort'] == panel and source['manifestSha256'] == row['manifest']
+            and source['buildSha256'] == row['build'] and source['displayPolicy'] == row['policy']
+            and source['model'] == 'openai/gpt-6.3-astra' and source['source'] == 'agents'
+            and all(source[k] == row[k] for k in ('graphSha256', 'classifiers', 'taggerPolicySha256')),
+            'Results belong to different runs')
+
+
+def assisted(panel, result, row):
+    same_run(panel, result, row)
+    for part, data in result['parts'].items():
+        total = row['all']['overall' if part == 'all' else part]
+        matched(total, data['local'])
+        updated = data['assisted']
+        arithmetic(updated)
+        require(total['tp'] + total['fn'] == updated['tp'] + updated['fn'], 'Different positives')
+        if part == 'all':
+            changes = result['changes']
+            for key, field in [('tp', 'truePositives'), ('fp', 'falsePositives')]:
+                require(total[key] + changes[field + 'Added'] - changes[field + 'Removed'] == updated[key],
+                        'Incorrect reviewed count')
+
+
+def direct(panel, pair, report, expanded, inventory):
+    same_run(panel, report, pair['after'])
+    require(set(report['primaryScope']) == INCUMBENT and report['labels'] == 44, 'Different switch')
+    require(expanded['promptSha256'] == PROMPT and expanded['manifestSha256'] == PANELS[panel]
+            and expanded['graphs'] == [pair[arm]['graphSha256'] for arm in ('before', 'after')]
+            and expanded['clips'] == SIZES[panel] and expanded['cohort'] == panel, 'Different expanded evidence')
+    local, primary = (report['comparisons'][k] for k in ('local', 'primary'))
+    require(primary['coverage']['astra'] == SIZES[panel] and not primary['coverage']['localOnly'],
+            'Incomplete blind responses')
+    matched(pair['after']['all']['overall'], local['all'])
+    matched(pair['after']['likely']['overall'], local['reliableOnly'])
+    keys = {r['key'] for r in inventory['labels']}
+    counts = parse_counts(expanded['labels'], {'eval': expanded}, keys)
+    tags = {k: recover(counts, k) for k in SCOPES}
+    check_table(expanded['scores'], tags)
+    check_narrower(expanded, tags, {r['key'] for r in inventory['labels'] if r['primary']})
+    for key, reference in [('before', pair['before']['all']['overall']),
+                           ('release', local['all']), ('incumbent', primary['all'])]:
+        matched(reference, expanded['original44'][key])
+
+
+def verify(root):
+    catalog, browser = root / 'catalog', root / 'browser'
+    inventory = load(catalog / 'inventory.json')
+    builds = {}
+    for panel in SIZES:
+        pair = load(browser / (panel + '.json'))
+        paired(pair, panel)
+        for arm in ('before', 'after'):
+            run = pair[arm]
+            require(builds.setdefault(arm, run['build']) == run['build'], 'Build changed between panels')
+            if panel != 'focused':
+                assisted(panel, load(browser / f'assisted-{arm}-{panel}.json'), run)
+        if panel != 'controls':
+            direct(panel, pair, load(browser / f'primary-{panel}.json'),
+                   load(catalog / f'browser-{panel}.json'), inventory)
+    return builds
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('root', type=Path)
+    print('Verified three browser comparisons', verify(parser.parse_args().root))
