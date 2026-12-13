@@ -41,7 +41,7 @@ def git_blob(data):
     return hashlib.sha1(prefix + data, usedforsecurity=False).hexdigest()
 
 
-def sources(folder, bank, fetch):
+def sources(folder, bank, fetch, *, max_bytes=2_000_000):
     """Resolve only the selected file hashes under the pinned revision."""
     cache = folder / 'cache'
     repo, rev = bank['repo'], bank['revision']
@@ -56,7 +56,7 @@ def sources(folder, bank, fetch):
             verify(counts[key] == 1, 'Expected one source per take')
             record = by_id[key]
             path, size = record['path'], record['size']
-            verify(0 < size <= 2_000_000 and Path(path).suffix.lower() in ('.flac', '.wav')
+            verify(0 < size <= max_bytes and Path(path).suffix.lower() in ('.flac', '.wav')
                    and '..' not in Path(path).parts and not Path(path).is_absolute(), 'Invalid hit')
             url = f'https://raw.githubusercontent.com/{repo}/{rev}/' + quote(path)
             raw = read(cache / key, url, size, fetch)

@@ -119,3 +119,40 @@ python scripts/upload-tags/hi_hat_report.py "$W/hi-hat.json" --work "$W"
 ```
 
 The scorer recomputes the disputed cases on the complete one-shot windows from their verified cache. On these 528 files it gave the same three additions as an isolated copy of the TypeScript display code. We checked the reliable-only lists in that copy byte for byte. The raw one-shot score alone cannot identify a valid display decision on a user’s file with missing models or corrections. The app retains its existing behavior.
+
+## Distinguishing one-shot hi-hats from other cymbals
+
+The 528-hit check exposed 125 other cymbals mistaken for hats. This separate experiment tests whether the release can remove some of those mistakes without losing real hi-hats. Preserve the underlying encoder, tagger and head scores. Change only whether a one-shot hi-hat that the existing policy would display passes a final comparison with an already detected crash. The direct drum and percussion evidence, filename veto, other labels, listener decisions and Astra modes keep their existing rules.
+
+[Prepare the comparison](cymbal_panel.py) outside the checkout after the 528-hit and catalog checks. Keep source titles, audio, individual forecasts and licenses local. FSD50K source IDs in the derived manifest point back to the titles, authors and licenses in `meta/dev_clips_info_FSD50K.json`. The [other recordings](cymbal-sources.json) use pinned Git blobs or checksummed CC0 previews. All samples use the same mono conversion and 2.25-second maximum as the first hit test. The sources below were selected without tag predictions.
+
+- **Fit.** Include only CC0 and CC BY 3.0 FSD50K training recordings with either hi-hat or crash cymbal, excluding their intersection, drum kits, snares, bass drums, reserved families and earlier validation or test uploaders. This yields 278 hats and 105 crashes from six uploaders. Thirty-six recordings also served as training data for the previous experiment. One uploader supplies 341 of the 383 examples. The existing tagger may have seen these training clips.
+- **Validation.** Use enoe, DanVGC++, a separate VCSL selection and 36 electronic samples from seven Freesound accounts. These 109 examples include 48 hats and 61 other cymbals. The VCSL selection excludes the earlier Clash Cymbals 2 bank. It shares a publisher with earlier evaluation material and stays out of training. Also check the existing short development recordings, hardware drum and note controls.
+- **Test.** Sam Greene and Alexander Holm supply 78 hi-hats and 78 other cymbals. These two recording projects contain related takes. They carry CC BY-SA licenses and are reserved exclusively for testing. Three new blind GPT-6.3 Astra sessions used the unchanged 172-label prompt. The listening manifest SHA-256 is `962090201197794c8f54153ce1e28ab2cbbbead63ef57dc496bb1b3aa4892416`. We sealed the responses as `58424779be922847bf33078b04cf17d4ea92e69b79f523b2e9c3f9e150342843` before comparing scores.
+
+```bash
+python scripts/upload-tags/cymbal_panel.py "$W" --fetch
+python scripts/upload-tags/cymbal_panel.py "$W" --prepare
+python scripts/upload-tags/cymbal_panel.py "$W"
+mkdir "$W/catalog-metal"
+ln -s ../hat-fitting/audio "$W/catalog-metal/audio"
+ln -s ../hat-fitting/metal-test.json "$W/catalog-metal/test.json"
+python scripts/upload-tags/catalog_listen.py "$W" prepare metal-test
+```
+
+### Selection before scoring the separate kits
+
+Use complete single windows through 2.25 seconds with finite scores in range. For a veto, require at least 0.15 on crash and 0.09 on cymbal, the existing one-shot cutoffs. Compare two rules.
+
+1. Require a crash score of at least 0.50 and higher than hi-hat.
+2. Fit logistic regression to the three tagger logits for hi-hat, crash cymbal and cymbal. Clip probabilities to the interval from 0.0001 to 0.9999 before taking logits. Use L2 regularization, C = 1, an intercept and inverse square root weights for each uploader and class cell. Rescale to equal total class weight and mean weight one. Test cutoffs from 0.05 to 0.50 in increments of 0.05 on the fitted hi-hat probability. Veto only below the cutoff.
+
+Keep the rule removing the most false hi-hats from the 109 validation clips with no loss of correct hats there or on the existing development controls. Require a reduction on two or more validation projects, including an acoustic kit. Prefer the simple rule on a tie, then the smaller cutoff. If no rule qualifies, stop the trial.
+
+On the separate 156 recordings require at least 25% fewer false hi-hats, at most five points of lost recall, higher overall F1 and no decline in either kit's F1. Also require recovery to at least the original acoustic F1 on the 528-hit diagnostic, no decline in the updated electronic F1, and no loss of correctly tagged hats on the original FSD50K and hip-hop drum comparisons. Do not use a failed test to choose another cutoff.
+
+## One-shot splashes
+
+The [reference sensitivity check](../../docs/evaluations/upload-accuracy-2026-12-13/catalog/#when-splashes-and-impacts-count) changes the interpretation of the earlier water decision. The app's water description explicitly includes splashing. With those positives counted, the existing 0.80 phase 4 rule finds three of six short development examples. One of the four firings remains unmatched. With only the original mapping all four count as false positives.
+
+Check just that existing cutoff through 2.25 seconds as a tentative fallback where a second model is ineligible. Keep the longer recording and reliable-only behavior. Evaluate both original and expanded references, and compare independently on short public recordings of water and other impacts. Require at least five correct additions from at least three creators, 60% precision and 30% recall on fresh short water examples with matched controls and higher F1 with the expanded water references. Require no new reliable-only tags, no loss of the 25% reduction in extra tags on the primary comparison and no material F1 regression on the original 61-label recordings. For this trial use 0.5 percentage points as the maximum tolerated decline on either cohort. Keep the existing release if these checks fail.
