@@ -21,6 +21,7 @@ import TrackStructure from './TrackStructure';
 import TrackVersions from './TrackVersions';
 import { camelotCode } from '../audio/mixSuggestions';
 import MusicNeighbours from './MusicNeighbours';
+import AstraTagCheck from './AstraTagCheck';
 import { energyFromScore, genreFromScores, genreText, styleName } from '../audio/genreEnergy';
 /**
  * The panel has one status line, rendered here: playback or action feedback
@@ -130,6 +131,7 @@ export default function MusicFeatures({ node, playbackDuration = 0, onSeek, onMe
       {analysis.structure && <TrackStructure structure={analysis.structure} duration={analysis.durationSeconds} onSeek={onSeek} />}
       <TrackVersions node={node} />
       <ConfidentSoundSummary audio={analysis} node={node} onFix={phase === 'ready' ? saveFix : undefined} />
+      {phase === 'ready' && <AstraTagCheck node={node} />}
       <SoundDescription audio={analysis} exclude={shownSounds} />
       <MusicNeighbours node={node} nodes={nodes} nodeIndex={nodeIndex} edges={edges} />
       <details className="music-analysis-details">
