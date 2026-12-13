@@ -38,3 +38,9 @@ Use the fixed 172-label prompt and report scores on known decisions for the expa
 ## Full browser comparison
 
 Use the locked 36-file mixed and 80-file enriched drum and siren panels. Keep the import and original scorecards unchanged. Rescore these same production decisions against all 61 available FSD50K reference labels. Require the original 44-label counts to match the completed browser imports and the opt-in replay. Use the same individual listening answers and frozen development choices as the larger comparisons. The two panels sample recordings already included in those comparisons. Report them separately as checks of the full browser path. Do not use either panel for fitting or selection.
+
+## Matched instrument and vocal controls
+
+To check more of the labels for which only creator tags were available, add the following test sets after the initial comparison. For every set, use the unchanged 172-label prompt with fresh listeners, require the same recordings and annotations for every system and publish per-tag counts including empty answers. Keep source groups and known training overlap visible. Use these tests for diagnosis only. Repeated attacks, performers and related libraries make the examples correlated. Do not pool the sets, refit any models or change the selection rule based on their outcomes.
+
+- [Percussion](catalog_percussion.py) compares nine ride cymbal recordings to nine crashes and hi-hats, and nine bongo strikes to nine darbuka hits. The cymbals share a performer with the snare controls. The hand drums come from one recording session. No conga or clave comparisons use the historical VCSL and VSCO collections.

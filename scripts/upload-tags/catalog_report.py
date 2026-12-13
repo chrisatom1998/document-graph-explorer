@@ -8,6 +8,7 @@ NAMES = {
     'drum-hit': 'Drum pack', 'synthetic-test': 'Generated', 'extra-test': 'New creators',
     'freesound-test': 'Creator tags', 'rare-test': 'Additional creator tags',
     'short-test': 'Additional short recordings',
+    'percussion-test': 'Cymbals and hand drums',
 }
 GROUPS = {'source': 'Sound sources', 'production': 'Production', 'character': 'Character'}
 MODELS = ('before', 'release', 'catalog')
