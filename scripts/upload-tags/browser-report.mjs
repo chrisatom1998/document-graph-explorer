@@ -85,15 +85,19 @@ function coverage(audio, policy) {
     jobs[modelId] = { status, weightsVersion, preprocessingVersion, promptVersion };
   }
   for (const id of ['ast', 'clap', 'jamendo']) assert.ok(jobs[id], 'Missing model job for ' + id);
+  const fusion = fusionCoverage(audio, nativeStarts);
   let fullMix = null;
   if (audio.fullMix) {
     const { revision, windows } = audio.fullMix;
     assert.equal(revision, FULL_MIX_REVISION, 'Stale full-mix heads');
     assert.ok(seconds >= FULL_MIX_WINDOW_SECONDS - .001 && Number.isInteger(windows)
       && windows > 0 && windows <= nativeStarts.length, 'Invalid full-mix coverage');
+    // A completed fusion window here has full-length AST, Jamendo and CLAP
+    // inputs. Empty windows may legitimately have no CLAP embedding.
+    assert.ok(fusion && windows >= fusion.counts.complete, 'Missing eligible full-mix windows');
     fullMix = { revision, windows };
   }
-  return { jobs, tagger: starts.length, tail: tail !== undefined, fullMix, fusion: fusionCoverage(audio, nativeStarts) };
+  return { jobs, tagger: starts.length, tail: tail !== undefined, fullMix, fusion };
 }
 
 function totals(rows) {
