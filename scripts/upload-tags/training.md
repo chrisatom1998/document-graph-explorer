@@ -194,4 +194,20 @@ The complete catalog review identified two vocal effects currently handled by te
 
 Use the clean, single-take CNVVE v1.0 files, with no raw duplicates. The [CC BY 4.0 collection](https://doi.org/10.18419/DARUS-3898) by Ramin Hedeshy, Raphael Menges and Steffen Staab contains 921 recordings. The [preparation](cnvve_data.py) keeps the 48 distinct participant codes in a fixed 32/8/8 split for fitting, calibration and internal validation. The authors report 42 participants, so we can verify code separation only. A request for quiet is positive for vocal shush. A continuous hum is positive for vocal hum. Leave spoken assent and dissent sounds unknown for hum. All calibration and validation recordings are at most 2.25 seconds.
 
-Use ordinary environmental and instrumental sounds from the existing FSD50K training subset as additional negative examples. Exclude labeled voice, speech, singing, music and breath. Assign uploaders consistently to fit, calibration and internal validation with a fixed hash and 60/20/20 proportions. These are proxy negatives. Apply the same logistic fits, threshold grid, support floors and one-shot restrictions as above, using calibration only for parameter selection. Report internal held-out counts separately for vocal confusions and these additional negatives. No threshold may be chosen on external comparisons. Keep selected candidate weights outside the application model pack. Use the additional vocal controls and new creator examples only to check transfer, respecting their sparse references.
+Use environmental and everyday sounds from the existing FSD50K training subset as additional negative examples. Exclude labeled voice, speech, singing, music and breath. Assign uploaders consistently to fit, calibration and internal validation with a fixed hash and 60/20/20 proportions. These are proxy negatives. Apply the same logistic fits, threshold grid, support floors and one-shot restrictions as above, using calibration only for parameter selection. Report internal held-out counts separately for vocal confusions and these additional negatives. No threshold may be chosen on external comparisons. Keep selected candidate weights outside the application model pack. Use the additional vocal controls and new creator examples only to check transfer, respecting their sparse references.
+
+For the proxy subset, exclude vocal, respiratory, crowd, speech and music categories using the explicit [list in the trainer](cnvve_train.py). The Musical Instrument category also implies Music in this subset. The remaining environmental and everyday sounds may contain unlabeled voices. For each uploader take SHA-256 of `dge-cn-proxies-v1|UPLOADER` and reduce the integer modulo five. Use 0–2 for training, 3 for calibration and 4 for validation. Use the same first ten seconds as the original embedding job. All vocal recordings fit in that interval. Stop if group codes overlap or features repeat.
+
+```bash
+# Assumes the FSD50K training inputs and embeddings from the initial run
+P=scripts/upload-tags
+python "$P/cnvve_data.py" "$W/cnvve" --download
+THREADS=1 node scripts/embed-clap.mjs "$W/cnvve/manifest.json" "$W/cnvve/vectors-0.jsonl"
+OPENBLAS_NUM_THREADS=1 python "$P/cnvve_train.py" "$W"
+
+# Only after fitting, with the catalog extra and voice CPU replays available
+digest=$(sha256sum "$W/cnvve/candidates.json" | cut -d' ' -f1)
+OPENBLAS_NUM_THREADS=1 python "$P/cnvve_train.py" "$W" --transfer "$digest"
+```
+
+The fit writes a single private checkpoint for both labels before scoring internal validation. Each classifier sees only its known targets. The transfer step checks that checkpoint against the fit report and uses the highest score across audible windows. `fit.json` and `transfer.json` contain aggregate counts. Treat the test as a comparison of isolated classifier outputs. The app applies additional rules for existing tags, duration and corroboration.
