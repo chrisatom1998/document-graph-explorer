@@ -7,7 +7,7 @@ import { soundLabelText } from '../audio/djTags';
 import { likelyExtraSounds } from './MainSoundAttributes';
 import { TIMBRE_DEFINITIONS } from '../audio/timbreDescriptions';
 import { soundReviewKey } from '../audio/soundReviewIdentity';
-import { needsFixChip, type SoundTagFix } from '../audio/soundTagFixes';
+import { needsFixChip, soundTagFixState, type SoundTagFix } from '../audio/soundTagFixes';
 import { useState } from 'react';
 import SoundTagFixer from './SoundTagFixer';
 import { activeAstraResult, useAstraTags } from '../store/astraTags';
@@ -43,8 +43,23 @@ export default function ConfidentSoundSummary({audio,mode,node,onFix}:{audio:Mus
   // Untested suggestions cannot restore a rejected tag or duplicate an Astra addition.
   const reviewed = labels === local ? local : [...local, ...labels];
   const seen = new Set(reviewed.flatMap(l => [l.label, soundReviewKey(l.dimension, l.label)]));
+  // Some catalog names also occur in a different native dimension (e.g. hi-hat).
+  // Deduplicate suggestions by name here without merging the stored evidence.
+  if (astra?.catalog?.length) {
+    const proposed = new Set(astra.catalog);
+    for (const { label, show } of soundTagFixState(audio.soundTagFixes).values()) {
+      if (!show && proposed.has(label)) seen.add(label);
+    }
+    const latest = new Map(audio.soundReviews?.map(r => [soundReviewKey(r.dimension, r.labelId), r]));
+    for (const { labelId, decision } of latest.values()) {
+      if (decision !== 'confirmed' && proposed.has(labelId)) seen.add(labelId);
+    }
+  }
   const suggestions = catalogSuggestions(audio, astra?.catalog, seen, showHidden);
-  for (const s of suggestions) seen.add(soundReviewKey(s.dimension, s.label));
+  for (const s of suggestions) {
+    seen.add(s.label);
+    seen.add(soundReviewKey(s.dimension, s.label));
+  }
   // Separate, dimmed group: untested but probability-like model scores >= 0.5. Only in the real music panel (node given).
   const extras = node ? likelyExtraSounds(audio, node, seen)
     .filter(row => !astra?.primary || !inPrimaryScope(row.dimension, row.label, astra.allLabels)) : [];
