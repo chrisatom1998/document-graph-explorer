@@ -21,7 +21,8 @@ export default function AstraTagCheck({ node, tags, durationSeconds }: { node: P
   const [verdict, setVerdict] = useState<{ id: string; tags: string; result: AstraVerdict } | null>(null);
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
-  useEffect(() => { request.current?.abort(); setBusy(false); setError(''); }, [node.id]);
+  // Stop an in-flight check (before or during upload) when the clip, key or offline switch changes.
+  useEffect(() => { request.current?.abort(); request.current = null; setBusy(false); setError(''); }, [node.id, apiKey, offline]);
   if (AIRGAP) return null;
   const key = tags.join('\n');
   const shown = verdict && verdict.id === node.id && verdict.tags === key ? verdict.result : null;

@@ -8,6 +8,14 @@
  * they never change saved tags, links or the scoreboard.
  */
 import { copilotWave, TRANSCRIPTION_RATE, TRANSCRIPTION_SECONDS } from '../audio/copilotWave';
+import { soundLabelText } from '../audio/djTags';
+
+/** Astra hears the words people see ("one shot", not the stored id "plucked"); map its answers back to stored ids. */
+function byShownName(labels: readonly string[]): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const label of labels) { const shown = soundLabelText(label); if (!map.has(shown)) map.set(shown, label); }
+  return map;
+}
 
 export const ASTRA_MODEL = 'openai/gpt-6.3-astra';
 export const OPENROUTER_RESPONSES_ENDPOINT = 'https://openrouter.ai/api/v1/responses';
@@ -42,7 +50,9 @@ export interface AstraVerdict {
   extras: string[];
 }
 
-export function astraPrompt(tags: readonly string[], candidates: readonly string[]): string {
+export function astraPrompt(tagIds: readonly string[], candidateIds: readonly string[]): string {
+  const tags = [...byShownName(tagIds).keys()];
+  const candidates = [...byShownName(candidateIds).keys()].filter(c => !tags.includes(c));
   return [
     "This is a clip from a music producer's sample library. Judge only from what you hear, not from any file name.",
     `For each of these tags, give your probability (0 to 1) that it is clearly audible somewhere in the clip: ${JSON.stringify(tags)}.`,
@@ -78,16 +88,17 @@ export function parseAstraVerdict(text: string, tags: readonly string[], candida
   try { raw = JSON.parse(text.slice(start, end + 1)); } catch { throw Error('Astra did not return an answer in the expected format.'); }
   const obj = raw as { checked?: unknown; extras?: unknown };
   const checked: Record<string, number> = {};
-  const asked = new Set(tags);
+  const asked = byShownName(tags);
   if (obj.checked && typeof obj.checked === 'object') {
-    for (const [tag, value] of Object.entries(obj.checked as Record<string, unknown>)) {
+    for (const [shown, value] of Object.entries(obj.checked as Record<string, unknown>)) {
+      const tag = asked.get(shown);
       const p = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
-      if (asked.has(tag) && Number.isFinite(p)) checked[tag] = Math.min(1, Math.max(0, p));
+      if (tag && Number.isFinite(p)) checked[tag] = Math.min(1, Math.max(0, p));
     }
   }
-  const allowed = new Set(candidates);
+  const allowed = byShownName(candidates);
   const extras = Array.isArray(obj.extras)
-    ? [...new Set(obj.extras.filter((t): t is string => typeof t === 'string' && allowed.has(t) && !asked.has(t)))].slice(0, MAX_EXTRAS)
+    ? [...new Set(obj.extras.flatMap(t => typeof t === 'string' && !asked.has(t) && allowed.has(t) ? [allowed.get(t)!] : []))].slice(0, MAX_EXTRAS)
     : [];
   return { checked, extras };
 }

@@ -34,6 +34,16 @@ describe('astraTagCheck', () => {
     expect(() => parseAstraVerdict('no json', ['kick'], [])).toThrow(/expected format/);
   });
 
+  it('asks with shown names and maps answers back to stored ids', () => {
+    const body = astraRequestBody('QQ==', ['plucked'], ['horn']);
+    const text = body.input[0].content[0].type === 'input_text' ? body.input[0].content[0].text : '';
+    expect(text).toContain('"one shot"');
+    expect(text).toContain('"brass"');
+    expect(text).not.toContain('"plucked"');
+    expect(parseAstraVerdict('{"checked":{"one shot":0.7,"plucked":0.9},"extras":["brass","horn"]}', ['plucked'], ['horn']))
+      .toEqual({ checked: { plucked: 0.7 }, extras: ['horn'] });
+  });
+
   it('reads output_text or output content', () => {
     expect(responseText({ output_text: 'a' })).toBe('a');
     expect(responseText({ output: [{ content: [{ text: 'b' }, { text: 'c' }] }] })).toBe('bc');
