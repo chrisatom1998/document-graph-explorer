@@ -5,6 +5,7 @@ import {confidentSoundSummary,HIDDEN_UNTIL_TESTED,LIKELY_SOUND_CUTOFF,TRACK_SOUN
 import {createRecognition,recordEvidence} from './recognition';
 import type {MusicAnalysis} from './musicTypes';
 import {FULL_MIX_REVISION} from './fullMixHeads';
+import { TAGGER_REVISION } from './tagger';
 const audio=():MusicAnalysis=>({version:2,durationSeconds:8,analyzedSeconds:8,instruments:[{label:'piano',score:.99,status:'likely'}],notes:[]});
 const head=(score:number):MusicAnalysis=>({...audio(),instruments:[],soundProfile:{version:1,character:[],roles:[],models:[],disagreement:false,djTags:[{group:'production',label:'kick',score,model:'Trained head'}]}});
 it.each([.39,.399999,NaN,Infinity,-1,1.01])('excludes invalid or below-floor scores %s',score=>{expect(confidentSoundSummary(head(score))).toEqual([])});
@@ -98,6 +99,43 @@ it('keeps full-mix Jamendo scores below their measured threshold hidden, and hon
  recordEvidence(a.recognition,'jamendo',{start:10,end:20},[{dimension:'source',labelId:'drum kit',score:.99}]);
  a.soundReviews=[{dimension:'source',labelId:'drums',decision:'rejected',scope:'track',at:'now',evidenceRunId:'old'}];
  expect(confidentSoundSummary(a)).toEqual([]);
+});
+describe('disputed synthesizer on loops with separate model observations', () => {
+  function loop(seconds: number, windows: [number, number][]): MusicAnalysis {
+    const recognition = createRecognition(seconds, 'full');
+    for (const [start, score] of windows) {
+      recordEvidence(recognition, 'jamendo', { start, end: start + 10 }, [{ dimension: 'source', labelId: 'synthesizer', score }]);
+    }
+    return {
+      version: 2, durationSeconds: seconds, analyzedSeconds: seconds, instruments: [], notes: [], recognition,
+      tagger: { revision: TAGGER_REVISION, windows: 3, scores: { synthesizer: .04 }, windowScores: { synthesizer: [.02, .04, .03] } },
+    };
+  }
+
+  it('rejects equal or weaker repeats beyond the excerpt, in either observation order', () => {
+    for (const score of [.92, .82]) {
+      const windows: [number, number][] = [[0, .92], [5, .61], [25, score]];
+      expect(confidentSoundSummary(loop(35, windows))).toEqual([]);
+      expect(confidentSoundSummary(loop(35, windows.reverse()))).toEqual([]);
+    }
+  });
+
+  it('keeps a new or stronger sound outside the excerpt, including at the 60 s boundary', () => {
+    expect(confidentSoundSummary(loop(35, [[25, .82]]))).toMatchObject([{ label: 'synthesizer' }]);
+    expect(confidentSoundSummary(loop(60, [[0, .7], [15, .83], [50, .9]]))).toMatchObject([
+      { label: 'synthesizer', scores: expect.arrayContaining([expect.objectContaining({ score: .9 })]) },
+    ]);
+    expect(confidentSoundSummary(loop(60, [[0, .7], [15, .83], [50, .8]]))).toEqual([]);
+    expect(confidentSoundSummary(loop(75, [[0, .7], [25, .83], [65, .8]]))).toMatchObject([{ label: 'synthesizer' }]);
+  });
+
+  it('does not treat a different detector as a repeated observation', () => {
+    const a = loop(35, [[0, .99]]);
+    a.soundProfile = { version: 1, character: [], roles: [], models: [], disagreement: false,
+      djTags: [{ group: 'source', label: 'synthesizer', score: .7, model: 'Trained head',
+        windowEvidence: { complete: true, windows: [{ start: 25, end: 35, score: .7 }] } }] };
+    expect(confidentSoundSummary(a)).toMatchObject([{ label: 'synthesizer', scores: [{ model: 'Trained head score', score: .7 }] }]);
+  });
 });
 it('keeps the calibrated-label list in sync with the shipped detectors',async()=>{
  const {readFileSync}=await import('node:fs');const {CALIBRATED_LABELS}=await import('./confidentSoundSummary');

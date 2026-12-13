@@ -128,7 +128,6 @@ function detectorSummary(audio: MusicAnalysis, fusionMode?: string): DisplaySoun
   // in-excerpt false alarm must not be revived by a weaker observation elsewhere. Missing ranges cannot prove coverage.
   const outsideTagger=new Map<string,Map<string,number>>();
   const unknownOutsideTagger=new Map<string,Set<string>>();
-  const oneWindow=(interval:Interval,score:number):NativeWindowEvidence=>({windows:[{start:interval.start,end:interval.end,score}],complete:true});
   const floor=soundDisplayFloor(audio.durationSeconds);
   const fullMix=Number.isFinite(audio.durationSeconds)&&audio.durationSeconds>=FULL_MIX_MIN_SECONDS;
   const validScore=(score:unknown):score is number=>typeof score==='number'&&Number.isFinite(score)&&score>=floor&&score<=1;
@@ -190,14 +189,36 @@ function detectorSummary(audio: MusicAnalysis, fusionMode?: string): DisplaySoun
     }
     const same=item.scores!.find(s=>s.model===model);if(same)same.score=Math.max(same.score,score);else item.scores!.push({model,score});result.set(key,item);
   };
+  // The recognition ledger and fusion report one window at a time. Collect
+  // disputed votes per detector before comparing the peaks on either side of
+  // the excerpt, just as for a profile head with a complete list of windows.
+  const loopVotes = new Map<string, {
+    dimension: Dimension; label: string; model: string; score: number; evidence: NativeWindowEvidence;
+  }>();
+  const estimateWindow = (dimension: Dimension, label: string, score: unknown, model: string, { start, end }: Interval) => {
+    if (!validScore(score)) return;
+    const window = { start, end, score };
+    if (!disputedLoops.size || !disputedLoops.has(`${dimension}:${canonical(dimension, label)}`)) {
+      estimate(dimension, label, score, model, { windows: [window], complete: true });
+      return;
+    }
+    const key = `${dimension}:${label}:${model}`;
+    const vote = loopVotes.get(key);
+    if (vote) {
+      vote.score = Math.max(vote.score, score);
+      vote.evidence.windows.push(window);
+    } else {
+      loopVotes.set(key, { dimension, label, model, score, evidence: { windows: [window], complete: true } });
+    }
+  };
   // A current observation must reference matching evidence; orphan/historical score rows do not become labels.
   if(audio.recognition){const evidenceById=new Map(audio.recognition.evidence.map(e=>[e.id,e]));for(const observation of audio.recognition.observations){
     if(!['source','effect','character'].includes(observation.dimension))continue;
     for(const id of observation.evidenceIds){const e=evidenceById.get(id);if(!e||e.dimension!==observation.dimension||e.labelId!==observation.labelId)continue;
-      estimate(e.dimension,e.labelId,e.score,nativeNames[e.modelId]+(e.derivedFrom?` (${e.derivedFrom.labelId} supports ${e.labelId})`:''),oneWindow(e,e.score));
+      estimateWindow(e.dimension,e.labelId,e.score,nativeNames[e.modelId]+(e.derivedFrom?` (${e.derivedFrom.labelId} supports ${e.labelId})`:''),e);
       // Calibrated on whole 10 s windows only: a shorter (e.g. imported) row is not promoted.
       const rule=fullMix&&e.modelId==='jamendo'&&e.dimension==='source'&&e.end-e.start>=FULL_MIX_MIN_SECONDS-1e-6?FULL_MIX_JAMENDO[e.labelId]:undefined;
-      if(rule&&e.score>=rule.threshold)estimate('source',rule.label,e.score,FULL_MIX_JAMENDO_SCORE,oneWindow(e,e.score));}
+      if(rule&&e.score>=rule.threshold)estimateWindow('source',rule.label,e.score,FULL_MIX_JAMENDO_SCORE,e);}
   }}else{
     for(const i of audio.instruments)estimate('source',i.label,i.score,'Instrument model',i.windowEvidence??(i.segments?{windows:i.segments,complete:false}:undefined));
     if(audio.instrumentPrediction)estimate('source',audio.instrumentPrediction.label,audio.instrumentPrediction.score,audio.instrumentPrediction.model??'Instrument model');
@@ -212,10 +233,12 @@ function detectorSummary(audio: MusicAnalysis, fusionMode?: string): DisplaySoun
   for(const tag of audio.soundProfile?.djTags??[])estimate(tag.group==='source'?'source':tag.group==='character'?'character':'effect',tag.label,tag.score,tag.model??'Sound tag model',tag.windowEvidence);
   const fusion=fusionPresentation(audio.fusion,audio.durationSeconds,fusionMode??audio.recognition?.mode??'full');
   if(fusion?.qualified)for(const w of fusion.windows)for(const d of w.decisions){
-    if(d.state!=='unavailable')estimate('source',d.label,d.decisionProbability,`${d.source==='learned-head'?'Trained head':'Baseline fallback'} score${d.state==='positive'?'':' (below policy acceptance)'}`,
-      typeof d.decisionProbability==='number'?oneWindow(w,d.decisionProbability):undefined);
+    if(d.state!=='unavailable')estimateWindow('source',d.label,d.decisionProbability,`${d.source==='learned-head'?'Trained head':'Baseline fallback'} score${d.state==='positive'?'':' (below policy acceptance)'}`,w);
     const head=FULL_MIX_HEADS[d.label];
-    if(fullMix&&head!==undefined&&w.status==='complete'&&w.end-w.start>=FULL_MIX_MIN_SECONDS-1e-6&&d.source!=='learned-head'&&typeof d.headProbability==='number'&&d.headProbability>=head)estimate('source',d.label,d.headProbability,FULL_MIX_HEAD_SCORE,oneWindow(w,d.headProbability));
+    if(fullMix&&head!==undefined&&w.status==='complete'&&w.end-w.start>=FULL_MIX_MIN_SECONDS-1e-6&&d.source!=='learned-head'&&typeof d.headProbability==='number'&&d.headProbability>=head)estimateWindow('source',d.label,d.headProbability,FULL_MIX_HEAD_SCORE,w);
+  }
+  for (const { dimension, label, score, model, evidence } of loopVotes.values()) {
+    estimate(dimension, label, score, model, evidence);
   }
   // A head that replaces the other models for its instrument: only its own score stands for that instrument.
   // The trained tagger decides after it, so a label both claim follows the tagger.
