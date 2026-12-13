@@ -61,7 +61,7 @@ export function applyAstraTags<T extends Row>(labels: T[], result: AstraResult |
       const group = GROUP_OF_LABEL.get(label)!;
       const dimension = DIMENSION_OF[group];
       const key = soundReviewKey(dimension, label);
-      if (present.has(key) || fixed.has(key) || (canAdd && !canAdd({ dimension, label })) || HIDDEN_UNTIL_TESTED.has(label)
+      if (present.has(key) || fixed.has(key) || (canAdd && !canAdd({ dimension, label })) || HIDDEN_UNTIL_TESTED.has(label) || isRuleDescribedLabel(label)
         || (options?.showHidden === false && DJ_HIDDEN_LABELS.has(`${group}:${label}`))) return [];
       present.add(key);
       return [{ dimension, label, origin: 'model estimate', astra: p,

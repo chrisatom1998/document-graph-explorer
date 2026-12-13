@@ -33,6 +33,8 @@ describe('ASTRA_CANDIDATES', () => {
     expect(ASTRA_CANDIDATES).not.toContain('cowbell');
     expect(ASTRA_CANDIDATES).not.toContain('oboe');
     expect(ASTRA_CANDIDATES).not.toContain('wobbling');
+    expect(ASTRA_CANDIDATES).not.toContain('warm');
+    expect(ASTRA_CANDIDATES).not.toContain('reverse effect');
     expect(ASTRA_CANDIDATES.length).toBeGreaterThan(50);
     expect(new Set(ASTRA_CANDIDATES).size).toBe(ASTRA_CANDIDATES.length);
   });
@@ -148,6 +150,23 @@ describe('Astra request safeguards', () => {
       return new Float32Array(80);
     });
     await expect(runAstraForNode(node, key)).rejects.toThrow('disabled');
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('honors a different tab going offline while decoding, before the storage event', async () => {
+    const storage = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => storage.get(k) ?? null,
+      setItem: (k: string, value: string) => storage.set(k, value) });
+    useAstraTags.getState().setConsent('on');
+    const otherSettings = JSON.stringify({ offlineMode: true, openRouterKey: 'from-another-tab' });
+    mocks.read.mockImplementationOnce(() => {
+      storage.set('knowledge-nebula-settings', otherSettings);
+      return new Float32Array(80);
+    });
+    await expect(runAstraForNode(node, key)).rejects.toThrow('disabled');
+    expect(useSettingsStore.getState()).toMatchObject({ offlineMode: true, openRouterKey: key });
+    expect(storage.get('knowledge-nebula-settings')).toBe(otherSettings);
+    expect(useAstraTags.getState().results[node.id]).toBeUndefined();
     expect(send).not.toHaveBeenCalled();
   });
 

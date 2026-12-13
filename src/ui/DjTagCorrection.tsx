@@ -6,6 +6,7 @@ import { inPrimaryScope } from '../audio/primarySounds';
 import { soundReviewKey } from '../audio/soundReviewIdentity';
 import { soundFixPermission, soundTagFixState } from '../audio/soundTagFixes';
 import { activeAstraResult, useAstraTags } from '../store/astraTags';
+import { useSettingsStore } from '../store/settingsStore';
 import { DJ_CATALOG, DJ_HIDDEN_LABELS, DJ_LABELS, DJ_PICKER_LABELS, MERGED_DJ_LABELS, mergedDjLabel, soundLabelText, type ConfirmedDjTags, type DjGroup } from '../audio/djTags';
 import type { DocNode } from '../model/types';
 import { useGraphStore } from '../store/graphStore';
@@ -35,14 +36,19 @@ function mergedTags(tags: ConfirmedDjTags): ConfirmedDjTags {
   }
   return out;
 }
-function automaticTags(node: DocNode, answer?: ReturnType<typeof activeAstraResult>): ConfirmedDjTags {
+function automaticTags(node: DocNode, showHidden: boolean, answer?: ReturnType<typeof activeAstraResult>): ConfirmedDjTags {
   const primary = answer?.primary;
   const audio=node.audio;
   if(!audio)return {source:[],production:[],character:[]};
-  const nonSource=resolvedNonSourceLabels(audio);
-  const tags = mergedTags({source:confirmedInstrumentList(audio)??audio.soundProfile?.djTags?.filter(t=>t.group==='source'&&sourceReviewAllows(audio,t.label)).map(t=>t.label)??[],
-    production:nonSource.filter(t=>t.group==='production').map(t=>t.label),
-    character:nonSource.filter(t=>t.group==='character').map(t=>t.label)});
+  const visible = (group: DjGroup, label: string) => showHidden || !DJ_HIDDEN_LABELS.has(`${group}:${label}`);
+  const nonSource = resolvedNonSourceLabels(audio).filter(t => t.source === 'confirmed' || visible(t.group, t.label));
+  const tags = mergedTags({
+    source: confirmedInstrumentList(audio) ?? audio.soundProfile?.djTags
+      ?.filter(t => t.group === 'source' && visible(t.group, t.label) && sourceReviewAllows(audio, t.label))
+      .map(t => t.label) ?? [],
+    production: nonSource.filter(t => t.group === 'production').map(t => t.label),
+    character: nonSource.filter(t => t.group === 'character').map(t => t.label),
+  });
   if (audio.confirmedDjTags || (!primary && !audio.soundTagFixes?.length)) return tags;
   // Saving a snapshot must not bring back a replaced tag. Keep unrelated
   // DJ fields and earlier explicit listener decisions, including empty lists.
@@ -64,14 +70,16 @@ function automaticTags(node: DocNode, answer?: ReturnType<typeof activeAstraResu
   return tags;
 }
 export default function DjTagCorrection({node}:{node:DocNode}) {
-  return <DjTagEditor key={JSON.stringify([node.id,node.audio?.soundReviews])} node={node}/>;
+  const live = useGraphStore(s => s.nodes[s.nodeIndex[node.id]]) ?? node;
+  return <DjTagEditor key={JSON.stringify([live.id,live.audio?.soundReviews])} node={live}/>;
 }
 function DjTagEditor({node}:{node:DocNode}) {
   const phase=useGraphStore(s=>s.phase);
+  const showHidden = useSettingsStore(s => s.showHiddenSoundTags);
   const primary = useAstraTags(s => node.audio && s.mode === 'primary' ? activeAstraResult(s, node.id, node.audio) : undefined);
   // An answer may arrive after mount. Refresh the initial selection only
   // while the listener has no unsaved changes of their own.
-  const initial = useMemo(() => automaticTags(node, primary), [node, primary]);
+  const initial = useMemo(() => automaticTags(node, showHidden, primary), [node, showHidden, primary]);
   const [draft,setLabels]=useState<ConfirmedDjTags>();
   const labels = draft ?? initial;
   const [query,setQuery]=useState('');
@@ -81,11 +89,8 @@ function DjTagEditor({node}:{node:DocNode}) {
     try {
       const { setAudioDjTags } = await import('../pipeline/coordinatorLazy');
       const saved = await setAudioDjTags(node.id, reset ? undefined : labels);
-      if (reset) {
-        const { nodes, nodeIndex } = useGraphStore.getState();
-        const updated = nodes[nodeIndex[node.id]];
-        if (updated) setLabels(automaticTags(updated, primary));
-      }
+      // Resume reading the live selection unless another edit arrived during the write.
+      setLabels(current => current === draft ? undefined : current);
       setMessage(saved ? reset ? 'Automatic DJ tags restored.' : 'Your DJ tags are saved.' : 'Tags updated. Export this graph to keep the changes.');
     } catch {
       setMessage('Could not save tags. Try again.');

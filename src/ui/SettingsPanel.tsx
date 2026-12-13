@@ -18,7 +18,7 @@ import LibrarySettings from './LibrarySettings';
  * panel-specific bits are inlined.
  */
 
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { AIRGAP } from '../airgap';
 import { DOCUMENT_AI_MAX_CONTEXT_CHARS } from '../config';
 import { useFocusTrap } from './useFocusTrap';
@@ -57,6 +57,53 @@ import { buildDiagnosticsText, getAppVersion } from './diagnostics';
 import { retryableLazy } from './retryableLazy';
 
 const AstraSettings = retryableLazy(async () => ({ default: (await import('./AstraTagCheck')).AstraSettings }));
+
+/** Keep incomplete keys out of storage and the automatic audio queue. */
+function OpenRouterKeyField() {
+  const key = useSettingsStore(s => s.openRouterKey);
+  const setKey = useSettingsStore(s => s.setOpenRouterKey);
+  const automatic = useAstraTags(s => s.consent === 'on');
+  const help = useId();
+  const draft = useRef<string | undefined>(undefined);
+  const commit = useCallback(() => {
+    if (draft.current === undefined) return;
+    setKey(draft.current);
+    draft.current = undefined;
+  }, [setKey]);
+  // Closing Settings with Escape can unmount the field without a blur.
+  useEffect(() => commit, [commit]);
+
+  return <>
+    <label className="settings-field">
+      OpenRouter API key
+      <input
+        type="password"
+        defaultValue={key}
+        onChange={event => {
+          draft.current = event.currentTarget.value;
+          // Pause requests using the previous key as soon as editing begins.
+          if (key) setKey('');
+        }}
+        onBlur={commit}
+        onKeyDown={event => {
+          if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+            event.preventDefault();
+            commit();
+          }
+        }}
+        aria-describedby={help}
+        placeholder="Paste your key"
+        autoComplete="off"
+        title="Your OpenRouter API key (openrouter.ai/keys). Required for every OpenRouter feature."
+        className="settings-input"
+      />
+    </label>
+    <p className="settings-help" id={help}>
+      Press Enter or leave this field to apply the key.
+      {automatic && ' Astra is on. Applying a key resumes automatic audio uploads billed to that key.'}
+    </p>
+  </>;
+}
 
 /** Clear the live stores and sound checks that otherwise survive the IndexedDB wipe. */
 export function resetClearedDataState(): void {
@@ -100,7 +147,6 @@ export default function SettingsPanel() {
   const setChatProvider = useSettingsStore((s) => s.setChatProvider);
   const setChatScope = useChatScopeStore((s) => s.setChatScope);
   const setEnrichProvider = useSettingsStore((s) => s.setEnrichProvider);
-  const setOpenRouterKey = useSettingsStore((s) => s.setOpenRouterKey);
   const setRememberOpenRouterKey = useSettingsStore((s) => s.setRememberOpenRouterKey);
   const setOpenRouterChatModel = useSettingsStore((s) => s.setOpenRouterChatModel);
   const setOpenRouterEnrichModel = useSettingsStore((s) => s.setOpenRouterEnrichModel);
@@ -152,7 +198,7 @@ export default function SettingsPanel() {
     }
     let cancelled = false;
     setOpenRouterModelsNote('Checking your key against the model catalog…');
-    // Debounced: the key arrives one keystroke at a time.
+    // Skip a catalog lookup if the panel closes or the user starts editing again.
     const timer = setTimeout(() => {
       void fetchModelCatalog('openrouter', openRouterKey).then((catalog) => {
         if (cancelled) return;
@@ -432,18 +478,7 @@ export default function SettingsPanel() {
           {/* Astra can use the key independently of chat and enrichment. */}
           {!offlineMode && (
             <>
-              <label className="settings-field">
-                OpenRouter API key
-                <input
-                  type="password"
-                  value={openRouterKey}
-                  onChange={(e) => setOpenRouterKey(e.target.value)}
-                  placeholder="Paste your key"
-                  autoComplete="off"
-                  title="Your OpenRouter API key (openrouter.ai/keys). Required for every OpenRouter feature."
-                  className="settings-input"
-                />
-              </label>
+              <OpenRouterKeyField />
               <label
                 className="settings-check"
                 title="Keep the key in this browser's local storage. Uncheck to hold it only in memory for this tab — you'll re-paste it next visit."

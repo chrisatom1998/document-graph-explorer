@@ -32,8 +32,8 @@ export const ASTRA_STORAGE_WARNING = 'Astra stopped because the browser could no
 /** Evict inactive files first, so an automatic run cannot evict its own progress. */
 export const MAX_ASTRA_RESULTS = 5000;
 
-// The primary prompt depends only on the audio. A renamed or copied file
-// can reuse that answer, including an empty one. An assisted verdict can
+// Both direct prompts depend only on the audio. A renamed or copied file
+// can reuse an answer from its own method, including an empty one. An assisted verdict can
 // depend on the old filename and reviews, so never share it across IDs.
 type Results = Record<string, AstraResult>;
 const directIndexes = new WeakMap<Results, Map<string, string>>();
@@ -42,11 +42,12 @@ export function directFingerprint(mode: AstraMode, audio?: MusicAnalysis) {
   return mode !== 'review' && hash && /^[a-f0-9]{64}$/.test(hash) ? hash : undefined;
 }
 
-export function astraSlot(results: Results, mode: AstraMode, id: string, audio?: MusicAnalysis) {
-  // Even stale slots are protected against automatic rebilling.
-  if (Object.hasOwn(results, id)) return id;
+export function astraSlot(results: Results, mode: AstraMode, id: string, audio?: MusicAnalysis, display = false) {
+  // Even stale slots are protected against automatic rebilling. Prefer an
+  // existing answer from the requested method when a copy has both.
+  const own = Object.hasOwn(results, id) ? id : undefined;
   const hash = directFingerprint(mode, audio);
-  if (!hash) return;
+  if (!hash || (own && (!display || results[own].invalid || Object.hasOwn(results[own], mode)))) return own;
   let index = directIndexes.get(results);
   if (!index) {
     index = new Map();
@@ -54,14 +55,18 @@ export function astraSlot(results: Results, mode: AstraMode, id: string, audio?:
       const fingerprint = row.audioFingerprint;
       if (!fingerprint || (!row.attempted && (row.invalid ||
         (!validAstraPrimary(row.primary) && !validAstraCatalog(row.catalog))))) continue;
-      const old = index.get(fingerprint);
-      if (!old || (!row.attempted && (results[old].attempted || results[old].at < row.at))) {
-        index.set(fingerprint, key);
+      // Any attempted or completed direct request protects against another
+      // charge. Only valid results may also serve as a display answer.
+      if (!index.has(fingerprint)) index.set(fingerprint, key);
+      if (!row.attempted) {
+        const scope = (row.catalog ? 'catalog:' : 'primary:') + fingerprint;
+        const old = index.get(scope);
+        if (!old || results[old].at < row.at) index.set(scope, key);
       }
     }
     directIndexes.set(results, index);
   }
-  return index.get(hash);
+  return index.get(mode + ':' + hash) ?? own ?? index.get(hash);
 }
 
 /** Older answers rely on the node id. New answers also bind to the analyzed audio. */
@@ -82,7 +87,7 @@ const completeViews = new WeakMap<AstraResult, ActiveAstraResult>();
 export function activeAstraResult(state: SavedAstraState, id: string, audio: MusicAnalysis): ActiveAstraResult | undefined {
   if (state.consent !== 'on' || audio.stage === 'preview' ||
       !isAstraEligible(audio.durationSeconds, state.mode, state.localShort)) return undefined;
-  const slot = astraSlot(state.results, state.mode, id, audio);
+  const slot = astraSlot(state.results, state.mode, id, audio, true);
   const result = slot && astraResultFor(state.results, slot, audio);
   if (!result) return undefined;
   if (Object.hasOwn(result, 'catalog')) {

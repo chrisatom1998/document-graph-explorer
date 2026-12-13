@@ -91,6 +91,26 @@ export const useSettingsStore = create<SettingsState>((set) => ({
 }));
 setHiddenSoundTagsShown(useSettingsStore.getState().showHiddenSoundTags);
 
+// A storage event can arrive after the audio decoder finishes. Read the
+// restrictive setting again immediately before a paid request. Never apply
+// another tab's key or let another tab switch this tab back online.
+let adoptingOffline = false;
+export function refreshOfflineRestriction() {
+  if (useSettingsStore.getState().offlineMode) return;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw && JSON.parse(raw)?.offlineMode === true) {
+      adoptingOffline = true;
+      try { useSettingsStore.setState({ offlineMode: true }); }
+      finally { adoptingOffline = false; }
+    }
+  } catch { /* The Astra reservation separately requires working storage. */ }
+}
+
+if (typeof window !== 'undefined') window.addEventListener('storage', event => {
+  if (event.key === STORAGE_KEY) refreshOfflineRestriction();
+});
+
 // Persist on every change; the payload is small enough for a direct write.
 // Turning rememberOpenRouterKey off clears any previously stored key on the
 // next write.
@@ -98,6 +118,8 @@ useSettingsStore.subscribe((s, previous) => {
   setHiddenSoundTagsShown(s.showHiddenSoundTags);
   // Invalidate memoized matches, parts and shelves across views without changing any filter picks.
   if (s.showHiddenSoundTags !== previous.showHiddenSoundTags) useUiStore.getState().setFilter({});
+  // Do not overwrite the other tab's settings with a stale copy.
+  if (adoptingOffline) return;
   try {
     const persisted: PersistedSettings = {
       graphClarity: s.graphClarity,

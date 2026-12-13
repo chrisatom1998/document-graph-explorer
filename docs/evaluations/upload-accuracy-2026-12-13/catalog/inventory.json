@@ -20,7 +20,7 @@
     "signal": 9,
     "manual": 2,
     "primary": 44,
-    "assisted": 138,
+    "assisted": 127,
     "instruments": 67,
     "instrumentsWithoutPickerIdentity": 33,
     "recognition": 190,
@@ -4759,7 +4759,7 @@
       "signal": false,
       "manual": true,
       "primary": false,
-      "assisted": true,
+      "assisted": false,
       "models": {
         "tagger": [
           {
@@ -5863,7 +5863,7 @@
       "manual": false,
       "definition": "clear energy above 8 kHz, and that top octave is noise-like (breath, hiss, air)",
       "primary": false,
-      "assisted": true,
+      "assisted": false,
       "models": {
         "tagger": [],
         "learned": [
@@ -5902,7 +5902,7 @@
       "signal": false,
       "manual": true,
       "primary": false,
-      "assisted": true,
+      "assisted": false,
       "models": {
         "tagger": [
           {
@@ -5946,7 +5946,7 @@
       "manual": false,
       "definition": "tonal, with strong partials that do not line up as harmonics, and bright",
       "primary": false,
-      "assisted": true,
+      "assisted": false,
       "models": {
         "tagger": [],
         "learned": [],
@@ -5979,7 +5979,7 @@
       "manual": false,
       "definition": "a held tone with most energy between 150 and 600 Hz, almost none above 4 kHz, and little noise",
       "primary": false,
-      "assisted": true,
+      "assisted": false,
       "models": {
         "tagger": [],
         "learned": [
@@ -6017,7 +6017,7 @@
       "manual": false,
       "definition": "flat-topped, clipped-looking waveform with plenty of overtones (distortion)",
       "primary": false,
-      "assisted": true,
+      "assisted": false,
       "models": {
         "tagger": [],
         "learned": [],
@@ -6050,7 +6050,7 @@
       "manual": false,
       "definition": "steady, clean tone with few overtones: no noise, no clipping, almost nothing above 4 kHz",
       "primary": false,
-      "assisted": true,
+      "assisted": false,
       "models": {
         "tagger": [],
         "learned": [],
@@ -6083,7 +6083,7 @@
       "manual": false,
       "definition": "steady, full sound with a dip in the 500 Hz–2 kHz mids",
       "primary": false,
-      "assisted": true,
+      "assisted": false,
       "models": {
         "tagger": [],
         "learned": [],
@@ -6116,7 +6116,7 @@
       "manual": false,
       "definition": "harmonic sound with a resonant peak between 1 and 2.5 kHz",
       "primary": false,
-      "assisted": true,
+      "assisted": false,
       "models": {
         "tagger": [],
         "learned": [
@@ -6154,7 +6154,7 @@
       "manual": false,
       "definition": "short, dry hit whose energy sits between 150 Hz and 2 kHz, with little noise",
       "primary": false,
-      "assisted": true,
+      "assisted": false,
       "models": {
         "tagger": [],
         "learned": [],
@@ -6187,7 +6187,7 @@
       "manual": false,
       "definition": "pure tones concentrated between 2 and 8 kHz, with little noise",
       "primary": false,
-      "assisted": true,
+      "assisted": false,
       "models": {
         "tagger": [],
         "learned": [

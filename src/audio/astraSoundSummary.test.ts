@@ -7,6 +7,10 @@ import type { Dimension } from './recognition';
 const row = (label: string, origin = 'model estimate', dimension: Dimension = 'source') => ({ dimension, label, origin, scores: [{ model: 'tagger', score: 0.7 }] });
 
 describe('applyAstraTags', () => {
+  it('ignores cached assisted extras for signal words and manual-only labels', () => {
+    const result = { at: 2, model: 'astra', checked: {}, extras: { airy: 1, warm: 1, distorted: 1 } };
+    expect(applyAstraTags([], result)).toEqual([]);
+  });
   it('keeps catalog suggestions separate and respects corrections, signal words and manual tags', () => {
     const catalog = ['piano', 'clock', 'supersaw', 'typing', 'warm', 'reverse effect', 'unknown'];
     const audio = { soundTagFixes: [{ dimension: 'effect', label: 'typing', action: 'remove', at: 'now' }] } as MusicAnalysis;

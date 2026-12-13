@@ -5,6 +5,8 @@ import { getOriginal } from '../persistence/originals';
 import { documentContentId } from '../pipeline/documentId';
 import { sha256Hex } from '../pipeline/hash';
 import { displayedSounds } from '../audio/soundFilterTags';
+import { HIDDEN_UNTIL_TESTED } from '../audio/confidentSoundSummary';
+import { isRuleDescribedLabel } from '../audio/timbreDescriptions';
 import { isAstraEligible } from '../audio/astraEligibility';
 import { soundFixPermission, soundTagFixState } from '../audio/soundTagFixes';
 import { soundReviewKey } from '../audio/soundReviewIdentity';
@@ -13,11 +15,12 @@ import { ASTRA_MODEL, ASTRA_SAMPLE_RATE, ASTRA_SECONDS, astraClip, checkTagsWith
 import { ASTRA_PRIMARY_RATE } from './astraPrimary';
 import { ASTRA_STORAGE_WARNING, astraSlot, directFingerprint, refreshAstraStorage, useAstraTags, type AstraMode, type AstraResult } from '../store/astraTags';
 import { useGraphStore } from '../store/graphStore';
-import { useSettingsStore } from '../store/settingsStore';
+import { refreshOfflineRestriction, useSettingsStore } from '../store/settingsStore';
 
-/** Every tag a person can pick, minus hidden ones: the only words Astra may add. */
+/** Only automatic, visible tags may become assisted review suggestions. */
 export const ASTRA_CANDIDATES: readonly string[] = [...new Set((Object.entries(DJ_PICKER_LABELS) as [string, readonly string[]][])
-  .flatMap(([group, labels]) => labels.filter(label => !DJ_HIDDEN_LABELS.has(`${group}:${label}`))))];
+  .flatMap(([group, labels]) => labels.filter(label => !DJ_HIDDEN_LABELS.has(`${group}:${label}`) &&
+    !HIDDEN_UNTIL_TESTED.has(label) && !isRuleDescribedLabel(label))))];
 
 /** The tags the local models show for this file (before Astra): what Astra is asked to keep or drop. */
 export function localShownTags(audio: MusicAnalysis, node: Pick<DocNode, 'path' | 'title'>): string[] {
@@ -30,6 +33,7 @@ type AudioNode = Pick<DocNode, 'id' | 'path' | 'title' | 'audio'>;
 /** Check again just before sending. A decoder can finish after the clip, key or consent changed. */
 function currentNode(node: AudioNode, apiKey: string, mode: AstraMode, signal?: AbortSignal, sent = false) {
   signal?.throwIfAborted();
+  refreshOfflineRestriction();
   const settings = useSettingsStore.getState();
   const astra = useAstraTags.getState();
   if (AIRGAP || settings.offlineMode || astra.consent !== 'on' || astra.mode !== mode ||

@@ -5,6 +5,7 @@ import DjTagCorrection from './DjTagCorrection';
 import type { DocNode } from '../model/types';
 import { useGraphStore } from '../store/graphStore';
 import { loadAstraState, useAstraTags } from '../store/astraTags';
+import { useSettingsStore } from '../store/settingsStore';
 
 const setAudioDjTags = vi.hoisted(() => vi.fn());
 vi.mock('../pipeline/coordinatorLazy', () => ({ setAudioDjTags }));
@@ -13,6 +14,7 @@ afterEach(() => {
   setAudioDjTags.mockReset();
   useGraphStore.getState().reset();
   useAstraTags.setState(loadAstraState(null));
+  useSettingsStore.setState({ showHiddenSoundTags: true });
 });
 
 it('keeps corrections when turning automatic DJ tags into a saved list', async () => {
@@ -68,6 +70,58 @@ it('applies incoming primary tags without overwriting an unsaved choice', () => 
   expect(screen.getByLabelText('piano')).toBeChecked();
   expect(screen.getByLabelText('drums')).not.toBeChecked();
   expect(screen.getByLabelText('siren')).toBeChecked();
+});
+
+it('follows new automatic answers and corrections after a reset without saving stale tags', async () => {
+  const audio = { durationSeconds: 12, instruments: [], soundProfile: { djTags: [{ group: 'source', label: 'drums' }] } };
+  const node = { id: 'clip', audio: { ...audio, confirmedDjTags: { source: ['guitar'], production: [], character: [] } } } as unknown as DocNode;
+  const store = useGraphStore.getState();
+  store.addNodes([node]);
+  store.setPhase('ready');
+  setAudioDjTags.mockImplementationOnce(async () => {
+    store.patchNodes(new Map([[node.id, { audio: { ...node.audio!, confirmedDjTags: undefined } }]]));
+    return true;
+  }).mockResolvedValueOnce(true);
+  render(<DjTagCorrection node={node} />);
+  fireEvent.click(screen.getByLabelText('piano'));
+  fireEvent.click(screen.getByText('Use automatic DJ tags'));
+  await screen.findByText('Automatic DJ tags restored.');
+  expect(screen.getByLabelText('piano')).not.toBeChecked();
+  expect(screen.getByLabelText('drums')).toBeChecked();
+  act(() => useAstraTags.setState({ consent: 'on', mode: 'primary', results: {
+    clip: { at: 1, model: 'astra', checked: {}, extras: {}, primary: ['siren'] },
+  } }));
+  expect(screen.getByLabelText('siren')).toBeChecked();
+  expect(screen.getByLabelText('drums')).not.toBeChecked();
+  act(() => store.patchNodes(new Map([[node.id, { audio: {
+    ...useGraphStore.getState().nodes[0].audio!,
+    soundTagFixes: [{ dimension: 'effect', label: 'siren', action: 'remove', at: '2026-12-13T00:00:00Z' }],
+  } }]])));
+  expect(screen.getByLabelText('siren')).not.toBeChecked();
+  fireEvent.click(screen.getByLabelText('organ'));
+  fireEvent.click(screen.getByText('Save DJ tags'));
+  await screen.findByText('Your DJ tags are saved.');
+  expect(setAudioDjTags).toHaveBeenLastCalledWith('clip', { source: ['organ'], production: [], character: [] });
+});
+
+it('refreshes hidden local and primary estimates while retaining confirmed tags', () => {
+  const node = { id: 'clip', audio: {
+    durationSeconds: 12, instruments: [],
+    soundProfile: { djTags: [{ group: 'source', label: 'cello' }, { group: 'production', label: 'brass synth' }] },
+    soundTagFixes: [{ dimension: 'source', label: 'oboe', action: 'keep', at: '2026-12-13T00:00:00Z' }],
+  } } as unknown as DocNode;
+  useAstraTags.setState({ consent: 'on', mode: 'primary', allLabels: true, results: {
+    clip: { at: 1, model: 'astra', checked: {}, extras: {}, primary: ['cowbell'] },
+  } });
+  render(<DjTagCorrection node={node} />);
+  for (const label of ['cello', 'brass synth', 'cowbell', 'oboe']) expect(screen.getByLabelText(label)).toBeChecked();
+  act(() => useSettingsStore.getState().setShowHiddenSoundTags(false));
+  expect(screen.queryByLabelText('cello')).toBeNull();
+  expect(screen.queryByLabelText('brass synth')).toBeNull();
+  expect(screen.queryByLabelText('cowbell')).toBeNull();
+  expect(screen.getByLabelText('oboe')).toBeChecked();
+  act(() => useSettingsStore.getState().setShowHiddenSoundTags(true));
+  for (const label of ['cello', 'brass synth', 'cowbell', 'oboe']) expect(screen.getByLabelText(label)).toBeChecked();
 });
 
 it.each([

@@ -4,6 +4,20 @@ import { activeAstraResult, astraSlot, loadAstraState, useAstraTags } from './as
 
 const saved = { at: 1, model: 'astra', checked: { voice: .9 }, extras: {}, audioFingerprint: 'first' };
 
+it('finds a paid answer for the selected method even when a newer copy used a different prompt', () => {
+  const audioFingerprint = 'b'.repeat(64);
+  const audio = { durationSeconds: 5, recognition: { audioFingerprint } } as MusicAnalysis;
+  const state = loadAstraState(JSON.stringify({ consent: 'on', mode: 'primary', results: {
+    a: { ...saved, audioFingerprint, primary: ['siren'] },
+    b: { ...saved, at: 2, audioFingerprint, catalog: ['clock'] },
+  } }));
+  for (const id of ['a', 'b', 'copy']) {
+    expect(activeAstraResult(state, id, audio)?.primary).toEqual(['siren']);
+    expect(activeAstraResult({ ...state, mode: 'catalog' }, id, audio)?.catalog).toEqual(['clock']);
+  }
+  expect(astraSlot(state.results, 'review', 'copy', audio)).toBeUndefined();
+});
+
 it('keeps the two audio-only prompts separate without re-queuing the paid clip or a renamed copy', () => {
   const audioFingerprint = 'd'.repeat(64);
   const audio = { durationSeconds: 5, recognition: { audioFingerprint } } as MusicAnalysis;
