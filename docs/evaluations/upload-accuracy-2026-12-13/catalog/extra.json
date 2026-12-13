@@ -1,0 +1,1209 @@
+{
+  "catalogSha256": "bcc1aec338d4349dc198ecb8c8c26e326efdc81f15c544faeb7809513fae03e3",
+  "exclusionsSha256": "ef0dfc0884c4e5fbc500aa14ae011f84bf25bb10044b039ad16a2e4e780e1c41",
+  "labels": 74,
+  "metadataSha256": "fdc81269e2ddcf0bffffc05f01c55509d9c772f43b90f6d96fac325f9facdc8d",
+  "omitted": {
+    "duplicate": 1,
+    "gone or renamed": 35,
+    "licence": 101,
+    "long": 204,
+    "unknown licence": 58
+  },
+  "priorPcmSha256": "c78f31719d7c45b93a2fb62c66a1c15b79604ac68fa33eacd72d52aaf5cd0830",
+  "resultSha256": "dcd9614db355437ade411455be72e2e8fe009b37151493cc563ef2942879f2c0",
+  "scope": "Known training artist and ID exclusions cannot rule out every private training source.",
+  "selectionSha256": "bc442f1d3d7c4982ec6ab70de2350ec8f31990d92cc2bcc23ffbbf7360ac1e2a",
+  "source": "https://huggingface.co/datasets/Chr0my/freesound.org/tree/5c427d91b3d6a7624941149ece874850b222c838",
+  "splits": {
+    "dev": {
+      "artists": 134,
+      "byLabel": {
+        "808 bass": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "tag": 1
+          },
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "acapella": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "tag": 1
+          },
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "acid synth": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "context": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "atmospheric pad": {
+          "artists": 9,
+          "cropped": 0,
+          "evidence": {
+            "context": 12
+          },
+          "exactTag": 0,
+          "positives": 12,
+          "protected": 12
+        },
+        "banjo": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "title": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "bass growl": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "context": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "beatbox": {
+          "artists": 3,
+          "cropped": 0,
+          "evidence": {
+            "tag": 4
+          },
+          "exactTag": 4,
+          "positives": 4,
+          "protected": 4
+        },
+        "bitcrushed": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "title": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "bongo": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "title": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "breakbeat": {
+          "artists": 5,
+          "cropped": 0,
+          "evidence": {
+            "tag": 6
+          },
+          "exactTag": 6,
+          "positives": 6,
+          "protected": 6
+        },
+        "cat meow": {
+          "artists": 7,
+          "cropped": 0,
+          "evidence": {
+            "tag": 4,
+            "title": 5
+          },
+          "exactTag": 4,
+          "positives": 9,
+          "protected": 9
+        },
+        "chimes": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "tag": 1
+          },
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "chiptune synth": {
+          "artists": 6,
+          "cropped": 0,
+          "evidence": {
+            "tag": 8
+          },
+          "exactTag": 8,
+          "positives": 8,
+          "protected": 8
+        },
+        "choir": {
+          "artists": 3,
+          "cropped": 0,
+          "evidence": {
+            "tag": 4
+          },
+          "exactTag": 4,
+          "positives": 4,
+          "protected": 4
+        },
+        "clock": {
+          "artists": 3,
+          "cropped": 0,
+          "evidence": {
+            "tag": 2,
+            "title": 1
+          },
+          "exactTag": 2,
+          "positives": 3,
+          "protected": 3
+        },
+        "cowbell": {
+          "artists": 2,
+          "cropped": 0,
+          "evidence": {
+            "tag": 2
+          },
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 2
+        },
+        "drum fill": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "title": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "drum loop": {
+          "artists": 11,
+          "cropped": 0,
+          "evidence": {
+            "context": 4,
+            "tag": 5,
+            "title": 2
+          },
+          "exactTag": 5,
+          "positives": 11,
+          "protected": 11
+        },
+        "female vocal": {
+          "artists": 10,
+          "cropped": 0,
+          "evidence": {
+            "context": 10,
+            "tag": 1,
+            "title": 1
+          },
+          "exactTag": 1,
+          "positives": 12,
+          "protected": 12
+        },
+        "fm synth": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "context": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "gritty": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "context": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "harmonica": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "tag": 1
+          },
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "hollow": {
+          "artists": 2,
+          "cropped": 0,
+          "evidence": {
+            "context": 5
+          },
+          "exactTag": 0,
+          "positives": 5,
+          "protected": 5
+        },
+        "jaw harp": {
+          "artists": 3,
+          "cropped": 0,
+          "evidence": {
+            "tag": 6
+          },
+          "exactTag": 6,
+          "positives": 6,
+          "protected": 6
+        },
+        "knock": {
+          "artists": 6,
+          "cropped": 0,
+          "evidence": {
+            "tag": 6
+          },
+          "exactTag": 6,
+          "positives": 6,
+          "protected": 6
+        },
+        "male vocal": {
+          "artists": 9,
+          "cropped": 0,
+          "evidence": {
+            "context": 9,
+            "tag": 3
+          },
+          "exactTag": 3,
+          "positives": 12,
+          "protected": 12
+        },
+        "percussion loop": {
+          "artists": 6,
+          "cropped": 0,
+          "evidence": {
+            "context": 3,
+            "tag": 3
+          },
+          "exactTag": 3,
+          "positives": 6,
+          "protected": 6
+        },
+        "phone ring": {
+          "artists": 5,
+          "cropped": 0,
+          "evidence": {
+            "tag": 3,
+            "title": 2
+          },
+          "exactTag": 3,
+          "positives": 5,
+          "protected": 5
+        },
+        "pitched vocal": {
+          "artists": 2,
+          "cropped": 0,
+          "evidence": {
+            "context": 2
+          },
+          "exactTag": 0,
+          "positives": 2,
+          "protected": 2
+        },
+        "pulsing": {
+          "artists": 3,
+          "cropped": 0,
+          "evidence": {
+            "tag": 3
+          },
+          "exactTag": 3,
+          "positives": 3,
+          "protected": 3
+        },
+        "reverse cymbal": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "title": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "rhythmic": {
+          "artists": 2,
+          "cropped": 0,
+          "evidence": {
+            "tag": 2
+          },
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 2
+        },
+        "ride cymbal": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "tag": 2
+          },
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 2
+        },
+        "rolling": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "title": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "shaker": {
+          "artists": 3,
+          "cropped": 0,
+          "evidence": {
+            "context": 8
+          },
+          "exactTag": 0,
+          "positives": 8,
+          "protected": 8
+        },
+        "singing bowl": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "tag": 1
+          },
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "smooth": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "context": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "static noise": {
+          "artists": 9,
+          "cropped": 0,
+          "evidence": {
+            "tag": 7,
+            "title": 3
+          },
+          "exactTag": 7,
+          "positives": 10,
+          "protected": 10
+        },
+        "string synth": {
+          "artists": 1,
+          "cropped": 1,
+          "evidence": {
+            "context": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "sub bass": {
+          "artists": 2,
+          "cropped": 0,
+          "evidence": {
+            "tag": 4
+          },
+          "exactTag": 4,
+          "positives": 4,
+          "protected": 4
+        },
+        "sub drop": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "tag": 1
+          },
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "supersaw": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "tag": 2
+          },
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 2
+        },
+        "swelling": {
+          "artists": 2,
+          "cropped": 0,
+          "evidence": {
+            "title": 4
+          },
+          "exactTag": 0,
+          "positives": 4,
+          "protected": 4
+        },
+        "syncopated": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "tag": 1
+          },
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "synth arpeggio": {
+          "artists": 3,
+          "cropped": 0,
+          "evidence": {
+            "context": 1,
+            "tag": 3
+          },
+          "exactTag": 3,
+          "positives": 4,
+          "protected": 4
+        },
+        "synth chord": {
+          "artists": 3,
+          "cropped": 0,
+          "evidence": {
+            "context": 4
+          },
+          "exactTag": 0,
+          "positives": 4,
+          "protected": 4
+        },
+        "synth lead": {
+          "artists": 4,
+          "cropped": 0,
+          "evidence": {
+            "context": 2,
+            "title": 2
+          },
+          "exactTag": 0,
+          "positives": 4,
+          "protected": 4
+        },
+        "top loop": {
+          "artists": 3,
+          "cropped": 0,
+          "evidence": {
+            "context": 4
+          },
+          "exactTag": 0,
+          "positives": 4,
+          "protected": 4
+        },
+        "ukulele": {
+          "artists": 1,
+          "cropped": 1,
+          "evidence": {
+            "tag": 1
+          },
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "vibraphone": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "title": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "vinyl crackle": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "context": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "vocal chant": {
+          "artists": 5,
+          "cropped": 0,
+          "evidence": {
+            "tag": 5
+          },
+          "exactTag": 5,
+          "positives": 5,
+          "protected": 5
+        },
+        "vocal chops": {
+          "artists": 2,
+          "cropped": 0,
+          "evidence": {
+            "context": 1,
+            "title": 3
+          },
+          "exactTag": 0,
+          "positives": 4,
+          "protected": 4
+        },
+        "vocal hum": {
+          "artists": 2,
+          "cropped": 0,
+          "evidence": {
+            "tag": 7
+          },
+          "exactTag": 7,
+          "positives": 7,
+          "protected": 7
+        },
+        "vocal phrase": {
+          "artists": 5,
+          "cropped": 0,
+          "evidence": {
+            "context": 5
+          },
+          "exactTag": 0,
+          "positives": 5,
+          "protected": 5
+        },
+        "vocal shush": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "title": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "vocal-like synth": {
+          "artists": 1,
+          "cropped": 1,
+          "evidence": {
+            "tag": 1
+          },
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "vocoder vocal": {
+          "artists": 2,
+          "cropped": 0,
+          "evidence": {
+            "tag": 2
+          },
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 2
+        },
+        "warm": {
+          "artists": 1,
+          "cropped": 1,
+          "evidence": {
+            "context": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "wobble bass": {
+          "artists": 3,
+          "cropped": 0,
+          "evidence": {
+            "context": 3
+          },
+          "exactTag": 0,
+          "positives": 3,
+          "protected": 3
+        },
+        "wobbling": {
+          "artists": 5,
+          "cropped": 0,
+          "evidence": {
+            "context": 4,
+            "tag": 3
+          },
+          "exactTag": 3,
+          "positives": 7,
+          "protected": 7
+        }
+      },
+      "clips": 182,
+      "cropped": 4,
+      "labels": 61,
+      "protected": 182
+    },
+    "test": {
+      "artists": 95,
+      "byLabel": {
+        "808 bass": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "title": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "acid synth": {
+          "artists": 3,
+          "cropped": 0,
+          "evidence": {
+            "context": 3
+          },
+          "exactTag": 0,
+          "positives": 3,
+          "protected": 3
+        },
+        "air horn": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "title": 2
+          },
+          "exactTag": 0,
+          "positives": 2,
+          "protected": 2
+        },
+        "airy": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "tag": 2
+          },
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 2
+        },
+        "atmospheric pad": {
+          "artists": 13,
+          "cropped": 1,
+          "evidence": {
+            "context": 11,
+            "title": 2
+          },
+          "exactTag": 0,
+          "positives": 13,
+          "protected": 13
+        },
+        "bass growl": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "context": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "brass synth": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "context": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "breakbeat": {
+          "artists": 4,
+          "cropped": 0,
+          "evidence": {
+            "tag": 7
+          },
+          "exactTag": 7,
+          "positives": 7,
+          "protected": 7
+        },
+        "cello": {
+          "artists": 4,
+          "cropped": 0,
+          "evidence": {
+            "tag": 4
+          },
+          "exactTag": 4,
+          "positives": 4,
+          "protected": 4
+        },
+        "chiptune synth": {
+          "artists": 3,
+          "cropped": 0,
+          "evidence": {
+            "context": 1,
+            "tag": 4
+          },
+          "exactTag": 4,
+          "positives": 5,
+          "protected": 5
+        },
+        "choir": {
+          "artists": 2,
+          "cropped": 0,
+          "evidence": {
+            "tag": 2
+          },
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 2
+        },
+        "clarinet": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "tag": 1
+          },
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "clave": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "title": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "drum loop": {
+          "artists": 7,
+          "cropped": 0,
+          "evidence": {
+            "context": 4,
+            "tag": 4
+          },
+          "exactTag": 4,
+          "positives": 8,
+          "protected": 8
+        },
+        "female vocal": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "context": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "fm synth": {
+          "artists": 2,
+          "cropped": 0,
+          "evidence": {
+            "context": 1,
+            "tag": 4
+          },
+          "exactTag": 4,
+          "positives": 5,
+          "protected": 5
+        },
+        "hollow": {
+          "artists": 2,
+          "cropped": 0,
+          "evidence": {
+            "context": 3
+          },
+          "exactTag": 0,
+          "positives": 3,
+          "protected": 3
+        },
+        "jaw harp": {
+          "artists": 1,
+          "cropped": 1,
+          "evidence": {
+            "title": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "kalimba": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "title": 2
+          },
+          "exactTag": 0,
+          "positives": 2,
+          "protected": 2
+        },
+        "male vocal": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "context": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "nasal": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "context": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "percussion loop": {
+          "artists": 6,
+          "cropped": 0,
+          "evidence": {
+            "tag": 5,
+            "title": 1
+          },
+          "exactTag": 5,
+          "positives": 6,
+          "protected": 6
+        },
+        "pitched vocal": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "title": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "pulsing": {
+          "artists": 3,
+          "cropped": 0,
+          "evidence": {
+            "context": 4,
+            "tag": 1
+          },
+          "exactTag": 1,
+          "positives": 5,
+          "protected": 5
+        },
+        "rhythmic": {
+          "artists": 4,
+          "cropped": 0,
+          "evidence": {
+            "tag": 4
+          },
+          "exactTag": 4,
+          "positives": 4,
+          "protected": 4
+        },
+        "ride cymbal": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "context": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "rolling": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "tag": 1
+          },
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "saxophone": {
+          "artists": 2,
+          "cropped": 0,
+          "evidence": {
+            "tag": 2
+          },
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 2
+        },
+        "singing bowl": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "title": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "smooth": {
+          "artists": 2,
+          "cropped": 0,
+          "evidence": {
+            "context": 2
+          },
+          "exactTag": 0,
+          "positives": 2,
+          "protected": 2
+        },
+        "static noise": {
+          "artists": 7,
+          "cropped": 0,
+          "evidence": {
+            "tag": 7
+          },
+          "exactTag": 7,
+          "positives": 7,
+          "protected": 7
+        },
+        "steel drum": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "title": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "steel guitar": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "tag": 1
+          },
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "string synth": {
+          "artists": 1,
+          "cropped": 1,
+          "evidence": {
+            "context": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "supersaw": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "tag": 1
+          },
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "sustained": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "title": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "swelling": {
+          "artists": 4,
+          "cropped": 1,
+          "evidence": {
+            "tag": 3,
+            "title": 2
+          },
+          "exactTag": 3,
+          "positives": 5,
+          "protected": 5
+        },
+        "synth arpeggio": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "context": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "synth chord": {
+          "artists": 4,
+          "cropped": 1,
+          "evidence": {
+            "context": 2,
+            "title": 2
+          },
+          "exactTag": 0,
+          "positives": 4,
+          "protected": 4
+        },
+        "synth lead": {
+          "artists": 4,
+          "cropped": 0,
+          "evidence": {
+            "context": 8
+          },
+          "exactTag": 0,
+          "positives": 8,
+          "protected": 8
+        },
+        "top loop": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "title": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "ukulele": {
+          "artists": 1,
+          "cropped": 1,
+          "evidence": {
+            "tag": 1
+          },
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "vinyl crackle": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "title": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "violin / fiddle": {
+          "artists": 6,
+          "cropped": 0,
+          "evidence": {
+            "tag": 6
+          },
+          "exactTag": 6,
+          "positives": 6,
+          "protected": 6
+        },
+        "vocal chant": {
+          "artists": 4,
+          "cropped": 0,
+          "evidence": {
+            "tag": 4
+          },
+          "exactTag": 4,
+          "positives": 4,
+          "protected": 4
+        },
+        "vocal hum": {
+          "artists": 2,
+          "cropped": 0,
+          "evidence": {
+            "context": 1,
+            "tag": 4
+          },
+          "exactTag": 4,
+          "positives": 5,
+          "protected": 5
+        },
+        "vocal phrase": {
+          "artists": 2,
+          "cropped": 0,
+          "evidence": {
+            "context": 2
+          },
+          "exactTag": 0,
+          "positives": 2,
+          "protected": 2
+        },
+        "vocal shush": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "tag": 1
+          },
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "vocal-like synth": {
+          "artists": 1,
+          "cropped": 0,
+          "evidence": {
+            "context": 3
+          },
+          "exactTag": 0,
+          "positives": 3,
+          "protected": 3
+        },
+        "vocoder vocal": {
+          "artists": 2,
+          "cropped": 0,
+          "evidence": {
+            "tag": 1,
+            "title": 2
+          },
+          "exactTag": 1,
+          "positives": 3,
+          "protected": 3
+        },
+        "warm": {
+          "artists": 1,
+          "cropped": 1,
+          "evidence": {
+            "context": 1
+          },
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "wobble bass": {
+          "artists": 5,
+          "cropped": 0,
+          "evidence": {
+            "context": 8
+          },
+          "exactTag": 0,
+          "positives": 8,
+          "protected": 8
+        },
+        "wobbling": {
+          "artists": 8,
+          "cropped": 0,
+          "evidence": {
+            "context": 9,
+            "tag": 2
+          },
+          "exactTag": 2,
+          "positives": 11,
+          "protected": 11
+        }
+      },
+      "clips": 130,
+      "cropped": 3,
+      "labels": 53,
+      "protected": 130
+    }
+  },
+  "supportSha256": {
+    "freesound": "c44f6e92d74e2f25539d206d87c362fd095184c97eec9b85065ec314824264c2",
+    "references": "93aac29d1683298baa7b7ece04a49af2e61f1f74ff5f8f6c2b24e2749d9e3622"
+  },
+  "transferPcmSha256": "13cefbc846a36efb5dce57f3bc73154966e3b0f066883d822ccdd42f9381471f",
+  "truth": "Creator tags and titles supply weak positives only. Unnamed sounds are unknown."
+}

@@ -1,4 +1,6 @@
 {
+  "extra-dev": "b2f00b54bcc9fe021abf25899a3060e26d69c191e667b806c7619055db0fcbf1",
+  "extra-test": "8fe95b04a7b8702bb66114b0d8a394a4ab99a521bed672b6df8833a9d5099c6f",
   "synthetic-dev": "83ada1b7fa269b3fa4fc1e6047c5cd7da3fa3477e1985b2dbd100b9ac4121deb",
   "synthetic-test": "66faab16577ab52f441b7506dcebb545146b6980134a33168ddd789b52677be4"
 }

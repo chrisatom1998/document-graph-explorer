@@ -23,6 +23,18 @@
     "lockSha256": "4303238998024b159eb057fb5388bbb6ce20faafefd984abc4a0590035ab8833",
     "batches": 291
   },
+  "extra-dev": {
+    "clips": 182,
+    "groups": 4,
+    "lockSha256": "380c243593ee09487ba65069ee193275fa2c1e634b15a349b9aca9dfe3df12b7",
+    "batches": 38
+  },
+  "extra-test": {
+    "clips": 130,
+    "groups": 3,
+    "lockSha256": "0b444a14c6336450ff40cfaca4361a85ca57223da58eeff6260136385f59eb29",
+    "batches": 27
+  },
   "hits": {
     "clips": 752,
     "groups": 13,
