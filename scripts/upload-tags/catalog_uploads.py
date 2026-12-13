@@ -45,7 +45,8 @@ def references(work, keys):
     sessions = load(ARCHIVE / 'sessions.json')
     locks = {}
     datasets = set()
-    panels = [name for name, (_, split) in FLAC.items() if split == 'test' and name != 'synthetic-test']
+    # Later supplemental recordings must not reselect the frozen 649 clips.
+    panels = [*MATCHED, 'freesound-test', 'extra-test', 'rare-test', 'short-test']
     for name in ['eval', 'transfer', 'music', 'hits', 'notes', *panels]:
         lock = load(work / 'catalog-listening' / name / 'lock.json', sessions[name]['lockSha256'])
         require(lock['cohort'] == name and lock['prompt'] == PROMPT, 'Changed listening inputs')

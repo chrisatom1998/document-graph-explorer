@@ -107,6 +107,12 @@
     "lockSha256": "5a60bfa78ae8ca00b94ae5a906d165cc0404fea060a358c8910ee2cc064ccdee",
     "batches": 16
   },
+  "solos-test": {
+    "clips": 14,
+    "groups": 1,
+    "lockSha256": "e8ac65cb349c8e6b1335c57909f020da2cf4d68b75241bafc6f08a388c34b2e6",
+    "batches": 3
+  },
   "strings-test": {
     "clips": 45,
     "groups": 1,

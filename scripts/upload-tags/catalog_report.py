@@ -9,6 +9,7 @@ NAMES = {
     'freesound-test': 'Creator tags', 'rare-test': 'Additional creator tags',
     'short-test': 'Additional short recordings',
     'media-test': 'Vinyl and radio noise',
+    'solos-test': 'Instrument solos',
     'voices-test': 'Voice and instrument comparisons',
     'keys-test': 'Steelpan, bowls and air horns',
     'melodies-test': 'Melody excerpts',
