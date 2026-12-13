@@ -10,7 +10,8 @@ test('unavailable models stay explicit through correction, cancellation and rest
     const url = new URL(request.url());
     if (url.protocol.startsWith('http') && !['127.0.0.1', 'localhost'].includes(url.hostname)) remote.push(request.url());
   });
-  const workerResponse = page.waitForResponse(response => /\/assets\/musicAnalysis\.worker-[^/]+\.js$/.test(response.url()));
+  const workerUrl = /\/assets\/musicAnalysis\.worker-[^/]+\.js$/;
+  const workerResponse = page.waitForResponse(response => workerUrl.test(response.url()));
   await page.addInitScript(() => localStorage.setItem('knowledge-nebula-settings', JSON.stringify({ musicAnalysisMode: 'fast' })));
   await page.route(/\/(music-model|sound-model|jamendo-model)\/.*\.onnx/, route => route.abort('failed'));
   await page.goto('/');
@@ -63,7 +64,8 @@ test('unavailable models stay explicit through correction, cancellation and rest
   await page.getByRole('button', { name: 'Reanalyze musical features' }).click();
   const cancel = page.getByRole('button', { name: 'Cancel analysis', exact: true });
   // A normal click can retry at another scroll position and mask an overlay blocking the button.
-  await expect(page.getByRole('complementary', { name: 'Background audio analysis' })).toBeVisible();
+  const notice = page.getByRole('complementary', { name: 'Background audio analysis' });
+  await expect(notice).toBeVisible();
   await cancel.scrollIntoViewIfNeeded();
   await expect.poll(() => cancel.evaluate(button => {
     const { left, top, width, height } = button.getBoundingClientRect();
@@ -82,6 +84,51 @@ test('unavailable models stay explicit through correction, cancellation and rest
   await expect(page.getByRole('region', { name: 'Musical features' })).toContainText('AST: failed');
   await expect(page.locator('.music-features')).toContainText('synthesizer');
   await page.screenshot({ path: '/tmp/dge-models-unavailable.png', fullPage: true });
+  await test.step('analysis controls stay reachable on short screens and beside open drawers', async () => {
+    // Delay only this extra run's worker load so a fast analysis cannot finish between resizes.
+    let releaseWorker!: () => void;
+    const paused = new Promise<void>(resolve => { releaseWorker = resolve; });
+    await page.route(workerUrl, async route => { await paused; await route.continue(); });
+    try {
+      await page.setViewportSize({ width: 1024, height: 440 });
+      await page.reload();
+      await waitForGraphReady(page, 120_000);
+      await openTrack();
+      await page.getByText('Track actions', { exact: true }).click();
+      const reanalyze = page.getByRole('button', { name: 'Reanalyze musical features' });
+      await reanalyze.click();
+      await expect(notice.getByText(/Keep this app open until analysis finishes\./)).toBeVisible();
+      await cancel.click();
+      await expect(page.getByRole('region', { name: 'Musical features' })).toContainText('Analysis cancelled.');
+
+      await reanalyze.click();
+      await expect(notice).toBeVisible();
+      await notice.getByRole('button', { name: 'Minimize audio analysis' }).click();
+      await page.getByRole('button', { name: 'Show audio analysis details' }).click();
+      await expect(notice).toBeVisible();
+      const player = page.locator('.ob-player').getByRole('button', { name: 'Play', exact: true });
+      const trial = { trial: true, timeout: 10_000 };
+      await player.click(trial);
+      const sizes = [{ width: 800, height: 500 }, { width: 1280, height: 720 }];
+      await page.getByRole('button', { name: 'Filters', exact: true }).click();
+      for (const size of [{ width: 390, height: 844 }, ...sizes]) {
+        await page.setViewportSize(size);
+        await page.getByRole('button', { name: 'Done', exact: true }).click(trial);
+        await page.getByRole('button', { name: 'Import a folder' }).click(trial);
+      }
+      await page.getByRole('button', { name: 'Done', exact: true }).click();
+      await page.getByRole('button', { name: 'Export', exact: true }).click();
+      for (const size of sizes) {
+        await page.setViewportSize(size);
+        await page.getByRole('button', { name: 'Export image PNG' }).click(trial);
+        await player.click(trial);
+      }
+      await notice.getByRole('button', { name: 'Stop analysis' }).click();
+      await expect(notice).toBeHidden();
+    } finally {
+      releaseWorker();
+    }
+  });
   expect(errors).toEqual([]);
   expect(remote).toEqual([]);
 });
