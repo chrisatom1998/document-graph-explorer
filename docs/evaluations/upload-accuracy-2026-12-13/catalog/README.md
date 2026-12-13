@@ -12,15 +12,19 @@ The [inventory](inventory.json) maps the original 216 names to the 172 choices a
 
 | Group | Choices | In the first experiment | Recorded positives and negatives | Creator tags only |
 | --- | ---: | ---: | ---: | ---: |
-| Sound sources | 46 | 21 | 29 | 17 |
-| Production | 96 | 23 | 45 | 51 |
+| Sound sources | 46 | 21 | 38 | 8 |
+| Production | 96 | 23 | 53 | 43 |
 | Character | 30 | 0 | 9 | 21 |
-| **Total** | **172** | **44** | **83** | **89** |
+| **Total** | **172** | **44** | **100** | **72** |
 
-Every tag has a positive test example outside the generated controls. **There is no defensible single accuracy percentage for all 172.** For 83 we have at least one test source with both positive and negative references. The other 89 have positive-only evidence from creators. Even some of the 83 have few recordings, few independent sources or only a narrow definition of the tag. Combining unrelated reference sets would give more weight to labels and sounds that happen to recur.
+Every tag has a positive test example outside the generated controls. **There is no defensible single accuracy percentage for all 172.** For 100 we have at least one test source with both positive and negative references. The other 72 have positive-only evidence from creators. Even some of the 100 have few recordings, few independent sources or only a narrow definition of the tag. Combining unrelated reference sets would give more weight to labels and sounds that happen to recur.
+
+Of the 100, **94** have at least five positive and five negative examples within one recorded test set. **73** also have five or more source groups with positives in that set. These counts describe sample support. They do not guarantee reliable predictions. The [per-tag table](labels.md) includes the number of groups behind each score.
+
+The full prompt was used in 188 independent listening sessions across 25 panels, covering 3,695 development inputs and 4,952 test inputs. Some panels reuse notes or compositions. The 8,647 inputs include edited and generated probes. We count related comparisons separately in the results below.
 
 - The 172 include 161 potential model labels, nine descriptors computed from the signal, and two manual categories, **reverse effect** and **distorted**. We asked about all of them in the diagnostic. The app preserves the manual and signal-based rules. A missing local detection for a manual category reflects that policy.
-- The editor for instruments has 67 names, 33 without an equivalent key in the DJ picker. The broader recognition record tracks 190 entries including roles and vocal labels. Of those, 51 lack a corresponding picker key. These lists overlap. For example, a confirmed harpsichord can remain a separate instrument when the listener saves a DJ change.
+- The instrument vocabulary has 67 names, 33 without an equivalent key in the DJ picker. The broader recognition record tracks 190 entries including roles and vocal labels. Of those, 51 lack a corresponding picker key. These lists overlap. For example, a confirmed harpsichord can remain a separate instrument when the listener saves a DJ change.
 - The 138 choices in the initial picker list and the 127 possible additions in assisted review describe different features. The [decision map](../../../tag-decision-map.md) lists the detectors and restrictions for each tag.
 
 ## What changed on the same recordings
@@ -59,9 +63,24 @@ Here, the local release cut extra tags by 182 but also lost 76 correct matches. 
 
 ### Why the six-label candidate stayed out
 
-The [development screen](selection.json) chose applause, clock, finger snap, thunder, typing and bass guitar. They improved expanded primary F1 by 0.13 points compared with the two-label system. Its interval ran from −0.35 to +0.61. On the additional set the difference was 0.11 points (−0.19 to +0.41). The six-label version also lowered the original primary 44-label score by 0.79 points. That failed the [predefined safeguard](../../../../scripts/upload-tags/catalog.md#choosing-defaults-after-consent). We kept the earlier pair intact.
+Two of the 1,703 development files have identical audio and labels from the same uploader. Omitting either copy leaves both candidate lists unchanged. We kept the original development counts. The [development screen](selection.json) chose applause, clock, finger snap, thunder, typing and bass guitar. They improved expanded primary F1 by 0.13 points compared with the two-label system. Its interval ran from −0.35 to +0.61. On the additional set the difference was 0.11 points (−0.19 to +0.41). The six-label version also lowered the original primary 44-label score by 0.79 points. That failed the [predefined safeguard](../../../../scripts/upload-tags/catalog.md#choosing-defaults-after-consent). We kept the earlier pair intact.
 
 Before the [one-shot correction](../../../../scripts/upload-tags/release.md#correcting-the-one-shot-holdback), primary F1 on the 61 was 69.08% local, 69.90% with two labels and 69.97% with six. Reapplying the development rules produced the same two lists. The comparison used the same listening answers.
+
+## Additional short recordings
+
+The first two sets differed on short clips. After the model choice, we used the remaining 78 eligible FSD50K validation clips through 2.25 seconds. These come from 72 other uploaders. Foley, animal sounds and field effects dominate. There are 50 positive annotations across 15 of the 61 labels and 40 clips with no mapped positive. Neither drums nor siren has a positive here.
+
+| Scope | Clips | Before | Local release | Astra with the full catalog |
+| --- | ---: | ---: | ---: | ---: |
+| Expanded 61 | 78 | 54.55% | 61.86% | 42.86% |
+| Original 44 | 78 | 50.60% | 52.63% | 38.89% |
+| Expanded 61, stricter uploader exclusion | 62 | 46.46% | 58.82% | 40.00% |
+| Original 44, stricter uploader exclusion | 62 | 41.27% | 50.00% | 34.15% |
+
+The numbers are micro F1. All four rows use the same 172-tag answers. The last two are a subset of the same test from 56 uploaders absent from the full FSD50K training and evaluation metadata. We kept these counts out of the totals for distinct clips. Older classifiers used this split for validation.
+
+The release recovered 30 of 50 annotations compared with 36 before, and extra tags fell from 46 to 17. Astra found 33 and added 71 extras. The interval for the local F1 change spans −2.58 to +17.96 points. On the original 44, the local release found 15 of 27, down from 21. These results reinforce the need to check recall separately from F1.
 
 ## Other recorded and constructed controls
 
@@ -82,6 +101,28 @@ Each row uses its own known decisions. The columns are micro F1. Overlapping not
 - The [generated probes](../../../../scripts/upload-tags/catalog_synthetic.py) reuse designs across five test seeds. The ground truth describes the intended patches and transformations. A creator might describe a sound differently. These results play no part in model selection.
 - The [counts](tags.csv) also include local-only IDMT bass notes and URMP solo recordings. Those files stayed out of the remote comparison.
 
+## Recorded comparisons for additional labels
+
+We added 206 recordings from seven comparisons after the first coverage audit. They supplied positive and negative examples for 17 more tags. Each has its own test references. The scores below are micro F1. Groups refer to performers, recordists or collections, so a collection can count as one group even when it contains different instruments. The comparisons did not affect the release choice.
+
+| Source | Clips | Groups | Tags | Before | Local | Astra alone |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cymbals and hand drums | 36 | 2 | 4 | 48.15% | 48.15% | 35.90% |
+| Plucked strings and lamellophones | 45 | 7 | 4 | 40.00% | 40.00% | 51.85% |
+| Saxophones and whistling | 40 | 11 | 2 | 77.78% | 77.78% | 83.72% |
+| Violin and alto saxophone | 18 | 2 | 2 | 75.86% | 75.86% | 66.67% |
+| Steelpan, singing bowls and signals | 35 | 3 | 5 | 78.43% | 78.43% | 42.86% |
+| Sung phrases and shushing | 22 | 7 | 3 | 83.33% | 83.33% | 95.00% |
+| Vinyl and radio noise | 10 | 3 | 2 | 88.89% | 88.89% | 83.33% |
+
+- **Drums and strings.** The local release found seven of nine rides with no extras. It also misidentified 12 of the 15 other cymbal or hat samples as crashes. Neither system found a bongo in nine examples. Astra recovered four of ten banjo samples, while local missed all ten. All banjo notes came from one instrument. Kalimba and jaw harp used different recording setups and short attacks.
+- **Winds and melodies.** On matched melodies, Astra identified all ten whistles and local identified seven. Both avoided all ten sung controls. The saxophone comparisons gave different results across registers and pieces. Against lead saxophone, local found all nine violin excerpts and Astra found eight. The comparison has no viola.
+- **Steelpan, bowls and signals.** Local found all ten kalimba notes. Both systems missed all ten steel drum notes at the same pitches. Each instrument had one performer. The test includes only two air horn positives.
+- **Voices.** The solo phrases and instrument-only parts support both vocal phrase and acapella. They cannot check for the presence of accompaniment under a voice. Shushing has three positives from one person. The comparison sounds vary in duration.
+- **Playback noise.** Local found the three vinyl examples with no extras. Astra found all three and called two controls vinyl too. Only two recordings are known positives for static noise. One is a narrow-band receiver recording. Some clips share a recordist with the voice and bowl comparisons.
+
+The [control descriptions](../../../../scripts/upload-tags/catalog.md#matched-instrument-and-vocal-controls) explain the permissions, excerpts and matching. Repeated instrument samples do not count as independent evidence about different players or instruments.
+
 ## Creator-supplied tags
 
 These checks measure **recall of listed words only**. A missing word in a title or creator tag list cannot establish absence. Output volume helps interpret recall. All counts are within the 172-category picker. A system issuing every possible guess would have perfect recovery here.
@@ -100,4 +141,4 @@ The last set was added after a coverage audit. It contributes 31 intact clips fr
 
 - [All tags](labels.md) uses a fixed reference preference without inspecting predictions. [All counts](tags.csv) includes every source so a different reference can be inspected. Blank counts denote unmeasured cases. A zero is a measured zero.
 - [Coverage](coverage.csv) counts known positives separately by source kind. The recorded columns exclude creator-only tags, local-only material and generated controls. [Results](results.json) include the numbers of predictions on unknown pairs. Native categories that have no picker identity, such as the broader bass label, are outside that accounting.
-- [Task digests](sessions.json), [answer digests](answers.json), [source manifest digests](manifests.json) and [scoring instructions](../../../../scripts/upload-tags/catalog.md) let a reviewer distinguish the original collection from a new run. The repository contains aggregate scores and checksums. Audio, credits and per-file decisions stay in the local work directory.
+- [Task digests](sessions.json), [answer digests](answers.json), [source manifest digests](manifests.json), [audio checksums](audio.json) and [scoring instructions](../../../../scripts/upload-tags/catalog.md) let a reviewer distinguish the original collection from a new run. The repository contains aggregate scores and checksums. Audio, credits and per-file decisions stay in the local work directory.

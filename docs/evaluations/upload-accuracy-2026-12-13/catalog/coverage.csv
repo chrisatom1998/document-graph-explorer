@@ -1,5 +1,5 @@
 key,group,primary44,automatic,signal,hidden,test_recorded,test_localOnly,test_creator,test_generated,test_pairedRecorded,dev_recorded,dev_localOnly,dev_creator,dev_generated,dev_pairedRecorded
-source:voice,source,1,1,0,0,567,0,12,0,eval music-clips test-hit test-note transfer,262,0,14,0,tune valid-hit valid-note
+source:voice,source,1,1,0,0,568,0,12,0,eval music-clips short-test test-hit test-note transfer,262,0,14,0,tune valid-hit valid-note
 source:breath,source,1,1,0,0,76,0,5,0,eval transfer,22,0,5,0,tune
 source:synthesizer,source,0,1,0,0,224,0,31,95,test-hit test-note,224,0,28,95,valid-hit valid-note
 source:guitar,source,1,1,0,0,260,0,13,0,eval test-hit test-note transfer,219,0,12,0,tune valid-hit valid-note
@@ -9,17 +9,17 @@ source:sound effect,source,0,1,0,0,0,0,12,45,,0,0,12,45,
 source:electric piano,source,0,1,0,0,56,0,0,0,test-hit test-note,56,0,1,0,valid-hit valid-note
 source:bass guitar,source,1,1,0,0,98,262,0,0,eval test-hit test-note,88,0,0,0,tune valid-hit valid-note
 source:strings,source,1,1,0,0,90,96,12,0,eval test-hit test-note,178,0,12,0,tune valid-hit valid-note valid-solo
-source:violin / fiddle,source,0,1,0,0,0,24,12,0,,18,0,7,0,valid-solo
+source:violin / fiddle,source,0,1,0,0,9,24,12,0,melodies-test,18,0,7,0,valid-solo
 source:cello,source,0,1,0,1,24,24,7,0,orchestra-test,18,0,4,0,valid-solo
 source:trumpet,source,1,1,0,0,23,24,1,0,eval,33,0,1,0,tune valid-solo
-source:saxophone,source,0,1,0,0,0,24,4,0,,18,0,0,0,valid-solo
+source:saxophone,source,0,1,0,0,19,24,4,0,melodies-test winds-test,18,0,0,0,valid-solo
 source:flute,source,0,1,0,0,122,24,2,0,orchestra-test test-hit test-note,130,0,3,0,valid-hit valid-note valid-solo
 source:clarinet,source,0,1,0,1,10,24,3,0,orchestra-test,18,0,0,0,valid-solo
 source:organ,source,1,1,0,0,75,0,4,0,eval test-hit test-note,95,0,5,0,tune valid-hit valid-note
 source:bell,source,1,1,0,0,120,0,7,0,eval transfer,55,0,8,0,tune
 source:mallet instrument,source,1,1,0,0,109,0,12,0,eval test-hit test-note transfer,78,0,10,0,tune valid-hit valid-note
-source:percussion,source,1,1,0,0,212,0,43,5,eval transfer,240,0,39,5,tune
-source:foley,source,1,1,0,0,345,0,12,0,eval transfer,55,0,13,0,tune
+source:percussion,source,1,1,0,0,213,0,43,5,eval short-test transfer,240,0,39,5,tune
+source:foley,source,1,1,0,0,359,0,12,0,eval short-test transfer,55,0,13,0,tune
 source:environmental sound,source,1,1,0,1,161,0,23,0,eval transfer,134,0,35,0,tune
 source:harp,source,1,1,0,0,26,0,1,0,eval,21,0,3,0,tune
 source:horn,source,0,1,0,0,56,72,6,0,test-hit test-note,110,0,6,0,valid-hit valid-note valid-solo
@@ -27,30 +27,30 @@ source:oboe,source,0,1,0,1,10,24,0,0,orchestra-test,18,0,0,0,valid-solo
 source:bassoon,source,0,1,0,0,0,24,1,0,,18,0,0,0,valid-solo
 source:harmonica,source,1,1,0,0,34,0,0,0,eval,10,0,2,0,tune
 source:accordion,source,1,1,0,0,20,0,0,0,eval,24,0,0,0,tune valid-solo
-source:banjo,source,0,1,0,1,0,0,2,0,,0,0,3,0,
-source:ukulele,source,0,1,0,1,0,0,1,0,,0,0,1,0,
+source:banjo,source,0,1,0,1,10,0,2,0,strings-test,0,0,3,0,
+source:ukulele,source,0,1,0,1,10,0,1,0,strings-test,0,0,1,0,
 source:sitar,source,0,1,0,1,0,0,1,0,,0,0,1,0,
 source:mandolin,source,0,1,0,1,0,0,2,0,,0,0,4,0,
 source:steel guitar,source,0,1,0,1,0,0,1,0,,0,0,0,0,
 source:double bass,source,0,1,0,1,16,24,4,0,orchestra-test,18,0,2,0,valid-solo
 source:marimba,source,0,1,0,0,0,0,9,0,,0,0,11,0,
 source:vibraphone,source,0,1,0,0,0,0,11,0,,0,0,5,0,
-source:steel drum,source,0,1,0,1,0,0,2,0,,0,0,3,0,
+source:steel drum,source,0,1,0,1,10,0,2,0,keys-test,0,0,3,0,
 source:glockenspiel,source,1,1,0,0,33,0,1,0,eval,6,0,1,0,tune
-source:kalimba,source,0,1,0,1,0,0,5,0,,0,0,3,0,
+source:kalimba,source,0,1,0,1,20,0,5,0,keys-test strings-test,0,0,3,0,
 source:tabla,source,1,1,0,1,6,0,1,0,eval,4,0,1,0,tune
-source:gong,source,1,1,0,0,38,0,3,0,eval,27,0,4,0,tune
-source:jaw harp,source,0,1,0,1,0,0,1,0,,0,0,6,0,
-source:whistle,source,0,1,0,0,0,0,12,0,,0,0,12,0,
-source:animal sound,source,1,1,0,0,238,0,0,0,eval transfer,55,0,0,0,tune
+source:gong,source,1,1,0,0,42,0,3,0,eval keys-test,27,0,4,0,tune
+source:jaw harp,source,0,1,0,1,10,0,1,0,strings-test,0,0,6,0,
+source:whistle,source,0,1,0,0,10,0,12,0,winds-test,0,0,12,0,
+source:animal sound,source,1,1,0,0,246,0,0,0,eval short-test transfer,55,0,0,0,tune
 source:waterphone,source,0,1,0,1,0,0,1,0,,0,0,8,0,
-source:singing bowl,source,0,1,0,1,0,0,1,0,,0,0,1,0,
+source:singing bowl,source,0,1,0,1,5,0,1,0,keys-test,0,0,1,0,
 effect:vocal chops,production,0,1,0,0,0,0,10,0,,0,0,6,0,
 effect:chops,production,0,1,0,0,0,0,8,5,,0,0,12,5,
-effect:vocal phrase,production,0,1,0,0,0,0,2,0,,0,0,5,0,
-effect:spoken phrase,production,1,1,0,0,214,0,0,0,eval transfer,55,0,0,0,tune
+effect:vocal phrase,production,0,1,0,0,8,0,2,0,voices-test,0,0,5,0,
+effect:spoken phrase,production,1,1,0,0,215,0,0,0,eval short-test transfer,55,0,0,0,tune
 effect:whisper,production,1,1,0,0,43,0,3,0,eval,22,0,0,0,tune
-effect:vocal shout,production,1,1,0,0,103,0,1,0,eval transfer,55,0,1,0,tune
+effect:vocal shout,production,1,1,0,0,104,0,1,0,eval short-test transfer,55,0,1,0,tune
 effect:vocal chant,production,0,1,0,0,0,0,10,0,,0,0,10,0,
 effect:vocal ad-lib,production,0,1,0,0,0,0,1,0,,0,0,0,0,
 effect:vocal hum,production,0,1,0,0,0,0,5,0,,0,0,7,0,
@@ -62,7 +62,7 @@ effect:vocoder vocal,production,0,1,0,0,0,0,4,0,,0,0,3,0,
 effect:pitched vocal,production,0,1,0,1,0,0,1,0,,0,0,2,0,
 effect:female vocal,production,0,1,0,0,14,0,2,0,eval transfer,0,0,12,0,
 effect:male vocal,production,0,1,0,0,15,0,2,0,eval transfer,0,0,12,0,
-effect:acapella,production,0,1,0,0,0,0,1,0,,0,0,2,0,
+effect:acapella,production,0,1,0,0,8,0,1,0,voices-test,0,0,2,0,
 effect:synth pluck,production,0,1,0,0,0,0,10,5,,0,0,0,5,
 effect:atmospheric pad,production,0,1,0,0,0,0,13,5,,0,0,12,5,
 effect:synth lead,production,0,1,0,0,0,0,8,5,,0,0,4,5,
@@ -85,14 +85,14 @@ effect:foghorn bass,production,0,1,0,1,0,0,1,5,,0,0,0,5,
 effect:kick,production,1,1,0,0,95,0,14,5,drum-hit eval,54,0,12,5,tune valid-drums
 effect:snare,production,1,1,0,0,106,0,12,10,drum-hit eval orchestra-test transfer,76,0,12,10,tune valid-drums
 effect:clap,production,1,1,0,0,108,0,1,0,drum-hit eval transfer,67,0,0,0,tune valid-drums
-effect:ride cymbal,production,0,1,0,0,0,0,1,0,,0,0,2,0,
-effect:crash cymbal,production,1,1,0,0,19,0,0,5,eval,26,0,0,5,tune
+effect:ride cymbal,production,0,1,0,0,9,0,1,0,percussion-test,0,0,2,0,
+effect:crash cymbal,production,1,1,0,0,22,0,0,5,eval percussion-test,26,0,0,5,tune
 effect:rimshot,production,0,1,0,0,5,0,2,0,orchestra-test,0,0,6,0,
 effect:tom,production,0,1,0,0,5,0,14,0,orchestra-test,0,0,12,0,
-effect:shaker,production,0,1,0,0,8,0,3,5,eval transfer,2,0,9,5,tune
+effect:shaker,production,0,1,0,0,9,0,3,5,eval short-test transfer,2,0,9,5,tune
 effect:tambourine,production,1,1,0,0,15,0,2,0,eval,16,0,1,0,tune
 effect:conga,production,0,1,0,0,0,0,5,0,,0,0,7,0,
-effect:bongo,production,0,1,0,0,0,0,4,0,,0,0,6,0,
+effect:bongo,production,0,1,0,0,9,0,4,0,percussion-test,0,0,6,0,
 effect:cowbell,production,1,1,0,1,22,0,1,0,eval,10,0,2,0,tune
 effect:clave,production,0,1,0,0,0,0,3,5,,0,0,3,5,
 effect:finger snap,production,1,1,0,0,29,0,8,0,eval,19,0,7,0,tune
@@ -109,35 +109,35 @@ effect:reverse cymbal,production,0,1,0,0,0,0,2,5,,0,0,3,5,
 effect:sub drop,production,0,1,0,0,0,0,12,5,,0,0,6,5,
 effect:laser,production,0,1,0,0,0,0,12,5,,0,0,13,5,
 effect:siren,production,1,1,0,0,20,0,12,0,eval,10,0,12,0,tune
-effect:air horn,production,0,1,0,0,0,0,4,0,,0,0,2,0,
+effect:air horn,production,0,1,0,0,2,0,4,0,keys-test,0,0,2,0,
 effect:vinyl scratch,production,1,1,0,0,30,0,12,0,eval,19,0,12,0,tune
 effect:record stop,production,0,1,0,0,0,0,3,5,,0,0,1,5,
 effect:glitch effect,production,0,1,0,0,0,0,25,5,,0,0,12,5,
 effect:reverse effect,production,0,0,0,0,0,0,14,5,,0,0,12,5,
-effect:vinyl crackle,production,0,1,0,0,0,0,1,0,,0,0,1,0,
-effect:static noise,production,0,1,0,0,0,0,12,0,,0,0,12,0,
-effect:crowd ambience,production,1,1,0,0,76,0,5,0,eval transfer,55,0,5,0,tune
+effect:vinyl crackle,production,0,1,0,0,3,0,1,0,media-test,0,0,1,0,
+effect:static noise,production,0,1,0,0,2,0,12,0,media-test,0,0,12,0,
+effect:crowd ambience,production,1,1,0,0,77,0,5,0,eval short-test transfer,55,0,5,0,tune
 effect:rain ambience,production,1,1,0,0,68,0,8,0,eval transfer,55,0,6,0,tune
 effect:wind ambience,production,1,1,0,1,52,0,0,0,eval transfer,39,0,0,0,tune
 effect:water ambience,production,1,1,0,0,80,0,12,0,eval transfer,55,0,12,0,tune
 effect:bird ambience,production,1,1,0,0,99,0,7,0,eval transfer,32,0,8,0,tune
 effect:machine ambience,production,1,1,0,0,144,0,0,0,eval transfer,55,0,0,0,tune
-effect:ambience,production,0,1,0,0,465,0,20,0,eval transfer,276,0,22,0,tune
-effect:gunshot,production,0,1,0,0,24,0,0,0,eval transfer,20,0,0,0,tune
-effect:footsteps,production,0,1,0,0,43,0,2,0,eval transfer,15,0,10,0,tune
+effect:ambience,production,0,1,0,0,466,0,20,0,eval short-test transfer,276,0,22,0,tune
+effect:gunshot,production,0,1,0,0,36,0,0,0,eval short-test transfer,20,0,0,0,tune
+effect:footsteps,production,0,1,0,0,44,0,2,0,eval short-test transfer,15,0,10,0,tune
 effect:clock,production,0,1,0,0,20,0,1,0,eval transfer,8,0,4,0,tune
 effect:chimes,production,0,1,0,0,30,0,3,0,eval transfer,8,0,4,0,tune
-effect:cat meow,production,0,1,0,0,26,0,0,0,transfer,3,0,9,0,tune
+effect:cat meow,production,0,1,0,0,27,0,0,0,short-test transfer,3,0,9,0,tune
 effect:applause,production,0,1,0,0,44,0,3,0,eval transfer,36,0,1,0,tune
-effect:knock,production,0,1,0,0,33,0,1,0,eval transfer,5,0,7,0,tune
-effect:typing,production,0,1,0,0,54,0,2,0,eval transfer,16,0,1,0,tune
+effect:knock,production,0,1,0,0,34,0,1,0,eval short-test transfer,5,0,7,0,tune
+effect:typing,production,0,1,0,0,55,0,2,0,eval short-test transfer,16,0,1,0,tune
 effect:train,production,0,1,0,0,19,0,5,0,eval transfer,24,0,5,0,tune
 effect:thunder,production,0,1,0,0,33,0,2,0,eval transfer,43,0,1,0,tune
 effect:phone ring,production,0,1,0,0,20,0,1,0,eval transfer,6,0,5,0,tune
 effect:explosion,production,0,1,0,0,32,0,9,0,eval transfer,37,0,13,0,tune
-effect:door,production,0,1,0,0,87,0,6,0,eval transfer,14,0,5,0,tune
-effect:vocal shush,production,0,1,0,0,0,0,1,0,,0,0,1,0,
-effect:hi-hat,production,1,1,0,0,144,0,3,10,drum-hit eval,67,0,2,10,tune valid-drums
+effect:door,production,0,1,0,0,92,0,6,0,eval short-test transfer,14,0,5,0,tune
+effect:vocal shush,production,0,1,0,0,3,0,1,0,voices-test,0,0,1,0,
+effect:hi-hat,production,1,1,0,0,150,0,3,10,drum-hit eval percussion-test,67,0,2,10,tune valid-drums
 effect:cymbal,production,1,1,0,0,63,0,2,5,eval transfer,68,0,3,5,tune
 effect:synth hit,production,0,1,0,0,64,0,0,10,test-hit,64,0,0,10,valid-hit
 effect:filter sweep,production,0,1,0,0,0,0,12,10,,0,0,12,10,

@@ -52,7 +52,8 @@ def tag_index(rows, inventory):
         'Percentages are per-label F1. Fractions show listed tags recovered on positive-only evidence. '
         'The denominator in a fraction is the number of known examples. A missing label in a creator’s tags '
         'gives no evidence of absence. Generated controls have known properties but cannot show performance '
-        'on uploaded recordings. Small samples and repeated notes or presets limit confidence.', '',
+        'on uploaded recordings. The Groups column counts distinct uploaders, performers, instruments or source '
+        'collections among positives. For example, ten notes on one banjo count as one group.', '',
         'Before and Local use the original and revised local classifiers. Astra uses the direct 172-tag prompt. '
         'This table describes testing. The [selection protocol](../../../../scripts/upload-tags/catalog.md) '
         'determines which tags can replace local estimates after consent.', '',
@@ -61,8 +62,8 @@ def tag_index(rows, inventory):
         entries = sorted((t for t in labels if t['group'] == group), key=lambda t: t['shown'])
         lines.extend([
             f'## {title} ({len(entries)})', '',
-            '| Tag | Test source | Positive | Negative | Before | Local | Astra |',
-            '| --- | --- | ---: | ---: | ---: | ---: | ---: |',
+            '| Tag | Test source | Positive | Groups | Negative | Before | Local | Astra |',
+            '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |',
         ])
         for item in entries:
             name = item['shown']
@@ -70,11 +71,12 @@ def tag_index(rows, inventory):
                 name += ' (' + item['label'] + ')'
             pool = eligible[item['key']]
             if not pool:
-                lines.append(f'| {name} | No paired positives | — | — | — | — | — |')
+                lines.append(f'| {name} | No paired positives | — | — | — | — | — | — |')
                 continue
             r = min(pool, key=rank_reference)
             recovery = not r['negatives']
-            columns = [name, NAMES[r['dataset']], str(r['positives']), str(r['negatives'] or '—')]
+            columns = [name, NAMES[r['dataset']], str(r['positives']),
+                       str(r['positiveGroups']), str(r['negatives'] or '—')]
             columns.extend(one_score(r, m, recovery) for m in MODELS)
             lines.append('| ' + ' | '.join(columns) + ' |')
         lines.append('')
