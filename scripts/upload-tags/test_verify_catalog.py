@@ -15,7 +15,7 @@ class TestVerifyCatalog(unittest.TestCase):
     def test_archived_evidence_and_application_choice(self):
         result = verify(CATALOG, ROOT)
         self.assertEqual(result, dict(choice='incumbent', labels=['effect:siren', 'source:drums'],
-                                      vocabulary=172, cohorts=26))
+                                      vocabulary=172, cohorts=27))
         with (CATALOG / 'coverage.csv').open(newline='') as f:
             counts = list(csv.DictReader(f))
         self.assertEqual(len(counts), 172)

@@ -8,6 +8,7 @@ NAMES = {
     'drum-hit': 'Drum pack', 'synthetic-test': 'Generated', 'extra-test': 'New creators',
     'freesound-test': 'Creator tags', 'rare-test': 'Additional creator tags',
     'short-test': 'Additional short recordings',
+    'keys-test': 'Steelpan, bowls and air horns',
     'melodies-test': 'Melody excerpts',
     'winds-test': 'Saxophones and whistling',
     'strings-test': 'Plucked strings and lamellophones',

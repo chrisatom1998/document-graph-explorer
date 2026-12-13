@@ -50,3 +50,5 @@ To check more of the labels for which only creator tags were available, add the 
 - [Saxophones and whistling](catalog_winds.py) compares five alto and five baritone saxophone parts to clarinet and bass clarinet playing the same parts. These come from the same collection as the oboe controls. Ten more pairs compare whistling with singing the same melody by the same person, using just the response from each trial.
 
 - [Melody excerpts](catalog_melodies.py) pairs nine solo violin excerpts from Expressive Solo Violin with nine lead alto saxophone lines from ChoraleBricks. Each is 15 seconds. Both are single-instrument leads, played by different musicians on different repertoire. This tests a melodic contrast. It cannot establish the ability to distinguish violin from viola.
+
+- [Steelpan, bowls and air horns](catalog_keys.py) contrasts recorded steel drum and kalimba at ten matching pitches, five singing bowl recordings and four gong recordings, then two gas horn signals and four electric buzzer sounds. The horns and the bowls share a recordist. Two of the longer bowls use the opening 30 seconds.
