@@ -11,7 +11,7 @@ import { isAstraEligible } from '../audio/astraEligibility';
 import { listenerSoundNames, soundFixPermission, soundTagFixState } from '../audio/soundTagFixes';
 import { soundReviewKey } from '../audio/soundReviewIdentity';
 import { DJ_HIDDEN_LABELS, DJ_PICKER_LABELS } from '../audio/djTags';
-import { ASTRA_MODEL, ASTRA_SAMPLE_RATE, ASTRA_SECONDS, AstraDailyLimitError, AstraSignedOutError, astraClip, checkTagsWithAstra } from './astraTagCheck';
+import { ASTRA_MODEL, ASTRA_SAMPLE_RATE, ASTRA_SECONDS, AstraDailyLimitError, AstraSignedOutError, AstraValidationError, astraClip, checkTagsWithAstra } from './astraTagCheck';
 import { ASTRA_PRIMARY_RATE } from './astraPrimary';
 import { ASTRA_STORAGE_WARNING, astraSlot, directFingerprint, refreshAstraStorage, useAstraTags, type AstraMode, type AstraResult } from '../store/astraTags';
 import { useGraphStore } from '../store/graphStore';
@@ -64,9 +64,10 @@ async function checkFile(node: AudioNode, mode: AstraMode, signal: AbortSignal, 
   const primary = mode !== 'review' ? await import('./astraPrimaryRequest') : undefined;
   currentNode(node, mode, signal);
   const decoder = await openMusicDecoder(original.blob, original.name, signal);
+  const duration = decoder.durationSeconds;
   let samples: Float32Array;
   try {
-    if (primary && !isAstraEligible(decoder.durationSeconds, mode, useAstraTags.getState().localShort)) {
+    if (primary && !isAstraEligible(duration, mode, useAstraTags.getState().localShort)) {
       throw Error('The original duration is outside the selected Astra range.');
     }
     // A rounded container duration can hide a longer file. Read one frame
@@ -91,6 +92,10 @@ async function checkFile(node: AudioNode, mode: AstraMode, signal: AbortSignal, 
       refreshAstraStorage();
       const ready = currentNode(node, mode, signal);
       const state = useAstraTags.getState();
+      if (primary && (!isAstraEligible(duration, mode, state.localShort) ||
+          !isAstraEligible(samples.length / ASTRA_PRIMARY_RATE, mode, state.localShort))) {
+        throw Error('The decoded audio is outside the selected Astra range.');
+      }
       if (review && JSON.stringify(reviewInput(ready.node, ready.audio)) !== JSON.stringify(review)) {
         throw Error('The tags changed while waiting for Astra. Try again.');
       }
@@ -127,7 +132,7 @@ async function checkFile(node: AudioNode, mode: AstraMode, signal: AbortSignal, 
       if (error instanceof AstraDailyLimitError) {
         if (state.session?.signedIn) state.setSession({ ...state.session, remaining: 0 });
       }
-      if (slot && (error instanceof AstraDailyLimitError || error instanceof AstraSignedOutError)) {
+      if (slot && (error instanceof AstraDailyLimitError || error instanceof AstraSignedOutError || error instanceof AstraValidationError)) {
         state.cancelReservation(node.id, slot);
       }
       throw error;

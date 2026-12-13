@@ -115,6 +115,27 @@ it('never transfers an expired grant to a newly signed-in account', async () => 
   expect(run).not.toHaveBeenCalled();
 });
 
+it('pauses another tab’s saved grant before and during a key change', async () => {
+  const key = 'dge:astra-tags:v1';
+  const grant = () => localStorage.setItem(key, JSON.stringify({ consent: 'on', mode: 'primary', results: {} }));
+  const permission = () => loadAstraState(localStorage.getItem(key)).consent;
+  useAstraTags.setState({ session: { available: true, signedIn: false }, consent: 'unset' });
+  grant();
+  const fetchMock = vi.fn(() => {
+    expect(permission()).toBe('off');
+    grant();
+    return Promise.resolve(json(session));
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  render(<AstraTagCheck node={file(12)} />);
+  fireEvent.change(screen.getByLabelText('OpenAI API key for Astra'), { target: { value: 'sk-test-only' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+  await screen.findByRole('button', { name: 'Turn Astra on' });
+  expect(permission()).toBe('off');
+  expect(fetchMock).toHaveBeenCalledOnce();
+  expect(run).not.toHaveBeenCalled();
+});
+
 it('turns Astra off first and warns when sign-out cannot reach the server', async () => {
   useAstraTags.setState({ consent: 'on' });
   vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new TypeError('offline')).mockResolvedValueOnce(json({ available: true, signedIn: false })));
@@ -223,6 +244,19 @@ it('keeps long files local until explicit review and allows opting out while off
   fireEvent.click(screen.getByRole('button', { name: 'Turn Astra off' }));
   expect(enable()).toBeDisabled();
   expect(run).not.toHaveBeenCalled();
+});
+
+it('keeps a submitted recheck while an unrelated import suspends new checks', async () => {
+  useAstraTags.setState({ consent: 'on', results: { test: { ...saved, audioFingerprint: 'test', primary: [] } } });
+  let respond!: (value: typeof saved) => void;
+  run.mockReturnValueOnce(new Promise(resolve => { respond = resolve; }));
+  render(<AstraTagCheck node={file(12)} />);
+  fireEvent.click(screen.getByRole('button', { name: /Ask Astra again/ }));
+  act(() => useGraphStore.getState().setPhase('parsing'));
+  expect(run.mock.calls[0][1].aborted).toBe(false);
+  const answer = { ...saved, audioFingerprint: 'test', primary: ['siren'] };
+  await act(async () => respond(answer));
+  expect(useAstraTags.getState().results.test).toEqual(answer);
 });
 
 it('requires a deliberate paid recheck to replace an answer for different audio or mode', async () => {

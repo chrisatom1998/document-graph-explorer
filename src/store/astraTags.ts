@@ -136,6 +136,7 @@ function bounded(results: Results, mode: AstraMode, newest?: string) {
 interface AstraState {
   /** Transient only. Never persist account information or keys here. */
   session: AstraSession | null;
+  sessionDay: number;
   setSession: (session: AstraSession) => void;
   refreshSession: () => Promise<void>;
   cancelReservation: (id: string, slot: AstraResult) => void;
@@ -254,17 +255,31 @@ function preferences(state: SavedAstraState, change: Partial<SavedAstraState>) {
   return persist({ ...state, ...change }) ? { ...change, storageIssue: false } : { ...change, ...storageFailure };
 }
 
+/** A replacement session cookie can bill a different account in every tab.
+ * Inspect the saved permission too. A tab never adopts another tab's grant. */
+export function revokeAstraGrant() {
+  refreshAstraStorage();
+  const state = useAstraTags.getState();
+  if (storedAstra() === undefined) {
+    useAstraTags.setState(storageFailure);
+  } else if (state.consent === 'on' || saved.consent === 'on') {
+    useAstraTags.setState(preferences(saved, { consent: 'off' }));
+  }
+  if (useAstraTags.getState().storageIssue) throw Error(ASTRA_STORAGE_WARNING);
+}
+
 let sessionRequest: Promise<void> | undefined;
 export const useAstraTags = create<AstraState>((set, get) => ({
   ...saved,
   session: null,
-  setSession: (session) => set({ session }),
+  sessionDay: Math.floor(Date.now() / 86400000),
+  setSession: (session) => set({ session, sessionDay: Math.floor(Date.now() / 86400000) }),
   refreshSession: () => {
     // Concurrent views share a status check. A late GET cannot undo a newer
     // sign-in, sign-out, or paid request that already updated the counter.
     const initial = get().session;
     sessionRequest ??= astraSession().then(session => {
-      if (get().session === initial) set({ session });
+      if (get().session === initial) get().setSession(session);
     }).finally(() => { sessionRequest = undefined; });
     return sessionRequest;
   },

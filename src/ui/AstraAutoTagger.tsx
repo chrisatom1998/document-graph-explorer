@@ -4,6 +4,7 @@ import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { ASTRA_STORAGE_WARNING, astraPending, astraSlot, MAX_ASTRA_RESULTS, useAstraTags } from '../store/astraTags';
 import { runAstraForNode } from '../ai/astraTagRun';
+import { AstraValidationError } from '../ai/astraTagCheck';
 import { isAstraEligible } from '../audio/astraEligibility';
 import './MusicBackgroundStatus.css';
 
@@ -21,6 +22,7 @@ export default function AstraAutoTagger() {
   const localShort = useAstraTags(s => s.localShort);
   const results = useAstraTags(s => s.results);
   const session = useAstraTags(s => s.session);
+  const sessionDay = useAstraTags(s => s.sessionDay);
   const refreshSession = useAstraTags(s => s.refreshSession);
   const [current, setCurrent] = useState<{ id: string; fingerprint?: string }>();
   const [stopped, setStopped] = useState('');
@@ -33,10 +35,14 @@ export default function AstraAutoTagger() {
   useEffect(() => {
     if (!usedUp) return;
     const now = new Date();
+    if (sessionDay < Math.floor(now.getTime() / 86400000)) {
+      void refreshSession();
+      return;
+    }
     const midnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
     const timer = setTimeout(() => void refreshSession(), midnight - now.getTime() + 5000);
     return () => clearTimeout(timer);
-  }, [usedUp, refreshSession]);
+  }, [usedUp, sessionDay, refreshSession]);
   const enabled = wanted && signedIn && !stopped;
   const { queue, limited } = useMemo(() => enabled && phase === 'ready'
     ? astraPending(nodes, { results, mode, localShort }, failed)
@@ -66,7 +72,7 @@ export default function AstraAutoTagger() {
           // A different tab may have used the last slot since our session check.
           const state = useAstraTags.getState();
           if (state.session?.signedIn) state.setSession({ ...state.session, remaining: 0 });
-        } else if (STOPS_RUN.test(message)) setStopped(message);
+        } else if (e instanceof AstraValidationError || STOPS_RUN.test(message)) setStopped(message);
         else setFailed(prev => new Set(prev).add(JSON.stringify([next.id, fingerprint])));
       })
       .finally(() => { if (!controller.signal.aborted) setCurrent(undefined); });

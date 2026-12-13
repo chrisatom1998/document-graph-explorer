@@ -6,6 +6,7 @@ import { MAX_ASTRA_RESULTS, activeAstraResult, astraPending, astraResultFor, loa
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
 import AstraAutoTagger from './AstraAutoTagger';
+import { AstraValidationError } from '../ai/astraTagCheck';
 
 const run = vi.hoisted(() => vi.fn());
 vi.mock('../ai/astraTagRun', () => ({ runAstraForNode: run }));
@@ -286,6 +287,29 @@ it.each(['Astra could not tag this clip (OpenAI HTTP 400).', 'Astra returned an 
     expect(screen.getByRole('button', { name: 'Turn Astra off' })).toBeVisible();
   },
 );
+
+it('stops before the next upload if the server rejects the app’s prompt', async () => {
+  useGraphStore.getState().addNodes([file('one'), file('two')]);
+  run.mockRejectedValueOnce(new AstraValidationError('Update the server.'));
+  render(<AstraAutoTagger />);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Update the server.');
+  expect(run).toHaveBeenCalledOnce();
+});
+
+it('refreshes yesterday’s exhausted allowance when returning online', async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(Date.UTC(2026, 11, 13, 23, 0)));
+  useSettingsStore.setState({ offlineMode: true });
+  useAstraTags.getState().setSession({ ...signedIn, remaining: 0 });
+  const fetchMock = vi.fn(() => Promise.resolve(Response.json(signedIn)));
+  vi.stubGlobal('fetch', fetchMock);
+  render(<AstraAutoTagger />);
+  vi.setSystemTime(new Date(Date.UTC(2026, 11, 14, 1, 0)));
+  expect(fetchMock).not.toHaveBeenCalled();
+  await act(async () => useSettingsStore.setState({ offlineMode: false }));
+  expect(fetchMock).toHaveBeenCalledOnce();
+  expect(useAstraTags.getState().session?.remaining).toBe(200);
+});
 
 it('asks the server again after midnight UTC once the day’s allowance is used up', async () => {
   vi.useFakeTimers();

@@ -87,10 +87,17 @@ async function post(body: unknown, signal?: AbortSignal): Promise<Response> {
 }
 
 /** Sign in with the person's own OpenAI key. It goes to the server once and is not kept anywhere scripts can read. */
-export async function astraSignIn(apiKey: string): Promise<AstraSession> {
-  let res: Response;
+export async function astraSignIn(apiKey: string, pauseTagging?: () => void): Promise<AstraSession> {
   // Queued behind any tag request in flight: its answer re-seals the old key and would undo this sign-in.
-  try { res = await oneAtATime(() => post({ action: 'signin', key: apiKey.trim() })); } catch { throw Error('Network error: could not reach the Astra server.'); }
+  const res = await oneAtATime(async () => {
+    pauseTagging?.();
+    let response: Response;
+    try { response = await post({ action: 'signin', key: apiKey.trim() }); }
+    catch { throw Error('Network error: could not reach the Astra server.'); }
+    // Another tab could have enabled tagging while sign-in was in flight.
+    if (response.ok) pauseTagging?.();
+    return response;
+  });
   const body = await jsonBody(res);
   if (!res.ok) throw Error(errorText(body) || `Sign-in failed (HTTP ${res.status}).`);
   const session = readSession(body);
@@ -158,6 +165,8 @@ export interface AstraAnswer extends AstraVerdict { model: string; remaining?: n
 export class AstraSignedOutError extends Error {}
 /** The daily guard rejected a file before the server asked OpenAI. */
 export class AstraDailyLimitError extends Error {}
+/** The site's validation failed before it could dispatch the audio. */
+export class AstraValidationError extends Error {}
 
 export interface AstraDispatch {
   signal?: AbortSignal;
@@ -187,6 +196,10 @@ export async function requestAstra(request: object, opts: AstraDispatch) {
   }
   if (res.status === 401) throw new AstraSignedOutError(errorText(body) || 'Sign in to use Astra.');
   if (res.status === 429 && errorText(body).includes('daily limit')) throw new AstraDailyLimitError(errorText(body));
+  if ((res.status === 400 && ['Unknown action.', 'The tag list or prompt is not valid.'].includes(errorText(body))) ||
+      (res.status === 413 && errorText(body) === 'That clip is too large.')) {
+    throw new AstraValidationError('The Astra server rejected the upload format. Reload the app and check the server version.');
+  }
   if (!res.ok) throw Error(errorText(body) || `Astra could not tag this clip (HTTP ${res.status}).`);
   const extra = body as { model?: unknown; remaining?: unknown; limit?: unknown } | null;
   if (!extra || extra.model !== ASTRA_MODEL) throw Error('Astra did not return an answer in the expected format.');

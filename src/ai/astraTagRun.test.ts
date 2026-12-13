@@ -163,6 +163,16 @@ describe('Astra request safeguards', () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
+  it.each([[400, 'Unknown action.'], [400, 'The tag list or prompt is not valid.'], [413, 'That clip is too large.']] as const)(
+    'releases a fresh reservation for a known pre-dispatch refusal %i %s', async (status, error) => {
+      enable('primary');
+      send.mockResolvedValueOnce(json({ error }, status));
+      await expect(runAstraForNode(node)).rejects.toThrow(/server rejected the upload format/);
+      expect(stored().results[node.id]).toBeUndefined();
+      expect(send).toHaveBeenCalledOnce();
+    },
+  );
+
   const refusals = [
     { status: 401, error: 'Sign in to use Astra.', type: AstraSignedOutError },
     { status: 429, error: "Astra's daily limit of 200 files is used up. It resets at midnight UTC.", type: AstraDailyLimitError },
@@ -331,6 +341,21 @@ describe('Astra request safeguards', () => {
     vi.stubGlobal('navigator', { locks: { request } });
     await expect(runAstraForNode(node)).rejects.toThrow(/disabled|changed|daily limit/);
     expect(request.mock.calls.map(call => call[0])).toEqual(['dge:astra:track', 'dge-astra-tag']);
+    expect(send).not.toHaveBeenCalled();
+    expect(stored().results[node.id]).toBeUndefined();
+  });
+
+  it.each(['duration', 'samples'])('rechecks decoded %s when short clips become local while queued', async bound => {
+    enable('primary');
+    useGraphStore.getState().patchNodes(new Map([[node.id, { audio: { ...node.audio!, durationSeconds: 10 } }]]));
+    mocks.duration = bound === 'duration' ? 9.999 : 10;
+    mocks.read.mockResolvedValueOnce(new Float32Array(bound === 'samples' ? 440999 : 441000));
+    const request = vi.fn((name, _options, acquire) => {
+      if (name === 'dge-astra-tag') useAstraTags.getState().setLocalShort(true);
+      return acquire({});
+    });
+    vi.stubGlobal('navigator', { locks: { request } });
+    await expect(runAstraForNode(node)).rejects.toThrow(/outside the selected/);
     expect(send).not.toHaveBeenCalled();
     expect(stored().results[node.id]).toBeUndefined();
   });

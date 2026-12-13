@@ -6,7 +6,7 @@ import { DEFAULT_ASTRA_LABELS, SHORT_ASTRA_LABEL } from '../audio/primarySounds'
 import { SHORT_CLIP_MAX_SECONDS } from '../audio/shortClipModel';
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
-import { ASTRA_STORAGE_WARNING, activeAstraResult, astraPending, astraSlot, MAX_ASTRA_RESULTS, useAstraTags } from '../store/astraTags';
+import { ASTRA_STORAGE_WARNING, activeAstraResult, astraPending, astraSlot, MAX_ASTRA_RESULTS, revokeAstraGrant, useAstraTags } from '../store/astraTags';
 import { ASTRA_MODEL, ASTRA_SECONDS, AstraSignedOutError, astraSignIn, astraSignOut, estimateAstraCost, formatCost, type AstraSession } from '../ai/astraTagCheck';
 import { runAstraForNode } from '../ai/astraTagRun';
 
@@ -28,11 +28,7 @@ function AstraSignIn({ offline, button }: { offline: boolean; button: string }) 
     setError('');
     setCode('');
     try {
-      const state = useAstraTags.getState();
-      // A new key could bill a different account. Pause any previous grant
-      // before the server can issue the new session cookie.
-      if (state.consent === 'on') state.setConsent('off');
-      state.setSession(await astraSignIn(code));
+      useAstraTags.getState().setSession(await astraSignIn(code, revokeAstraGrant));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Sign-in failed.');
     } finally {
@@ -174,14 +170,15 @@ export default function AstraTagCheck({ node }: { node: DocNode }) {
     !astraPending(s.nodes, { results, mode, localShort }).queue.some(n => n.id === node.id));
   // The last paid response updates the daily count before the caller saves it.
   // A zero balance blocks new submissions and must not cancel that response.
-  const canRun = !AIRGAP && consent === 'on' && session?.available && session.signedIn && !offline && ready && eligible && !atLimit;
+  const allowed = !AIRGAP && consent === 'on' && session?.available && session.signedIn && !offline && eligible;
+  const canRun = allowed && ready && !atLimit;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const request = useRef<AbortController | null>(null);
   useEffect(() => {
     setBusy(false); setError('');
     return () => { request.current?.abort(); request.current = null; };
-  }, [node.id, node.audio?.recognition?.audioFingerprint, mode, canRun]);
+  }, [node.id, node.audio?.recognition?.audioFingerprint, mode, allowed]);
   if (AIRGAP) return null;
   if (!session?.available || !session.signedIn) return <AstraSettings compact />;
   const cost = formatCost(estimateAstraCost(node.audio?.durationSeconds ?? ASTRA_SECONDS, mode));
