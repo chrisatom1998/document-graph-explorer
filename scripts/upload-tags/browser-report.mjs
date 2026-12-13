@@ -9,6 +9,7 @@ import { fusionPresentation } from '../../src/audio/fusionPresentation';
 import { FUSION_MINIMUM_SECONDS } from '../../src/audio/fusionRelease';
 import { instrumentWindowStarts, INSTRUMENT_WINDOW_SECONDS } from '../../src/audio/instrumentEvidence';
 import { TAGGER_POLICY, taggerWindowStarts, taggerTailStart, usesTaggerTail } from '../../src/audio/tagger';
+import { sanitizeTimbre } from '../../src/audio/timbre';
 
 const read = (dir, file) => JSON.parse(readFileSync(join(dir, file), 'utf8'));
 const valid = n => Number.isFinite(n) && n >= 0 && n <= 1;
@@ -44,6 +45,11 @@ function coverage(audio, policy) {
   assert.ok(audio.instrumentScan?.complete, 'Incomplete instrument scan');
   assert.notEqual(audio.stage, 'preview');
   const t = audio.tagger, seconds = audio.durationSeconds;
+  // These reference panels contain audible recordings. A matching absence
+  // on both arms could conceal a missing model or a broken measurement.
+  assert.ok(sanitizeTimbre(audio.timbre), 'Missing or invalid timbre measurement');
+  assert.ok(seconds < FUSION_MINIMUM_SECONDS || audio.fusion, 'Missing eligible fusion evidence');
+  assert.ok(seconds < FULL_MIX_WINDOW_SECONDS - .001 || audio.fullMix, 'Missing eligible full-mix evidence');
   const starts = taggerWindowStarts(seconds), tail = taggerTailStart(seconds);
   assert.ok(starts.length > 0);
   assert.equal(t?.revision, policy.revision, 'Missing or stale tagger');

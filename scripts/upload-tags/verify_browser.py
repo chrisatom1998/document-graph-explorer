@@ -1,6 +1,7 @@
 """Audit the public browser summaries without private audio or graphs."""
 import argparse
 from pathlib import Path
+import re
 
 from astra_selection import POLICY
 from browser_catalog import PANELS
@@ -30,6 +31,8 @@ def matched(expected, actual):
 def paired(pair, panel):
     left, right = pair['before'], pair['after']
     for row, model in [(left, BASE), (right, POLICY)]:
+        require(all(re.fullmatch('[a-f0-9]{64}', row.get(k, '')) for k in
+                    ('build', 'graphSha256', 'coverageDigest')), 'Missing production evidence')
         require(row['manifest'] == PANELS.get(panel, CONTROL) and row['clips'] == SIZES[panel]
                 and row['seconds'] > 0 and row['taggerPolicySha256'] == model['policy']
                 and all(row['classifiers'][k] == model[k] for k in ('learned', 'shortClip')),
@@ -41,7 +44,9 @@ def paired(pair, panel):
             require(sum(s['clips'] for s in slices) == row['clips']
                     and all(sum(s[k] for s in slices) == total[k] for k in ('tp', 'fp', 'fn', 'tn', 'unknown')),
                     'Unmatched slices')
-    require(all(left[k] == right[k] for k in ('browser', 'hardware', 'identityOnnx', 'coverageDigest', 'tagger'))
+    require(all(left[k] == right[k] for k in ('browser', 'hardware', 'identityOnnx', 'coverageDigest', 'tagger',
+                                             'taggerWindows', 'tails', 'fullMix', 'fusion', 'fullMixWindows',
+                                             'fusionWindows', 'emptyFusionWindows', 'jamendo'))
             and all(left['classifiers'][k] == right['classifiers'][k] for k in ('fullMix', 'prompts')),
             'Different browser, coverage or shared assets')
     check_metrics(pair, dict(relativeTimeChange=right['seconds'] / left['seconds'] - 1))
