@@ -13,7 +13,7 @@
     "localPolicy": {
       "learned": "18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed",
       "shortClip": "a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9",
-      "policy": "b8ab05a24968180d53370763d86ca8728736e144edd47ce679f43f46a862719d"
+      "policy": "4ac9732f5c370ff1db9831f326502baece68eedfa2511afc1d67b8f43bdd8819"
     },
     "scope": "CLAP + tagger replay. Excludes AST, Jamendo, fusion, full-mix heads, event windows and fast drop selection."
   },
@@ -168,9 +168,9 @@
     },
     "drums": {
       "local": {
-        "tp": 117,
+        "tp": 126,
         "fp": 6,
-        "fn": 57
+        "fn": 48
       },
       "astra": {
         "tp": 160,
@@ -264,9 +264,9 @@
     },
     "hi-hat": {
       "local": {
-        "tp": 20,
+        "tp": 33,
         "fp": 27,
-        "fn": 23
+        "fn": 10
       },
       "astra": {
         "tp": 32,
@@ -276,9 +276,9 @@
     },
     "kick": {
       "local": {
-        "tp": 23,
+        "tp": 27,
         "fp": 44,
-        "fn": 7
+        "fn": 3
       },
       "astra": {
         "tp": 29,
@@ -324,9 +324,9 @@
     },
     "percussion": {
       "local": {
-        "tp": 193,
+        "tp": 197,
         "fp": 22,
-        "fn": 47
+        "fn": 43
       },
       "astra": {
         "tp": 214,
@@ -553,16 +553,16 @@
   },
   "development": {
     "before": {
-      "tp": 1604,
+      "tp": 1634,
       "fp": 446,
-      "fn": 535,
+      "fn": 505,
       "positives": 2139,
       "negatives": 72793,
-      "precision": 0.7824390243902439,
-      "recall": 0.7498831229546518,
+      "precision": 0.7855769230769231,
+      "recall": 0.7639083683964469,
       "falseAlarmRate": 0.006126962757407993,
-      "f1": 0.7658152303652423,
-      "macroF1": 0.7335418459656747,
+      "f1": 0.774591135340128,
+      "macroF1": 0.7404156116680848,
       "measured": 44
     },
     "after": {
