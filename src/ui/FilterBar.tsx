@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGraphStore } from '../store/graphStore';
-import { hexFor } from '../scene/palette';
+import { useClusterHex } from '../scene/useGraphPalette';
 import type { EdgeKind, FileType } from '../model/types';
 import { DEFAULT_FILTER, useUiStore } from '../store/uiStore';
 import { isFilterActive, nodesMatchingFilter } from '../scene/emphasis';
@@ -52,6 +52,7 @@ const FILE_TYPE_ORDER: FileType[] = [
  * beyond `filter` itself.
  */
 export default function FilterBar({ embedded = false }: { embedded?: boolean }) {
+  const hexFor = useClusterHex();
   const nodes = useGraphStore((s) => s.nodes);
   const edges = useGraphStore((s) => s.edges);
   const clusterNames = useGraphStore((s) => s.clusterNames);

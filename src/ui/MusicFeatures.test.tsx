@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { DocNode } from '../model/types';
 import MusicFeatures from './MusicFeatures';
@@ -7,6 +7,8 @@ import { createRecognition, recordEvidence } from '../audio/recognition';
 import { beginMusicJob, finishMusicJob } from '../store/musicJobs';
 import { useSettingsStore } from '../store/settingsStore';
 import { useGraphStore } from '../store/graphStore';
+import { useAstraTags } from '../store/astraTags';
+import { ASTRA_MODEL } from '../ai/astraTagCheck';
 import { TAGGER_REVISION } from '../audio/tagger';
 function renderExpanded(ui: Parameters<typeof render>[0]) {
   const view = render(ui);
@@ -58,6 +60,13 @@ it('keeps name-derived instruments after an unsure machine-label review', () => 
   expect(within(screen.getByRole('region', { name: 'Sound identification' })).getByText('piano')).toBeVisible();
 });
 const node: DocNode = { id: 'track', kind: 'document', title: 'Track', fileType: 'audio', topics: [], entities: [], keywords: [], wordCount: 0, cluster: 0, degree: 0, status: 'ok', audio: { version: 2, durationSeconds: 180, analyzedSeconds: 60, notes: [], instrumentScan: { complete: true, analyzedSeconds: 180, windows: 35 }, instruments: [{ label: 'trumpet', status: 'likely', score: .9, segments: [{ start: 70, end: 80, score: .9 }] }, { label: 'cello', status: 'possible', score: .5 }] } };
+it('shows the playable length while a preview is still being analyzed', () => {
+  const clip = { ...node, audio: { ...node.audio!, durationSeconds: 0, stage: 'preview' as const } };
+  const view = render(<MusicFeatures node={clip} />);
+  expect(screen.getByText('Length').nextElementSibling).toHaveTextContent('—');
+  view.rerender(<MusicFeatures node={clip} playbackDuration={0.43} />);
+  expect(screen.getByText('Length').nextElementSibling).toHaveTextContent('0.4 s');
+});
 it('shows whole-track coverage and lets listeners verify the strongest instrument passage', () => {
   useGraphStore.getState().setPhase('ready');
   const seek = vi.fn();
@@ -195,6 +204,100 @@ it('closes a pending correction when switching to another clip with the same unc
   expect(screen.getByRole('group', { name: 'Fix organ' })).toBeVisible();
   rerender(<MusicFeatures node={{ ...clip, id: 'another' }} />);
   expect(screen.queryByRole('group', { name: 'Fix organ' })).toBeNull();
+});
+
+describe('Astra check in the Sounds row', () => {
+  const clip: DocNode = { ...node, path: 'piano/snare.wav', title: 'snare.wav', audio: {
+    version: 2, durationSeconds: 8, analyzedSeconds: 8, notes: [], instruments: [],
+    soundProfile: { version: 1, character: [], roles: [], models: [], disagreement: false, djTags: [
+      { group: 'source', label: 'synthesizer', score: .45, model: 'Trained head' },
+      { group: 'source', label: 'organ', score: .95, model: 'Trained head (maybe)' },
+      { group: 'production', label: 'kick', score: .8, model: 'Trained head' },
+    ] },
+  } };
+  const result = (checked: Record<string, number>, extras: Record<string, number>) => ({
+    [clip.id]: { at: 1, model: ASTRA_MODEL, checked, extras },
+  });
+  const sounds = () => within(screen.getByRole('region', { name: 'Sound identification' }));
+  const at = '2026-10-03T00:00:00Z';
+  afterEach(() => {
+    useAstraTags.setState({ consent: 'unset', results: {} });
+    useSettingsStore.setState({ openRouterKey: '' });
+  });
+
+  it('shows the consent choice and keeps local tags while Astra is unset or off', () => {
+    useGraphStore.getState().setPhase('ready');
+    useSettingsStore.setState({ openRouterKey: 'test-key' });
+    useAstraTags.setState({ consent: 'unset', results: result({ kick: .01 }, { flute: .9 }) });
+    render(<MusicFeatures node={clip} />);
+    expect(screen.getByRole('button', { name: 'Use Astra for tags' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Keep tags on this device' }));
+    expect(useAstraTags.getState().consent).toBe('off');
+    expect(sounds().getByText('kick')).toBeVisible();
+    expect(sounds().queryByText('flute')).toBeNull();
+  });
+
+  it('keeps the local confidence and name source distinct from an Astra check', () => {
+    useGraphStore.getState().setPhase('ready');
+    useAstraTags.setState({ consent: 'on', results: result(
+      { synthesizer: .9, organ: .8, kick: .7, piano: .6, snare: .7 }, { flute: .95 }) });
+    render(<MusicFeatures node={clip} />);
+    for (const [label, note] of Object.entries({
+      synthesizer: 'possible', organ: 'maybe', kick: 'likely', piano: 'folder', snare: 'filename',
+    })) {
+      const row = within(sounds().getByText(label).closest('li')!);
+      expect(row.getByText(note)).toBeVisible();
+      expect(row.getByText('Astra')).toBeVisible();
+    }
+    expect(sounds().getByRole('button', { name: 'Not sure? Fix organ' })).toBeVisible();
+    const extra = sounds().getByText('flute').closest('li')!;
+    expect(within(extra).getByText('Astra')).toBeVisible();
+    expect(within(extra).queryByText('likely')).toBeNull();
+  });
+
+  it('falls back to the local tags when a saved check belongs to different audio', () => {
+    const analysis = (hash: string) => ({ ...clip, audio: { ...clip.audio!, recognition: createRecognition(8, 'full', hash) } });
+    useAstraTags.setState({ consent: 'on', results: {
+      [clip.id]: { ...result({ kick: .01 }, { flute: .8 })[clip.id], audioFingerprint: 'first' },
+    } });
+    const view = render(<MusicFeatures node={analysis('first')} />);
+    expect(sounds().queryByText('kick')).toBeNull();
+    expect(sounds().getByText('flute')).toBeVisible();
+    view.rerender(<MusicFeatures node={analysis('second')} />);
+    expect(sounds().getByText('kick')).toBeVisible();
+    expect(sounds().queryByText('flute')).toBeNull();
+  });
+
+  it('honors later removals, replacements, equivalent spellings and rejected or uncertain reviews', () => {
+    useAstraTags.setState({ consent: 'on', results: result({ kick: .01, gong: .1 },
+      { snare: .9, cymbal: .8, 'violin / fiddle': .9, harp: .9, flute: .98 }) });
+    render(<MusicFeatures node={{ ...clip, audio: { ...clip.audio!,
+      soundTagFixes: [
+        { dimension: 'effect', label: 'kick', action: 'keep', at },
+        { dimension: 'effect', label: 'snare', action: 'replace', to: { dimension: 'source', label: 'gong' }, at },
+        { dimension: 'source', label: 'cymbals', action: 'remove', at },
+      ],
+      soundReviews: [
+        { dimension: 'source', labelId: 'violin', decision: 'rejected', at, scope: 'track', evidenceRunId: 'r' },
+        { dimension: 'source', labelId: 'harp', decision: 'uncertain', at, scope: 'track', evidenceRunId: 'r' },
+      ],
+    } }} />);
+    expect(sounds().getByText('flute')).toBeVisible();
+    for (const label of ['snare', 'cymbal', 'violin / fiddle', 'harp']) expect(sounds().queryByText(label)).toBeNull();
+    for (const label of ['kick', 'gong']) expect(sounds().getByText(label).closest('li')).toHaveClass('sound-tag--confirmed');
+  });
+
+  it('gives even empty saved source and DJ lists priority over cached Astra additions', () => {
+    useAstraTags.setState({ consent: 'on', results: result({}, { flute: .93, clap: .89 }) });
+    const view = render(<MusicFeatures node={{ ...clip, audio: { ...clip.audio!, confirmedInstruments: [] } }} />);
+    expect(sounds().queryByText('flute')).toBeNull();
+    expect(sounds().getByText('clap')).toBeVisible();
+    view.rerender(<MusicFeatures node={{ ...clip, audio: { ...clip.audio!,
+      confirmedDjTags: { source: [], production: [], character: [] },
+    } }} />);
+    expect(sounds().queryByText('flute')).toBeNull();
+    expect(sounds().queryByText('clap')).toBeNull();
+  });
 });
 
 it.each(['source','character','vocal'] as const)('keeps saved labels while removing correction actions after a %s review',dimension=>{

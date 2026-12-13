@@ -17,7 +17,7 @@ export interface CameraPose {
 
 export interface CameraCommand {
   nonce: number; // bump to re-trigger
-  kind: 'frameNode' | 'frameSet' | 'fitAll' | 'pose';
+  kind: 'frameNode' | 'frameSet' | 'fitAll' | 'pose' | 'zoomIn' | 'zoomOut';
   ids?: string[];
   /** Explicit camera position + orbit target; only for kind 'pose' (saved views). */
   pose?: CameraPose;

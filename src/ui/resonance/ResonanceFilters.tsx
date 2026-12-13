@@ -47,22 +47,41 @@ const LAST_KIND_HELP_ID = 'rs-similarity-last-kind-help';
 const TYPE_LABEL: Partial<Record<FileType, string>> = { audio: 'Audio', pdf: 'PDF', md: 'Markdown', txt: 'Text', html: 'HTML', docx: 'Word', pptx: 'Slides', xlsx: 'Sheets', code: 'Code' };
 
 /** Left column: import, project count and the Resonance filter stack. */
-export default function ResonanceFilters() {
+export default function ResonanceFilters({ floating = false }: { floating?: boolean }) {
   const nodes = useGraphStore(s => s.nodes);
   const edges = useGraphStore(s => s.edges);
   const filter = useUiStore(s => s.filter);
   const setFilter = useUiStore(s => s.setFilter);
   const [similarityOpen, setSimilarityOpen] = useState(true);
   const [allSounds, setAllSounds] = useState(false);
-  const [collapsed, setCollapsed] = useState(loadCollapsed);
+  const [collapsed, setCollapsed] = useState(() => !floating && loadCollapsed());
   // Narrow screens show only an action row; this opens the full filter list over the graph.
   const [narrowOpen, setNarrowOpen] = useState(false);
   useEffect(() => {
+    if (floating) return;
     try { localStorage.setItem(COLLAPSED_KEY, collapsed ? '1' : '0'); } catch { /* The choice just won't persist. */ }
     // The column width lives on .app-root so fixed overlays outside the grid follow it too.
     document.querySelector('.app-root')?.classList.toggle('rs-side-collapsed', collapsed);
     return () => document.querySelector('.app-root')?.classList.remove('rs-side-collapsed');
-  }, [collapsed]);
+  }, [collapsed, floating]);
+
+  useEffect(() => {
+    if (!floating || !narrowOpen) return;
+    function dismiss(event: PointerEvent | KeyboardEvent) {
+      if (event instanceof KeyboardEvent) {
+        if (event.key !== 'Escape') return;
+        event.stopPropagation();
+        document.querySelector<HTMLElement>('.ob-root .rs-narrow-filters')?.focus();
+      } else if (event.target instanceof Element && event.target.closest('.rs-sidebar')) return;
+      setNarrowOpen(false);
+    }
+    document.addEventListener('keydown', dismiss, true);
+    document.addEventListener('pointerdown', dismiss);
+    return () => {
+      document.removeEventListener('keydown', dismiss, true);
+      document.removeEventListener('pointerdown', dismiss);
+    };
+  }, [floating, narrowOpen]);
 
   const showHidden = useSettingsStore(s => s.showHiddenSoundTags);
   // Both sound and part counts depend on the external hidden-tag setting read by the audio modules.
@@ -152,7 +171,7 @@ export default function ResonanceFilters() {
 
   return (
     <aside className={`rs-sidebar${collapsed ? ' is-collapsed' : ''}${narrowOpen ? ' is-narrow-open' : ''}`} aria-label="Filters">
-      <button type="button" className="rs-narrow-filters" aria-expanded={narrowOpen} onClick={() => setNarrowOpen(v => !v)}>
+      <button type="button" className="rs-narrow-filters" aria-label={narrowOpen ? "Done" : "Filters"} aria-expanded={narrowOpen} onClick={() => setNarrowOpen(v => !v)}>
         <IconFunnel /><span>{narrowOpen ? 'Done' : 'Filters'}</span>{isFilterActive(filter) && <i aria-label="filters on" />}
       </button>
       <button type="button" className="rs-collapse" aria-expanded={!collapsed} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed(v => !v)}>
@@ -184,7 +203,7 @@ export default function ResonanceFilters() {
         </button>
         {similarityOpen && (
           <ul className="rs-checks">
-            {(similarity.length ? similarity : SIMILARITY.slice(0, 5)).map(({ kind, label }) => (
+            {(similarity.length ? similarity : audio ? SIMILARITY.slice(0, 5) : SIMILARITY.slice(-4)).map(({ kind, label }) => (
               <li key={kind}>
                 <label title={lastTicked(kind) ? LAST_KIND_HELP : undefined}>
                   <input type="checkbox" checked={checked(kind)} onChange={() => toggleKind(kind)} disabled={!kindsPresent.has(kind) || lastTicked(kind)} aria-describedby={lastTicked(kind) ? LAST_KIND_HELP_ID : undefined} />

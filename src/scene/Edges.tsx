@@ -26,7 +26,8 @@
  *   (those skip the density fade).
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useContext, useEffect, useMemo, useRef } from 'react';
+import { ObservatoryContext } from '../design/designMode';
 import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
@@ -37,6 +38,15 @@ import { useUiStore } from '../store/uiStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { positionBuffer, slotOfId, spawnAtOfSlot } from './positionBuffer';
 import { clusterColor, EDGE_TINTS, FLAT_EDGE, FLAT_EDGE_FOCUS } from './palette';
+import { studioClusterColor } from './studioPalette';
+import {
+  drawRibbonBody,
+  STUDIO_LINK_LIGHT,
+  STUDIO_LINK_ORIGIN,
+  STUDIO_LINK_TINTS,
+  studioLinkBatch,
+  studioRibbon,
+} from './studioLinks';
 import { computeEmphasis, edgeMatchesFilter } from './emphasis';
 import { prefersReducedMotion } from '../util/motion';
 import {
@@ -178,10 +188,18 @@ fatMaterial.onBeforeCompile = (shader) => {
     );
 };
 
+const studioFatMaterial = studioRibbon(fatMaterial);
+const studioHairMaterial = lineMaterial.clone();
+studioHairMaterial.onBeforeCompile = lineMaterial.onBeforeCompile;
+studioHairMaterial.fog = false;
+studioHairMaterial.opacity = 0.78;
+
 export default function Edges() {
+  const observatory = useContext(ObservatoryContext);
   const edges = useGraphStore((s) => s.edges);
   const nodeCount = useGraphStore((s) => s.nodes.length);
   const dims = useUiStore((s) => s.dims);
+  const studio = observatory && dims === 3;
   const qualityTier = useUiStore((s) => s.qualityTier);
   const clarity = useSettingsStore((s) => s.graphClarity);
   // Bezier resolution follows the auto-quality ladder (spec §7.4): degraded
@@ -190,26 +208,38 @@ export default function Edges() {
   // Flat connections are straight: one segment is both sharper and cheaper.
   const segments = dims === 2 ? 1 : qualityTier >= 3 ? EDGE_SEGMENTS_DEGRADED : EDGE_SEGMENTS;
   const fat = clarity !== 'performance' || (dims === 3 && qualityTier < 2);
-  const renderEdges = useMemo(() => {
-    if (edges.length <= 1800) return edges;
-    const cap = dims === 2 ? 900 : qualityTier >= 2 ? 1200 : 1500;
-    const ranked = [...edges].sort((a, b) => b.weight - a.weight);
-    return ranked.slice(0, Math.max(cap, 1));
-  }, [dims, edges, qualityTier]);
+  const cap = dims === 2 ? 900 : qualityTier >= 2 ? 1200 : 1500;
+  const ranked = useMemo(() => edges.length > 1800
+    ? [...edges].sort((a, b) => b.weight - a.weight) : null, [edges]);
+  // Apply link filters before spending the dense Studio drawing budget.
+  const edgeKinds = useUiStore((s) => studio && ranked ? s.filter.edgeKinds : null);
+  const minEdgeWeight = useUiStore((s) => studio && ranked ? s.filter.minEdgeWeight : 0);
+  const showTopics = useUiStore((s) => studio && ranked !== null && s.topicNodesEnabled);
+  const batch = useMemo(() => {
+    if (!ranked) return { links: edges, focus: null };
+    if (!studio) return { links: ranked.slice(0, cap), focus: null };
+    const filter = { edgeKinds, minEdgeWeight };
+    return studioLinkBatch(ranked.filter((edge) =>
+      (showTopics || edge.kind !== 'topic') && edgeMatchesFilter(edge, filter)), cap);
+  }, [cap, edges, ranked, studio, showTopics, edgeKinds, minEdgeWeight]);
+  const renderEdges = batch.links;
   const balancedIds = useMemo(
-    () => balancedFlatEdgeIds(renderEdges, nodeCount),
-    [nodeCount, renderEdges],
+    () => dims === 2 ? balancedFlatEdgeIds(renderEdges, nodeCount) : null,
+    [dims, nodeCount, renderEdges],
   );
   const raycaster = useThree((s) => s.raycaster);
 
   // LineMaterial needs the viewport size to convert linewidth px -> clip
   // units. CSS size (not drawing-buffer size) so width survives dpr changes.
   const size = useThree((s) => s.size);
+  const ribbon = studio ? studioFatMaterial : fatMaterial;
   useEffect(() => {
-    fatMaterial.resolution.set(size.width, size.height);
-    fatMaterial.linewidth = dims === 2 ? 1 : FAT_WIDTH_PX;
-    fatMaterial.opacity = dims === 2 ? 0.32 : FAT_OPACITY;
-  }, [size, dims]);
+    ribbon.resolution.set(size.width, size.height);
+    if (!studio) {
+      ribbon.linewidth = dims === 2 ? 1 : FAT_WIDTH_PX;
+      ribbon.opacity = dims === 2 ? 0.32 : FAT_OPACITY;
+    }
+  }, [size, dims, ribbon, studio]);
 
   const colorsDirty = useRef(true);
   const forcePositions = useRef(true);
@@ -249,6 +279,7 @@ export default function Edges() {
   const fatGeom = useMemo(() => {
     if (!fat || renderEdges.length === 0) return null;
     const g = new LineSegmentsGeometry();
+    if (studio) drawRibbonBody(g);
     g.setPositions(attrs.positions.array as Float32Array);
     g.setColors(attrs.colors.array as Float32Array);
     (g.attributes.instanceStart as THREE.InterleavedBufferAttribute).data.setUsage(
@@ -258,14 +289,14 @@ export default function Edges() {
       THREE.DynamicDrawUsage,
     );
     return g;
-  }, [attrs, fat, renderEdges.length]);
+  }, [attrs, fat, renderEdges.length, studio]);
 
   const fatLine = useMemo(() => {
     if (!fatGeom) return null;
-    const obj = new LineSegments2(fatGeom, fatMaterial);
+    const obj = new LineSegments2(fatGeom, ribbon);
     obj.frustumCulled = false; // same reasoning as the hairline path
     return obj;
-  }, [fatGeom]);
+  }, [fatGeom, ribbon]);
 
   useEffect(() => {
     if (!fatGeom) return;
@@ -292,7 +323,7 @@ export default function Edges() {
       geom.dispose();
       geom.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity);
     }
-  }, [attrs, renderEdges]);
+  }, [attrs, renderEdges, studio]);
 
   useEffect(() => {
     const offUi = useUiStore.subscribe((s, prev) => {
@@ -350,6 +381,10 @@ export default function Edges() {
       // star chart: one uniform slate hairline tint, no cluster bleed
       srcColor.copy(FLAT_EDGE);
       dstColor.copy(FLAT_EDGE);
+    } else if (studio) {
+      const tint = STUDIO_LINK_TINTS[e.kind];
+      srcColor.copy(tint).lerp(studioClusterColor(clusterOf.get(e.source) ?? -1), 0.13);
+      dstColor.copy(tint).lerp(studioClusterColor(clusterOf.get(e.target) ?? -1), 0.13);
     } else {
       srcColor.copy(EDGE_TINTS[e.kind]);
       dstColor.copy(EDGE_TINTS[e.kind]);
@@ -358,17 +393,16 @@ export default function Edges() {
         dstColor.lerp(clusterColor(clusterOf.get(e.target) ?? -1), CLUSTER_BLEND);
       }
     }
-    let brightness =
-      (flat ? FLAT_BRIGHT_BASE + FLAT_BRIGHT_WEIGHT * e.weight : 0.23 + 0.62 * e.weight) *
-      fade *
-      revealFactor;
+    const level = flat ? FLAT_BRIGHT_BASE + FLAT_BRIGHT_WEIGHT * e.weight
+      : studio ? 0.10 + 0.28 * e.weight : 0.23 + 0.62 * e.weight;
+    let brightness = level * fade * revealFactor;
     const focusIncident = Boolean(focusId && (e.source === focusId || e.target === focusId));
     const emphasizedEdge = Boolean(emphasis?.has(e.source) && emphasis?.has(e.target));
     const pathEdge = Boolean(pathHops && isPathHop(e.source, e.target, pathHops));
     if (
       flat &&
       flatDetailBalanced &&
-      !balancedIds.has(e.id) &&
+      !balancedIds?.has(e.id) &&
       !focusIncident &&
       !emphasizedEdge &&
       !pathEdge
@@ -376,12 +410,19 @@ export default function Edges() {
       brightness *= 0.1;
     }
     if (emphasis && !emphasizedEdge) {
-      brightness *= 0.05;
+      brightness *= studio && focusId ? 0.33 : 0.05;
     }
     if (pathEdge) {
       brightness *= FOCUS_BOOST / fade;
       srcColor.set('#77e5ff');
       dstColor.set('#b4a8ff');
+    } else if (studio && focusIncident) {
+      // Mint at the inspected node, easing into the link's own hue.
+      // Selection may be at either end of the stored relationship.
+      const fromFocus = e.source === focusId;
+      (fromFocus ? srcColor : dstColor).copy(STUDIO_LINK_ORIGIN);
+      (fromFocus ? dstColor : srcColor).copy(STUDIO_LINK_TINTS[e.kind]).lerp(STUDIO_LINK_LIGHT, 0.22);
+      brightness = (0.84 + 0.16 * e.weight) * revealFactor;
     } else if (focusIncident) {
       // undo the density fade: the edges you're inspecting must stay vivid
       // precisely when the rest of the graph is at its faintest
@@ -409,7 +450,7 @@ export default function Edges() {
       // 1 at ends, MID_TAPER at t=.5 — straight 2D hairlines stay uniform
       const taper = flat || focusIncident || pathEdge
         ? 1
-        : 1 - (1 - MID_TAPER) * 4 * t * (1 - t);
+        : 1 - (1 - (studio ? 0.68 : MID_TAPER)) * 4 * t * (1 - t);
       const o = base + v * 3;
       col[o] = (srcColor.r + (dstColor.r - srcColor.r) * t) * taper;
       col[o + 1] = (srcColor.g + (dstColor.g - srcColor.g) * t) * taper;
@@ -421,6 +462,8 @@ export default function Edges() {
     const { nodes, edges: allEdges } = useGraphStore.getState();
     const ui = useUiStore.getState();
     const { hoveredId, selectedId, searchResults, highlightOwner, filter } = ui;
+    const focusId = hoveredId ?? selectedId ?? null;
+    if (batch.focus?.(focusId)) forcePositions.current = true;
     const pathHops =
       highlightOwner === 'path' && searchResults && searchResults.length >= 2
         ? pathHopSet(searchResults)
@@ -441,7 +484,7 @@ export default function Edges() {
     for (const e of renderEdges) if (!isEdgeHidden(e, ui)) visibleCount++;
     const ctx: EdgeColorCtx = {
       emphasis,
-      focusId: hoveredId ?? selectedId ?? null,
+      focusId,
       flat,
       flatDetailBalanced: ui.flatEdgeDetail === 'balanced',
       fade: densityFade(visibleCount),
@@ -475,11 +518,14 @@ export default function Edges() {
       const bothArrived =
         slotsExist && slotHasMaterialized(srcSlot, now) && slotHasMaterialized(dstSlot, now);
       const key = edgeKey(e.source, e.target, e.kind);
+      // A newly prioritised link is already part of the settled graph. Do
+      // not replay the import fade every time a hover brings one into view.
+      const inDenseFocus = batch.focus !== null && (e.source === focusId || e.target === focusId);
       const reveal = edgeRevealFactor({
         bothEndpointsExist: bothArrived,
         appearAt: edgeAppearAt.get(key),
         now,
-        reducedMotion,
+        reducedMotion: reducedMotion || inDenseFocus,
       });
       if (reveal.appearAt !== undefined) edgeAppearAt.set(key, reveal.appearAt);
       else edgeAppearAt.delete(key);
@@ -656,7 +702,7 @@ export default function Edges() {
         <primitive object={attrs.positions} attach="attributes-position" />
         <primitive object={attrs.colors} attach="attributes-color" />
       </bufferGeometry>
-      <primitive object={lineMaterial} attach="material" />
+      <primitive object={studio ? studioHairMaterial : lineMaterial} attach="material" />
     </lineSegments>
   );
 }

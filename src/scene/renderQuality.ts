@@ -1,6 +1,8 @@
 import type { GraphClarity } from '../store/settingsMigration';
 import type { QualityTier } from '../store/uiStore';
 
+export const DENSE_GRAPH_NODES = 2_048;
+
 const PIXEL_BUDGET = { high: 8_000_000, ultra: 12_000_000, performance: 4_000_000 };
 const PERFORMANCE_CAPS = [2, 2, 1.5, 1.25, 1] as const;
 const HIGH_CAPS = [3, 3, 2.5, 2, 1.5] as const;

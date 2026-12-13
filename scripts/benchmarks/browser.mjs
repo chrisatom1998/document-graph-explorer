@@ -90,10 +90,9 @@ export function settlementStart(previous, stableSince, signature, eligible, now)
   return stableSince === null || signature !== previous ? now : stableSince;
 }
 
-// The empty workspace is lazy-loaded. Wait for any supported opener instead of
-// sampling the DOM and waiting for a button from a different layout.
+/** The welcome screen, document toolbar and sound library open the same picker. */
 export function importButton(page) {
-  return page.getByRole('button', { name: /^(?:Add files$|Add your sounds\b|Import(?:$| Clips\b))/ }).first();
+  return page.getByRole('button', { name: /^(Add files$|Add your sounds\b|Import(?:$| files$| Clips\b))/ }).first();
 }
 
 export async function importBatch(page, paths, files, timeoutMs) {
@@ -144,8 +143,11 @@ export async function exportGraph(page, output) {
   const menu = page.getByRole('button', { name: 'Data options' });
   if (await menu.count()) await menu.click();
   else {
+    // Library and document layouts can also have an export control in the toolbar.
     const views = page.getByRole('navigation', { name: 'Views' }).or(page.getByRole('group', { name: 'Views' }));
-    await views.getByRole('button', { name: 'Export', exact: true }).evaluate(b => b.click());
+    const viewButton = views.getByRole('button', { name: 'Export', exact: true });
+    const button = await viewButton.count() ? viewButton : page.getByRole('button', { name: 'Export', exact: true });
+    await button.first().evaluate(b => b.click());
   }
   const pending = page.waitForEvent('download', { timeout: 30_000 });
   pending.catch(() => {});

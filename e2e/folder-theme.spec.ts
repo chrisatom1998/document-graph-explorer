@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { corpusCount, details, openChat, openFiles, openTab, toolMenu, waitForGraphReady } from './resonance';
+import { corpusCount, details, openChat, openFiles, openTab, showFilters, toolMenu, waitForGraphReady } from './resonance';
 
 /** Session save is debounced, so "ready" on screen can still reload as an empty welcome. */
 async function waitForSavedDocuments(page: Page, count: number): Promise<void> {
@@ -109,9 +109,10 @@ test('real folder chooser imports nested audio, supports re-selection, and the c
     }
     await openFiles(page);
     await page.getByRole('option', { name: /Second tone/i }).click();
+    await page.getByRole('button', { name: 'Full details', exact: true }).click();
     await expect(page.locator('.audio-preview')).toBeVisible();
     await expect(details(page).locator('audio')).toHaveAttribute('src', /^blob:/);
-    await expect(page.locator('.rs-top')).toHaveCSS('background-color', 'rgb(18, 18, 18)');
+    await expect(page.locator('.rs-top')).toHaveCSS('background-color', 'rgb(9, 11, 18)');
     await expect(page.locator('.side-panel')).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath('dark-workspace.png') });
     await openChat(page);
@@ -122,6 +123,7 @@ test('real folder chooser imports nested audio, supports re-selection, and the c
     await page.getByRole('button', { name: 'Close sample assistant' }).click();
     // Exercise the workspace menu too, and ensure repeated folder selection is handled.
     await writeFile(join(folder, 'Third tone.wav'), tone(880));
+    await showFilters(page);
     const again = page.waitForEvent('filechooser');
     await page.locator('.rs-sidebar').getByRole('button', { name: /^Import a folder/ }).click();
     await (await again).setFiles(folder);

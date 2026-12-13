@@ -174,6 +174,18 @@ export default function CameraRig() {
     // rotated 3D direction during or immediately after the mode transition.
     if (useUiStore.getState().dims === 2) viewDir.set(0, 0, 1);
 
+    if (cmd.kind === 'zoomIn' || cmd.kind === 'zoomOut') {
+      // Keep the point under the crosshair fixed and respect the wheel limits.
+      commitPendingFocusIf(framingId.current ?? undefined);
+      framingId.current = null;
+      const distance = camera.position.distanceTo(controls.target) * (cmd.kind === 'zoomIn' ? 0.75 : 1 / 0.75);
+      desiredTarget.copy(controls.target);
+      desiredPos.copy(desiredTarget).addScaledVector(viewDir, THREE.MathUtils.clamp(distance, controls.minDistance, controls.maxDistance));
+      tweenActive.current = true;
+      lastInteraction.current = performance.now();
+      return;
+    }
+
     if (cmd.kind === 'frameNode') {
       const id = cmd.ids?.[0];
       framingId.current = id ?? null;

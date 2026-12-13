@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import { applyAstraTags, ASTRA_SCORE } from './astraSoundSummary';
+import { loadAstraState } from '../store/astraTags';
+
+const row = (label: string, origin = 'model estimate', dimension = 'source') => ({ dimension, label, origin, scores: [{ model: 'tagger', score: 0.7 }] });
+
+describe('applyAstraTags', () => {
+  it('leaves tags alone without an Astra result', () => {
+    const labels = [row('kick')];
+    expect(applyAstraTags(labels, undefined)).toBe(labels);
+  });
+  it('keeps what Astra hears, drops what it does not, keeps your confirmations and unanswered tags, adds extras', () => {
+    const out = applyAstraTags([row('kick'), row('snare'), row('piano', 'confirmed by you'), row('clap')],
+      { at: 1, model: 'm', checked: { kick: 0.9, snare: 0.2, piano: 0.1 }, extras: { 'vocal chant': 0.8, 'dragon': 0.9, 'flute': 0.3 } });
+    expect(out.map(r => r.label)).toEqual(['kick', 'piano', 'clap', 'vocal chant']);
+    expect(out[0].scores?.[0]).toEqual({ model: ASTRA_SCORE, score: 0.9 });
+    expect(out[3]).toMatchObject({ dimension: 'effect', origin: 'model estimate', astra: 0.8 });
+  });
+});
+
+describe('loadAstraState', () => {
+  it('defaults to asking and drops malformed rows', () => {
+    expect(loadAstraState(null)).toEqual({ consent: 'unset', results: {} });
+    expect(loadAstraState('nope')).toEqual({ consent: 'unset', results: {} });
+    const s = loadAstraState(JSON.stringify({ consent: 'on', results: { a: { at: 1, model: 'm', checked: { kick: 2, x: 'y' }, extras: [] }, b: { at: 'x' } } }));
+    expect(s).toEqual({ consent: 'on', results: { a: { at: 1, model: 'm', checked: { kick: 1 }, extras: {} } } });
+  });
+});

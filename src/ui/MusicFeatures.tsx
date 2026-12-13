@@ -22,6 +22,7 @@ import TrackStructure from './TrackStructure';
 import TrackVersions from './TrackVersions';
 import { camelotCode } from '../audio/mixSuggestions';
 import MusicNeighbours from './MusicNeighbours';
+import AstraTagCheck from './AstraTagCheck';
 import { energyFromScore, genreFromScores, genreText, styleName } from '../audio/genreEnergy';
 /**
  * The panel has one status line, rendered here: playback or action feedback
@@ -29,7 +30,10 @@ import { energyFromScore, genreFromScores, genreText, styleName } from '../audio
  * messages through `onMessage`), any stored analysis warning on the node, and
  * the analysis state with its fix inline.
  */
-export default function MusicFeatures({ node, onSeek, onMessage, status }: { node: DocNode; onSeek?: (seconds: number) => void; onMessage?: (text: string) => void; status?: string }) {
+export default function MusicFeatures({ node, playbackDuration = 0, onSeek, onMessage, status }: {
+  node: DocNode; playbackDuration?: number; onSeek?: (seconds: number) => void;
+  onMessage?: (text: string) => void; status?: string;
+}) {
   const job = useMusicJobs(s => s.jobs[node.id]);
   const phase = useGraphStore(s => s.phase);
   const nodes = useGraphStore(s => s.nodes);
@@ -44,6 +48,7 @@ export default function MusicFeatures({ node, onSeek, onMessage, status }: { nod
   const statusText = [...new Set([feedback, node.warning].filter(Boolean))].join(' ');
   const showHidden = useSettingsStore(s => s.showHiddenSoundTags);
   const analysis = node.audio;
+  const duration = analysis && analysis.durationSeconds > 0 ? analysis.durationSeconds : playbackDuration;
   const confirmed = analysis ? confirmedInstrumentList(analysis) : undefined;
   const reviewedLabels = analysis ? resolvedNonSourceLabels(analysis) : [];
   // What the Sounds row already shows, so the untested guesses below it never repeat a tag.
@@ -124,7 +129,7 @@ export default function MusicFeatures({ node, onSeek, onMessage, status }: { nod
     {(statusText || analysisState) && <p role="status" className={analysisState || node.warning ? 'music-status' : undefined}>{statusText}{statusText && analysisState ? ' ' : ''}{analysisState}</p>}
     {analysis ? <>
       <dl className="music-stats">
-        <div><dt>Length</dt><dd>{time(analysis.durationSeconds)}</dd></div>
+        <div><dt>Length</dt><dd>{duration > 0 ? time(duration) : '—'}</dd></div>
         <div><dt>Tempo{hints.tempo && <small>from name</small>}</dt>{resolved.tempo
           ? <dd>{Number(resolved.tempo.bpm.toFixed(1))} BPM{tempoDiffers && <small className="music-stats__audio" title="The audio estimate differs from the file or folder name">audio {Number(analysis.tempo!.bpm.toFixed(1))}</small>}</dd>
           : <dd className="is-unknown" title={analysis.stage === 'preview' ? 'Not checked yet' : 'No steady beat detected'}>{analysis.stage === 'preview' ? '…' : '—'}</dd>}</div>
@@ -139,6 +144,7 @@ export default function MusicFeatures({ node, onSeek, onMessage, status }: { nod
       {analysis.structure && <TrackStructure structure={analysis.structure} duration={analysis.durationSeconds} onSeek={onSeek} />}
       <TrackVersions node={node} />
       <ConfidentSoundSummary key={node.id} audio={analysis} node={node} onFix={phase === 'ready' ? saveFix : undefined} />
+      {phase === 'ready' && <AstraTagCheck node={node} />}
       <SoundDescription audio={analysis} exclude={shownSounds} />
       <MusicNeighbours node={node} nodes={nodes} nodeIndex={nodeIndex} edges={edges} />
       <details className="music-analysis-details">

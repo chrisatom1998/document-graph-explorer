@@ -4,7 +4,7 @@ import type { DocNode } from '../../model/types';
 import { getOriginal } from '../../persistence/originals';
 import { useWaveform } from '../../ui/AudioControls';
 import { placeholderPeaks } from '../../ui/resonance/ClipWave';
-import { clipColor, clipFacts, clipTags, clock, type TagGroup } from './library';
+import { clipColor, clipFacts, clipTags, clock, type ClipTag, type TagGroup } from './library';
 import { playClip, seekTo, usePlayerStore } from './player';
 
 /** Decoded peaks for a stored clip; stable placeholder bars until (or unless) it decodes. */
@@ -103,12 +103,13 @@ export function CoverArt({ node, className = '', radius = 8 }: { node: DocNode; 
 
 export function Chips({ node, className = '' }: { node: DocNode; className?: string }) {
   const f = clipFacts(node);
+  const duration = usePlayerStore(s => s.currentId === node.id ? s.duration : null) ?? f.seconds;
   return (
     <span className={`mx-chips ${className}`}>
       {f.key && <span className="mx-chip mx-chip--key" title="Musical key">{f.key}</span>}
       {f.bpm !== null && <span className="mx-chip mx-chip--bpm" title="Tempo">{f.bpm} BPM</span>}
       {f.shape && <span className="mx-chip">{f.shape}</span>}
-      {node.fileType === 'audio' && f.seconds !== null && <span className="mx-chip mx-chip--time">{clock(f.seconds)}</span>}
+      {node.fileType === 'audio' && duration !== null && <span className="mx-chip mx-chip--time">{clock(duration)}</span>}
       {node.fileType !== 'audio' && <span className="mx-chip">{node.fileType.toUpperCase()}</span>}
     </span>
   );
@@ -145,15 +146,13 @@ export function TransportGlyph({ kind }: { kind: 'play' | 'pause' | 'prev' | 'ne
 /** Seekable waveform for the clip that is playing (or the given clip before it plays). */
 export function Scrubber({ node, color, className = '' }: { node: DocNode; color: string; className?: string }) {
   const { peaks } = useClipPeaks(node, 90);
-  const current = usePlayerStore(s => s.currentId === node.id);
   const progress = usePlayerStore(s => (s.currentId === node.id ? s.progress : 0));
   const seek = (event: MouseEvent<HTMLButtonElement>) => {
-    if (!current) { playClip(node.id); return; }
     const rect = event.currentTarget.getBoundingClientRect();
-    seekTo((event.clientX - rect.left) / rect.width);
+    seekTo(node.id, rect.width ? (event.clientX - rect.left) / rect.width : 0);
   };
   return (
-    <button type="button" className={`mx-scrub ${className}`} onClick={seek} aria-label={`Seek in ${node.title}`} style={{ '--mx-scrub': color } as CSSProperties}>
+    <button type="button" className={`mx-scrub ${className}`} onClick={seek} aria-label={`Seek in ${node.title}`} style={{ '--mx-scrub': color, '--mx-progress': progress ? `${progress * 100}%` : undefined } as CSSProperties}>
       <WaveBars peaks={peaks} color={color} progress={progress} />
     </button>
   );
@@ -162,6 +161,14 @@ export function Scrubber({ node, color, className = '' }: { node: DocNode; color
 const GROUP_LABEL: Record<TagGroup, string> = {
   Key: 'Key', Tempo: 'Tempo', Shape: 'Type', Part: 'Part', Genre: 'Genre', Sound: 'Sounds', Character: 'Character', Type: 'File',
 };
+
+/** Keep confidence visible on compact library and inspector tags. */
+export function CompactTag({ tag }: { tag: ClipTag }) {
+  const origin = tag.confidence ?? (tag.fromName ? 'name' : undefined);
+  return <span title={tag.fromName ? 'From file or folder name' : tag.group}>
+    {tag.label}{origin && ` · ${origin}`}
+  </span>;
+}
 
 /** All of the selected clip's tags as full-size chips, each labelled with its category. */
 export function TagChips({ node, className = '', heading = 'Tags', reliableOnly = false }: { node: DocNode; className?: string; heading?: string; reliableOnly?: boolean }) {

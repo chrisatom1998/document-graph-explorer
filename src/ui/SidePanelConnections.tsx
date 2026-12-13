@@ -1,5 +1,6 @@
 import { type CSSProperties } from 'react';
-import { EDGE_KIND_HEX, EDGE_KIND_LABEL } from '../scene/palette';
+import { EDGE_KIND_LABEL } from '../scene/palette';
+import { useEdgeColors } from '../scene/useGraphPalette';
 import { CONNECTIONS_COLLAPSED, EVIDENCE_COLLAPSED, type ConnectionRow } from './sidePanelModel';
 import { focusNode } from './focusNode';
 import { openCompare } from './openCompare';
@@ -21,6 +22,7 @@ export default function SidePanelConnections({
   onToggleShowAll,
   onToggleEvidence,
 }: SidePanelConnectionsProps) {
+  const edgeColors = useEdgeColors();
   const visibleConnections = showAllConnections
     ? connections
     : connections.slice(0, CONNECTIONS_COLLAPSED);
@@ -39,12 +41,12 @@ export default function SidePanelConnections({
             <div
               className="connection-row"
               key={edge.id}
-              style={{ '--connection-kind': EDGE_KIND_HEX[edge.kind] } as CSSProperties}
+              style={{ '--connection-kind': edgeColors[edge.kind] } as CSSProperties}
             >
               <div className="connection-row__main">
                 <span
                   className="chip-dot"
-                  style={{ background: EDGE_KIND_HEX[edge.kind] }}
+                  style={{ background: edgeColors[edge.kind] }}
                   aria-hidden="true"
                 />
                 <button

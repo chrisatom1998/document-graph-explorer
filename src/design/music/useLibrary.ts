@@ -24,9 +24,9 @@ export function useLibrary() {
   // A selection or current track stays in focus. Otherwise feature the first matching sample.
   const focus = selected ?? playing ?? samples[0] ?? visible[0];
   const neighbors = useMemo(() => {
-    const nearby = focus ? neighborsOf(focus.id, nodes, nodeIndex, edges) : [];
+    const nearby = focus ? neighborsOf(focus.id, nodes, nodeIndex, edges, filter) : [];
     return matching ? nearby.filter(n => matching.has(n.node.id)) : nearby;
-  }, [focus, nodes, nodeIndex, edges, matching]);
+  }, [focus, nodes, nodeIndex, edges, filter, matching]);
   return {
     docs, audio, selected, playing, focus, neighbors, phase, edges, filter, matching, visible, samples,
     empty: docs.length === 0 && phase === 'idle',

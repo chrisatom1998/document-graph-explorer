@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { importButton, installObserver, settlementStart } from './browser.mjs';
 
 test('the upload benchmark supports both welcome layouts without matching graph or folder import', () => {
-  const controls = ['Import a graph', 'Import a folder', 'Add a folder'];
+  const controls = ['Import a graph', 'Import a folder', 'Add a folder', 'Import saved graph'];
   const page = {
     getByRole(role, { name }) {
       assert.equal(role, 'button');
@@ -11,7 +11,7 @@ test('the upload benchmark supports both welcome layouts without matching graph 
     },
   };
   assert.equal(importButton(page), undefined);
-  for (const label of ['Add files', 'Add your sounds WAV, MP3, FLAC, AIFF and more', 'Import Clips, folders, or drag and drop']) {
+  for (const label of ['Add files', 'Import files', 'Add your sounds WAV, MP3, FLAC, AIFF and more', 'Import Clips, folders, or drag and drop']) {
     controls.push(label);
     assert.equal(importButton(page), label);
     controls.pop();
