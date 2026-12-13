@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
+from compare_astra import local_labels
 from screen import load
 from train import counts, unit
 
@@ -25,11 +26,10 @@ def replay(records, shown):
     scores[groups[:, None] == groups[None, :]] = -1
     changes = {}
     tags = sorted(set.intersection(*(set(r['labels']) for r in clips)))
+    decisions = local_labels(shown, {tag: tag for tag in tags})
     for tag in tags:
         y = np.array([r['labels'][tag] == 1 for r in clips])
-        # cymbal in the measured set also matches the tagger's source:cymbals.
-        ids = {tag, 'source:cymbals'} if tag == 'effect:cymbal' else {tag}
-        before = np.array([not ids.isdisjoint(shown[r['id']]) for r in clips])
+        before = np.array([tag in decisions[r['id']] for r in clips])
         positive = np.max(scores[:, y & ~before], axis=1, initial=-1)
         negative = np.max(scores[:, ~y & before], axis=1, initial=-1)
         # Simulate learnedDjScores reviewed-example cutoffs. Conflicting votes abstain.

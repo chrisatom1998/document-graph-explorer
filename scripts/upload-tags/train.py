@@ -143,13 +143,14 @@ def load(work, meta, screen='primary'):
         elif not silent(work / 'audio' / (item['id'].split(':')[-1] + '.wav')):
             raise ValueError('Missing training vector for ' + item['id'])
     x = unit([a[i['id']]['embedding'] for i in training], require_nonzero=True)
-    windows, clip, short = [], [], []
+    windows, clip, totals, short = [], [], [], []
     keys = {display_key(t): 'cat:' + t for t in targets}
     for idx, item in enumerate(val['items']):
         row = b[item['id']]
         if row['group'] != item['artist'] or row['clapAudio'] != 'file' or not row['clap']:
             raise ValueError('Incorrect validation features for ' + item['id'])
         short.append(row['duration'] <= SHORT_CLIP_SECONDS)
+        totals.append(len(row['clap']))
         if screen == 'primary':
             item['labels'] = target_labels(k[4:] for k, v in item['labels'].items() if v in (1, 'present'))
         # The evaluator resolves aliases through MERGED_DJ_LABELS. Check that
@@ -165,7 +166,8 @@ def load(work, meta, screen='primary'):
     windows = unit(windows, require_nonzero=True)
     if {row.tobytes() for row in x} & {row.tobytes() for row in windows}:
         raise ValueError('Identical CLAP windows in training and validation')
-    return training, val['items'], x, windows, np.array(clip), np.array(short), len(train['items']) - len(training)
+    return (training, val['items'], x, windows, np.array(clip), np.array(totals), np.array(short),
+            len(train['items']) - len(training))
 
 
 def counts(y, pred):
@@ -176,18 +178,23 @@ def counts(y, pred):
                 f1=2 * tp / max(1, 2 * tp + fp + fn))
 
 
-def scores(head, windows, indices, size):
+def scores(head, windows, indices, size, totals=None):
     # Use the serialized coefficients. Silent clips remain at zero.
     logits = windows @ head['weights'] + head['bias']
     p = 1 / (1 + np.exp(-np.clip(logits, -35, 35)))
     result = np.zeros(size)
     np.maximum.at(result, indices, p)
-    # Match sustainedHeadMissing: for a sustained head on up to five
-    # audible windows, the Nth strongest score must also clear the cutoff.
+    # Match sustainedHeadMissing: the app counts every scheduled window
+    # toward the vote range, but only audible windows can supply a score.
     minimum = head.get('minWindows')
     if minimum:
         count = np.bincount(indices, minlength=size)
-        vote = (count >= minimum) & (count <= 5)
+        scheduled = count if totals is None else np.asarray(totals)
+        if scheduled.shape != count.shape or np.any(scheduled < count):
+            raise ValueError('Invalid scheduled window counts')
+        vote = (scheduled >= minimum) & (scheduled <= 5)
+        result[vote & (count < minimum)] = 0
+        vote &= count >= minimum
         ordered = np.lexsort((-p, indices))
         offset = np.cumsum(count) - count
         result[vote] = p[ordered[offset[vote] + minimum - 1]]
@@ -258,9 +265,9 @@ def digest(value):
 
 
 def fit(work, meta, base_path, screen='primary'):
-    train, val, x, windows, indices, short, skipped = load(work, meta, screen)
+    train, val, x, windows, indices, totals, short, skipped = load(work, meta, screen)
     frozen = hashlib.sha256(digest([i['id'] for i in train + val]).encode())
-    for data in (x, windows, indices, short):
+    for data in (x, windows, indices, totals, short):
         frozen.update(data.tobytes())
     out = work / 'train'
     if screen != 'primary':
@@ -278,7 +285,7 @@ def fit(work, meta, base_path, screen='primary'):
     for tag in targets:
         y, truth = (np.array([i['labels']['cat:' + tag] in (1, 'present') for i in items]) for items in (train, val))
         old = next((h for h in base['heads'] if h['label'] == tag and h['group'] == target_group(tag)), None)
-        candidate, result = fit_head(tag, y, x, (windows, indices, len(val)), short, artists, truth, old)
+        candidate, result = fit_head(tag, y, x, (windows, indices, len(val), totals), short, artists, truth, old)
         if candidate:
             heads.append(candidate)
         results[tag] = result

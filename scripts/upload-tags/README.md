@@ -96,6 +96,16 @@ Run the same `replay.sh` command for each generated set, replacing `eval` with i
 
 Run the production build and import the same name-blinded, duration-stratified set in a fresh Chromium context on both revisions. Use a new output directory per run. The optional environment variable suppresses dynamic compression of large local ONNX files in Vite preview. Keep it identical on both runs. The production assets and browser analysis code are unchanged by this setting.
 
+Save the current measurement scripts before switching to the dedicated `5f86805` baseline worktree. The current scripts check classifier digests that the original runner did not record. The scorer imports the app code of the worktree in which it runs.
+
+```sh
+# In the candidate checkout
+mkdir -p "$W/harness"
+cp scripts/benchmarks/{core,displayed-predictions,preview,run,score}.mjs "$W/harness/"
+# In the dedicated baseline checkout after the build, before starting the browser
+cp "$W/harness/"*.mjs scripts/benchmarks/
+```
+
 ```sh
 DGE_MODELS=full npm run build
 # Prepare once. Use the identical sealed files on both runs.

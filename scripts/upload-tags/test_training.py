@@ -125,8 +125,11 @@ class TrainingTests(unittest.TestCase):
             with patch.object(train, 'silent', return_value=False), self.assertRaisesRegex(ValueError, 'Missing'):
                 train.load(work, work)
             with patch.object(train, 'silent', return_value=True):
-                _, val, _, _, _, short, skipped = train.load(work, work)
+                _, val, _, _, _, _, short, skipped = train.load(work, work)
                 self.assertEqual((val[0]['labels']['cat:vocal breath'], bool(short[0]), skipped), (1, True, 1))
+                cache.write_text(json.dumps(dict(row, duration=15, clap=[dict(embedding=y), dict(embedding=None)])))
+                _, _, _, windows, indices, totals, _, _ = train.load(work, work)
+                self.assertEqual((len(windows), indices.tolist(), totals.tolist()), (1, [0], [2]))
                 cache.write_text(json.dumps(dict(row, clap=[dict(embedding=x)])))
                 with self.assertRaisesRegex(ValueError, 'Identical'):
                     train.load(work, work)
@@ -155,6 +158,20 @@ class TrainingTests(unittest.TestCase):
         indices = np.repeat(np.arange(4), [1, 2, 5, 6])
         np.testing.assert_array_equal(train.scores(head, windows, indices, 5) > .5,
                                       [True, False, False, True, False])
+
+    def test_silence_counts_toward_the_vote_range_but_cannot_vote(self):
+        high, low = np.eye(2, 512)
+        head = dict(weights=[1., -3.] + [0.] * 510, bias=1., minWindows=2)
+        # A lone hit passes on a single window, fails on two or five with
+        # silence, then passes again beyond the five-window vote range.
+        windows = np.array([high, high, high, high, high, high, low])
+        indices = np.array([0, 1, 2, 2, 3, 4, 4])
+        totals = [1, 2, 4, 5, 6, 3]
+        result = train.scores(head, windows, indices, len(totals), totals)
+        np.testing.assert_array_equal(result > .5, [True, False, True, False, True, False])
+        np.testing.assert_array_equal(result[[1, 3, 5]], [0., 0., 0.])
+        with self.assertRaisesRegex(ValueError, 'scheduled window counts'):
+            train.scores(head, windows, indices, len(totals), [1] * len(totals))
 
     def test_support_and_one_shot_screen(self):
         truth = np.ones(12, dtype=bool)
