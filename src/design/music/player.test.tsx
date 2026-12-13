@@ -4,13 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DocNode } from '../../model/types';
 import { useGraphStore } from '../../store/graphStore';
 import { useUiStore } from '../../store/uiStore';
+import { getOriginal } from '../../persistence/originals';
 
 vi.mock('../../persistence/originals', () => ({
   getOriginal: vi.fn(async (id: string) => ({ name: `${id}.wav`, blob: new Blob(['x']) })),
 }));
 
 import NowPlayingAudio, { CLIP_GONE_GRACE_MS } from './NowPlayingAudio';
-import { playClip, togglePlayback, usePlayerStore } from './player';
+import { playClip, resetPlayer, seekTo, skip, togglePlayback, usePlayerStore } from './player';
+import { Scrubber } from './parts';
 
 const node = (id: string, fileType: DocNode['fileType']): DocNode => ({
   id, kind: 'document', title: id, fileType, topics: [], entities: [], keywords: [],
@@ -28,8 +30,8 @@ describe('shared player', () => {
     vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(pause);
     useGraphStore.getState().reset();
     useGraphStore.getState().addNodes([node('notes', 'pdf'), node('kick', 'audio'), node('snare', 'audio')]);
-    useUiStore.setState({ selectedId: null });
-    usePlayerStore.setState({ currentId: null, playing: false, progress: 0, command: null });
+    useUiStore.setState({ selectedId: null, toasts: [] });
+    resetPlayer();
   });
 
   afterEach(() => { cleanup(); vi.restoreAllMocks(); });
@@ -43,6 +45,53 @@ describe('shared player', () => {
   it('starts from the selected sample when one is selected', () => {
     useUiStore.setState({ selectedId: 'snare' });
     togglePlayback();
+    expect(usePlayerStore.getState().currentId).toBe('snare');
+  });
+
+  it('starts a new waveform at the clicked position and seeks a paused one without restarting it', async () => {
+    const { container, getByRole } = render(<><NowPlayingAudio /><Scrubber node={node('kick', 'audio')} color="#fff" /></>);
+    const scrub = getByRole('button', { name: 'Seek in kick' });
+    vi.spyOn(scrub, 'getBoundingClientRect').mockReturnValue(new DOMRect(10, 0, 200, 30));
+    fireEvent.click(scrub, { clientX: 140 });
+    await waitFor(() => expect(container.querySelector('audio')).not.toBeNull());
+    const el = container.querySelector('audio')!;
+    Object.defineProperty(el, 'duration', { value: 8 });
+    fireEvent.loadedMetadata(el);
+    expect(el.currentTime).toBeCloseTo(5.2);
+    expect(el.play).toHaveBeenCalledOnce();
+    fireEvent.play(el);
+    act(() => playClip('kick'));
+    fireEvent.pause(el);
+    fireEvent.click(scrub, { clientX: 60 });
+    expect(el.currentTime).toBe(2);
+    expect(el.play).toHaveBeenCalledOnce();
+    expect(usePlayerStore.getState().playing).toBe(false);
+  });
+
+  it('stops the previous clip and explains when a graph has no original audio', async () => {
+    const { container } = render(<NowPlayingAudio />);
+    act(() => playClip('kick'));
+    await waitFor(() => expect(container.querySelector('audio')).not.toBeNull());
+    const first = container.querySelector('audio')!;
+    fireEvent.play(first);
+    vi.mocked(getOriginal).mockResolvedValueOnce(undefined);
+    act(() => seekTo('snare', 0.3));
+    await waitFor(() => expect(usePlayerStore.getState()).toMatchObject({ currentId: null, playing: false }));
+    expect(first.play).toHaveBeenCalledOnce();
+    expect(pause.mock.contexts).toContain(first);
+    expect(useUiStore.getState().toasts.at(-1)?.message).toMatch(/Add the original file/);
+    expect(container.querySelector('audio')).toBeNull();
+    act(() => playClip('snare'));
+    await waitFor(() => expect(container.querySelector('audio')).not.toBeNull());
+    expect(usePlayerStore.getState().currentId).toBe('snare');
+  });
+
+  it('steps from the first visible sample before playback has started', () => {
+    skip(1);
+    expect(usePlayerStore.getState().currentId).toBe('snare');
+    resetPlayer();
+    useUiStore.setState({ selectedId: 'notes' });
+    skip(-1);
     expect(usePlayerStore.getState().currentId).toBe('snare');
   });
 

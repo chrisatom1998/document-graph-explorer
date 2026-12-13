@@ -144,12 +144,10 @@ export function TransportGlyph({ kind }: { kind: 'play' | 'pause' | 'prev' | 'ne
 /** Seekable waveform for the clip that is playing (or the given clip before it plays). */
 export function Scrubber({ node, color, className = '' }: { node: DocNode; color: string; className?: string }) {
   const { peaks } = useClipPeaks(node, 90);
-  const current = usePlayerStore(s => s.currentId === node.id);
   const progress = usePlayerStore(s => (s.currentId === node.id ? s.progress : 0));
   const seek = (event: MouseEvent<HTMLButtonElement>) => {
-    if (!current) { playClip(node.id); return; }
     const rect = event.currentTarget.getBoundingClientRect();
-    seekTo((event.clientX - rect.left) / rect.width);
+    seekTo(node.id, rect.width ? (event.clientX - rect.left) / rect.width : 0);
   };
   return (
     <button type="button" className={`mx-scrub ${className}`} onClick={seek} aria-label={`Seek in ${node.title}`} style={{ '--mx-scrub': color, '--mx-progress': progress ? `${progress * 100}%` : undefined } as CSSProperties}>
