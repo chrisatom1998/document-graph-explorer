@@ -8,7 +8,7 @@ import { runAstraForNode } from '../ai/astraTagRun';
 import './MusicBackgroundStatus.css';
 
 /** Errors that would fail every file the same way: stop the run instead of asking for the whole library. */
-const STOPS_RUN = /not set up|out of credit|Network error|daily limit|busy|Sign in/;
+const STOPS_RUN = /not set up|not allowed|out of credit|Network error|daily limit|busy|Sign in/;
 
 /** With Astra turned on, this browser signed in and the app online, tag every fully analysed audio file once, one at a time. */
 export default function AstraAutoTagger() {
