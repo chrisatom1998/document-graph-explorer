@@ -9,17 +9,20 @@ import { rememberCenterOrigin } from '../../scene/ingestGesture';
 interface PlayerState {
   currentId: string | null;
   playing: boolean;
+  repeat: boolean;
+  volume: number;
+  duration: number | null;
   /** 0..1 through the current clip. */
   progress: number;
   /** Bumped to ask the audio element to (re)start, pause or seek. */
   command: { kind: 'play' | 'pause' | 'seek'; at?: number; nonce: number } | null;
 }
 
-export const usePlayerStore = create<PlayerState>(() => ({ currentId: null, playing: false, progress: 0, command: null }));
+export const usePlayerStore = create<PlayerState>(() => ({ currentId: null, playing: false, progress: 0, duration: null, command: null, repeat: false, volume: 1 }));
 
 /** Stop and forget the current clip, e.g. when it is no longer in the open workspace. */
 export function resetPlayer(): void {
-  usePlayerStore.setState({ currentId: null, playing: false, progress: 0, command: null });
+  usePlayerStore.setState({ currentId: null, playing: false, progress: 0, duration: null, command: null });
 }
 
 let nonce = 0;
@@ -49,7 +52,7 @@ export function playClip(id: string): void {
     send(playing ? 'pause' : 'play');
     return;
   }
-  usePlayerStore.setState({ currentId: id, progress: 0 });
+  usePlayerStore.setState({ currentId: id, progress: 0, duration: null });
   send('play');
 }
 

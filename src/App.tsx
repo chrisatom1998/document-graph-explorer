@@ -78,10 +78,6 @@ const MusicBackgroundStatus = retryableLazy(() => import('./ui/MusicBackgroundSt
 const ChatPanel = retryableLazy(() => import('./ui/ChatPanel'));
 const HelpPopover = retryableLazy(() => import('./ui/HelpPopover'));
 
-function hasSavedDims(): boolean {
-  try { return localStorage.getItem('knowledge-nebula-dims') !== null; } catch { return true; }
-}
-
 const RetrievalBenchmarkPanel = import.meta.env.DEV
   ? retryableLazy(() => import('./dev/RetrievalBenchmarkPanel'))
   : null;
@@ -127,9 +123,6 @@ export default function App() {
     // worker still defaults to 3D. Re-post it here, ahead of every hydration
     // path below, so restored nodes are added to an already-flat simulation
     // (no visible collapse) and a worker respawn replays the right dims.
-    // Resonance is a flat map first: a fresh profile starts in 2D, while a
-    // saved 2D/3D choice is kept.
-    if (!hasSavedDims()) useUiStore.getState().setDims(2);
     if (useUiStore.getState().dims === 2) layoutSetDims(2);
     initPersistence();
     let disposed = false;

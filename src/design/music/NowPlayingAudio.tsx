@@ -11,6 +11,8 @@ export const CLIP_GONE_GRACE_MS = 1000;
 export default function NowPlayingAudio() {
   const currentId = usePlayerStore(s => s.currentId);
   const command = usePlayerStore(s => s.command);
+  const volume = usePlayerStore(s => s.volume);
+  const repeat = usePlayerStore(s => s.repeat);
   const audio = useRef<HTMLAudioElement>(null);
   const [url, setUrl] = useState('');
   const wantsPlay = useRef(false);
@@ -62,12 +64,19 @@ export default function NowPlayingAudio() {
     }
   }, [command, url]);
 
+  useEffect(() => { if (audio.current) audio.current.volume = volume; }, [volume, url]);
+
   if (!url) return null;
   return (
     <audio
       ref={audio}
       src={url}
+      loop={repeat}
       preload="auto"
+      onLoadedMetadata={event => {
+        const duration = event.currentTarget.duration;
+        if (Number.isFinite(duration) && duration > 0) usePlayerStore.setState({ duration });
+      }}
       onCanPlay={event => { if (wantsPlay.current && event.currentTarget.paused) void event.currentTarget.play().catch(() => {}); }}
       onPlay={event => {
         const self = event.currentTarget;

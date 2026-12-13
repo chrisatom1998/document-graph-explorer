@@ -18,7 +18,8 @@
  * live in ./emphasis so those components don't need to import this one.
  */
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { ObservatoryContext } from '../design/designMode';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
@@ -233,6 +234,7 @@ interface DragState {
 const DRAG_THRESHOLD_PX = 4;
 
 export default function Nodes() {
+  const observatory = useContext(ObservatoryContext);
   const topicNodesEnabled = useUiStore((s) => s.topicNodesEnabled);
   // 2D constellation mode: flat unlit dual discs instead of glossy marbles
   // (the material swap below) and smaller near-uniform sizing.
@@ -277,6 +279,7 @@ export default function Nodes() {
       let s = isFlat
         ? 1.44 * (1 + 0.28 * Math.log2(1 + n.degree))
         : 0.7 * (1 + 0.5 * Math.log2(1 + n.degree));
+      if (observatory && !isFlat && nodes.length <= 250) s *= 1.33;
       if (ghost) s *= GHOST_SCALE_FACTOR; // ghosted, never a silent gap (spec §9)
       scaleOfSlot[slot] = Math.min(s, isFlat ? 3.5 : 2.6);
     }
@@ -334,7 +337,7 @@ export default function Nodes() {
         tmpOuterColor.multiplyScalar(GHOST_COLOR_FACTOR);
       }
       if (emphasis && !emphasis.has(n.id)) {
-        tmpColor.multiplyScalar(isFlat ? 0.12 : 0.05);
+        tmpColor.multiplyScalar(isFlat ? 0.12 : observatory && selectedId && !searchResults ? 0.62 : 0.05);
         tmpOuterColor.multiplyScalar(isFlat ? 0.16 : 0.09);
       }
       // Core and outer disc must move together, so each state is ONE branch
@@ -344,6 +347,7 @@ export default function Nodes() {
         tmpColor.multiplyScalar(isFlat ? 1.65 - soften * 0.12 : 1.75 - soften * 0.18);
         tmpOuterColor.multiplyScalar(isFlat ? 1.7 - soften * 0.08 : 1.4 - soften * 0.12);
       } else if (n.id === selectedId) {
+        if (observatory && !isFlat) tmpColor.set('#d5a6ff');
         tmpColor.multiplyScalar(isFlat ? 1.55 - soften * 0.1 : 1.65 - soften * 0.16);
         tmpOuterColor.multiplyScalar(isFlat ? 1.6 - soften * 0.08 : 1.3 - soften * 0.1);
       } else if (emphasis && emphasis.has(n.id)) {
@@ -377,7 +381,7 @@ export default function Nodes() {
           arr[o + 1] - cameraPose.py,
           arr[o + 2] - cameraPose.pz,
         );
-        const fade = viewDistanceFade(dist);
+        const fade = observatory ? Math.max(0.8, viewDistanceFade(dist)) : viewDistanceFade(dist);
         tmpColor.multiplyScalar(fade);
         tmpOuterColor.multiplyScalar(Math.min(1, fade + 0.08));
       }

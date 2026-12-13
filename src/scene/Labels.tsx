@@ -12,7 +12,8 @@
  * only separated ordinary labels. Node picking is independent of this pool.
  */
 
-import { Suspense, useEffect, useRef } from 'react';
+import { ObservatoryContext } from '../design/designMode';
+import { Suspense, useContext, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import Text from './SceneText';
@@ -104,6 +105,7 @@ function labelProps(reserved: boolean, flat: boolean, maxWidth: number) {
 }
 
 export default function Labels() {
+  const observatory = useContext(ObservatoryContext);
   // 2D star chart restyle (font/color/anchoring) — re-render swaps the props
   const flat = useUiStore((s) => s.dims === 2);
   const size = useThree((s) => s.size);
@@ -211,7 +213,7 @@ export default function Labels() {
       camera.position.y - cameraPose.ty,
       camera.position.z - cameraPose.tz,
     );
-    const budget = flat
+    const budget = observatory ? (selectedId ? 3 : 7) : flat
       ? flatLabelBudget(cameraDistance, count, qualityTier, LABEL_BUDGET)
       : qualityTier >= 3
         ? Math.min(DEGRADED_BUDGET, LABEL_BUDGET)
@@ -231,6 +233,7 @@ export default function Labels() {
       if (i === hoverSlot.current || i === selectedSlot.current) continue; // reserved
       if (slotMeta.kind[i] === 1 && !topicNodesEnabled) continue; // hidden topic node
       if (!titles[i]) continue;
+      if (observatory && selectedId && emphasis && !emphasis.has(idOfSlot[i] ?? '')) continue;
       if (!slotHasMaterialized(i, now)) continue; // pre-spawn: no label on an invisible node
       writeSlotTravelPosition(labelTravel, i, now, { reducedMotion, flat });
       tmpVec.set(labelTravel.x, labelTravel.y, labelTravel.z);

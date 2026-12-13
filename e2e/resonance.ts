@@ -8,7 +8,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
- * Start a fresh profile in 3D. Resonance opens in 2D by default; specs that
+ * Start a fresh profile in 3D. Audio opens on the focused map by default. Specs that
  * cover 3D rendering first opt back in. Written once, so a later 2D choice
  * still survives reloads.
  */
@@ -22,7 +22,7 @@ export async function startIn3D(page: Page): Promise<void> {
 
 /** Switch the shell's view tabs. */
 export async function openTab(page: Page, tab: 'Graph' | 'Library' | 'Export'): Promise<void> {
-  await page.getByRole('button', { name: tab, exact: true }).click();
+  await page.getByRole('button', { name: tab === 'Graph' ? /^(Graph|Sound Map)$/ : tab, exact: true }).click();
 }
 
 /** Open the Library tab and return its document listbox (replaces "Browse documents"). */
@@ -79,7 +79,7 @@ export async function closeDetails(page: Page): Promise<void> {
 export async function fitAll(page: Page): Promise<void> {
   // Fitting implies looking at the graph: leave the Library/Export overlay first,
   // so following canvas drags and wheel events reach the scene.
-  const graphTab = page.getByRole('button', { name: 'Graph', exact: true });
+  const graphTab = page.getByRole('button', { name: /^(Graph|Sound Map)$/ });
   if ((await graphTab.getAttribute('aria-current')) !== 'page') await graphTab.click();
   await page.locator('body').click({ position: { x: 2, y: 2 } }).catch(() => {});
   await page.keyboard.press('Home');

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { closeDetails, details, fitAll, openChat, openFiles, openTab, similarityFilter, startIn3D, toolMenu } from './resonance';
+import { closeDetails, details, fitAll, openChat, openFiles, openTab, similarityFilter, showFilters, startIn3D, toolMenu } from './resonance';
 
 // Small explicit fixture: visual checks need no external models or private samples.
 const fixture = JSON.stringify({
@@ -28,7 +28,7 @@ test('classic graph controls and music copilot work on desktop and mobile', asyn
   }, fixture);
   await expect(page.getByRole('button', { name: 'Search documents' })).toBeEnabled();
   await expect(page.locator('.rs-top').getByRole('button', { name: /^Current corpus:/ })).toHaveCount(1);
-  // Filters live in the left sidebar now, not behind a toolbar disclosure.
+  await showFilters(page);
   await expect(page.getByRole('heading', { name: 'Filters', exact: true })).toBeVisible();
   // The sidebar lists only the link kinds that exist: the fixture's key edges plus
   // the instrument and tempo links the import derives from the clips' analysis.
@@ -59,6 +59,7 @@ test('classic graph controls and music copilot work on desktop and mobile', asyn
   await page.getByRole('button', { name: 'Close settings', exact: true }).click();
   await openFiles(page);
   await page.getByRole('option', { name: /Melodic 01/ }).click();
+  await page.getByRole('button', { name: 'Full details', exact: true }).click();
   await expect(details(page)).toContainText('Melodic 01');
   await expect(details(page).getByText('Tempo', { exact: true })).toBeVisible();
   await expect(page.locator('.audio-controls--preview')).toBeVisible();
@@ -73,6 +74,7 @@ test('classic graph controls and music copilot work on desktop and mobile', asyn
   // sample selected again in the classic workspace.
   await openFiles(page);
   await page.getByRole('option', { name: /Melodic 01/ }).click();
+  await page.getByRole('button', { name: 'Full details', exact: true }).click();
   await expect(details(page)).toContainText('Melodic 01');
   await openChat(page);
   await expect(page.getByRole('dialog', { name: 'Music copilot', exact: true })).toBeVisible();
@@ -91,7 +93,7 @@ test('classic graph controls and music copilot work on desktop and mobile', asyn
   // switching views so the checks run against the visible canvas, not one under
   // the Library overlay.
   await openTab(page, 'Graph');
-  await expect(page.getByRole('button', { name: 'Graph', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('button', { name: 'Sound Map', exact: true })).toHaveAttribute('aria-current', 'page');
   await page.getByRole('button', { name: 'Switch to 2D view', exact: true }).click();
   await expect(page.getByRole('application', { name: /Interactive 2D/ })).toBeVisible();
   await page.getByRole('button', { name: 'Switch to 3D view', exact: true }).click();

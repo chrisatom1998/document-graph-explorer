@@ -17,14 +17,14 @@
  * materials stay unlit (basic/additive) and ignore these lights entirely.
  */
 
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useContext, useEffect, useRef, useState } from "react";
 import { Canvas, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { useUiStore } from '../store/uiStore';
 import { dismissGraphFocus } from './cameraFocusPolicy';
 import { registerSceneCapture } from './sceneCapture';
-import { NIGHT_SCENE } from '../design/designMode';
+import { NIGHT_SCENE, ObservatoryContext } from '../design/designMode';
 import {
   BACKDROP_RENDER_ORDER,
   BACKDROP_SIZE,
@@ -143,12 +143,13 @@ function NebulaCanvasView({ onReloadCanvas }: { onReloadCanvas: () => void }) {
   // 2D constellation mode: flat ink background, no starfield/clouds/core —
   // the graph reads as a star chart, not a nebula (see palette FLAT_* tokens).
   const flat = useUiStore((s) => s.dims === 2);
-  const bg = flat ? NIGHT_SCENE.flat : NIGHT_SCENE.void;
-
+  const observatory = useContext(ObservatoryContext);
+  const palette = observatory ? { flat: '#08091a', flatInner: '#11122b', void: '#060718' } : NIGHT_SCENE;
+  const bg = flat ? palette.flat : palette.void;
   useEffect(() => {
-    flatBackdropMaterial.uniforms.uOuter.value.set(NIGHT_SCENE.flat);
-    flatBackdropMaterial.uniforms.uInner.value.set(NIGHT_SCENE.flatInner);
-  }, []);
+    flatBackdropMaterial.uniforms.uOuter.value.set(palette.flat);
+    flatBackdropMaterial.uniforms.uInner.value.set(palette.flatInner);
+  }, [palette.flat, palette.flatInner]);
 
   useEffect(() => () => {
     contextCleanupRef.current?.();
@@ -250,8 +251,8 @@ function NebulaCanvasView({ onReloadCanvas }: { onReloadCanvas: () => void }) {
 
           <SceneCapture />
           <CameraRig />
-          {!flat && <Starfield />}
-          {!flat && <AiCore />}
+          {!flat && !observatory && <Starfield />}
+          {!flat && !observatory && <AiCore />}
           <FocusLight />
           <Nodes />
           <Edges />

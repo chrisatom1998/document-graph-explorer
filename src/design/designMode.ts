@@ -1,3 +1,7 @@
+import { createContext } from 'react';
+
+export const ObservatoryContext = createContext(false);
+
 /**
  * Night Session is the workspace. `data-design="a"` on the document element
  * scopes its palette, and the graph backdrop uses the same tones.

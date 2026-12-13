@@ -152,7 +152,7 @@ export function Scrubber({ node, color, className = '' }: { node: DocNode; color
     seekTo((event.clientX - rect.left) / rect.width);
   };
   return (
-    <button type="button" className={`mx-scrub ${className}`} onClick={seek} aria-label={`Seek in ${node.title}`} style={{ '--mx-scrub': color } as CSSProperties}>
+    <button type="button" className={`mx-scrub ${className}`} onClick={seek} aria-label={`Seek in ${node.title}`} style={{ '--mx-scrub': color, '--mx-progress': progress ? `${progress * 100}%` : undefined } as CSSProperties}>
       <WaveBars peaks={peaks} color={color} progress={progress} />
     </button>
   );

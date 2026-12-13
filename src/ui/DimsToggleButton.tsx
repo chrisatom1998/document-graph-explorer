@@ -10,9 +10,11 @@
 import { useUiStore } from '../store/uiStore';
 import { switchGraphDimensions } from '../scene/dimensionTransition';
 
-export function DimsToggleButton() {
-  const dims = useUiStore((s) => s.dims);
+export function DimsToggleButton({ onExit2DPreview }: { onExit2DPreview?: () => void } = {}) {
+  const graphDims = useUiStore((s) => s.dims);
+  const dims = onExit2DPreview ? 2 : graphDims;
   const handleToggleDims = () => {
+    onExit2DPreview?.();
     const next = dims === 3 ? 2 : 3;
     switchGraphDimensions(next, { fitAfterSettle: true });
   };

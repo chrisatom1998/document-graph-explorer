@@ -68,6 +68,7 @@ test('automatic audio graph explains matches, updates corrections, exports, and 
   await expect(dismiss).toHaveCount(0);
  };
  await importFixture(fixture);
+ await openTab(page,'Graph');
  // The first scene builds right after import; under software WebGL that can hold the main thread past the 15s default.
  await page.getByRole('button',{name:'Switch to 2D view',exact:true}).click({timeout:60_000});
  await expect(page.getByRole('application',{name:/Interactive 2D/})).toBeVisible();

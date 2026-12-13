@@ -26,7 +26,8 @@
  *   (those skip the density fade).
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useContext, useEffect, useMemo, useRef } from 'react';
+import { ObservatoryContext } from '../design/designMode';
 import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
@@ -179,6 +180,7 @@ fatMaterial.onBeforeCompile = (shader) => {
 };
 
 export default function Edges() {
+  const observatory = useContext(ObservatoryContext);
   const edges = useGraphStore((s) => s.edges);
   const nodeCount = useGraphStore((s) => s.nodes.length);
   const dims = useUiStore((s) => s.dims);
@@ -208,8 +210,8 @@ export default function Edges() {
   useEffect(() => {
     fatMaterial.resolution.set(size.width, size.height);
     fatMaterial.linewidth = dims === 2 ? 1 : FAT_WIDTH_PX;
-    fatMaterial.opacity = dims === 2 ? 0.32 : FAT_OPACITY;
-  }, [size, dims]);
+    fatMaterial.opacity = dims === 2 ? 0.32 : observatory ? 0.46 : FAT_OPACITY;
+  }, [size, dims, observatory]);
 
   const colorsDirty = useRef(true);
   const forcePositions = useRef(true);
@@ -376,7 +378,7 @@ export default function Edges() {
       brightness *= 0.1;
     }
     if (emphasis && !emphasizedEdge) {
-      brightness *= 0.05;
+      brightness *= observatory && focusId && !flat ? 0.19 : 0.05;
     }
     if (pathEdge) {
       brightness *= FOCUS_BOOST / fade;
@@ -389,6 +391,9 @@ export default function Edges() {
       if (flat) {
         srcColor.set(FLAT_EDGE_FOCUS);
         dstColor.set(FLAT_EDGE_FOCUS);
+      } else if (observatory) {
+        srcColor.set('#b16aff');
+        dstColor.set('#e3caff');
       }
     }
     srcColor.multiplyScalar(brightness);

@@ -4,15 +4,14 @@ import { useGraphStore } from '../../store/graphStore';
 import { useUiStore } from '../../store/uiStore';
 import { useChatStore } from '../../store/chatStore';
 import { openSampleAssistant } from '../../store/sampleAssistantStore';
-import { IconBulb, IconChat, IconFit, IconGear, IconHelp, IconHistory, IconNote, IconPath, IconSearch } from '../../ui/icons';
+import { IconChat, IconFit, IconGear, IconNote, IconSearch } from '../../ui/icons';
 import { DimsToggleButton } from '../../ui/DimsToggleButton';
 import MusicAnalysisStatusButton from '../../ui/MusicAnalysisStatusButton';
 import ConnectedClips from '../../ui/resonance/ConnectedClips';
-import CollabMenuItems from '../../ui/resonance/CollabMenuItems';
 import SnapshotDiffBanner from '../../ui/SnapshotDiffBanner';
 import { Chips, CoverArt, PlayButton, Scrubber, TagChips, TransportGlyph, shade } from '../music/parts';
 import { clipColor, clipFacts, clock, libraryLabels, rowDetail } from '../music/library';
-import NowPlayingAudio from '../music/NowPlayingAudio';
+import WorkspaceTools from '../../ui/resonance/WorkspaceTools';
 import { activateClip, addFiles, addFolder, openSearch, openSettings, playClip, selectClip, skip, togglePlayback, usePlayerStore } from '../music/player';
 import { useDemoLoader, useLibrary } from '../music/useLibrary';
 import '../../ui/resonance/resonance.css';
@@ -22,7 +21,6 @@ import './night.css';
 const GraphNavigator = lazy(() => import('../../ui/GraphNavigator'));
 const ExportImportMenu = lazy(() => import('../../ui/ExportImportMenu'));
 const CorpusSwitcher = lazy(() => import('../../ui/CorpusSwitcher'));
-const SavedViewsSection = lazy(() => import('../../ui/SavedViewsSection'));
 const Minimap = lazy(() => import('../../ui/Minimap'));
 const ResonanceFilters = lazy(() => import('../../ui/resonance/ResonanceFilters'));
 
@@ -71,7 +69,7 @@ const PlayerWave = memo(function PlayerWave({ node }: { node: DocNode | undefine
 });
 
 /** Night Session workspace: library, sound map, now-playing panel and a persistent player. */
-export default function NightShell({ graph }: { graph: ReactNode }) {
+export default function NightShell({ graph, onSwitch }: { graph: ReactNode; onSwitch?: () => void }) {
   const phase = useGraphStore(s => s.phase);
   const graphUsable = useGraphStore(s => s.graphUsable);
   const docCount = useGraphStore(s => s.nodes.filter(n => n.kind === 'document').length);
@@ -81,7 +79,6 @@ export default function NightShell({ graph }: { graph: ReactNode }) {
   const demo = useDemoLoader();
   const [view, setView] = useState<View>('graph');
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
   const [shelf, setShelf] = useState('all');
   const playingId = usePlayerStore(s => s.currentId);
   const isPlaying = usePlayerStore(s => s.playing);
@@ -99,18 +96,6 @@ export default function NightShell({ graph }: { graph: ReactNode }) {
     else if (state.selectedId !== prev.selectedId) setDetailsOpen(false);
   }), []);
 
-  useEffect(() => {
-    if (!moreOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.stopPropagation();
-      setMoreOpen(false);
-      document.querySelector<HTMLElement>('.rs-more > .rs-icon')?.focus();
-    };
-    document.addEventListener('keydown', onKey, true);
-    return () => document.removeEventListener('keydown', onKey, true);
-  }, [moreOpen]);
-
   // Shelves come from what analysis found in this library and refresh as results arrive.
   const labels = useMemo(() => libraryLabels(docs), [docs]);
   // A shelf whose property disappeared (re-import, correction) falls back to All.
@@ -126,7 +111,6 @@ export default function NightShell({ graph }: { graph: ReactNode }) {
 
   return (
     <div className={`mx-shell ns-root${empty ? ' ns-root--empty' : ''}`}>
-      <NowPlayingAudio />
 
       <nav className="ns-nav" aria-label="Main">
         <span className="ns-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" /><path d="M6 10v4M9.5 7v10M13 9v6M16.5 6v12" /></svg>Resonance</span>
@@ -189,27 +173,7 @@ export default function NightShell({ graph }: { graph: ReactNode }) {
               <MusicAnalysisStatusButton className="rs-icon" />
               {hasAudio && <button type="button" className="rs-icon" aria-label="Sample assistant" title="Sample assistant: search, tag and build crates" aria-haspopup="dialog" onClick={() => openSampleAssistant()}><IconNote /></button>}
               <button type="button" className="rs-icon" aria-label="Ask about your library" disabled={docCount === 0} onClick={() => useChatStore.getState().setIsOpen(true)}><IconChat /></button>
-              <div className="rs-more">
-                <button type="button" className="rs-icon rs-icon--round" aria-label="More tools" aria-expanded={moreOpen} onClick={() => setMoreOpen(v => !v)}><IconGear /></button>
-                {moreOpen && (
-                  <>
-                    <button type="button" className="rs-scrim" aria-label="Close menu" onClick={() => setMoreOpen(false)} />
-                    <div className="rs-menu" role="menu">
-                      <button type="button" role="menuitem" aria-keyshortcuts="Home" title="Fit graph to view (Home)" disabled={docCount === 0} onClick={() => { setMoreOpen(false); fitGraph(); }}><IconFit />Fit graph<kbd className="rs-menu__kbd" aria-hidden="true">Home</kbd></button>
-                      <button type="button" role="menuitem" disabled={!ready} onClick={() => { setMoreOpen(false); useUiStore.getState().setInsightsOpen(true); }}><IconBulb />Insights</button>
-                      <button type="button" role="menuitem" disabled={!ready} onClick={() => { setMoreOpen(false); useUiStore.getState().setPathMode(true); }}><IconPath />Find a path</button>
-                      <button type="button" role="menuitem" disabled={!ready} onClick={() => { setMoreOpen(false); useUiStore.getState().setSnapshotsOpen(true); }}><IconHistory />Snapshots</button>
-                      <button type="button" role="menuitem" onClick={() => { setMoreOpen(false); useUiStore.getState().setSettingsOpen(true); }}><IconGear />Settings</button>
-                      <button type="button" role="menuitem" onClick={() => { setMoreOpen(false); useUiStore.getState().setHelpOpen(true); }}><IconHelp />Help</button>
-                      <hr className="rs-menu__rule" />
-                      <p className="rs-menu__label">Saved views</p>
-                      <Suspense fallback={null}><SavedViewsSection onApplied={() => setMoreOpen(false)} /></Suspense>
-                      <hr className="rs-menu__rule" />
-                      <CollabMenuItems onDone={() => setMoreOpen(false)} />
-                    </div>
-                  </>
-                )}
-              </div>
+              <WorkspaceTools onSwitch={onSwitch} switchLabel="Use new layout" />
             </div>
           </header>
         )}
