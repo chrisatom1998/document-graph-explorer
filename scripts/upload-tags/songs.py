@@ -9,6 +9,8 @@ import argparse
 import hashlib
 import json
 import subprocess
+import tempfile
+import wave
 from pathlib import Path
 from urllib.parse import quote
 
@@ -42,12 +44,64 @@ def stem_controls(work):
 
 
 
-def build(work):
+def catalog_tracks():
     catalog = json.loads(subprocess.check_output(['curl', '-fsSL', '--retry', '3',
                          f'https://huggingface.co/api/datasets/{REPO}/revision/{REVISION}']))
     tracks = sorted([r['rfilename'] for r in catalog['siblings'] if r['rfilename'].startswith('test/')
                      and r['rfilename'].endswith('.stem.mp4')], key=lambda s: hashlib.sha256(s.encode()).digest())
-    assert len(tracks) == 50
+    if catalog['sha'] != REVISION or len(tracks) != 50:
+        raise ValueError('Expected the pinned 50-track MUSDB18 test split')
+    return tracks
+
+
+def mix_variants(stems):
+    """Same gain and backing in every version. The two omitted stems are known negatives."""
+    if len(stems) != 4 or len({s.shape for s in stems}) != 1 or any(
+            s.ndim != 1 or not s.size or not np.isfinite(s).all() for s in stems):
+        raise ValueError('Expected four complete aligned stems')
+    labels = {}
+    parts = {'drums': 0, 'voice': 3}
+    for tag, idx in parts.items():
+        rms = np.sqrt(np.mean(stems[idx] ** 2))
+        if rms > .001 or rms < .00001:
+            labels['cat:' + tag] = int(rms > .001)
+    for missing in [None, *parts]:
+        pcm = sum(s for i, s in enumerate(stems) if i != parts.get(missing))
+        pcm = np.clip(np.rint(pcm * (32768 / 4)), -32768, 32767).astype('<i2')
+        truth = labels if missing is None else {**labels, 'cat:' + missing: 0}
+        yield missing or 'mix', pcm, truth
+
+
+def samples(work):
+    """Use only the 30 other songs, with five durations in the direct listening range."""
+    out = work / 'music-clips'
+    out.mkdir(exist_ok=True)
+    (work / 'audio').mkdir(exist_ok=True)
+    items = []
+    for i, name in enumerate(catalog_tracks()[20:], 20):
+        duration = [10, 15, 20, 25, 30][i % 5]
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'audio.mp4'
+            url = f'https://huggingface.co/datasets/{REPO}/resolve/{REVISION}/{quote(name)}'
+            subprocess.run(['curl', '-fsSL', '--retry', '3', '-o', str(source), url], check=True)
+            cmd = ['ffmpeg', '-nostdin', '-v', 'error', '-ss', '15', '-i', str(source), '-t', str(duration)]
+            stems = [np.frombuffer(subprocess.check_output([*cmd, '-map', f'0:a:{k}', '-ac', '1',
+                                   '-ar', '44100', '-f', 'f32le', '-']), dtype='<f4') for k in range(1, 5)]
+        for suffix, pcm, labels in mix_variants(stems):
+            if len(pcm) != 44100 * duration:
+                raise ValueError(f'Truncated sample {i}')
+            uid = f'music-{i}-{suffix}'
+            with wave.open(str(work / 'audio' / (uid + '.wav')), 'wb') as wav:
+                wav.setparams((1, 2, 44100, 0, 'NONE', 'not compressed'))
+                wav.writeframes(pcm.tobytes())
+            items.append(dict(id='musdb:' + uid, artist=name.split(' - ')[0], labels=labels))
+        print(i - 19, 'of 30', flush=True)
+    data = dict(tags=TAGS, items=items, source=REPO, revision=REVISION)
+    (out / 'music-clips.json').write_text(json.dumps(data))
+
+
+def build(work):
+    tracks = catalog_tracks()
     out = work / 'songs'
     out.mkdir(parents=True, exist_ok=True)
     (work / 'audio').mkdir(exist_ok=True)
@@ -87,8 +141,13 @@ def build(work):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('work', type=Path)
-    parser.add_argument('--stems-only', action='store_true')
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--stems-only', action='store_true')
+    group.add_argument('--samples-only', action='store_true')
     args = parser.parse_args()
+    if args.samples_only:
+        samples(args.work)
+        raise SystemExit(0)
     if not args.stems_only:
         build(args.work)
     stem_controls(args.work)

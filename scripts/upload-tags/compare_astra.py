@@ -11,7 +11,7 @@ import json
 import os
 from pathlib import Path
 
-from astra import (ENDINGS, ENDING_SETS, HITS, HIT_SETS, LABELS, MIXED, MODEL, TRANSFER, answer_bytes, check_lock, collect, digest,
+from astra import (ENDINGS, ENDING_SETS, HITS, HIT_SETS, LABELS, MIXED, MODEL, MUSIC, TRANSFER, answer_bytes, check_lock, collect, digest,
                    require_public, unique_fields)
 from compare import COUNTS, PARTS, bootstrap, compare, compare_counts, metrics
 from report import load, write_csv
@@ -186,10 +186,10 @@ def verdict(parts, intervals):
 def evaluate(work, output, runs, source, dataset='eval', selection=None):
     if not runs or len(set(runs)) != len(runs):
         raise ValueError('Provide distinct local runs')
-    if dataset not in ('eval', 'transfer', *HIT_SETS, *ENDING_SETS):
+    if dataset not in ('eval', 'transfer', 'music-clips', *HIT_SETS, *ENDING_SETS):
         raise ValueError('Unknown listening test')
-    task = {'eval': MIXED, 'transfer': TRANSFER}.get(dataset, HITS if dataset in HIT_SETS else ENDINGS)
-    sparse = task in (HITS, ENDINGS)
+    task = {'eval': MIXED, 'transfer': TRANSFER, 'music-clips': MUSIC}.get(dataset, HITS if dataset in HIT_SETS else ENDINGS)
+    sparse = task in (HITS, ENDINGS, MUSIC)
     if selection is not None:
         from astra_selection import POLICY, load_selection
         if 'release' not in runs or source != 'agents' or sparse:
@@ -277,7 +277,13 @@ if __name__ == '__main__':
     group.add_argument('--one-shots', action='store_true', help='Report instrument and drum probes separately')
     group.add_argument('--transfer', action='store_true', help='Report unused uploaders separately')
     group.add_argument('--endings', action='store_true', help='Report late-event controls separately')
+    group.add_argument('--music', action='store_true', help='Report the short stem comparisons separately')
     args = parser.parse_args()
-    sets = HIT_SETS if args.one_shots else ENDING_SETS if args.endings else ['transfer' if args.transfer else 'eval']
+    if args.one_shots:
+        sets = HIT_SETS
+    elif args.endings:
+        sets = ENDING_SETS
+    else:
+        sets = ['transfer' if args.transfer else 'music-clips' if args.music else 'eval']
     for dataset in sets:
         evaluate(args.work, args.output, args.runs, args.source, dataset, args.selection)

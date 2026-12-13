@@ -100,6 +100,7 @@ python scripts/upload-tags/drums.py "$W"
 # Optional noncommercial regression guard. Requires stream-unzip==0.0.101.
 python scripts/upload-tags/bass.py "$W"
 python scripts/upload-tags/songs.py "$W"
+python scripts/upload-tags/songs.py "$W" --samples-only
 ```
 
 Run the same `replay.sh` command for each generated set, replacing `eval` with its set name. Keep each set separate from the original recordings.
@@ -111,6 +112,7 @@ Run the same `replay.sh` command for each generated set, replacing `eval` with i
 - `valid-drums` contains 90 complete CC0 WAVs from five banks, including two near-duplicate kick pairs. Use it for development only. `drum-hit` evaluates 250 samples from the separate yojul dataset with single-class annotations. That source lacks artist groups. Both omit ambiguous clap/snare negatives.
 - `bass-hit` uses 262 unmodified [IDMT-SMT-Bass 1.1](https://doi.org/10.5281/zenodo.7188892) notes by Jakob Abeßer, Fraunhofer IDMT, CC BY-NC-ND 4.0. The four bass instruments occur in earlier repository checks. This control measures bass guitar recall and false positives for similar instruments.
 - `songs` uses 75-second MUSDB18 test excerpts. All selected excerpts have both vocal and drum energy. `songs-minus` removes one of those stems at a time. `songs-stems` retains only vocals and drums for a 35–60 second negative control. Stem bleed and incomplete labels are possible.
+- `music-clips` uses the remaining 30 MUSDB18 test songs. From 15 seconds into each track, take 10, 15, 20, 25 or 30 seconds. Mix the four aligned stems at a fixed gain, then leave out drums or vocals, keeping the backing unchanged. The label describes the omitted stem in the two versions with a suffix. Count a retained stem above 0.001 RMS as present, below 0.00001 as absent, and leave the rest unscored. These research controls use only the two measured labels. Keep the recordings outside the repository and observe the [MUSDB18 terms](https://sigsep.github.io/datasets/musdb.html).
 
 ## Browser check
 
@@ -249,12 +251,12 @@ To rebuild the tables for the complete local comparison, replay the same control
 ```sh
 python scripts/upload-tags/report.py "$W" "$W/reports" --runs before phase4 phase5 release \
   --sets eval transfer test-hit test-solo drum-hit bass-hit test-note test-tail test-end test-insert \
-  test-phrase test-loop test-repeat songs songs-minus songs-stems
+  test-phrase test-loop test-repeat songs songs-minus songs-stems music-clips
 python scripts/upload-tags/check_heads.py "$W" "$W/original-sound-model" "$W/heads"
 python scripts/upload-tags/check_heads.py "$W" "$W/original-sound-model" "$W/synth-heads" --synth-only
 ```
 
-For a new blind run, prepare separate folders with `astra.py "$W" prepare` followed by one of `--development`, `--transfer` or `--endings`. Use the same listening instructions as for the mixed recordings. The last option mixes the field events and instrument inserts without telling the listener which sounds occur, when they start or which labels are scored. The two sets have different sparse references. They are reported separately and excluded from the selection rule.
+For a new blind run, prepare separate folders with `astra.py "$W" prepare` followed by one of `--development`, `--transfer`, `--endings` or `--music`. Use the same listening instructions as for the mixed recordings. The ending test mixes field events and instrument inserts without telling the listener which sounds occur, when they start or which labels are scored. The music test assigns each version of a given mix to a different session. These three diagnostic sets have different sparse references. They are reported separately and excluded from the selection rule.
 
 The following commands reproduce this experiment only with the original sealed batches. A new API run uses `--source api` and omits `--selection`. It cannot change the archived verdict. The development selection compares 1,703 clips no longer than 30 seconds with the release local replay. No per-file decisions or model inputs are in the published tables.
 
@@ -266,7 +268,7 @@ for option in '' --transfer; do
       --selection "$W/reports/selection.json" $option
   done
 done
-for option in --one-shots --endings; do
+for option in --one-shots --endings --music; do
   python scripts/upload-tags/compare_astra.py "$W" "$W/reports" --source agents --runs before phase4 phase5 release "$option"
 done
 python scripts/upload-tags/verify_routing.py "$W/reports" --checkout .

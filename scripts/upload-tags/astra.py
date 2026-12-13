@@ -118,6 +118,7 @@ TRANSFER = ListeningTest('astra-transfer', LABELS, PROMPT, 44100, 30, '8be2f7a16
 DEVELOPMENT = ListeningTest('astra-tune', LABELS, PROMPT, 44100, 30, '4c941e80f1e185c528f411b5eb5a4f635437dd7d1979385fe95f1dff9c2828d5')
 HITS = ListeningTest('astra-hits', HIT_LABELS, HIT_PROMPT, 16000, 2.25, '888b76d50ef279ed628c475510b6e1148f2d2b28ae674296781016e6b1ebab1a')
 ENDINGS = ListeningTest('astra-extra', LABELS, PROMPT, 44100, 30, '3bb98e72091abb66cc6a7a9010ed4ff7527e8bc5d0fa5a3a64c255f54bbb3c61')
+MUSIC = ListeningTest('astra-music', LABELS, PROMPT, 44100, 30, 'ca7ca610d32dc0dea85a9715bd9fe1fab901c9e9fedc8735077daa0361fde235')
 
 
 def playback(wav, task):
@@ -186,7 +187,23 @@ def listening_audio(work, uid, task):
     return buffer.getvalue(), len(data) / (task.rate * 2)
 
 
+def music_order(items):
+    """Rotate the three variants across listeners. No listener hears a song twice."""
+    order = []
+    stems = ['mix', 'drums', 'voice']
+    tracks = sorted(range(20, 50), key=lambda i: digest(f'music-clip-v1-{i}'.encode()))
+    for round_id in range(3):
+        for i in range(0, 30, 10):
+            part = [f'musdb:music-{n}-{stems[(round_id + j) % 3]}' for j, n in enumerate(tracks[i:i+10])]
+            order.extend(sorted(part, key=lambda uid: digest(uid.encode())))
+    if sorted(order) != sorted(item['id'] for item in items):
+        raise ValueError('Expected three versions of each of the remaining 30 mixes')
+    return order
+
+
 def manifest(work, task=MIXED):
+    if task is MUSIC:
+        return music_order(json.loads((work / 'music-clips/music-clips.json').read_text())['items'])
     if task in (HITS, ENDINGS):
         ids = []
         sets = HIT_SETS if task is HITS else ENDING_SETS
@@ -223,7 +240,7 @@ def prepare(work, task=MIXED):
     for i, uid in enumerate(manifest(work, task), 1):
         audio, duration = listening_audio(work, uid, task)
         code = f'A{i:04d}'
-        if not parts or seconds + duration > MAX_SECONDS or len(parts[-1]) >= MAX_CLIPS:
+        if not parts or seconds + duration > MAX_SECONDS or len(parts[-1]) >= (10 if task is MUSIC else MAX_CLIPS):
             parts.append([])
             seconds = 0
             folder = root / f'blind-{len(parts):02d}'
@@ -370,9 +387,10 @@ if __name__ == '__main__':
     group.add_argument('--transfer', action='store_true', help='Separate unused-uploader comparison')
     group.add_argument('--development', action='store_true', help='Select replacements only on development clips')
     group.add_argument('--endings', action='store_true', help='Separate late-event controls')
+    group.add_argument('--music', action='store_true', help='Separate short mixes with and without stems')
     args = parser.parse_args()
     task = next((t for flag, t in [(args.one_shots, HITS), (args.transfer, TRANSFER),
-                                   (args.development, DEVELOPMENT), (args.endings, ENDINGS)] if flag), MIXED)
+                                   (args.development, DEVELOPMENT), (args.endings, ENDINGS), (args.music, MUSIC)] if flag), MIXED)
     if args.action == 'prepare':
         prepare(args.work, task)
     elif args.action == 'run-api':

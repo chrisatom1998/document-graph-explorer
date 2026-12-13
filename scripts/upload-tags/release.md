@@ -52,3 +52,7 @@ Both approaches could affect a short sound at the end of a longer sample. Keep t
 ## One recording per listener
 
 The large blind comparison used batches of up to five clips. The app sends one clip per request. To check how much the result varies, repeat the 36 mixed browser clips with a fresh Astra listener per recording, the same prompt and the app's single code `A0001`. Use all answers, including empty arrays. The ordered inputs have SHA-256 `f7719414c68894c6d25c3f4053fcc3e3754380a65b339c42c3c59684c5fdf217`. Report agreement and F1 beside the first judgments. This is a sensitivity check on the same recordings and does not change the model choice. It cannot test provider latency or billing.
+
+## Short musical mixes
+
+The second FSD50K cohort has just seven drum positives. Check how both systems handle real music using the other 30 MUSDB18 test songs, separate from the 20 long controls. Compare the same passage in three versions with a common gain and backing. Use the complete mix, a version without the drum stem and one without the vocal stem. Rotate durations of 10, 15, 20, 25 and 30 seconds. Use the original stem energy criteria, omit ambiguous references and check the two annotated labels only. Keep the full 44-label prompt. Each listener hears just one version of any given song and a mix of all three conditions. Report precision and recall, false alarms by tag and paired uncertainty by artist. These controls are correlated and stem separation may be imperfect. This diagnostic cannot select the default.
