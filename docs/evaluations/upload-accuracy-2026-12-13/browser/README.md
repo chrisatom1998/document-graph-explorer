@@ -54,3 +54,17 @@ The original app was built at `6e81267`. The first candidate was built at `f3081
 | Focused | 80 | 97 | 34 | 34 | 75 | 75 |
 
 The [offline verifier](../../../../scripts/upload-tags/verify_browser.py) checks the shared browser, graph and classifier identities, coverage, counts, archived baseline and elapsed-time ratios. Source manifests and per-file decisions remain outside the repository. The [instructions](../../../../scripts/upload-tags/README.md#check-the-browser-comparisons-without-recordings) explain how to check the public summaries and how to reproduce a run.
+
+## Additional upload timing, partial run
+
+The first four panels of a separate 775-file browser study finished before we stopped the run. These measurements compare the v16 baseline with v20, before the later short-clip changes. We alternated which build ran first and included every completed pair. The incomplete fifth panel is excluded.
+
+| Panel | Paired files | Before, seconds | Updated, seconds | Change |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 20 | 179.90 | 178.47 | -0.80% |
+| 2 | 45 | 849.73 | 862.69 | +1.53% |
+| 3 | 45 | 858.98 | 858.07 | -0.11% |
+| 4 | 15 | 344.23 | 512.19 | +48.80% |
+| Total | 125 | 2,232.84 | 2,411.42 | +8.00% |
+
+The last panel accounts for most of the extra time. We did not repeat it in reverse order. These results cannot establish that the final build meets the 10% overhead target for all uploads.

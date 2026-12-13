@@ -4,6 +4,8 @@
 
 **Use the updated local classifiers by default.** They made fewer false alarms while finding more of the annotated sounds in the main comparison. After explicit consent, the app can use GPT-6.3 Astra for **drums and siren** on eligible clips. This was the only tested combination that improved both original cohorts while retaining at least a 25% reduction in extra tags on the primary set. The gain on the second cohort was small and uncertain.
 
+The tables below preserve the original two-label comparison. In a [separate short-clip test](short-clips/), we also selected the existing Direct answer for water on complete clips up to 2.25 seconds. This brings the opt-in 61-label result to **70.02%** on the primary set. Local tagging remains the default. A new local hi-hat rule improved F1 from 68.72% to **84.27%** on 156 held-out cymbal hits.
+
 The **172 choices** in the DJ editor cover sources, production and character. The initial benchmark measured 44 of them. A second blind test offered Astra **all 172** and scored each recording only where an annotation was available. FSD50K supports 61 of those labels on the same 1,402 recordings.
 
 | Scope on the primary recordings | Before | Updated local | Local with optional two-label switch | Astra alone |

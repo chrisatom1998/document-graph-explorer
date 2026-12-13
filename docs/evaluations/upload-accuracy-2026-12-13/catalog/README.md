@@ -8,6 +8,8 @@ The editor offers **172 distinct tags**. The original listening comparison teste
 
 **Keep local tagging as the default.** On the primary set, the full catalog prompt found 279 more annotated sounds than the revised local system and produced 1,273 more unmatched tags. The narrower, optional switch for drums and siren gave a better balance. A user who wants to inspect suggestions for the wider range can choose **Full catalog** in Music analysis. That method sends eligible audio after consent and leaves the decision to the listener.
 
+These tables preserve the comparison before the [follow-up on short cymbals and water](../short-clips/). The local scores on both sets of FSD50K recordings are unchanged. Some labels, including phone ring, have prior exposure to FSD50K evaluation data. Treat this as a comparison on the same recordings, with separate controls for generalization.
+
 ## What the labels mean
 
 The [inventory](inventory.json) maps the original 216 names to the 172 choices after 44 merges. It includes descriptions, alternate spellings and the lists behind the other editing and recognition features. Search reveals 34 choices hidden from the initial list.

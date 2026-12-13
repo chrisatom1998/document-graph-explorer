@@ -40,3 +40,7 @@ On the 78 short validation recordings the direct prompt found five of ten water 
 On the original 61-label comparison, enabling the water exception changes the previous drums-and-siren F1 from 70.034% to 70.019% on the primary set and leaves 67.165% on additional uploaders unchanged. The primary set counts one extra tag. With splashes explicitly credited, the same answer counts as correct and the primary comparison moves from 69.383% to 69.411%. This is a targeted improvement with a small, reference-dependent change to aggregate accuracy.
 
 The local default, the optional full-catalog review, the longer-clip rules, and the setting to keep clips under ten seconds local are unchanged by this decision. Direct-only tags are tentative unless supported by reliable local evidence. [All water counts](water.json) · [Water sources](../../../../scripts/upload-tags/water_panel.py) · [Fixed direct test](../../../../scripts/upload-tags/release.md#conditional-astra-substitution-for-short-water-sounds)
+
+## Checking the original decisions
+
+The [runtime replay](replay.json) compares 9,348 recording entries across 34 cohorts using the same saved inputs before and after the local hi-hat change. One extra tag disappeared on the development set. The 1,402 primary and 1,193 additional recordings had identical local decisions. The entries include repeated material across experiments. The [verification script](../../../../scripts/upload-tags/release_replay.py) checks the decisions and model digests separately from browser timing.
