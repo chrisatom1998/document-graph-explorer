@@ -53,6 +53,12 @@
     "lockSha256": "9d18845e54eda8cd57f9c055020512f1eda9c3bdb57ec08090dfcedf3ded9542",
     "batches": 151
   },
+  "melodies-test": {
+    "clips": 18,
+    "groups": 1,
+    "lockSha256": "c1c93769b2eb559e1339523a0d502bd1b834c524330e191863b58d52f2118054",
+    "batches": 4
+  },
   "music": {
     "clips": 90,
     "groups": 9,

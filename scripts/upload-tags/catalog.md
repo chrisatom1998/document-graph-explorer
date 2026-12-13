@@ -48,3 +48,5 @@ To check more of the labels for which only creator tags were available, add the 
 - [Plucked strings and lamellophones](catalog_strings.py) compares ten banjo recordings with ten ukulele and five lyre or zither controls. The other comparison uses ten jaw harp and ten kalimba recordings. Strumming, individual notes, duration and encoding vary by source.
 
 - [Saxophones and whistling](catalog_winds.py) compares five alto and five baritone saxophone parts to clarinet and bass clarinet playing the same parts. These come from the same collection as the oboe controls. Ten more pairs compare whistling with singing the same melody by the same person, using just the response from each trial.
+
+- [Melody excerpts](catalog_melodies.py) pairs nine solo violin excerpts from Expressive Solo Violin with nine lead alto saxophone lines from ChoraleBricks. Each is 15 seconds. Both are single-instrument leads, played by different musicians on different repertoire. This tests a melodic contrast. It cannot establish the ability to distinguish violin from viola.
