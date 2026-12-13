@@ -3,7 +3,7 @@ import { AIRGAP } from '../airgap';
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { useAstraTags } from '../store/astraTags';
-import { ASTRA_TOGETHER, AstraSignedOutError, astraTogether } from '../ai/astraTagCheck';
+import { ASTRA_TOGETHER, AstraSignedOutError, astraSession, astraTogether } from '../ai/astraTagCheck';
 import { prepareAstraClip, sendAstraClip } from '../ai/astraTagRun';
 import './MusicBackgroundStatus.css';
 
@@ -57,12 +57,19 @@ export default function AstraAutoTagger() {
   // Keyed by ids: the graph re-renders often during analysis, and restarting would ask about the same files twice.
   useEffect(() => {
     const ids = batchKey ? batchKey.split('\n') : [];
-    const batch = useGraphStore.getState().nodes.filter(n => ids.includes(n.id));
+    let batch = useGraphStore.getState().nodes.filter(n => ids.includes(n.id));
     if (!batch.length) return;
     const controller = new AbortController();
     setCurrent(batch.map(n => n.title).join(', '));
     // Every clip is read first and then all are sent in the same moment, under one group id.
     const group = async () => {
+      // Another tab may have used some of today's files: ask again now that this tab holds the lock.
+      const live = await astraSession(controller.signal);
+      if (live.signedIn && live.remaining !== undefined) {
+        // The answers update the stored count; storing it here too would restart this very group.
+        if (live.remaining === 0) useAstraTags.getState().setSession(live);
+        batch = batch.slice(0, live.remaining);
+      }
       const clips = await Promise.allSettled(batch.map(n => prepareAstraClip(n, controller.signal)));
       const ready = clips.filter(c => c.status === 'fulfilled').length;
       const id = crypto.randomUUID();

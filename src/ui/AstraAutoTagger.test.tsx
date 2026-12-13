@@ -90,3 +90,17 @@ it('still pauses and shrinks the group when some files in a busy group were tagg
   await act(() => vi.advanceTimersByTimeAsync(2000));
   expect(sent().slice(6, 9)).toEqual(['d/3', 'e/3', 'f/3']);
 });
+
+it('asks the server how many files are left once it holds the lock, so another tab\'s use is not overrun', async () => {
+  vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify({ available: true, signedIn: true, limit: 200, remaining: 4 }), { headers: { 'Content-Type': 'application/json' } }))));
+  runMock.mockResolvedValue({ result: { checked: {}, extras: {}, at: 1, model: 'm' }, remaining: 0, limit: 200 });
+  start(['a', 'b', 'c', 'd', 'e', 'f'], 10);
+  await act(() => vi.advanceTimersByTimeAsync(1000));
+  expect(sent()).toEqual(['a/4', 'b/4', 'c/4', 'd/4']);
+  cleanup(); runMock.mockClear();
+  vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify({ available: true, signedIn: true, limit: 200, remaining: 0 }), { headers: { 'Content-Type': 'application/json' } }))));
+  start(['a', 'b'], 10);
+  await act(() => vi.advanceTimersByTimeAsync(1000));
+  expect(runMock).not.toHaveBeenCalled();
+  expect(useAstraTags.getState().session?.remaining).toBe(0);
+});
