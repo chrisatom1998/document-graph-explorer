@@ -33,13 +33,45 @@ it('does not ask the server at start-up unless Astra was turned on', async () =>
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
+const clip = (id: string) => ({ id, title: `${id}.wav`, audio: { stage: 'full' } });
+const start = (ids: string[], remaining = 200) => {
+  useGraphStore.setState({ phase: 'ready', nodes: ids.map(clip) } as never);
+  useAstraTags.setState({ consent: 'on', results: {}, session: { available: true, signedIn: true, limit: 200, remaining } });
+  return render(<AstraAutoTagger />);
+};
+const sent = () => runMock.mock.calls.map(([node, , together]) => `${(node as { id: string }).id}/${together as number}`);
+
 it('stops the whole run, and says why, when the key may not use the model', async () => {
   runMock.mockRejectedValue(new Error('Your OpenAI key is not allowed to use this model. Check the key\'s permissions.'));
-  const clip = (id: string) => ({ id, title: `${id}.wav`, audio: { stage: 'full' } });
-  useGraphStore.setState({ phase: 'ready', nodes: [clip('a'), clip('b'), clip('c')] } as never);
-  useAstraTags.setState({ consent: 'on', results: {}, session: { available: true, signedIn: true, limit: 200, remaining: 200 } });
-  const view = render(<AstraAutoTagger />);
+  const view = start(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']);
   await act(() => vi.advanceTimersByTimeAsync(1000));
-  expect(runMock).toHaveBeenCalledTimes(1);
+  expect(runMock).toHaveBeenCalledTimes(6);
   expect(view.getByRole('alert').textContent).toMatch(/not allowed to use this model/);
+});
+
+it('sends six files together, then the rest, and never more than are left today', async () => {
+  runMock.mockImplementation(() => Promise.resolve({ result: { checked: {}, extras: {}, at: 1, model: 'm' }, remaining: 100, limit: 200 }));
+  start(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']);
+  await act(() => vi.advanceTimersByTimeAsync(1000));
+  expect(sent()).toEqual(['a/6', 'b/6', 'c/6', 'd/6', 'e/6', 'f/6', 'g/2', 'h/2']);
+  expect(Object.keys(useAstraTags.getState().results)).toHaveLength(8);
+  cleanup(); runMock.mockClear();
+  runMock.mockImplementation(() => Promise.resolve({ result: { checked: {}, extras: {}, at: 1, model: 'm' }, remaining: 0, limit: 200 }));
+  start(['a', 'b', 'c'], 2);
+  await act(() => vi.advanceTimersByTimeAsync(1000));
+  expect(sent()).toEqual(['a/2', 'b/2']);
+});
+
+it('sends a smaller group after a pause when OpenAI says it is busy, and only stops when one file alone is refused', async () => {
+  runMock.mockRejectedValue(new Error('Astra is busy. Try again in a minute.'));
+  const view = start(['a', 'b', 'c', 'd', 'e', 'f']);
+  await act(() => vi.advanceTimersByTimeAsync(1000));
+  expect(sent()).toHaveLength(6);
+  expect(view.queryByRole('alert')).toBeNull();
+  await act(() => vi.advanceTimersByTimeAsync(5000));
+  expect(sent().slice(6)).toEqual(['a/3', 'b/3', 'c/3']);
+  await act(() => vi.advanceTimersByTimeAsync(5000));
+  await act(() => vi.advanceTimersByTimeAsync(5000));
+  expect(sent().slice(9)).toEqual(['a/2', 'b/2', 'a/1']);
+  expect(view.getByRole('alert').textContent).toMatch(/busy/);
 });

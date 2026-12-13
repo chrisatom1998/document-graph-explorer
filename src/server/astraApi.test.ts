@@ -177,6 +177,23 @@ describe('/api/astra', () => {
     expect((await tag(cookie, deps(openai(), DAY + 86_400_000))).status).toBe(200);
   });
 
+  it('counts a whole group for files sent together, whichever answer lands last, and refuses oversized groups', async () => {
+    const env = { ...ENV, ASTRA_DAILY_LIMIT: '10' };
+    const d = deps();
+    const cookie = await signIn(d, env);
+    const group = await Promise.all([0, 1, 2, 3, 4, 5].map(() => tag(cookie, d, { together: 6 }, env)));
+    for (const res of group) {
+      expect((await res.json() as { remaining: number }).remaining).toBe(4);
+      expect(await (await handleAstra(get(cookieOf(res)), env, d)).json()).toMatchObject({ remaining: 4 });
+    }
+    const after = cookieOf(group[0]);
+    const tooMany = await tag(after, d, { together: 6 }, env);
+    expect(tooMany.status).toBe(429);
+    expect((await tooMany.json() as { error: string }).error).toMatch(/daily limit of 10 files leaves only 4/);
+    for (const together of [7, 0, 1.5, '3', null]) expect((await tag(after, d, { together }, env)).status).toBe(400);
+    expect(calls(d, '/responses')).toHaveLength(6);
+  });
+
   it('does not count or leak a failed OpenAI call, and signs out a key OpenAI no longer accepts', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const cookie = await signIn();

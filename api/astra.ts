@@ -30,6 +30,8 @@ export const OPENAI_MODELS_URL = 'https://api.openai.com/v1/models';
 export const ASTRA_COOKIE = 'dge_astra';
 export const MIN_SECRET_LENGTH = 16;
 export const DEFAULT_DAILY_LIMIT = 200;
+/** How many files one browser may send at the same time. */
+export const MAX_TOGETHER = 6;
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
 const SAMPLE_RATE = 16000;
 const MAX_SECONDS = 30;
@@ -273,7 +275,7 @@ export async function handleAstra(request: Request, env: AstraEnv, deps: AstraDe
   let text: string;
   try { text = await request.text(); } catch { return fail(400, 'Could not read the request.'); }
   if (text.length > MAX_BODY_CHARS) return fail(413, 'That clip is too large.');
-  let body: { action?: unknown; key?: unknown; audio?: unknown; tags?: unknown; candidates?: unknown };
+  let body: { action?: unknown; key?: unknown; audio?: unknown; tags?: unknown; candidates?: unknown; together?: unknown };
   try { body = JSON.parse(text) as typeof body; } catch { return fail(400, 'Send JSON.'); }
   if (!body || typeof body !== 'object') return fail(400, 'Send JSON.');
 
@@ -293,6 +295,11 @@ export async function handleAstra(request: Request, env: AstraEnv, deps: AstraDe
   if (!session) return fail(401, 'Sign in to use Astra.', setCookie('', 0));
   const used = usedToday(session, now);
   if (used >= config.dailyLimit) return fail(429, `Astra's daily limit of ${config.dailyLimit} files is used up. It resets at midnight UTC.`);
+  // Files sent together all start from the same count cookie, so each one counts the whole group: whichever
+  // answer lands last, the cookie holds the right total. A group with a failed file over-counts, never under.
+  const together = body.together === undefined ? 1 : body.together;
+  if (typeof together !== 'number' || !Number.isInteger(together) || together < 1 || together > MAX_TOGETHER) return fail(400, 'The request is not valid.');
+  if (used + together > config.dailyLimit) return fail(429, `Astra's daily limit of ${config.dailyLimit} files leaves only ${config.dailyLimit - used} today.`);
   const tags = tagNames(body.tags, MAX_TAGS);
   const candidates = tagNames(body.candidates, MAX_CANDIDATES);
   if (!tags || !candidates || tags.length + candidates.length === 0) return fail(400, 'The tag list is not valid.');
@@ -300,7 +307,7 @@ export async function handleAstra(request: Request, env: AstraEnv, deps: AstraDe
 
   const answer = await askOpenAI(session.key, body.audio as string, tags, candidates.filter(name => !tags.includes(name)), deps, request.signal);
   if (answer instanceof Response) return answer;
-  const next: Session = { ...session, d: utcDay(now), n: used + 1 };
+  const next: Session = { ...session, d: utcDay(now), n: used + together };
   return json({ ...answer, model: ASTRA_SERVER_MODEL, limit: config.dailyLimit, remaining: Math.max(0, config.dailyLimit - next.n) },
     200, setCookie(await sealSession(key, next), session.exp - Math.floor(now / 1000)));
 }
