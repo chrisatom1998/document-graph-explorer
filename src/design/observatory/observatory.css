@@ -26,24 +26,32 @@
 .app-root { --ob-details-width: clamp(390px, 39vw, 640px); }
 .ob-root.ob-reading { --ob-width: var(--ob-details-width); }
 
-.app-root:has(.ob-audio.ob-reading) :is(.music-background-status, .progress-strip-layer) {
+.app-root:has(.ob-audio.ob-reading) :is(.music-background-status--analysis, .progress-strip-layer) {
   left: 12px;
   right: calc(var(--ob-details-width) + 28px);
 }
-.app-root:has(.ob-audio.ob-reading) .music-background-status { top: 112px; bottom: auto; }
+.app-root:has(.ob-audio.ob-reading) .music-background-status--analysis { top: 112px; bottom: auto; }
 .app-root:has(.ob-audio.ob-reading) .progress-strip-layer { padding-inline: 0; bottom: 86px; }
 @media (max-height: 560px), (max-width: 760px) {
-  .app-root:has(.ob-audio.ob-reading) .music-background-status p { display: none; }
+  .app-root:has(.ob-audio.ob-reading) .music-background-status--analysis p { display: none; }
 }
-@media (max-width: 760px) {
-  /* With no space beside track details, dock the notices above and below them. */
-  .app-root:has(.ob-audio.ob-reading) .music-background-status { top: 4px; right: 12px; }
-  .app-root:has(.ob-audio.ob-reading) .progress-strip-layer { bottom: 4px; right: 12px; }
-  .app-root:has(.ob-audio.ob-reading) .progress-strip { max-height: 88px; padding-block: 6px; overflow-y: auto; }
-}
-@media (max-width: 760px) and (min-height: 600px) {
-  .app-root:has(.music-background-status) .ob-audio.ob-reading { top: 106px; }
-  .app-root:has(.progress-strip-layer) .ob-audio.ob-reading { bottom: 96px; }
+@media (max-width: 760px), (max-height: 450px) {
+  /* Let the two notices take their natural height above/below the studio.
+     On short screens the stack can scroll instead of covering the player. */
+  .app-root:has(.ob-audio.ob-reading):has(.music-background-status--analysis, .progress-strip-layer) {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .app-root:has(.music-background-status--analysis, .progress-strip-layer) .ob-audio.ob-reading {
+    position: relative;
+    flex: 1 0 min(100%, 390px);
+  }
+  .app-root:has(.ob-audio.ob-reading) :is(.music-background-status--analysis, .progress-strip-layer) {
+    position: static;
+    flex: none;
+    margin: 4px 12px;
+  }
 }
 .ob-root button { cursor: pointer; }
 .ob-root button:disabled { cursor: default; opacity: .55; }
