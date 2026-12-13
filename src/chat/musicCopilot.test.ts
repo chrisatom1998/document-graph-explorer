@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DocNode } from '../model/types';
+import { publishPrimaryAstra } from '../audio/activeAstra';
+import { TAGGER_REVISION } from '../audio/tagger';
 import { musicCopilotAnswer, musicEvidence } from './musicCopilot';
 const sample = (id: string, bpm = 140, instrument = 'synthesizer'): DocNode => ({
   id, title: id, kind: 'document', fileType: 'audio', topics: [], entities: [], keywords: [], wordCount: 0, cluster: 0, degree: 0, status: 'ok',
@@ -30,6 +32,78 @@ describe('music copilot', () => {
     node.audio!.soundReviews = [{ labelId: 'synthesizer', dimension: 'source', decision: 'rejected', scope: 'track', at: '2026-10-03T00:00:00Z', evidenceRunId: 'older-run' }];
     expect(musicEvidence(node)).not.toContain('synthesizer (confirmed by you)');
     expect(musicCopilotAnswer('Find synthesizer samples', [node], [], null).sources).toHaveLength(0);
+  });
+  it('keeps a removed sound out of semantic results and evidence while preserving literal filename lookup', () => {
+    const n = sample('warehouse piano.wav');
+    delete n.audio!.confirmedInstruments;
+    n.audio!.instrumentPrediction = { label: 'piano', score: .95, margin: .2 };
+    n.audio!.soundTagFixes = [{ dimension: 'source', label: 'piano', action: 'remove', at: '2026-12-13' }];
+    const find = (question: string) => musicCopilotAnswer(question, [n], [], n.id);
+    expect(musicEvidence(n)).not.toContain('piano');
+    for (const q of ['Find piano', 'Find warehouse piano at 140 BPM', 'Find piano in this selected sample']) {
+      expect(find(q).sources).toHaveLength(0);
+    }
+    expect(find('Find warehouse').sources).toHaveLength(1);
+    const literal = find('Find filenames containing piano');
+    expect(literal.sources).toHaveLength(1);
+    expect(literal.chunks[0].text).not.toContain('piano');
+  });
+  it('searches replacements by their aliases and attributes them without copying local edits into prompts', () => {
+    const n = sample('electric guitar.wav');
+    delete n.audio!.confirmedInstruments;
+    n.audio!.soundTagFixes = [{ dimension: 'source', label: 'guitar', action: 'replace',
+      to: { dimension: 'source', label: 'violin / fiddle' }, at: '2026-12-13' }];
+    const find = (term: string) => musicCopilotAnswer('Find ' + term, [n], [], null);
+    expect(find('acoustic guitar').sources).toHaveLength(0);
+    expect(find('electric guitar').sources).toHaveLength(0);
+    expect(find('violin').text).toContain('violin / fiddle (confirmed by you)');
+    expect(find('fiddle').sources[0].snippet).not.toContain('guitar');
+    expect(find('violin').chunks[0].text).not.toContain('violin');
+  });
+  it('respects tagger decisions and keeps ambiguous file hints distinct from estimates', () => {
+    const n = sample('violin guitar.wav');
+    delete n.audio!.confirmedInstruments;
+    n.audio!.durationSeconds = 4;
+    n.audio!.tagger = { revision: TAGGER_REVISION, windows: 1, scores: { 'cat:guitar': 0, 'cat:violin / fiddle': .5 } };
+    expect(musicCopilotAnswer('Find guitar', [n], [], null).sources).toHaveLength(0);
+    expect(musicEvidence(n)).toContain('violin / fiddle (from file name)');
+    expect(musicCopilotAnswer('Find fiddle', [n], [], null).sources).toHaveLength(1);
+  });
+  it('keeps short keyboard vetoes consistent with sample search even without a trained head', () => {
+    const n = sample('piano.wav');
+    delete n.audio!.confirmedInstruments;
+    n.audio!.durationSeconds = 4;
+    n.audio!.tagger = { revision: TAGGER_REVISION, windows: 1, scores: { piano: 0 } };
+    expect(musicCopilotAnswer('Find piano', [n], [], null).sources).toHaveLength(0);
+    expect(musicCopilotAnswer('Tell me about this clip', [n], [], n.id).sources).toHaveLength(1);
+    expect(musicEvidence(n)).not.toContain('piano');
+  });
+  it('preserves distinct phrases and respects empty tag lists', () => {
+    const n = sample('animal sound siren.wav', 140, 'bass guitar');
+    n.audio!.soundTagFixes = [{ dimension: 'source', label: 'guitar', action: 'remove', at: '2026-12-13' }];
+    const find = (term: string) => musicCopilotAnswer('Find ' + term, [n], [], null);
+    expect(find('bass guitar').sources).toHaveLength(1);
+    delete n.audio!.confirmedInstruments;
+    n.audio!.confirmedDjTags = { source: [], production: [], character: [] };
+    expect(find('animal sound').sources).toHaveLength(0);
+    expect(find('siren').sources).toHaveLength(0);
+  });
+  it('uses active primary decisions for local answers and keeps the answer out of text-provider prompts', () => {
+    const n = sample('drums.wav');
+    delete n.audio!.confirmedInstruments;
+    const find = (term: string) => musicCopilotAnswer('Find ' + term, [n], [], null);
+    publishPrimaryAstra(() => ({ at: 1, model: 'astra', primary: ['siren'], checked: {}, extras: {} }));
+    try {
+      expect(find('drums').sources).toHaveLength(0);
+      const result = find('siren');
+      expect(result.text).toContain('siren (estimated, possible)');
+      expect(result.sources[0].snippet).not.toContain('drums');
+      expect(result.chunks[0].text).not.toMatch(/siren|astra/i);
+    } finally {
+      publishPrimaryAstra(undefined);
+    }
+    expect(find('siren').sources).toHaveLength(0);
+    expect(find('drums').sources).toHaveLength(1);
   });
   it('preserves missing analysis instead of inventing matches', () => {
     const node = sample('Unknown'); delete node.audio;

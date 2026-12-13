@@ -1,5 +1,5 @@
 import { resolvedNonSourceLabels, reviewedSoundProfile, semanticCategoryReviewAllows, canonicalSoundCategoryText } from '../audio/soundReviewPolicy';
-import { sampleLabels } from '../audio/sampleSearch';
+import { sampleLabelKey, sampleLabels, sampleSoundDecisions } from '../audio/sampleSearch';
 import type { DocNode, Edge } from '../model/types';
 import type { ChatSource } from '../store/chatStore';
 import { musicNameHints } from '../audio/nameHints';
@@ -12,28 +12,48 @@ import type { CorpusChunk } from './allDocumentContext';
 
 /** Always derive evidence from the live graph so corrections supersede old text. */
 export function musicEvidence(node: DocNode, compact = false): string {
+  return describeMusic(node, compact, sampleSoundDecisions(node), true);
+}
+
+// Local answers can cite the displayed sounds. Chat prompts use only the
+// previous graph evidence, with superseded estimates and hints removed.
+function describeMusic(node: DocNode, compact: boolean, decisions: ReturnType<typeof sampleSoundDecisions>, local: boolean): string {
   const resolved = resolveTempoKey(node), hints = resolved.hints, est = resolved.tempo;
   const a = node.audio;
   const tempo = hints.tempo ? `${hints.tempo.value} BPM (from ${hints.tempo.source})` : est ? `${est.bpm.toFixed(1)} BPM (estimated${compact ? '' : `; confidence ${est.confidence.toFixed(2)}`})` : 'unknown tempo';
   const key = hints.key ? `${hints.key.displayName} (from ${hints.key.source})` : a?.key ? `${keyName(a.key)} (estimated${compact ? '' : `; strength ${a.key.strength.toFixed(2)}`})` : 'unknown key';
   const nonSource = a ? resolvedNonSourceLabels(a) : [];
   const confirmedTags = a?.confirmedDjTags === undefined ? undefined : [...(confirmedInstrumentList(a)??[]),...nonSource.filter(t=>t.source==='confirmed').map(t=>t.label)];
-  const sourceHints=hints.instruments?.value.filter(label=>!a||sourceReviewAllows(a,label));
+  const current = (label: string) => !decisions?.has(label) ||
+    (!local && decisions.shown.some(t => !t.fromName && t.label === label));
+  const sourceAllowed = (label: string) => current(label) && (!a || sourceReviewAllows(a, label));
+  const sourceHints = hints.instruments?.value.filter(label =>
+    (!a || sourceReviewAllows(a, label)) && (!decisions?.has(label) ||
+      (!local && decisions.shown.some(t => t.fromName && t.label === label))));
   const confirmedInstruments = a ? confirmedInstrumentList(a) : undefined;
-  const instruments = confirmedTags !== undefined ? `${[...new Set([...confirmedTags, ...(confirmedInstruments ?? [])])].join(', ') || 'none'} (confirmed by you)` : confirmedInstruments !== undefined
+  const base = confirmedTags !== undefined ? `${[...new Set([...confirmedTags, ...(confirmedInstruments ?? [])])].join(', ') || 'none'} (confirmed by you)` : confirmedInstruments !== undefined
     ? `${confirmedInstruments.join(', ') || 'none'} (confirmed by you)`
     : sourceHints?.length ? `${sourceHints.join(', ')} (from ${hints.instruments!.source})`
-    : a?.soundProfile?.source && sourceReviewAllows(a,a.soundProfile.source.label) ? `${a.soundProfile.source.label} (estimated)`
-    : a?.instrumentPrediction && sourceReviewAllows(a,a.instrumentPrediction.label) ? `${a.instrumentPrediction.label} (estimated)`
-    : a?.instruments.filter(i => i.status === 'likely' && sourceReviewAllows(a,i.label)).map(i => `${i.label} (estimated)`).join(', ') || 'unknown';
+    : a?.soundProfile?.source && sourceAllowed(a.soundProfile.source.label) ? `${a.soundProfile.source.label} (estimated)`
+    : a?.instrumentPrediction && sourceAllowed(a.instrumentPrediction.label) ? `${a.instrumentPrediction.label} (estimated)`
+    : a?.instruments.filter(i => i.status === 'likely' && sourceAllowed(i.label)).map(i => `${i.label} (estimated)`).join(', ');
   const reviewedNonSource = confirmedTags === undefined ? nonSource.filter(t=>t.source==='confirmed').map(t=>t.label) : [];
+  const alreadyConfirmed = new Set([...(confirmedInstruments ?? []), ...reviewedNonSource].map(sampleLabelKey));
+  const displayed = local && !confirmedTags && decisions ? decisions.shown
+    .filter(t => !alreadyConfirmed.has(sampleLabelKey(t.label)))
+    .map(t => {
+      const origin = t.confidence === 'confirmed' ? 'confirmed by you' : t.fromName
+        ? t.confidence === 'folder' ? 'from folder name' : 'from file name' : `estimated, ${t.confidence}`;
+      return `${t.label} (${origin})`;
+    }) : [];
+  const instruments = [base, ...displayed].filter(Boolean).join(', ') || 'unknown';
   const reviewed = reviewedNonSource.length ? ` Confirmed effect/character: ${reviewedNonSource.join(', ')} (confirmed by you).` : '';
   if (compact) return `${tempo} · ${key} · ${instruments === 'unknown' ? 'unknown instrument' : instruments}${reviewed}`;
-  const voice = confirmedTags === undefined && confirmedInstruments === undefined && a?.soundProfile?.voice && sourceReviewAllows(a,'voice') ? ` Voice: ${a.soundProfile.voice.style || 'voice'} (estimated).` : '';
-  const characters = nonSource.filter(t=>t.group==='character'&&t.source==='estimated').map(t=>t.label);
+  const voice = confirmedTags === undefined && confirmedInstruments === undefined && a?.soundProfile?.voice && sourceAllowed('voice') ? ` Voice: ${a.soundProfile.voice.style || 'voice'} (estimated).` : '';
+  const characters = nonSource.filter(t=>t.group==='character'&&t.source==='estimated'&&current(t.label)).map(t=>t.label);
   const character = characters.length ? ` Character: ${characters.join(', ')} (estimated).` : '';
-  const profile = a ? reviewedSoundProfile(a) : undefined;
-  const roles = confirmedTags === undefined && confirmedInstruments === undefined && profile?.roles.length ? ` Suggested role: ${profile.roles.join(', ')} (estimated).` : '';
+  const currentRoles = a && reviewedSoundProfile(a)?.roles.filter(current);
+  const roles = confirmedTags === undefined && confirmedInstruments === undefined && currentRoles?.length ? ` Suggested role: ${currentRoles.join(', ')} (estimated).` : '';
   return `Tempo: ${tempo}. Key: ${key}. Sound: ${instruments}.${a ? ` Duration: ${a.durationSeconds.toFixed(1)} seconds.` : ' Audio has not been analyzed.'}${voice}${character}${roles}${reviewed}${a?.stage === 'preview' ? ' Preliminary analysis; verification is unfinished.' : ''}`;
 }
 
@@ -96,11 +116,25 @@ export function musicCopilotAnswer(question: string, nodes: DocNode[], edges: Ed
     const max = range ? Math.max(+range[1], +range[2]) : bpm ? +bpm[1] + 3 : null;
     const aliases: Record<string, string> = { synth: 'synthesizer', synths: 'synthesizer', vocals: 'voice', vocal: 'voice', chops: 'chop', drums: 'drum' };
     const requestedInstruments = musicNameHints({ title: question }).instruments?.value ?? [];
+    // Preserve full names such as “animal sound” and “percussion hit” before
+    // dropping generic words or resolving aliases of their individual parts.
+    const phrase = q.replace(key?.[0] ?? /$^/, '').split(/[^a-z#]+/)
+      .filter(t => t.length > 1 && (t === 'sound' || !stop.has(t))).join(' ');
+    const phraseKey = sampleLabelKey(phrase);
+    const matchesDecision = (decisions: ReturnType<typeof sampleSoundDecisions>, term: string) => {
+      if (!decisions) return;
+      const label = decisions.has(term) || !Object.hasOwn(aliases, term) ? term : aliases[term];
+      if (!decisions.has(label)) return;
+      const key = sampleLabelKey(label);
+      return decisions.shown.some(t => sampleLabelKey(t.label) === key);
+    };
     const notes: Record<string, number> = { c:0,'c#':1,db:1,d:2,'d#':3,eb:3,e:4,fb:4,'e#':5,f:5,'f#':6,gb:6,g:7,'g#':8,ab:8,a:9,'a#':10,bb:10,b:11,cb:11 };
     const literalWords=(text:string)=>normal(text).replace(/[^\p{L}\p{N}#]+/gu,' ').trim();
     const quoted=q.match(/["“]([^"”]+)["”]/)?.[1];
     const literalTerms=quoted?[literalWords(quoted)]:literalWords(q).split(' ').filter(t=>!stop.has(t)&&!['file','files','name','names','filename','filenames','named','titled','containing','contains'].includes(t));
+    const onlySelected = !literalFilename && /\b(this|selected)\b/.test(q) && min === null && !key && anchor;
     results = audio.filter(n => {
+      if (onlySelected && onlySelected.id !== n.id) return false;
       if(literalFilename) {
         const filename=literalWords(`${n.title} ${n.path?.split(/[\\/]/).at(-1)??''}`);
         return literalTerms.length>0&&literalTerms.every(term=>filename.includes(term));
@@ -112,16 +146,23 @@ export function musicCopilotAnswer(question: string, nodes: DocNode[], edges: Ed
       if (min !== null && max !== null && (tempo === undefined || tempo < min || tempo > max)) return false;
       if (key && (!pitch || pitch.tonic !== notes[key[1]] || pitch.mode !== key[2])) return false;
       if(n.audio && requestedInstruments.some(label=>!sourceReviewAllows(n.audio!,label)))return false;
+      const decisions = sampleSoundDecisions(n);
+      const labels = sampleLabels(n, decisions);
       const humanInstruments = n.audio ? confirmedInstrumentList(n.audio) : undefined;
       if ((n.audio?.confirmedDjTags !== undefined || humanInstruments !== undefined) && requestedInstruments.length) {
-        const labels = new Set(sampleLabels(n).filter(l => l.source === 'confirmed').flatMap(l => [l.label, ...(INSTRUMENT_PARENTS[l.label] ?? [])]));
-        if (!requestedInstruments.every(label => labels.has(label))) return false;
+        const confirmed = new Set(labels.filter(l => l.source === 'confirmed').flatMap(l => [l.label, ...(INSTRUMENT_PARENTS[l.label] ?? [])]).map(sampleLabelKey));
+        if (!requestedInstruments.every(label => confirmed.has(sampleLabelKey(label)))) return false;
       }
       // Titles are useful for discovery; sound matches use the current label, never stale guesses.
-      const haystack = canonicalSoundCategoryText(`${n.title} ${musicEvidence(n)} ${sampleLabels(n).map(t=>t.label).join(' ')}`);
-      return terms.every(term => haystack.includes(term) || haystack.includes(aliases[term] ?? term));
+      const exact = matchesDecision(decisions, phrase) ?? matchesDecision(decisions, terms.join(' '));
+      if (exact !== undefined) return exact;
+      // The bass guitar can be confirmed independently of a guitar veto.
+      if (labels.some(t => sampleLabelKey(t.label) === phraseKey)) return true;
+      if (onlySelected) return terms.every(term => matchesDecision(decisions, term) !== false);
+      const haystack = canonicalSoundCategoryText(`${n.title} ${describeMusic(n, false, decisions, true)} ${labels.map(t=>t.label).join(' ')}`);
+      return terms.every(term => matchesDecision(decisions, term) ??
+        (haystack.includes(term) || (Object.hasOwn(aliases, term) && haystack.includes(aliases[term]))));
     });
-    if (!literalFilename && anchor && /\b(this|selected)\b/.test(q) && min === null && !key && (!anchor.audio||semanticCategoryReviewAllows(anchor.audio,q))) results = [anchor];
     const count = results.length;
     results = results.slice(0, 5);
     lead = literalFilename ? `${count} filename match${count===1?'':'es'} found. Filename text does not establish sound categories.` : count ? `${count} sample${count === 1 ? '' : 's'} found${count > 5 ? '; showing the first five' : ''}.${bpm && !range ? ' Tempo search uses ±3 BPM.' : ''}` : 'No samples match that request in the current collection. Try “Find 140 BPM synths”, “Show uncertain samples”, or select a sample and ask for matches.';
@@ -129,7 +170,7 @@ export function musicCopilotAnswer(question: string, nodes: DocNode[], edges: Ed
   const evidenceNodes = [...new Map([...(!literalFilename && matching && anchor ? [anchor] : []), ...results].map(n => [n.id, n])).values()];
   const sources = evidenceNodes.map(node => ({ docId: node.id, score: 1, snippet: musicEvidence(node) }));
   const text = [lead, ...results.map((node, index) => `${index + 1}. **${safeTitle(node.title)}** — ${musicEvidence(node, true)}`)].join('\n\n');
-  const chunks = evidenceNodes.map(node => ({ docId: node.id, docTitle: node.title, score: 1, text: `${musicEvidence(node)}${reasons.has(node.id) ? ` Matching evidence: ${reasons.get(node.id)}` : ''}` }));
+  const chunks = evidenceNodes.map(node => ({ docId: node.id, docTitle: node.title, score: 1, text: `${describeMusic(node, false, sampleSoundDecisions(node), false)}${reasons.has(node.id) ? ` Matching evidence: ${reasons.get(node.id)}` : ''}` }));
   return { text, sources, chunks };
 }
 

@@ -31,8 +31,10 @@ function canonical(s: string): string {
   const v = normalize(s);
   return soundFilterKey(names.get(v) ?? v);
 }
+export { canonical as sampleLabelKey };
 const primaryLabels = new Set(ASTRA_PRIMARY_LABELS.map(canonical));
 const categoryLabels = new Set(DJ_CATALOG.map(c => canonical(c.label)));
+const durationGated = TAGGER_POLICY.tags.filter(tag => tag.minSeconds !== undefined);
 const sourceLabels = new Set([...INSTRUMENT_LABELS, ...DJ_CATALOG.filter(c => c.group === 'source').map(c => c.label)].map(canonical));
 const ENERGY_TERMS: Record<string, 'low' | 'medium' | 'high'> = { 'high energy': 'high', energetic: 'high', 'peak time': 'high', 'banger': 'high',
   'medium energy': 'medium', 'mid energy': 'medium', 'low energy': 'low', chill: 'low', calm: 'low', mellow: 'low' };
@@ -51,7 +53,7 @@ type Evidence = { label: string; source: 'confirmed' | 'estimated' | 'suggested'
 
 // The Sounds row resolves disagreements between detectors, replacements and
 // fixes. Unrelated evidence, including unreviewed suggestions, stays searchable.
-function overridesFor(node: DocNode): ReadonlySet<string> | undefined {
+export function sampleSoundDecisions(node: DocNode) {
   const a = node.audio;
   if (!a) return;
   const primary = primaryAstraFor(node.id, a) ? primaryLabels : undefined;
@@ -59,6 +61,12 @@ function overridesFor(node: DocNode): ReadonlySet<string> | undefined {
   for (const { tag } of taggerDecisions(a.tagger, a.durationSeconds) ?? []) {
     for (const label of tag.decides) affected.add(canonical(label));
     for (const alias of tag.alsoDecides ?? []) affected.add(canonical(alias.label));
+  }
+  // A short keyboard veto still rules out a name hint when the trained head
+  // is absent and the tagger is below its independent minimum duration.
+  if (a.tagger) for (const tag of durationGated) {
+    if (requiresKeyboardAgreement(tag, a.durationSeconds) &&
+        taggerClearlyAbsent(a.tagger, a.durationSeconds, 'source', tag.label)) affected.add(canonical(tag.label));
   }
   // Some short-clip heads also require agreement when the tagger does not
   // independently decide their label. Read the displayed result in that case.
@@ -70,10 +78,17 @@ function overridesFor(node: DocNode): ReadonlySet<string> | undefined {
     }
   }
   for (const fix of soundTagFixState(a.soundTagFixes).values()) affected.add(canonical(fix.label));
-  return affected.size ? affected : undefined;
+  const snapshot = a.confirmedDjTags !== undefined;
+  if (!affected.size && !snapshot) return;
+  const has = (label: string) => {
+    const key = canonical(label);
+    return affected.has(key) || (snapshot && categoryLabels.has(key));
+  };
+  const shown = nodeSoundTagsWithOrigin(node).filter(t => has(t.label));
+  return { has, shown };
 }
 
-function resolvedLabels(node: DocNode, overrides: ReturnType<typeof overridesFor>): Evidence[] {
+export function sampleLabels(node: DocNode, overrides = sampleSoundDecisions(node)): Evidence[] {
   const a = node.audio;
   if (!a) return [];
   const confirmedInstruments = confirmedInstrumentList(a);
@@ -88,9 +103,9 @@ function resolvedLabels(node: DocNode, overrides: ReturnType<typeof overridesFor
       .map(label => ({ label, source: 'suggested' as const })));
   }
   if (overrides) {
-    tags = tags.filter(tag => tag.source === 'confirmed' || !overrides.has(canonical(tag.label)));
-    for (const tag of nodeSoundTagsWithOrigin(node)) {
-      if (!tag.fromName && overrides.has(canonical(tag.label))) {
+    tags = tags.filter(tag => tag.source === 'confirmed' || !overrides.has(tag.label));
+    for (const tag of overrides.shown) {
+      if (!tag.fromName) {
         tags.push({ label: tag.label, source: tag.confidence === 'confirmed' ? 'confirmed' : 'estimated' });
       }
     }
@@ -105,9 +120,6 @@ function resolvedLabels(node: DocNode, overrides: ReturnType<typeof overridesFor
   }
   return [...unique.values()];
 }
-export function sampleLabels(node: DocNode): Evidence[] {
-  return resolvedLabels(node, overridesFor(node));
-}
 export interface SampleMatch { node: DocNode; reasons: string[]; score: number }
 export function searchSamples(nodes: DocNode[], query: SampleQuery, referenceId?: string): SampleMatch[] {
   if (query.clarification) return [];
@@ -118,8 +130,8 @@ export function searchSamples(nodes: DocNode[], query: SampleQuery, referenceId?
   for (const node of nodes) {
     if (node.kind !== 'document' || node.fileType !== 'audio' || (query.similar && node.id === referenceId)) continue;
     const a = node.audio;
-    const overrides = overridesFor(node);
-    const labels = resolvedLabels(node, overrides);
+    const overrides = sampleSoundDecisions(node);
+    const labels = sampleLabels(node, overrides);
     const reasons: string[] = [];
     let score = 0;
     if (query.confirmedOnly && !labels.some(t => t.source === 'confirmed')) continue;
@@ -131,8 +143,8 @@ export function searchSamples(nodes: DocNode[], query: SampleQuery, referenceId?
       if (recording) return recording;
       // A name cannot restore a vetoed estimate. If the app kept the hint
       // despite inconclusive audio, it remains searchable only as a hint.
-      if (overrides?.has(wanted)) {
-        const hint = !query.confirmedOnly && nodeSoundTagsWithOrigin(node)
+      if (overrides?.has(term)) {
+        const hint = !query.confirmedOnly && overrides.shown
           .find(t => t.confidence === 'filename' && canonical(t.label) === wanted);
         return hint ? `Filename hint: ${hint.label}` : undefined;
       }
@@ -142,8 +154,6 @@ export function searchSamples(nodes: DocNode[], query: SampleQuery, referenceId?
       if(isSource && a && (confirmedInstrumentList(a)!==undefined || (latest&&latest.decision!=='confirmed')))return undefined;
       if (a && (!djReviewAllows(a,'production',wanted)||!djReviewAllows(a,'character',wanted))) return undefined;
       if (!query.confirmedOnly && !(isCategory && a?.confirmedDjTags !== undefined) && normalize(node.title).includes(normalize(term))) {
-        // A short keyboard score can rule out the name even without a native head.
-        if (isSource && a && taggerClearlyAbsent(a.tagger, a.durationSeconds, 'source', wanted)) return undefined;
         return `Filename hint: ${term}`;
       }
       return undefined;
