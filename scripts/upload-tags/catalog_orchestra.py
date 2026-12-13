@@ -113,7 +113,7 @@ def labels(library, kind):
     return {'cat:' + key: int(value) for key, value in truth.items()}
 
 
-def wind_plan(tail):
+def wind_plan(tail, instruments=INSTRUMENTS):
     """Read only the end of the ZIP and the byte ranges for the selected members."""
     verify(sha(tail) == TAIL_SHA, 'Unexpected archive directory')
     with ZipFile(io.BytesIO(tail)) as archive:
@@ -123,7 +123,7 @@ def wind_plan(tail):
         parts = entry.filename.split('/')
         if len(parts) != 4 or parts[2] != 'tracks' or not parts[3].endswith('.wav'):
             continue
-        instrument = INSTRUMENTS.get(parts[3][:-4])
+        instrument = instruments.get(parts[3][:-4])
         if not instrument:
             continue
         voices = pieces.setdefault(parts[1], set())
@@ -137,7 +137,7 @@ def wind_plan(tail):
                'Invalid ZIP member')
         yield dict(library='winds', kind=instrument, path=entry.filename, start=start, size=size,
                    expanded=entry.file_size, crc=entry.CRC, compressed=entry.compress_size)
-    verify(len(pieces) == 10 and all(len(voices) == 4 for voices in pieces.values()), 'Missing matched winds')
+    verify(len(pieces) == 10 and all(len(voices) == len(instruments) for voices in pieces.values()), 'Missing matched winds')
 
 
 def extract(data, entry):
@@ -189,22 +189,25 @@ def notices(directory):
     return sources
 
 
-def encode(raw, entry, audio):
+def encode(raw, entry, audio, *, excerpt=None):
     import numpy as np
     import soundfile as sf
 
     info = sf.info(io.BytesIO(raw))
+    if excerpt is not None:
+        verify(0 < excerpt <= SECONDS and info.duration >= excerpt, 'Invalid excerpt')
     verify(info.channels in (1, 2) and info.samplerate in (RATE, 48000) and info.format in ('WAV', 'FLAC')
-           and 0 < info.duration < 61, 'Unexpected source audio')
+           and 0 < info.duration < (90 if excerpt is not None else 61), 'Unexpected source audio')
     # Decode the whole file to check length before any excerpt. No gain
     # changes or extra silence. Discard embedded metadata.
     pcm = subprocess.check_output(['ffmpeg', '-nostdin', '-v', 'error', '-threads', '1', '-filter_threads', '1',
                                    '-f', info.format.lower(), '-i', 'pipe:0', '-map', '0:a:0', '-ac', '1',
                                    '-ar', str(RATE), '-f', 's16le', 'pipe:1'], input=raw, timeout=30)
     verify(abs(len(pcm) / 2 - info.duration * RATE) <= 1, 'Incomplete audio')
-    cropped = len(pcm) > SECONDS * RATE * 2
-    verify(not cropped or entry['library'] == 'winds', 'Unexpected excerpt')
-    pcm = pcm[:SECONDS * RATE * 2]
+    length = (excerpt or SECONDS) * RATE * 2
+    cropped = len(pcm) > length
+    verify(not cropped or entry['library'] == 'winds' or excerpt is not None, 'Unexpected excerpt')
+    pcm = pcm[:length]
     samples = np.frombuffer(pcm, dtype='<i2')
     verify(np.mean((samples.astype(float) / 32768) ** 2) > 1e-8, 'Silent clip')
     sf.write(audio, samples, RATE, subtype='PCM_16', compression_level=0.3)
