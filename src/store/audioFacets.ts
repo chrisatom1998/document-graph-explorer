@@ -2,6 +2,10 @@ import type { GraphFilter } from './uiStore';
 
 type AudioFacets = Partial<Pick<GraphFilter, 'bpmRange' | 'musicKey' | 'style' | 'sounds' | 'reliableSounds' | 'clipShape' | 'stem'>>;
 
+// Allow all picker labels, native instruments and earlier spellings in one view.
+// Keep the bound independent of the catalog so restoring a view stays lightweight.
+const MAX_SOUND_PICKS = 512;
+
 /**
  * Validates the audio facets from an untrusted source (saved views, collab
  * snapshots). Only keys that are present and valid are returned, so callers
@@ -24,7 +28,8 @@ export function sanitizeAudioFacets(source: Record<string, unknown>): AudioFacet
   if (Object.hasOwn(source, 'sounds')) {
     const v = source.sounds;
     if (v === null) out.sounds = null;
-    else if (Array.isArray(v) && v.length > 0 && v.length <= 64 && v.every(x => typeof x === 'string' && x.length > 0 && x.length <= 64)) out.sounds = [...new Set(v as string[])];
+    else if (Array.isArray(v) && v.length > 0 && v.length <= MAX_SOUND_PICKS
+      && v.every(x => typeof x === 'string' && x.length > 0 && x.length <= 64)) out.sounds = [...new Set(v as string[])];
   }
   if (Object.hasOwn(source, 'clipShape')) {
     const v = source.clipShape;
