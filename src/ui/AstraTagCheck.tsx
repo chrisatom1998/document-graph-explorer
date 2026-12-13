@@ -20,7 +20,7 @@ export function AstraSettings({ compact = false }: { compact?: boolean }) {
   const nodes = useGraphStore(s => s.nodes);
   const { consent, mode, localShort, allLabels, results, storageIssue, setConsent, setMode, setLocalShort, setAllLabels } = useAstraTags();
   const on = consent === 'on';
-  const primary = mode === 'primary';
+  const direct = mode !== 'review';
   const note = useId();
   const estimate = useMemo(() => {
     if (on || !hasKey || offline || AIRGAP) return '';
@@ -37,33 +37,35 @@ export function AstraSettings({ compact = false }: { compact?: boolean }) {
     <label className="settings-field">
       Astra tagging method
       <select className="settings-input" value={mode} aria-describedby={note}
-        onChange={e => setMode(e.target.value === 'review' ? 'review' : 'primary')}>
+        onChange={e => setMode(e.target.value === 'review' || e.target.value === 'catalog' ? e.target.value : 'primary')}>
         <option value="primary">Direct listening · audio only</option>
+        <option value="catalog">Full catalog · 172 labels · audio only</option>
         <option value="review">Assisted review · audio and tags</option>
       </select>
     </label>
-    {primary && <>
-      <label className="settings-check">
+    {direct && <>
+      {mode === 'primary' && <label className="settings-check">
         <input type="checkbox" checked={allLabels} onChange={e => setAllLabels(e.target.checked)} />
         Use Astra for the 44 benchmark labels
-      </label>
+      </label>}
       <label className="settings-check">
         <input type="checkbox" checked={localShort} onChange={e => setLocalShort(e.target.checked)} />
         Keep clips under 10 seconds local
       </label>
     </>}
     <div id={note} className="settings-help">
-      <p>{primary
-        ? `OpenRouter sends OpenAI only the audio for clips up to 30 seconds. File names, paths and local tags stay on this device. Budget about 10¢ per file at the output limit.`
+      <p>{direct
+        ? `OpenRouter sends OpenAI only the audio for clips up to 30 seconds. File names, paths and local tags stay on this device. Budget about ${mode === 'catalog' ? 21 : 10}¢ per file at the output limit.`
         : 'OpenRouter sends OpenAI the first 30 seconds of each file and local tag names, including hints from file and folder names. File names and paths stay on this device. Estimate about 2¢ per file.'}</p>
-      {primary && <p>{allLabels
+      {mode === 'catalog' && <p>Astra considers all 172 sound tags. Review new suggestions in Sounds before adding them. Hidden, manual and signal-based tags keep their usual rules.</p>}
+      {mode === 'primary' && <p>{allLabels
         ? 'Astra covers 44 of the 172 catalog labels here. It found more sounds in tests and added more false tags. All other labels stay local.'
         : `Astra replaces local estimates for ${SELECTED} only. Other labels stay local.`} Switching label choices reuses the same answer at no extra cost.</p>}
       <p>{on ? 'Astra tagging is on. ' : 'Local tagging is free and stays on this device. '}{ASTRA_NOTE}</p>
       {estimate && <p aria-live="polite"><strong>{estimate}</strong></p>}
       {storageIssue && <p>{ASTRA_STORAGE_WARNING}</p>}
       <p>Changing methods pauses Astra and keeps saved answers. Files checked another way use local tags until you choose “Ask Astra again”.</p>
-      {on && primary && localShort && <p>Including short clips again will also pause Astra until you turn it back on.</p>}
+      {on && direct && localShort && <p>Including short clips again will also pause Astra until you turn it back on.</p>}
       {offline ? <p>Astra is paused in offline mode.</p> : !hasKey && <p>{on
         ? 'Astra is paused. Adding an OpenRouter key resumes automatic uploads.'
         : 'Add an OpenRouter key under AI connections in Settings.'}</p>}

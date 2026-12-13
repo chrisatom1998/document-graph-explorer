@@ -3,6 +3,7 @@
  * Direct recognition has its own audio-only prompt and parser in astraPrimaryRequest.ts.
  */
 import { AIRGAP } from '../airgap';
+import type { AstraMode } from '../audio/astraEligibility';
 import { copilotWave, TRANSCRIPTION_RATE, TRANSCRIPTION_SECONDS } from '../audio/copilotWave';
 import { soundLabelText } from '../audio/djTags';
 
@@ -18,6 +19,7 @@ export const OPENROUTER_RESPONSES_ENDPOINT = 'https://openrouter.ai/api/v1/respo
 export const ASTRA_SECONDS = TRANSCRIPTION_SECONDS;
 export const ASTRA_SAMPLE_RATE = TRANSCRIPTION_RATE;
 export const ASTRA_PRIMARY_MAX_OUTPUT_TOKENS = 2048;
+export const ASTRA_CATALOG_MAX_OUTPUT_TOKENS = 4096;
 /** Probability at or above which Astra "agrees" a tag is audible (the pilot's yes line). */
 export const ASTRA_YES = 0.5;
 /** OpenRouter list price, Dec 13 2026: $8 per 1M input tokens, $40 per 1M output tokens. */
@@ -32,10 +34,13 @@ const TIMEOUT_MS = 120_000;
 
 /** Approximate USD at assumed rates. Budget for the entire output limit in direct
  * mode because the provider also meters reasoning tokens. Actual charges vary. */
-export function estimateAstraCost(durationSeconds: number, mode: 'primary' | 'review' = 'review'): number {
+export function estimateAstraCost(durationSeconds: number, mode: AstraMode = 'review'): number {
   const seconds = Math.min(ASTRA_SECONDS, Math.max(1, Number.isFinite(durationSeconds) ? durationSeconds : ASTRA_SECONDS));
-  const output = mode === 'primary' ? ASTRA_PRIMARY_MAX_OUTPUT_TOKENS : OUTPUT_TOKENS;
-  return (seconds * AUDIO_TOKENS_PER_SECOND + PROMPT_TOKENS) * INPUT_PER_TOKEN + output * OUTPUT_PER_TOKEN;
+  const output = mode === 'catalog' ? ASTRA_CATALOG_MAX_OUTPUT_TOKENS :
+    mode === 'primary' ? ASTRA_PRIMARY_MAX_OUTPUT_TOKENS : OUTPUT_TOKENS;
+  // The catalog request includes the definitions and a 172-entry enum.
+  const text = mode === 'catalog' ? 4500 : PROMPT_TOKENS;
+  return (seconds * AUDIO_TOKENS_PER_SECOND + text) * INPUT_PER_TOKEN + output * OUTPUT_PER_TOKEN;
 }
 
 export function formatCost(usd: number): string {

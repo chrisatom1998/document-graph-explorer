@@ -56,7 +56,7 @@ async function checkFile(node: AudioNode, apiKey: string, mode: AstraMode, signa
   }
   signal.throwIfAborted();
   const { openMusicDecoder } = await import('../audio/decodeMusic');
-  const primary = mode === 'primary' ? await import('./astraPrimaryRequest') : undefined;
+  const primary = mode !== 'review' ? await import('./astraPrimaryRequest') : undefined;
   currentNode(node, apiKey, mode, signal);
   const decoder = await openMusicDecoder(original.blob, original.name, signal);
   let samples: Float32Array;
@@ -87,7 +87,7 @@ async function checkFile(node: AudioNode, apiKey: string, mode: AstraMode, signa
     // Direct recognition receives no file identity, hints, reviews or local predictions.
     // A failed request never falls through to another remote mode.
     const verdict = primary
-      ? { primary: await primary.tagAudioWithAstra({ apiKey, samples, signal }), checked: {}, extras: {} }
+      ? { [mode]: await primary.tagAudioWithAstra({ apiKey, samples, signal, catalog: mode === 'catalog' }), checked: {}, extras: {} }
       : await reviewTags(live.node, live.audio, samples, apiKey, signal);
     refreshAstraStorage();
     currentNode(node, apiKey, mode, signal, true);

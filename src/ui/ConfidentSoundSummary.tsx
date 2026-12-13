@@ -11,7 +11,7 @@ import { needsFixChip, type SoundTagFix } from '../audio/soundTagFixes';
 import { useState } from 'react';
 import SoundTagFixer from './SoundTagFixer';
 import { activeAstraResult, useAstraTags } from '../store/astraTags';
-import { applyAstraTags } from '../audio/astraSoundSummary';
+import { applyAstraTags, catalogSuggestions } from '../audio/astraSoundSummary';
 import { inPrimaryScope } from '../audio/primarySounds';
 import { useSettingsStore } from '../store/settingsStore';
 
@@ -43,6 +43,8 @@ export default function ConfidentSoundSummary({audio,mode,node,onFix}:{audio:Mus
   // Untested suggestions cannot restore a rejected tag or duplicate an Astra addition.
   const reviewed = labels === local ? local : [...local, ...labels];
   const seen = new Set(reviewed.flatMap(l => [l.label, soundReviewKey(l.dimension, l.label)]));
+  const suggestions = catalogSuggestions(audio, astra?.catalog, seen, showHidden);
+  for (const s of suggestions) seen.add(soundReviewKey(s.dimension, s.label));
   // Separate, dimmed group: untested but probability-like model scores >= 0.5. Only in the real music panel (node given).
   const extras = node ? likelyExtraSounds(audio, node, seen)
     .filter(row => !astra?.primary || !inPrimaryScope(row.dimension, row.label, astra.allLabels)) : [];
@@ -77,8 +79,21 @@ export default function ConfidentSoundSummary({audio,mode,node,onFix}:{audio:Mus
           aria-label={`Not sure? Fix ${soundLabelText(l.label)}`} title="Not sure? Keep it, remove it, or pick the right tag"
           onClick={() => setFixing(f => f?.dimension === l.dimension && f.label === l.label ? null : {dimension: l.dimension, label: l.label})}>Not sure? Fix it</button>}
       </li>;
-    })}</ul> : !extras.length && <p className="sound-tags__empty">Nothing identified yet</p>}
+    })}</ul> : !extras.length && !suggestions.length && <p className="sound-tags__empty">Nothing identified yet</p>}
     {onFix && fixing && labels.some(l => l.dimension === fixing.dimension && l.label === fixing.label && needsFixChip(l)) && <SoundTagFixer audio={audio} tag={fixing} onFix={onFix} onClose={() => setFixing(null)} />}
+    {astra?.catalog && (suggestions.length ? <details>
+      <summary>Astra suggestions ({suggestions.length})</summary>
+      <p className="sound-tags__note">Only tags you keep will appear in filters.</p>
+      <ul className="sound-tags__list" aria-label="Astra suggestions">{suggestions.map(s =>
+        <li key={s.label} className="sound-tag sound-tag--possible">
+          <span>{soundLabelText(s.label)}</span>
+          {onFix && <button type="button" className="sound-tag__fix"
+            aria-label={`Review ${soundLabelText(s.label)}`} aria-expanded={fixing?.label === s.label}
+            onClick={() => setFixing(f => f?.label === s.label ? null : s)}>Review</button>}
+        </li>)}</ul>
+      {onFix && fixing && suggestions.some(s => s.dimension === fixing.dimension && s.label === fixing.label) &&
+        <SoundTagFixer audio={audio} tag={fixing} onFix={onFix} onClose={() => setFixing(null)} />}
+    </details> : <p className="sound-tags__note">Astra has no additional suggestions to review.</p>)}
     {extras.length>0&&<ul className="sound-tags__list sound-tags__list--likely" aria-label="Untested model suggestions">{extras.map(row=>{
       const hover=`${DIMENSION_NAME[row.dimension]} · model score ${row.probabilityScore!.toFixed(2)} · This suggestion has no tested detector backing it on this clip.`;
       return <li key={`${row.dimension}:${row.label}`} className="sound-tag sound-tag--likely-extra" title={hover}>

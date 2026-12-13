@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { ASTRA_CATALOG_LABELS, ASTRA_CATALOG_PROMPT } from './astraCatalog';
 import { afterEach, expect, it, vi } from 'vitest';
 import { monoPcmWave, validateCopilotWave } from '../audio/copilotWave';
 import { ASTRA_PRIMARY_LABELS, ASTRA_PRIMARY_RATE, validAstraPrimary } from './astraPrimary';
@@ -6,6 +8,23 @@ import { ASTRA_PRIMARY_PROMPT, astraPrimaryRequestBody, parseAstraPrimary, tagAu
 import { ASTRA_MODEL, estimateAstraCost, OPENROUTER_RESPONSES_ENDPOINT } from './astraTagCheck';
 
 afterEach(() => vi.unstubAllGlobals());
+
+it('uses the sealed 172-label catalog only for an explicit catalog request', () => {
+  const body = astraPrimaryRequestBody('QUJD', true);
+  expect(body.input[0].content[0].text).toBe(ASTRA_CATALOG_PROMPT);
+  expect(createHash('sha256').update(ASTRA_CATALOG_PROMPT).digest('hex')).toBe(
+    '94162d6415fb2f16acc76d2df9860f09aaa89066028894c2814a8b30c15f1c59');
+  expect(body.text.format.schema.properties.A0001.items.enum).toEqual(ASTRA_CATALOG_LABELS);
+  expect(new Set(ASTRA_CATALOG_LABELS).size).toBe(172);
+  expect(body.max_output_tokens).toBe(4096);
+  expect(estimateAstraCost(30, 'catalog')).toBeCloseTo(.20464, 5);
+  const every = JSON.stringify({ A0001: ASTRA_CATALOG_LABELS });
+  expect(parseAstraPrimary(every, true)).toEqual(ASTRA_CATALOG_LABELS);
+  expect(() => parseAstraPrimary(every)).toThrow();
+  expect(() => parseAstraPrimary('{"A0001":["nasal","nasal"]}', true)).toThrow();
+  expect(() => parseAstraPrimary('{"A0001":["invented"]}', true)).toThrow();
+  expect(parseAstraPrimary('{"A0001":[]}', true)).toEqual([]);
+});
 
 it('matches the exact 44 labels and the entire Python blind prompt, including whitespace', () => {
   const python = readFileSync('scripts/upload-tags/astra.py', 'utf8').replaceAll('\r\n', '\n');

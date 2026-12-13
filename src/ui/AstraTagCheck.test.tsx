@@ -31,6 +31,21 @@ afterEach(() => {
   localStorage.removeItem('dge:astra-tags:v1');
 });
 
+it('requires separate consent and discloses the catalog cost without expanding the eligible clips', () => {
+  useGraphStore.getState().addNodes([file(3), file(10, 'ten'), file(31, 'long')]);
+  render(<AstraSettings />);
+  fireEvent.click(enable());
+  fireEvent.change(method(), { target: { value: 'catalog' } });
+  expect(useAstraTags.getState().consent).toBe('off');
+  expect(enable()).toHaveAccessibleDescription(/audio for clips up to 30 seconds.*21¢ per file.*172 sound tags.*2 files are ready now/);
+  expect(screen.queryByRole('checkbox', { name: /44 benchmark/ })).toBeNull();
+  fireEvent.click(short());
+  expect(enable()).toHaveAccessibleDescription(/1 file is ready now/);
+  fireEvent.click(enable());
+  fireEvent.click(short());
+  expect(useAstraTags.getState().consent).toBe('off');
+});
+
 it.each(['settings', 'clip'])('discloses scope and cost before opt-in in %s and keeps each method opt-in', surface => {
   const clip = file(3);
   useGraphStore.getState().addNodes([clip, file(10, 'ten'), file(31, 'long')]);

@@ -5,6 +5,7 @@ import { DJ_HIDDEN_LABELS, DJ_PICKER_LABELS, type DjGroup } from './djTags';
 import { soundReviewKey } from './soundReviewIdentity';
 import { soundFixPermission, soundTagFixState } from './soundTagFixes';
 import { ASTRA_YES } from '../ai/astraTagCheck';
+import { isRuleDescribedLabel } from './timbreDescriptions';
 import type { AstraResult } from '../store/astraTags';
 
 export const ASTRA_SCORE = 'Astra (gpt-6.3-astra)';
@@ -15,13 +16,33 @@ for (const group of ['source', 'production', 'character'] as const) for (const l
 interface Row { dimension: Dimension; label: string; origin: string; scores?: { model: string; score: number }[] }
 export type AstraRow<T extends Row> = T & { astra?: number };
 
+/** A catalog answer is a list of suggestions for manual review. Do not turn a
+ * missing suggestion into a rejection or add an unverified tag to filters. */
+export function catalogSuggestions(audio: MusicAnalysis, answer: string[] | undefined,
+  seen: ReadonlySet<string>, showHidden: boolean) {
+  if (!answer?.length) return [];
+  const allowed = soundFixPermission(audio);
+  const fixed = soundTagFixState(audio.soundTagFixes);
+  const present = new Set(seen);
+  return answer.flatMap(label => {
+    const group = GROUP_OF_LABEL.get(label);
+    if (!group || isRuleDescribedLabel(label) || HIDDEN_UNTIL_TESTED.has(label) ||
+      (!showHidden && DJ_HIDDEN_LABELS.has(`${group}:${label}`))) return [];
+    const dimension = DIMENSION_OF[group];
+    const key = soundReviewKey(dimension, label);
+    if (present.has(key) || present.has(label) || fixed.has(key) || !allowed({ dimension, label })) return [];
+    present.add(key);
+    return [{ dimension, label }];
+  });
+}
+
 /**
  * Optional review of local suggestions. Preserve the listener's confirmations
  * and any unanswered tags. Direct audio-only tagging is handled by primarySounds.
  */
 export function applyAstraTags<T extends Row>(labels: T[], result: AstraResult | undefined,
   options?: { audio: MusicAnalysis; showHidden: boolean }): AstraRow<T>[] {
-  if (!result || result.primary !== undefined) return labels;
+  if (!result || result.primary !== undefined || result.catalog !== undefined) return labels;
   const kept: AstraRow<T>[] = labels.flatMap(row => {
     if (row.origin === 'confirmed by you') return [row];
     const p = result.checked[row.label];

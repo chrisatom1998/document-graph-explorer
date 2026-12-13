@@ -85,6 +85,21 @@ describe('Astra request safeguards', () => {
     expect(JSON.stringify(body)).not.toContain('flute');
   });
 
+  it('labels the full catalog answer with its own prompt and sends only anonymous audio', async () => {
+    useAstraTags.setState({ mode: 'catalog' });
+    const catalog = ['supersaw', 'woody', 'typing'];
+    send.mockResolvedValueOnce({ ok: true, json: async () => ({ status: 'completed', model: ASTRA_MODEL,
+      output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify({ A0001: catalog }) }] }] }) });
+    const result = await runAstraForNode(node, key);
+    expect(result.catalog).toEqual(catalog);
+    expect(result.primary).toBeUndefined();
+    expect(mocks.read).toHaveBeenCalledWith(0, 30, 44100);
+    const body = JSON.parse(send.mock.calls[0][1].body);
+    expect(body).toEqual(astraPrimaryRequestBody(body.input[0].content[2].input_audio.data, true));
+    expect(JSON.stringify(body)).not.toContain('private_piano');
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
   it('rejects an invalid direct answer without sending a review request', async () => {
     useAstraTags.setState({ mode: 'primary' });
     send.mockResolvedValueOnce({ ok: true, json: async () => ({ status: 'completed', model: ASTRA_MODEL,

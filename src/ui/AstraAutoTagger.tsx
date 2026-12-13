@@ -75,8 +75,8 @@ export default function AstraAutoTagger() {
   </aside> : null;
   return <aside className="music-background-status" aria-label="Astra tagging">
     <div role="status"><strong>Astra is tagging {count} {count === 1 ? 'file' : 'files'}</strong>
-      <p>{current ? `Listening to ${(sent ?? queue[0]).title}. ` : ''}{mode === 'primary'
-        ? 'OpenRouter sends OpenAI up to 30 seconds of audio only. Budget about 10¢ per file at the output limit.'
+      <p>{current ? `Listening to ${(sent ?? queue[0]).title}. ` : ''}{mode !== 'review'
+        ? `OpenRouter sends OpenAI up to 30 seconds of audio only. Budget about ${mode === 'catalog' ? 21 : 10}¢ per file at the output limit.`
         : 'OpenRouter sends OpenAI tag names and up to 30 seconds of audio for review. Estimate about 2¢ per file.'}</p></div>
     <div className="music-background-status-actions"><button onClick={() => useAstraTags.getState().setConsent('off')}>Turn Astra off</button></div>
   </aside>;

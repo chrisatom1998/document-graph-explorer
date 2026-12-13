@@ -1,8 +1,28 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import type { MusicAnalysis } from '../audio/musicTypes';
-import { activeAstraResult, loadAstraState, useAstraTags } from './astraTags';
+import { activeAstraResult, astraSlot, loadAstraState, useAstraTags } from './astraTags';
 
 const saved = { at: 1, model: 'astra', checked: { voice: .9 }, extras: {}, audioFingerprint: 'first' };
+
+it('keeps the two audio-only prompts separate without re-queuing the paid clip or a renamed copy', () => {
+  const audioFingerprint = 'd'.repeat(64);
+  const audio = { durationSeconds: 5, recognition: { audioFingerprint } } as MusicAnalysis;
+  const state = loadAstraState(JSON.stringify({ consent: 'on', mode: 'catalog', results: {
+    a: { ...saved, audioFingerprint, catalog: ['supersaw'] },
+    b: { ...saved, catalog: [], primary: [] },
+    c: { ...saved, catalog: ['unknown'] },
+    d: { ...saved, primary: ['voice'] },
+  } }));
+  expect(state.mode).toBe('catalog');
+  expect(state.results.b.invalid).toBe(true);
+  expect(state.results.c.invalid).toBe(true);
+  expect(activeAstraResult(state, 'renamed', audio)).toMatchObject({ catalog: ['supersaw'], checked: {} });
+  expect(activeAstraResult({ ...state, localShort: true }, 'a', audio)).toBeUndefined();
+  expect(activeAstraResult({ ...state, mode: 'primary' }, 'a', audio)).toBeUndefined();
+  expect(activeAstraResult({ ...state, mode: 'review' }, 'a', audio)).toBeUndefined();
+  expect(astraSlot(state.results, 'primary', 'renamed', audio)).toBe('a');
+  expect(astraSlot(state.results, 'catalog', 'd', audio)).toBe('d');
+});
 afterEach(() => {
   vi.unstubAllGlobals();
   useAstraTags.setState({ ...loadAstraState(null), storageIssue: false });

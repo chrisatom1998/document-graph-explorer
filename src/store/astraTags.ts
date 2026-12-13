@@ -4,21 +4,23 @@
  * OpenRouter key is set and the app is online; 'off' keeps the local tagger alone.
  */
 import { create } from 'zustand';
+import { validAstraCatalog } from '../ai/astraCatalog';
 import { validAstraPrimary } from '../ai/astraPrimary';
 import type { AstraVerdict } from '../ai/astraTagCheck';
 import { publishPrimaryAstra } from '../audio/activeAstra';
-import { isAstraEligible } from '../audio/astraEligibility';
+import { isAstraEligible, type AstraMode } from '../audio/astraEligibility';
 import type { MusicAnalysis } from '../audio/musicTypes';
 import type { DocNode } from '../model/types';
 import { useGraphStore } from './graphStore';
 import { useUiStore } from './uiStore';
 
 export type AstraConsent = 'unset' | 'on' | 'off';
-export type AstraMode = 'primary' | 'review';
+export type { AstraMode };
 export interface AstraResult extends AstraVerdict {
   at: number; model: string; audioFingerprint?: string;
-  /** An empty array is a complete answer. Missing means an assisted review. */
+  /** Keep the two audio-only prompts distinct, even if both answer []. */
   primary?: string[];
+  catalog?: string[];
   /** Retain the cache slot for a corrupt response so it is never silently billed again. */
   invalid?: true;
   /** The POST may have been billed even if the tab closed before the response. */
@@ -37,7 +39,7 @@ type Results = Record<string, AstraResult>;
 const directIndexes = new WeakMap<Results, Map<string, string>>();
 export function directFingerprint(mode: AstraMode, audio?: MusicAnalysis) {
   const hash = audio?.recognition?.audioFingerprint;
-  return mode === 'primary' && hash && /^[a-f0-9]{64}$/.test(hash) ? hash : undefined;
+  return mode !== 'review' && hash && /^[a-f0-9]{64}$/.test(hash) ? hash : undefined;
 }
 
 export function astraSlot(results: Results, mode: AstraMode, id: string, audio?: MusicAnalysis) {
@@ -50,7 +52,8 @@ export function astraSlot(results: Results, mode: AstraMode, id: string, audio?:
     index = new Map();
     for (const [key, row] of Object.entries(results)) {
       const fingerprint = row.audioFingerprint;
-      if (!fingerprint || (!row.attempted && (row.invalid || !validAstraPrimary(row.primary)))) continue;
+      if (!fingerprint || (!row.attempted && (row.invalid ||
+        (!validAstraPrimary(row.primary) && !validAstraCatalog(row.catalog))))) continue;
       const old = index.get(fingerprint);
       if (!old || (!row.attempted && (results[old].attempted || results[old].at < row.at))) {
         index.set(fingerprint, key);
@@ -82,6 +85,10 @@ export function activeAstraResult(state: SavedAstraState, id: string, audio: Mus
   const slot = astraSlot(state.results, state.mode, id, audio);
   const result = slot && astraResultFor(state.results, slot, audio);
   if (!result) return undefined;
+  if (Object.hasOwn(result, 'catalog')) {
+    return state.mode === 'catalog' && !Object.hasOwn(result, 'primary') && validAstraCatalog(result.catalog)
+      ? result : undefined;
+  }
   if (!Object.hasOwn(result, 'primary')) return state.mode === 'review' ? result : undefined;
   if (state.mode !== 'primary' || !validAstraPrimary(result.primary)) return undefined;
   if (!state.allLabels) return result;
@@ -147,12 +154,12 @@ export function loadAstraState(raw: string | null): SavedAstraState {
   try {
     const parsed = JSON.parse(raw ?? '{}') as Record<string, unknown>;
     // Unknown settings must never broaden what the user allowed us to send.
-    const unknownScope = (parsed.mode !== undefined && parsed.mode !== 'primary' && parsed.mode !== 'review') ||
+    const unknownScope = (parsed.mode !== undefined && parsed.mode !== 'primary' && parsed.mode !== 'catalog' && parsed.mode !== 'review') ||
       (parsed.localShort !== undefined && typeof parsed.localShort !== 'boolean');
     const consent: AstraConsent = parsed.consent === 'on' ? (unknownScope ? 'off' : 'on') :
       parsed.consent === 'off' || parsed.consent === 0 ? 'off' : 'unset';
     // A legacy 'on' authorized assisted review only. Preserve that scope on upgrades.
-    const mode = parsed.mode === 'primary' || parsed.mode === 'review' ? parsed.mode
+    const mode = parsed.mode === 'primary' || parsed.mode === 'catalog' || parsed.mode === 'review' ? parsed.mode
       : consent === 'on' ? 'review' : 'primary';
     const results: Record<string, AstraResult> = Object.create(null);
     if (parsed.results && typeof parsed.results === 'object') {
@@ -162,6 +169,10 @@ export function loadAstraState(raw: string | null): SavedAstraState {
           ...(typeof r.audioFingerprint === 'string' && r.audioFingerprint ? { audioFingerprint: r.audioFingerprint } : {}) };
         if (r.attempted) {
           results[id] = { ...meta, checked: {}, extras: {}, invalid: true, attempted: true };
+        } else if (Object.hasOwn(r, 'catalog')) {
+          results[id] = { ...meta, checked: {}, extras: {},
+            ...(!r.invalid && !Object.hasOwn(r, 'primary') && validAstraCatalog(r.catalog)
+              ? { catalog: r.catalog } : { invalid: true as const }) };
         } else if (r.invalid || Object.hasOwn(r, 'primary')) {
           results[id] = { ...meta, checked: {}, extras: {},
             ...(!r.invalid && validAstraPrimary(r.primary) ? { primary: r.primary } : { invalid: true as const }) };
@@ -196,7 +207,7 @@ export function refreshAstraStorage() {
   const revoked = saved.consent !== 'on' || saved.mode !== state.mode;
   useAstraTags.setState({
     consent: state.consent === 'on' && revoked ? 'off' : state.consent,
-    localShort: state.localShort || (saved.mode === 'primary' && saved.localShort),
+    localShort: state.localShort || (saved.mode !== 'review' && saved.localShort),
     allLabels: saved.allLabels,
     results: saved.results,
   });
@@ -248,7 +259,7 @@ export const useAstraTags = create<AstraState>((set, get) => ({
     refreshAstraStorage();
     const state = get();
     if (state.localShort === localShort) return;
-    const expandsScope = !localShort && state.mode === 'primary' && state.consent === 'on';
+    const expandsScope = !localShort && state.mode !== 'review' && state.consent === 'on';
     set(preferences(state, { localShort, ...(expandsScope ? { consent: 'off' } : {}) }));
   },
   setAllLabels: (allLabels) => {

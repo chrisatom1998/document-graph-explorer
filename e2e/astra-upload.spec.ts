@@ -16,7 +16,8 @@ test('Astra uses anonymous audio after consent and reuses a checked upload', asy
     requests.push(request.postData() ?? '');
     await route.fulfill({ json: {
       status: 'completed', model: 'openai/gpt-6.3-astra',
-      output: [{ type: 'message', content: [{ type: 'output_text', text: '{"A0001":["siren","whisper"]}' }] }],
+      output: [{ type: 'message', content: [{ type: 'output_text', text: requests.length === 1
+        ? '{"A0001":["siren","whisper"]}' : '{"A0001":["supersaw","whisper","reverse effect","warm"]}' }] }],
     } });
   });
   await page.addInitScript(() => localStorage.setItem('knowledge-nebula-settings', JSON.stringify({
@@ -76,5 +77,31 @@ test('Astra uses anonymous audio after consent and reuses a checked upload', asy
   await expect(page.getByRole('button', { name: /Ask Astra again/ })).toBeVisible();
   await expect(chip).toHaveCount(0);
   expect(requests).toHaveLength(1);
+
+  // The 172-label prompt is a different, explicitly authorized request.
+  // Switching and granting consent cannot silently rebill an existing clip.
+  await settings.getByRole('combobox').selectOption('catalog');
+  await expect(all).toHaveCount(0);
+  await expect(settings).toContainText('172 sound tags');
+  await settings.getByRole('button', { name: 'Turn Astra on' }).click();
+  await expect(siren).toHaveCount(0);
+  await expect(page.getByText(/saved answer uses different audio or settings/)).toBeVisible();
+  expect(requests).toHaveLength(1);
+  await page.getByRole('button', { name: /Ask Astra again/ }).click();
+  await sounds.getByText('Astra suggestions (1)').click();
+  expect(requests).toHaveLength(2);
+  const catalog = JSON.parse(requests[1]);
+  expect(catalog.text.format.schema.properties.A0001.items.enum).toHaveLength(172);
+  expect(catalog.input[0].content[0].text).not.toContain('iowa-flute');
+  await sounds.getByRole('button', { name: 'Review supersaw' }).click();
+  await sounds.getByRole('group', { name: 'Fix supersaw' }).getByRole('button', { name: 'Keep' }).click();
+  const kept = sounds.locator('.sound-tag--confirmed').filter({ hasText: 'supersaw' });
+  await expect(kept).toHaveCount(1);
+  await page.reload();
+  await openTrack();
+  await expect(settings.getByRole('combobox')).toHaveValue('catalog');
+  await expect(kept).toHaveCount(1);
+  await expect(sounds.getByText('Astra has no additional suggestions to review.')).toBeVisible();
+  expect(requests).toHaveLength(2);
   expect(errors).toEqual([]);
 });

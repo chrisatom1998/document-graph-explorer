@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAstraTags, ASTRA_SCORE } from './astraSoundSummary';
+import { applyAstraTags, ASTRA_SCORE, catalogSuggestions } from './astraSoundSummary';
 import { loadAstraState } from '../store/astraTags';
 import type { MusicAnalysis } from './musicTypes';
 import type { Dimension } from './recognition';
@@ -7,6 +7,15 @@ import type { Dimension } from './recognition';
 const row = (label: string, origin = 'model estimate', dimension: Dimension = 'source') => ({ dimension, label, origin, scores: [{ model: 'tagger', score: 0.7 }] });
 
 describe('applyAstraTags', () => {
+  it('keeps catalog suggestions separate and respects corrections, signal words and manual tags', () => {
+    const catalog = ['piano', 'clock', 'supersaw', 'typing', 'warm', 'reverse effect', 'unknown'];
+    const audio = { soundTagFixes: [{ dimension: 'effect', label: 'typing', action: 'remove', at: 'now' }] } as MusicAnalysis;
+    const labels = [row('piano')];
+    expect(applyAstraTags(labels, { at: 1, model: 'astra', catalog, checked: { piano: 0 }, extras: {} })).toBe(labels);
+    expect(catalogSuggestions(audio, catalog, new Set(['piano', 'effect:clock']), false))
+      .toEqual([{ dimension: 'effect', label: 'supersaw' }]);
+    expect(catalogSuggestions({ ...audio, confirmedDjTags: {} } as MusicAnalysis, catalog, new Set(), true)).toEqual([]);
+  });
   it('leaves tags alone without an Astra result', () => {
     const labels = [row('kick')];
     expect(applyAstraTags(labels, undefined)).toBe(labels);
@@ -31,9 +40,9 @@ describe('applyAstraTags', () => {
 
 describe('loadAstraState', () => {
   it('defaults to asking and drops malformed rows', () => {
-    expect(loadAstraState(null)).toEqual({ consent: 'unset', mode: 'primary', localShort: false, results: {} });
-    expect(loadAstraState('nope')).toEqual({ consent: 'unset', mode: 'primary', localShort: false, results: {} });
+    expect(loadAstraState(null)).toEqual({ consent: 'unset', mode: 'primary', localShort: false, allLabels: false, results: {} });
+    expect(loadAstraState('nope')).toEqual({ consent: 'unset', mode: 'primary', localShort: false, allLabels: false, results: {} });
     const s = loadAstraState(JSON.stringify({ consent: 'on', results: { a: { at: 1, model: 'm', checked: { kick: 2, x: 'y' }, extras: [] }, b: { at: 'x' } } }));
-    expect(s).toEqual({ consent: 'on', mode: 'review', localShort: false, results: { a: { at: 1, model: 'm', checked: { kick: 1 }, extras: {} } } });
+    expect(s).toEqual({ consent: 'on', mode: 'review', localShort: false, allLabels: false, results: { a: { at: 1, model: 'm', checked: { kick: 1 }, extras: {} } } });
   });
 });
