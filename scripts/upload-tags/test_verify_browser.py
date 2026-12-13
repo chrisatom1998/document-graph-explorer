@@ -2,12 +2,37 @@
 from copy import deepcopy
 import unittest
 
-from verify_browser import assisted, arithmetic, matched
+from verify_browser import (BASE, FIRST, PANELS, POLICY, SHARED, arithmetic, assisted,
+                            compare_first, matched, paired)
 
 COUNTS = dict(tp=3, fp=1, fn=2, precision=.75, recall=.6, f1=2 / 3, macroF1=.5)
 
 
 class BrowserAudit(unittest.TestCase):
+    def test_archived_pair_requires_the_same_baseline_and_finite_timings(self):
+        def arm(model, duration):
+            scores = dict(COUNTS, tn=1578, unknown=0)
+            tier = dict(overall=scores, oneShots=dict(scores, clips=36))
+            shared = dict.fromkeys(SHARED, 'a' * 64)
+            return dict(shared, build='b' * 64, graphSha256='c' * 64, policy='test',
+                        classifiers=dict(fullMix='mix', prompts='p', learned=model['learned'],
+                                         shortClip=model['shortClip']),
+                        seconds=duration, manifest=PANELS['mixed'], clips=36,
+                        taggerPolicySha256=model['policy'], all=tier, likely=tier)
+
+        first = dict(before=arm(BASE, 10), after=arm(FIRST, 9), relativeTimeChange=-.1)
+        latest = dict(before=arm(BASE, 11), after=arm(POLICY, 11), relativeTimeChange=0)
+        paired(latest, 'mixed')
+        compare_first(first, latest, 'mixed')
+        with self.assertRaisesRegex(ValueError, 'baseline'):
+            compare_first(dict(first, before=dict(first['before'], build='d' * 64)), latest, 'mixed')
+        with self.assertRaisesRegex(ValueError, 'classifier'):
+            compare_first(latest, latest, 'mixed')
+        with self.assertRaisesRegex(ValueError, 'classifier'):
+            paired(dict(latest, before=arm(BASE, float('inf')), relativeTimeChange=-1), 'mixed')
+        with self.assertRaisesRegex(ValueError, 'relativeTimeChange'):
+            paired(dict(latest, relativeTimeChange=.2), 'mixed')
+
     def test_counts_and_metrics_cannot_drift(self):
         arithmetic(COUNTS)
         for field in ('tp', 'fp', 'fn', 'precision', 'recall', 'f1'):

@@ -1,5 +1,6 @@
 """Audit the public browser summaries without private audio or graphs."""
 import argparse
+import math
 from pathlib import Path
 import re
 
@@ -14,11 +15,15 @@ from verify_catalog import check_narrower, check_table, parse_counts, recover
 CONTROL = '9824ff339699403f4e3aa9ac191c12e80d08e13694e04a99d14bb8ab22ccfb96'
 SIZES = dict(mixed=36, controls=54, focused=80)
 METRICS = ('tp', 'fp', 'fn', 'precision', 'recall', 'f1', 'macroF1')
+FIRST = dict(POLICY, policy='4ac9732f5c370ff1db9831f326502baece68eedfa2511afc1d67b8f43bdd8819')
+SHARED = ('browser', 'hardware', 'identityOnnx', 'coverageDigest', 'tagger',
+          'taggerWindows', 'tails', 'fullMix', 'fusion', 'fullMixWindows',
+          'fusionWindows', 'emptyFusionWindows', 'jamendo')
 
 
 def arithmetic(row):
     tp, fp, fn = (row[k] for k in ('tp', 'fp', 'fn'))
-    require(min(tp, fp, fn) >= 0, 'Invalid counts')
+    require(all(type(count) is int and count >= 0 for count in (tp, fp, fn)), 'Invalid counts')
     check_metrics(row, dict(precision=ratio(tp, tp + fp), recall=ratio(tp, tp + fn),
                             f1=ratio(2 * tp, 2 * tp + fp + fn)))
 
@@ -28,28 +33,38 @@ def matched(expected, actual):
     arithmetic(actual)
 
 
-def paired(pair, panel):
+def paired(pair, panel, release=POLICY):
     left, right = pair['before'], pair['after']
-    for row, model in [(left, BASE), (right, POLICY)]:
+    for row, model in [(left, BASE), (right, release)]:
         require(all(re.fullmatch('[a-f0-9]{64}', row.get(k, '')) for k in
                     ('build', 'graphSha256', 'coverageDigest')), 'Missing production evidence')
         require(row['manifest'] == PANELS.get(panel, CONTROL) and row['clips'] == SIZES[panel]
-                and row['seconds'] > 0 and row['taggerPolicySha256'] == model['policy']
+                and math.isfinite(row['seconds']) and row['seconds'] > 0 and row['taggerPolicySha256'] == model['policy']
                 and all(row['classifiers'][k] == model[k] for k in ('learned', 'shortClip')),
                 'Wrong browser cohort or classifier')
         for tier in ('all', 'likely'):
             total = row[tier]['overall']
             arithmetic(total)
             slices = [entry for k, entry in row[tier].items() if k != 'overall']
+            for entry in slices:
+                arithmetic(entry)
             require(sum(s['clips'] for s in slices) == row['clips']
                     and all(sum(s[k] for s in slices) == total[k] for k in ('tp', 'fp', 'fn', 'tn', 'unknown')),
                     'Unmatched slices')
-    require(all(left[k] == right[k] for k in ('browser', 'hardware', 'identityOnnx', 'coverageDigest', 'tagger',
-                                             'taggerWindows', 'tails', 'fullMix', 'fusion', 'fullMixWindows',
-                                             'fusionWindows', 'emptyFusionWindows', 'jamendo'))
+    require(all(left[k] == right[k] for k in SHARED)
             and all(left['classifiers'][k] == right['classifiers'][k] for k in ('fullMix', 'prompts')),
             'Different browser, coverage or shared assets')
     check_metrics(pair, dict(relativeTimeChange=right['seconds'] / left['seconds'] - 1))
+
+
+def compare_first(first, latest, panel):
+    """An earlier candidate was timed in the opposite order on the same baseline."""
+    paired(first, panel, FIRST)
+    keys = SHARED + ('build', 'policy', 'classifiers', 'all', 'likely')
+    require(all(first['before'][k] == latest['before'][k] for k in keys),
+            'Different baseline between rounds')
+    require(first['after']['classifiers'] == latest['after']['classifiers'],
+            'Different fitted weights between rounds')
 
 
 def same_run(panel, source, row):
@@ -103,6 +118,11 @@ def verify(root):
     for panel in SIZES:
         pair = load(browser / (panel + '.json'))
         paired(pair, panel)
+        if (browser / 'first').exists():
+            first = load(browser / 'first' / (panel + '.json'))
+            compare_first(first, pair, panel)
+            build = first['after']['build']
+            require(builds.setdefault('first', build) == build, 'First build changed between panels')
         for arm in ('before', 'after'):
             run = pair[arm]
             require(builds.setdefault(arm, run['build']) == run['build'], 'Build changed between panels')

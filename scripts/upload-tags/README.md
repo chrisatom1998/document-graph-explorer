@@ -328,4 +328,6 @@ The candidate offers 127 eligible additions to the assisted checker, down from 1
 
 Run `python scripts/upload-tags/verify_browser.py "$R"` on the published results. The verifier compares the builds and coverage of the two imports in each pair, checks all three frozen manifests, and recalculates the F1 scores. It also checks that the review and direct comparisons use the same local decisions as the matching graph. The [catalog procedure](catalog.md) explains how the 61-reference rows are checked against the 44 original labels.
 
+If `$R/browser/first/` exists, it must contain all three earlier pairs with the v19 policy. The audit checks their baseline builds, browser, hardware, coverage and scores against the second round. It also requires identical fitted classifier files across the two candidates. Report both orders separately. The later v20 display rules can change which one-shot tags reach the main list.
+
 To verify another run, put the three output pairs in `$R/browser/{mixed,controls,focused}.json`. Name the four review summaries `assisted-{before,after}-{mixed,controls}.json` and the two direct comparisons `primary-{mixed,focused}.json` in that directory. The expanded outputs belong in `$R/catalog/browser-{mixed,focused}.json`. Keep the remaining benchmark files private. Only a fresh import can verify the original audio and graph contents.
