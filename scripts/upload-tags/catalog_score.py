@@ -12,6 +12,7 @@ from pathlib import Path
 from astra import AGENT_SHA256, LABELS, answer_bytes, digest
 from astra_selection import POLICY
 from catalog_listen import FLAC, PROMPT, REFERENCES, REPEATS, SETS, canonical, load, prompt_labels
+from catalog_report import tag_index
 from compare import COUNTS, bootstrap, metrics
 from verify_astra import BASE, MODELS, SCOPE, exact_f1, require
 
@@ -105,8 +106,10 @@ def local(work, dataset, records, inventory):
     folder = work / 'catalog-replay' / dataset if new else work / dataset
     aliases = {r['key']: r['pickerKey'] for r in inventory['raw']}
     aliases.update({r['reviewKey']: r['key'] for r in inventory['labels']})
-    aliases.update({'source:cymbal': 'effect:cymbal', 'source:tambourine': 'effect:tambourine',
-                    'source:violin': 'source:violin / fiddle', 'source:conga': 'effect:conga'})
+    for entry in inventory['recognition']:
+        if entry['pickerKey']:
+            require(aliases.setdefault(entry['key'], entry['pickerKey']) == entry['pickerKey'],
+                    'Conflicting picker identities')
     keys = {r['key'] for r in inventory['labels']}
     timbre = load(folder / 'timbre.json') if new else {}
     if new:
@@ -370,6 +373,8 @@ def main():
     write(args.output / 'results.json', result)
     write(args.output / 'tags.csv', table(tags))
     write(args.output / 'coverage.csv', table(support))
+    if args.step == 'all':
+        write(args.output / 'labels.md', tag_index(tags, inventory_keys(args.work)[0]))
     print(result['choice'], result['labels'])
     for ds, data in result['cohorts'].items():
         print(ds, {arm: round(100 * r.get('f1', r['recall']), 2) for arm, r in data['scores'].items()})
