@@ -32,6 +32,8 @@ from verify_astra import require
 
 MATCHED = ('orchestra-test', 'percussion-test', 'strings-test', 'winds-test',
            'melodies-test', 'keys-test', 'voices-test', 'media-test')
+SUPPLEMENTS = ('solos-test',)
+FIRST = 'ccf7eae515151d8d87e4acaa31386a075560d06ff7c81d110c8ff0f1b5b66a26'
 SEED = 'dge-uploads-v1'
 
 
@@ -39,7 +41,7 @@ def rank(row, stage):
     return digest(f"{SEED}|{stage}|{row['id']}".encode())
 
 
-def references(work, keys):
+def references(work, keys, supplements=()):
     """Use only pinned test annotations and listening inputs. Never load answers."""
     source = load(work / 'catalog-references/items.json', REFERENCES)
     sessions = load(ARCHIVE / 'sessions.json')
@@ -47,7 +49,7 @@ def references(work, keys):
     datasets = set()
     # Later supplemental recordings must not reselect the frozen 649 clips.
     panels = [*MATCHED, 'freesound-test', 'extra-test', 'rare-test', 'short-test']
-    for name in ['eval', 'transfer', 'music', 'hits', 'notes', *panels]:
+    for name in ['eval', 'transfer', 'music', 'hits', 'notes', *panels, *supplements]:
         lock = load(work / 'catalog-listening' / name / 'lock.json', sessions[name]['lockSha256'])
         require(lock['cohort'] == name and lock['prompt'] == PROMPT, 'Changed listening inputs')
         for clip in lock['clips'].values():
@@ -55,7 +57,7 @@ def references(work, keys):
             locks[clip['uid']] = clip
             datasets.add(clip['dataset'])
     groups = {}
-    for dataset in sorted(datasets):
+    for dataset in sorted(datasets, key=lambda d: (d in supplements, d)):
         rows = source_rows(work, dataset, source, keys)
         for r in rows:
             require(r['split'] == 'test' and not r['localOnly'], 'Forbidden audio')
@@ -144,16 +146,19 @@ def path_for(work, row):
     return base / 'audio' / (row['id'].split(':')[1] + extension)
 
 
-def select(work):
+def select(work, *, original=False):
     _, keys = inventory_keys(work)
-    groups = references(work, keys)
+    supplements = () if original else SUPPLEMENTS
+    groups = references(work, keys, supplements)
+    initial = prefer({k: rows for k, rows in groups.items() if k not in supplements})
+    require(set(initial) == set(keys.values()) and sum(not n.startswith(WEAK) for n in initial.values()) == 100,
+            'Changed original catalog coverage')
     primary = prefer(groups)
-    require(set(primary) == set(keys.values()) and sum(not n.startswith(WEAK) for n in primary.values()) == 100,
-            'Changed catalog coverage')
+    require(initial.keys() == primary.keys(), 'Different sound picker')
     panels, seen, signs = [], set(), defaultdict(set)
     for dataset, rows in groups.items():
-        targets = {k for k, name in primary.items() if name == dataset}
-        chosen = rows if dataset in MATCHED else cover(rows, targets, dataset.startswith(WEAK))
+        targets = {k for k, name in initial.items() if name == dataset}
+        chosen = rows if dataset in MATCHED + supplements else cover(rows, targets, dataset.startswith(WEAK))
         for r in chosen:
             sha = r['lock']['sha256']
             require(sha not in seen and r['labels'], 'Repeated waveform or no reference')
@@ -170,6 +175,14 @@ def select(work):
     return dict(version=1, labels=sorted(primary), primary=primary, clips=len(seen),
                 seconds=sum(p['seconds'] for p in panels),
                 bytes=sum(path_for(work, r).stat().st_size for p in panels for r in p['rows']), panels=panels)
+
+
+def check_prefix(plan, first):
+    """Allow only new panels at the end. Keep every file and truth value in the first 22 panels."""
+    size = len(first['panels'])
+    require(plan['labels'] == first['labels'] and plan['panels'][:size] == first['panels']
+            and plan['clips'] == first['clips'] + sum(p['clips'] for p in plan['panels'][size:])
+            and all(p['dataset'] in SUPPLEMENTS for p in plan['panels'][size:]), 'Changed original upload sample')
 
 
 def checked_audio(path, row):
@@ -210,6 +223,8 @@ def prepare(work, plan):
                     and all(digest((directory / 'audio' / clip['file']).read_bytes()) == clip['sha256'] for clip in frozen),
                     'Changed browser inputs')
             panel['manifestSha256'] = (directory / 'manifest.sha256').read_text().strip()
+        if any(p['dataset'] in SUPPLEMENTS for p in plan['panels']):
+            check_prefix(plan, load(ARCHIVE / 'upload-plan.json', FIRST))
         (stage / 'plan.json').write_text(json.dumps(plan, indent=2, sort_keys=True, allow_nan=False) + '\n')
         stage.rename(target)
 
@@ -218,11 +233,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('work', type=Path)
     parser.add_argument('--prepare', action='store_true')
+    parser.add_argument('--original', action='store_true', help='Reproduce only the original 649 uploads')
     args = parser.parse_args()
     work = args.work.resolve()
     require(not (work / 'catalog-uploads').resolve().is_relative_to(Path(__file__).resolve().parents[2]),
             'Keep audio and manifests outside Git')
-    selection = select(work)
+    selection = select(work, original=args.original)
     print({k: selection[k] for k in ('clips', 'bytes', 'seconds')}, 'panels', len(selection['panels']), flush=True)
     if args.prepare:
         prepare(work, selection)

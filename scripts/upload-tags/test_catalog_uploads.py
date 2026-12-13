@@ -15,6 +15,19 @@ def row(uid, artist, labels, seconds=1, dataset='eval'):
 
 
 class TestCatalogUploads(unittest.TestCase):
+    def test_supplement_must_preserve_original_manifests_in_order(self):
+        panels = [dict(name='p01', clips=2, dataset='eval', manifestSha256='one'),
+                  dict(name='p02', clips=1, dataset='transfer', manifestSha256='two')]
+        extra = dict(name='p03', clips=4, dataset='solos-test', manifestSha256='three')
+        original = dict(labels=['source:mandolin'], clips=3, panels=panels)
+        expanded = dict(original, clips=7, panels=[*panels, extra])
+        uploads.check_prefix(expanded, original)
+        for changes in [dict(clips=6), dict(labels=[]), dict(panels=[*reversed(panels), extra]),
+                        dict(panels=[*panels, dict(extra, dataset='tune')]),
+                        dict(panels=[dict(panels[0], manifestSha256='different'), panels[1], extra])]:
+            with self.assertRaisesRegex(ValueError, 'original upload sample'):
+                uploads.check_prefix(dict(expanded, **changes), original)
+
     def test_preference_is_by_support_and_paired_evidence(self):
         sources = {
             'freesound-test': [row(str(i), 'user', {'a': 1, 'b': 1}) for i in range(10)],
