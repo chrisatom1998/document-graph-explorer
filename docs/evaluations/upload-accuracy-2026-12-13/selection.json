@@ -1,0 +1,582 @@
+{
+  "provenance": {
+    "dataset": "tune",
+    "clips": 1703,
+    "model": "gpt-6.3-astra",
+    "promptSha256": "df6956cdd8a34a2cdbfdd5da7e202905165bf54f7c84d9ffd3d476f9a77076d4",
+    "lockSha256": "4c941e80f1e185c528f411b5eb5a4f635437dd7d1979385fe95f1dff9c2828d5",
+    "answersSha256": "e61cfb95062c592cf5f4a6a728412cd48707d1129778a4013c10ccf73cc98411",
+    "localModels": {
+      "clap": "021dd4fb962b4ed20cc3a6730b09e0ccf9f9c49931047032118a3b64828513a6",
+      "tagger": "fc39eb42266c520514acbe4745e6aebe1d2b0dac1ab56f007e0d6e5b1411028a"
+    },
+    "localPolicy": {
+      "learned": "18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed",
+      "shortClip": "a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9",
+      "policy": "b8ab05a24968180d53370763d86ca8728736e144edd47ce679f43f46a862719d"
+    },
+    "scope": "CLAP + tagger replay. Excludes AST, Jamendo, fusion, full-mix heads, event windows and fast drop selection."
+  },
+  "selected": [
+    "drums",
+    "siren"
+  ],
+  "byLabel": {
+    "accordion": {
+      "local": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 1
+      },
+      "astra": {
+        "tp": 3,
+        "fp": 9,
+        "fn": 3
+      }
+    },
+    "guitar": {
+      "local": {
+        "tp": 93,
+        "fp": 8,
+        "fn": 14
+      },
+      "astra": {
+        "tp": 59,
+        "fp": 18,
+        "fn": 48
+      }
+    },
+    "animal sound": {
+      "local": {
+        "tp": 31,
+        "fp": 3,
+        "fn": 24
+      },
+      "astra": {
+        "tp": 48,
+        "fp": 48,
+        "fn": 7
+      }
+    },
+    "bass guitar": {
+      "local": {
+        "tp": 15,
+        "fp": 10,
+        "fn": 17
+      },
+      "astra": {
+        "tp": 25,
+        "fp": 18,
+        "fn": 7
+      }
+    },
+    "bell": {
+      "local": {
+        "tp": 37,
+        "fp": 4,
+        "fn": 18
+      },
+      "astra": {
+        "tp": 47,
+        "fp": 34,
+        "fn": 8
+      }
+    },
+    "bird ambience": {
+      "local": {
+        "tp": 18,
+        "fp": 14,
+        "fn": 14
+      },
+      "astra": {
+        "tp": 29,
+        "fp": 49,
+        "fn": 3
+      }
+    },
+    "breath": {
+      "local": {
+        "tp": 13,
+        "fp": 3,
+        "fn": 9
+      },
+      "astra": {
+        "tp": 21,
+        "fp": 63,
+        "fn": 1
+      }
+    },
+    "clap": {
+      "local": {
+        "tp": 33,
+        "fp": 16,
+        "fn": 16
+      },
+      "astra": {
+        "tp": 34,
+        "fp": 33,
+        "fn": 15
+      }
+    },
+    "cowbell": {
+      "local": {
+        "tp": 8,
+        "fp": 2,
+        "fn": 2
+      },
+      "astra": {
+        "tp": 7,
+        "fp": 8,
+        "fn": 3
+      }
+    },
+    "crash cymbal": {
+      "local": {
+        "tp": 21,
+        "fp": 4,
+        "fn": 5
+      },
+      "astra": {
+        "tp": 18,
+        "fp": 19,
+        "fn": 8
+      }
+    },
+    "crowd ambience": {
+      "local": {
+        "tp": 52,
+        "fp": 7,
+        "fn": 3
+      },
+      "astra": {
+        "tp": 52,
+        "fp": 31,
+        "fn": 3
+      }
+    },
+    "cymbal": {
+      "local": {
+        "tp": 55,
+        "fp": 14,
+        "fn": 13
+      },
+      "astra": {
+        "tp": 37,
+        "fp": 23,
+        "fn": 31
+      }
+    },
+    "drums": {
+      "local": {
+        "tp": 117,
+        "fp": 6,
+        "fn": 57
+      },
+      "astra": {
+        "tp": 160,
+        "fp": 33,
+        "fn": 14
+      }
+    },
+    "environmental sound": {
+      "local": {
+        "tp": 108,
+        "fp": 22,
+        "fn": 26
+      },
+      "astra": {
+        "tp": 115,
+        "fp": 79,
+        "fn": 19
+      }
+    },
+    "finger snap": {
+      "local": {
+        "tp": 14,
+        "fp": 2,
+        "fn": 5
+      },
+      "astra": {
+        "tp": 14,
+        "fp": 5,
+        "fn": 5
+      }
+    },
+    "foley": {
+      "local": {
+        "tp": 34,
+        "fp": 36,
+        "fn": 21
+      },
+      "astra": {
+        "tp": 43,
+        "fp": 184,
+        "fn": 12
+      }
+    },
+    "glockenspiel": {
+      "local": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 2
+      },
+      "astra": {
+        "tp": 1,
+        "fp": 4,
+        "fn": 5
+      }
+    },
+    "gong": {
+      "local": {
+        "tp": 16,
+        "fp": 6,
+        "fn": 11
+      },
+      "astra": {
+        "tp": 10,
+        "fp": 3,
+        "fn": 17
+      }
+    },
+    "harmonica": {
+      "local": {
+        "tp": 10,
+        "fp": 6,
+        "fn": 0
+      },
+      "astra": {
+        "tp": 6,
+        "fp": 6,
+        "fn": 4
+      }
+    },
+    "harp": {
+      "local": {
+        "tp": 19,
+        "fp": 3,
+        "fn": 2
+      },
+      "astra": {
+        "tp": 11,
+        "fp": 1,
+        "fn": 10
+      }
+    },
+    "hi-hat": {
+      "local": {
+        "tp": 20,
+        "fp": 27,
+        "fn": 23
+      },
+      "astra": {
+        "tp": 32,
+        "fp": 42,
+        "fn": 11
+      }
+    },
+    "kick": {
+      "local": {
+        "tp": 23,
+        "fp": 44,
+        "fn": 7
+      },
+      "astra": {
+        "tp": 29,
+        "fp": 61,
+        "fn": 1
+      }
+    },
+    "machine ambience": {
+      "local": {
+        "tp": 36,
+        "fp": 24,
+        "fn": 19
+      },
+      "astra": {
+        "tp": 49,
+        "fp": 113,
+        "fn": 6
+      }
+    },
+    "mallet instrument": {
+      "local": {
+        "tp": 21,
+        "fp": 12,
+        "fn": 1
+      },
+      "astra": {
+        "tp": 14,
+        "fp": 11,
+        "fn": 8
+      }
+    },
+    "organ": {
+      "local": {
+        "tp": 21,
+        "fp": 11,
+        "fn": 18
+      },
+      "astra": {
+        "tp": 13,
+        "fp": 9,
+        "fn": 26
+      }
+    },
+    "percussion": {
+      "local": {
+        "tp": 193,
+        "fp": 22,
+        "fn": 47
+      },
+      "astra": {
+        "tp": 214,
+        "fp": 60,
+        "fn": 26
+      }
+    },
+    "piano": {
+      "local": {
+        "tp": 42,
+        "fp": 11,
+        "fn": 12
+      },
+      "astra": {
+        "tp": 30,
+        "fp": 7,
+        "fn": 24
+      }
+    },
+    "rain ambience": {
+      "local": {
+        "tp": 46,
+        "fp": 5,
+        "fn": 9
+      },
+      "astra": {
+        "tp": 47,
+        "fp": 8,
+        "fn": 8
+      }
+    },
+    "siren": {
+      "local": {
+        "tp": 8,
+        "fp": 3,
+        "fn": 2
+      },
+      "astra": {
+        "tp": 9,
+        "fp": 4,
+        "fn": 1
+      }
+    },
+    "snare": {
+      "local": {
+        "tp": 41,
+        "fp": 17,
+        "fn": 11
+      },
+      "astra": {
+        "tp": 45,
+        "fp": 52,
+        "fn": 7
+      }
+    },
+    "spoken phrase": {
+      "local": {
+        "tp": 28,
+        "fp": 31,
+        "fn": 27
+      },
+      "astra": {
+        "tp": 51,
+        "fp": 91,
+        "fn": 4
+      }
+    },
+    "strings": {
+      "local": {
+        "tp": 43,
+        "fp": 8,
+        "fn": 7
+      },
+      "astra": {
+        "tp": 36,
+        "fp": 18,
+        "fn": 14
+      }
+    },
+    "tabla": {
+      "local": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 4
+      },
+      "astra": {
+        "tp": 1,
+        "fp": 3,
+        "fn": 3
+      }
+    },
+    "tambourine": {
+      "local": {
+        "tp": 15,
+        "fp": 2,
+        "fn": 1
+      },
+      "astra": {
+        "tp": 10,
+        "fp": 2,
+        "fn": 6
+      }
+    },
+    "trumpet": {
+      "local": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 6
+      },
+      "astra": {
+        "tp": 13,
+        "fp": 8,
+        "fn": 2
+      }
+    },
+    "vinyl scratch": {
+      "local": {
+        "tp": 16,
+        "fp": 4,
+        "fn": 3
+      },
+      "astra": {
+        "tp": 13,
+        "fp": 3,
+        "fn": 6
+      }
+    },
+    "vocal laugh": {
+      "local": {
+        "tp": 27,
+        "fp": 1,
+        "fn": 5
+      },
+      "astra": {
+        "tp": 31,
+        "fp": 18,
+        "fn": 1
+      }
+    },
+    "vocal scream": {
+      "local": {
+        "tp": 30,
+        "fp": 1,
+        "fn": 3
+      },
+      "astra": {
+        "tp": 27,
+        "fp": 5,
+        "fn": 6
+      }
+    },
+    "vocal shout": {
+      "local": {
+        "tp": 47,
+        "fp": 8,
+        "fn": 8
+      },
+      "astra": {
+        "tp": 53,
+        "fp": 20,
+        "fn": 2
+      }
+    },
+    "voice": {
+      "local": {
+        "tp": 120,
+        "fp": 21,
+        "fn": 30
+      },
+      "astra": {
+        "tp": 143,
+        "fp": 117,
+        "fn": 7
+      }
+    },
+    "water ambience": {
+      "local": {
+        "tp": 50,
+        "fp": 10,
+        "fn": 5
+      },
+      "astra": {
+        "tp": 51,
+        "fp": 65,
+        "fn": 4
+      }
+    },
+    "whisper": {
+      "local": {
+        "tp": 18,
+        "fp": 1,
+        "fn": 4
+      },
+      "astra": {
+        "tp": 18,
+        "fp": 3,
+        "fn": 4
+      }
+    },
+    "whoosh": {
+      "local": {
+        "tp": 26,
+        "fp": 1,
+        "fn": 5
+      },
+      "astra": {
+        "tp": 25,
+        "fp": 35,
+        "fn": 6
+      }
+    },
+    "wind ambience": {
+      "local": {
+        "tp": 21,
+        "fp": 10,
+        "fn": 18
+      },
+      "astra": {
+        "tp": 21,
+        "fp": 27,
+        "fn": 18
+      }
+    }
+  },
+  "development": {
+    "before": {
+      "tp": 1604,
+      "fp": 446,
+      "fn": 535,
+      "positives": 2139,
+      "negatives": 72793,
+      "precision": 0.7824390243902439,
+      "recall": 0.7498831229546518,
+      "falseAlarmRate": 0.006126962757407993,
+      "f1": 0.7658152303652423,
+      "macroF1": 0.7335418459656747,
+      "measured": 44
+    },
+    "after": {
+      "tp": 1715,
+      "fp": 1450,
+      "fn": 424,
+      "positives": 2139,
+      "negatives": 72793,
+      "precision": 0.5418641390205371,
+      "recall": 0.801776531089294,
+      "falseAlarmRate": 0.01991949775390491,
+      "f1": 0.6466817496229261,
+      "macroF1": 0.6116908429406819,
+      "measured": 44
+    }
+  }
+}

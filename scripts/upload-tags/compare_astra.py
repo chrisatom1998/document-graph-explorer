@@ -90,6 +90,14 @@ def keep_short_local(local, answers, seconds):
     return {uid: answers[uid] if duration(seconds[uid]) == 'medium' else local[uid] for uid in local}
 
 
+def by_sound(local, answers, selected):
+    """Replace in-scope estimates, including when Astra answered with an empty list."""
+    if local.keys() != answers.keys() or not set(selected).issubset(LABELS):
+        raise ValueError('Missing or invalid inputs to the selected-label comparison')
+    return {uid: set(tags).difference(selected) | set(answers[uid]).intersection(selected)
+            for uid, tags in local.items()}
+
+
 def count(items, seconds, predictions, keys, *, sparse=False):
     if set(predictions) != {i['id'] for i in items} or len(predictions) != len(items):
         raise ValueError('Missing, repeated or extra predictions')
@@ -175,12 +183,17 @@ def verdict(parts, intervals):
                 lower95AboveZero=bounds[0] > 0 if bounds else None)
 
 
-def evaluate(work, output, runs, source, dataset='eval'):
+def evaluate(work, output, runs, source, dataset='eval', selection=None):
     if not runs or len(set(runs)) != len(runs):
         raise ValueError('Provide distinct local runs')
     if dataset not in ('eval', 'transfer', *HIT_SETS):
         raise ValueError('Unknown listening test')
     task = MIXED if dataset == 'eval' else TRANSFER if dataset == 'transfer' else HITS
+    if selection is not None:
+        from astra_selection import POLICY, load_selection
+        if 'release' not in runs or source != 'agents' or task is HITS:
+            raise ValueError('Use the verified release and paired 44-label recordings for selection')
+        selected = load_selection(selection)
     lock = check_lock(work, task)
     require_public(lock, task)
     answers = collect(work, lock, source, task)
@@ -230,6 +243,14 @@ def evaluate(work, output, runs, source, dataset='eval'):
                 astraClips=sum(duration(s) == 'medium' for s in seconds.values()),
                 scores=compare_counts(base, option)[0]['all']['after'],
                 pairedVsLocal=bootstrap(base, option), pairedVsAstra=bootstrap(other, option))
+        if selection is not None and run == 'release':
+            if base['policyFiles'] != POLICY:
+                raise ValueError('Different release in development and evaluation')
+            routed = count(items, seconds, by_sound(local, predictions, selected), keys)
+            summary['bySound'] = dict(
+                selectionSha256=digest(selection.read_bytes()), selected=selected,
+                parts=compare_counts(base, routed)[0], pairedVsLocal=bootstrap(base, routed),
+                pairedVsAstra=bootstrap(other, routed), pairedVsDuration=bootstrap(option, routed))
         print(run, scores['all']['before']['f1'], MODEL, scores['all']['after']['f1'], result)
     summary['higherMicroF1ThanEveryLocalRun'] = all(
         row['verdict']['higherMicroF1'] for row in summary['comparisons'].values())
@@ -250,9 +271,10 @@ if __name__ == '__main__':
     parser.add_argument('output', type=Path)
     parser.add_argument('--source', choices=['agents', 'api'], default='api')
     parser.add_argument('--runs', nargs='+', default=['before', 'phase4', 'phase5'])
+    parser.add_argument('--selection', type=Path, help='Separate comparison with a fixed development selection')
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--one-shots', action='store_true', help='Report instrument and drum probes separately')
     group.add_argument('--transfer', action='store_true', help='Report unused uploaders separately')
     args = parser.parse_args()
     for dataset in HIT_SETS if args.one_shots else ['transfer' if args.transfer else 'eval']:
-        evaluate(args.work, args.output, args.runs, args.source, dataset)
+        evaluate(args.work, args.output, args.runs, args.source, dataset, args.selection)
