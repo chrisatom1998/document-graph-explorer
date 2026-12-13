@@ -1,6 +1,6 @@
 # Accuracy of uploaded sound tags
 
-[All 172 tags](catalog/labels.md) · [Expanded test](catalog/) · [Scores by scan and duration](scores.csv) · [Reproduction](../../../scripts/upload-tags/README.md)
+[All 172 tags](catalog/labels.md) · [Offline explorer](catalog/explorer.html) · [Expanded test](catalog/) · [Scores by scan and duration](scores.csv) · [Reproduction](../../../scripts/upload-tags/README.md)
 
 **Use the updated local classifiers by default.** They made fewer false alarms while finding more of the annotated sounds in the main comparison. After explicit consent, the app can use GPT-6.3 Astra for **drums and siren** on eligible clips. This was the only tested combination that improved both original cohorts while retaining at least a 25% reduction in extra tags on the primary set. The gain on the second cohort was small and uncertain.
 

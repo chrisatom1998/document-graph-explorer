@@ -8,6 +8,7 @@ import argparse
 from collections import Counter, defaultdict
 import csv
 import json
+import math
 from pathlib import Path
 import re
 
@@ -26,6 +27,33 @@ from verify_catalog import check_narrower, check_table, parse_counts, recover
 PLAN = '0fb9c7a30f57dd1d46e10caf419d9dce3f4248f140866bd6a24b97b5be212c1a'
 ARMS = dict(before=BASE, after=POLICY)
 SESSIONS = {'drum-hit': 'hits', 'test-hit': 'hits', 'test-note': 'notes', 'music-clips': 'music'}
+COVERAGE = ('clips', 'taggerWindows', 'tails', 'fullMix', 'fusion', 'fullMixWindows', 'fusionWindows',
+            'emptyFusionWindows', 'jamendo')
+
+
+def run_counts(pair):
+    """Keep per-panel elapsed time, without pooling the different reference tasks."""
+    common = {k: pair['before'][k] for k in COVERAGE}
+    require(common == {k: pair['after'][k] for k in COVERAGE}, 'Different model windows')
+    return dict(**common, seconds={arm: pair[arm]['seconds'] for arm in ARMS})
+
+
+def summarize_runs(panels, runs):
+    require(set(runs) == {p['name'] for p in panels}, 'Missing timed panel')
+    for panel in panels:
+        row = runs[panel['name']]
+        n = panel['clips']
+        require(row['clips'] == n and all(type(row[k]) is int and row[k] >= 0 for k in COVERAGE)
+                and row['taggerWindows'] >= n and row['tails'] <= n
+                and row['fullMix'] <= row['fullMixWindows'] and row['fullMix'] <= n
+                and row['fusion'] <= row['fusionWindows'] and row['fusion'] <= row['jamendo'] <= n
+                and row['fusion'] + row['emptyFusionWindows'] >= row['jamendo'], 'Inconsistent model coverage')
+        require(row['seconds'].keys() == ARMS.keys() and all(
+            type(v) in (int, float) and math.isfinite(v) and v > 0 for v in row['seconds'].values()),
+            'Invalid elapsed time')
+    elapsed = {k: math.fsum(r['seconds'][k] for r in runs.values()) for k in ARMS}
+    totals = {k: sum(r[k] for r in runs.values()) for k in COVERAGE}
+    return dict(**totals, seconds=elapsed, relativeTimeChange=elapsed['after'] / elapsed['before'] - 1)
 
 
 def upload_answers(bundle, paired, signature, policy, aliases, keys, signal):
@@ -97,7 +125,7 @@ def panel_results(root, panel, keys, aliases, signal, baselines):
     check_inputs(manifest['clips'], panel['rows'], keys, files)
     require(pair['before']['coverageDigest'] == pair['after']['coverageDigest'], 'Unpaired model coverage')
     evidence['coverage'] = pair['before']['coverageDigest']
-    return answers, evidence, suggestions
+    return answers, evidence, suggestions, run_counts(pair)
 
 
 def score(work):
@@ -114,7 +142,7 @@ def score(work):
     cohorts = {SESSIONS.get(p['dataset'], p['dataset']) for p in panels}
     direct = merged_answers(work, names, sorted(cohorts))
     builds = {arm: load(work / f'browser-{arm}/run.json')['buildSha256'] for arm in ARMS}
-    rows, graphs = defaultdict(list), {}
+    rows, graphs, runs = defaultdict(list), {}, {}
     supplementary = {arm: Counter() for arm in ARMS}
     outputs = defaultdict(lambda: {key: {} for key in MODELS})
     for panel, expected in zip(panels, plan['panels']):
@@ -122,10 +150,11 @@ def score(work):
                 {k: v for k, v in expected.items() if k != 'manifestSha256'}, 'Different panel')
         panel['manifestSha256'] = expected['manifestSha256']
         data = panel['dataset']
-        (before, after), evidence, suggestions = panel_results(root, panel, keys, aliases, signal, builds)
+        (before, after), evidence, suggestions, stats = panel_results(root, panel, keys, aliases, signal, builds)
         for arm in ARMS:
             supplementary[arm].update(suggestions[arm])
         graphs[panel['name']] = evidence
+        runs[panel['name']] = stats
         for row in panel['rows']:
             uid, code = row['id'], rank(row, 'id')
             rows[data].append(row)
@@ -138,7 +167,8 @@ def score(work):
         counts.extend(tag_rows(data, tags, info))
         datasets[data] = info
     return (dict(planSha256=PLAN, promptSha256=PROMPT, referencesSha256=REFERENCES,
-                 builds=builds, graphs=graphs, untested=supplementary, cohorts=datasets), counts)
+                 builds=builds, graphs=graphs, runs=runs, totals=summarize_runs(panels, runs),
+                 untested=supplementary, cohorts=datasets), counts)
 
 
 def read_plan(archive):
@@ -172,6 +202,7 @@ def verify(folder, archive=ARCHIVE):
     require(result['planSha256'] == PLAN and result['promptSha256'] == PROMPT
             and result['referencesSha256'] == REFERENCES, 'Different upload plan or prompts')
     check_evidence(plan, result, load(archive.parent / 'browser/mixed.json'))
+    require(summarize_runs(plan['panels'], result['runs']) == result['totals'], 'Incorrect import totals')
     waveforms = Counter()
     for panel in plan['panels']:
         waveforms[panel['dataset']] += panel['clips']

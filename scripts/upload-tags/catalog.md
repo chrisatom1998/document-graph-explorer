@@ -189,7 +189,13 @@ python scripts/upload-tags/catalog_upload_report.py "$W/reports" --work "$W"
 python scripts/upload-tags/catalog_upload_report.py "$W/reports" --verify
 ```
 
+Sum the elapsed import times for the 26 panels on each build, then divide the updated total by the original total and subtract one. Retain the separate panel times and counts of analyzed windows. Each pair must include the same model coverage, including any windows where fusion explicitly abstained.
+
 Keep the input manifests, individual decisions, clips, graph exports, run logs and per-panel files private. Only the plan, per-label counts, label index and aggregate results are suitable for publishing. The verifier also checks each panel for a measured timbre summary, fusion evidence on eligible clips (at least 2.048 seconds) and full-mix evidence on eligible clips (at least 9.999 seconds). It checks the builds against the mixed browser run. The browser evidence includes the main automatic estimates and the separate measured timbre line. It excludes untested suggestions and technical details. Duplicate labels count once.
+
+### Offline label explorer
+
+Run `python scripts/upload-tags/label_explorer.py` to check that the [standalone explorer](../../docs/evaluations/upload-accuracy-2026-12-13/catalog/explorer.html) matches the primary rows of the published tables. After verifying new results, use `--write` to replace only the embedded data. This step also includes the separate browser results when `upload-results.json` is present. Keep the same source per tag for both methods.
 
 ### Additional instrument recordings
 

@@ -2,6 +2,8 @@
 
 [Look up a tag](labels.md) · [All counts by source](tags.csv) · [Reference coverage](coverage.csv) · [Full results and intervals](results.json) · [Release decision](../README.md)
 
+For an interactive comparison, save [the offline explorer](explorer.html) using **Download raw file** on GitHub and open it in a browser. Search by tag or alias, filter by sample support and select a tag to inspect the counts. The explorer includes aggregate data and runs without a network connection.
+
 The editor offers **172 distinct tags**. The original listening comparison tested a 44-label subset. The wider test gave GPT-6.3 Astra the complete catalog and reused the audio from that comparison. We used new listeners who had no filenames, reference labels or local suggestions.
 
 **Keep local tagging as the default.** On the primary set, the full catalog prompt found 283 more annotated sounds than the revised local system and produced 1,275 more unmatched tags. The narrower, optional switch for drums and siren gave a better balance. A user who wants to inspect suggestions for the wider range can choose **Full catalog** in Music analysis. That method sends eligible audio after consent and leaves the decision to the listener.

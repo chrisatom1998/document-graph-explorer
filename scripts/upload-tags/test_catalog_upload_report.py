@@ -2,10 +2,26 @@
 import unittest
 
 from catalog_upload_report import (BASE, check_evidence, check_inputs, group, other_suggestions,
-                                   primary_rows, rank, upload_answers)
+                                   primary_rows, rank, run_counts, summarize_runs, upload_answers)
 
 
 class UploadReport(unittest.TestCase):
+    def test_time_change_compares_total_elapsed_seconds_and_preserves_abstentions(self):
+        panels = [dict(name=name, clips=2) for name in ('p01', 'p02')]
+        row = dict(clips=2, taggerWindows=3, tails=1, fullMix=1, fullMixWindows=2,
+                   fusion=1, fusionWindows=3, emptyFusionWindows=1, jamendo=2)
+        first = run_counts(dict(before=dict(row, seconds=60), after=dict(row, seconds=50)))
+        second = run_counts(dict(before=dict(row, seconds=20), after=dict(row, seconds=30)))
+        runs = dict(p01=first, p02=second)
+        summary = summarize_runs(panels, runs)
+        self.assertEqual(summary['relativeTimeChange'], 0)
+        self.assertEqual(summary['emptyFusionWindows'], 2)
+        with self.assertRaisesRegex(ValueError, 'windows'):
+            run_counts(dict(before=row, after=dict(row, tails=0)))
+        for change in (dict(seconds=dict(before=1, after=float('nan'))), dict(emptyFusionWindows=0)):
+            with self.assertRaises(ValueError):
+                summarize_runs(panels, dict(runs, p02=dict(second, **change)))
+
     def test_missing_coverage_and_mismatched_browser_builds(self):
         plan = dict(panels=[dict(name='p01')])
         builds = dict(before='1' * 64, after='2' * 64)

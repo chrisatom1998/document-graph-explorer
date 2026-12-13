@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Sound tags · Accuracy by label</title>
+<style>
+:root{
+  --ink:#193330; --sub:#506561; --light:#eef3f0; --edge:#d9e3df; --soft:#f4f8f6;
+  --local:#006e60; --astra:#a04420; --base:#405d85; --ties:#b4c3bf;
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:#fff;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+main,header,footer{max-width:1190px;margin:auto;padding-inline:clamp(16px,4.4vw,52px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-block:21px;border-bottom:1px solid var(--edge)}
+header strong{display:inline-flex;align-items:center;gap:12px;letter-spacing:-.025em}
+header svg{width:32px;height:32px}
+header time,.muted,footer{font-size:.875rem;color:var(--sub)}
+.intro{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:32px 0 22px}
+h1{font-size:clamp(1.9rem,4vw,2.7rem);letter-spacing:-.05em;line-height:1.12}
+.intro p{margin-top:10px;color:var(--sub);max-width:66ch}
+button,input,select{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #138c7b;outline-offset:3px}
+select,input{display:block;width:100%;min-height:41px;border-radius:7px;border:1px solid #afc1bc;background:white;font-weight:450;padding:8px 9px;font-size:.92rem;margin-top:5px}
+label{font-size:.81rem;font-weight:640;color:#344d48;display:block;min-width:0}
+#sourceChoice{min-width:194px}
+.filters{display:grid;gap:13px;grid-template-columns:1.4fr 1fr 1.15fr 1fr;align-items:end}
+.options{display:flex;align-items:center;gap:18px;margin-top:15px;flex-wrap:wrap}
+.options label{display:flex;align-items:center;gap:7px;font-weight:500;font-size:.9rem}
+input[type=checkbox]{width:17px;height:17px;min-height:0;accent-color:var(--local);margin:0}
+button{background:none;border:0;padding:0;color:var(--local);font-weight:620}
+#reset{margin-left:auto;text-decoration:underline;text-underline-offset:3px;font-size:.89rem}
+.comparison{background:var(--soft);margin:24px 0 18px;border:1px solid var(--edge);padding:18px 22px;border-radius:12px}
+h2{font-size:1.12rem;letter-spacing:-.025em}
+.change{font-size:.92rem;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.change label{display:flex;gap:6px;align-items:center;white-space:nowrap;font-weight:500}
+.change select{width:auto;margin:0;min-height:34px;padding-block:5px}
+#bar{display:flex;gap:0;height:13px;margin:15px 0 11px;border-radius:4px;overflow:hidden;background:var(--edge)}
+#bar span{display:block}
+#totals{display:flex;gap:22px;flex-wrap:wrap;font-variant-numeric:tabular-nums;font-size:.92rem}
+#totals span{display:flex;align-items:center;gap:6px}
+#totals i{display:inline-block;width:10px;height:10px;border-radius:2px}
+#scope{font-size:.84rem;margin-top:12px;color:var(--sub);max-width:102ch}
+#summary{font-size:.88rem;font-weight:620}
+.barhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+details{font-size:.9rem}
+summary{color:var(--local);font-weight:620}
+details p{margin:7px 0;color:var(--sub);max-width:86ch}
+.explanation{padding-bottom:15px}
+.tablebox{border:1px solid var(--edge);border-radius:10px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums;line-height:1.35}
+th,td{padding:13px 14px;text-align:right;border-bottom:1px solid var(--edge);vertical-align:middle}
+th{font-weight:600;font-size:.8rem;white-space:nowrap;color:#425b55;background:var(--soft)}
+td:first-child,th:first-child{text-align:left}
+th:nth-child(2),td:nth-child(2){text-align:left}
+tr:last-child td{border-bottom:0}
+tbody tr:not(.more):hover, tr.chosen{background:#f3f8f6}
+#list td:first-child{min-width:155px}
+#list td:not(:first-child){white-space:nowrap}
+td small{display:block;margin-top:3px;color:var(--sub);font-size:.76rem}
+td button{text-align:left;color:var(--ink);display:flex;align-items:center;gap:8px;font-size:.94rem}
+td button::before{content:"+";color:var(--local);font:500 1.15rem/1 monospace}
+td button[aria-expanded=true]::before{content:"−"}
+td b{font-weight:680}
+.local{color:var(--local)}.astra{color:var(--astra)}.before{color:var(--base)}
+.meter{display:block;background:#e8eeec;min-width:62px;height:4px;border-radius:3px;margin-top:6px}
+.meter i{display:block;background:currentColor;height:100%;border-radius:3px}
+.more td{white-space:normal!important;background:#f8faf9}
+.more section{display:grid;grid-template-columns:1fr 1.3fr;gap:25px;padding:6px 11px;white-space:normal;text-align:left}
+.more h3{font-size:1rem;margin-bottom:6px}
+.more p+p{margin-top:8px}
+.more table{min-width:0;font-size:.83rem;margin-bottom:9px}
+.more table td,.more table th{padding:7px 6px;background:transparent;min-width:0!important;text-align:right}
+.more table td:first-child,.more table th:first-child{text-align:left}
+.more td:nth-child(2){text-align:right}
+.delta{font-weight:630}
+#none{text-align:center;padding:40px;font-size:1rem}
+[hidden]{display:none!important}
+footer{padding-block:21px 42px;max-width:1190px}
+@media(max-width:960px){.filters{grid-template-columns:1fr 1fr}th,td{padding:12px 10px}.more section{grid-template-columns:1fr;gap:16px}}
+@media(max-width:730px){
+  .intro,.change{display:block}
+  #sourceChoice,.change label{margin-top:16px}
+  .filters{gap:10px}
+  .options{gap:13px}
+  .barhead{align-items:start;flex-direction:column;gap:4px}
+  .comparison{padding:14px;margin-block:19px}
+  #totals{gap:9px 13px}
+  .tablebox{border:0;overflow:visible}
+  #list,#list>thead,#list>tbody{display:block}
+  #list>thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  #list>tbody>tr{display:grid;grid-template-columns:repeat(3,1fr);padding:13px 0 15px;gap:9px 11px;border-top:1px solid var(--edge)}
+  #list>tbody>tr>td{display:block;border:0;padding:0;text-align:left;min-width:0}
+  #list>tbody>tr>td:first-child{grid-column:1/3}
+  #list>tbody>tr>td:nth-child(2){grid-column:1/4;grid-row:2;white-space:normal;color:var(--sub);font-size:.81rem}
+  #list>tbody>tr>td:nth-child(2) small{display:inline}
+  #list>tbody>tr>td:nth-child(2) small::before{content:" · "}
+  #list>tbody>tr:not(.more)>td:last-child{grid-row:1;grid-column:3;text-align:right}
+  #list>tbody>tr>td[data-heading]::before{content:attr(data-heading);display:block;font-size:.75rem;color:var(--sub)}
+  #list>tbody>tr.more{display:block;background:#f8faf9}
+  .more section{padding:0 7px}
+  .more table td,.more table th{padding:6px 2px;font-size:clamp(.65rem,3.1vw,.78rem)}
+  header{font-size:.86rem;padding-block:16px}
+  header time{font-size:.78rem;white-space:nowrap}
+}
+@media(max-width:400px){.filters{grid-template-columns:1fr}.intro{padding-block:20px}.options{align-items:start;flex-direction:column}#reset{margin-left:0}}
+</style>
+</head>
+<body>
+<header><strong><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#006e60"/><path d="M6 14v4m5-9v14m5-18v22m5-16v10m5-7v4" stroke="white" stroke-width="2.35" stroke-linecap="round"/></svg>Document Graph Explorer</strong><time datetime="2026-12-13">13 Dec 2026</time></header>
+<main>
+<div class="intro">
+ <div><h1>Sound tagging accuracy</h1>
+ <p>Compare the original and updated local taggers with GPT-6.3 Astra across all 172 sound categories. Select a tag to see its reference counts and errors.</p></div>
+ <label id="sourceChoice">Test method<select id="method"><option value="replay">Audio replay</option><option value="browser">Browser uploads</option></select></label>
+</div>
+<div class="filters">
+ <label>Find a sound<input id="query" type="search" placeholder="Tag or alias, e.g. fiddle"></label>
+ <label>Category<select id="group"><option value="">All categories</option><option>Sound sources</option><option>Production</option><option>Character</option></select></label>
+ <label>Evidence<select id="support"><option value="all">All tags</option><option value="paired">Positives and negatives</option><option value="high">Higher support</option><option value="weak">Listed positives only</option></select></label>
+ <label>Sort by<select id="sort"><option value="name">Name</option><option value="win">Largest local gain</option><option value="loss">Largest local loss</option><option value="count">Most positive groups</option></select></label>
+</div>
+<div class="options">
+ <label><input id="new" type="checkbox">Outside the original 44</label>
+ <label><input id="hidden" type="checkbox">Hidden by default</label>
+ <button id="reset" type="button">Reset filters</button>
+</div>
+<section class="comparison" aria-label="Comparison summary">
+ <div class="change"><h2 id="compTitle">Local vs Astra</h2>
+ <label>Compare local with<select id="comp"><option value="astra">Astra</option><option value="before">Before</option></select></label></div>
+ <div id="bar" aria-hidden="true"></div>
+ <div id="totals"></div><p id="scope"></p>
+</section>
+<details class="explanation">
+ <summary>How to read these results</summary>
+ <p><b>Before</b> uses the earlier classifiers. <b>Local</b> uses the revised ones. <b>Astra</b> uses a blind GPT-6.3 Astra listening study with all 172 choices and no filenames or local suggestions. It uses saved agent judgments. The app offers a separate, optional switch for drums and siren after consent.</p>
+ <p>Audio replay measures CLAP and the tagger plus measured character words. Browser uploads use the full analysis pipeline on a preselected subset of those recordings. This checks how the app behaves on import. The two methods have different sample sizes.</p>
+ <p><b>F1</b> balances precision and recall. Precision counts the fraction of judged predictions that match a reference. Recall counts the fraction of known positives found. We ignore unjudged pairs. Creator tags alone support recall only. A dash means the quantity cannot be measured.</p>
+ <p><b>Δ</b> is Local minus the comparison score, in percentage points (pp). Positive values favor the updated local model. Counts and sorting use unrounded scores. When both measures appear, F1 rows come first.</p>
+ <p>For each tag we choose one recorded source using annotation support alone, preferring both positive and negative references. A source group can be a contributor, instrument or collection. Higher support requires five positives, five negatives and five positive groups in the displayed sample. Small differences on rare labels may come from a single example.</p>
+</details>
+<div class="barhead"><p id="summary" role="status"></p><span class="muted">Each row uses one reference source</span></div>
+<div class="tablebox">
+ <table id="list" aria-label="Scores by sound tag">
+  <thead><tr><th scope="col">Sound tag</th><th scope="col">Reference</th><th scope="col">Before</th><th scope="col">Local</th><th scope="col">Astra</th><th scope="col" id="deltaLabel">Δ vs Astra</th></tr></thead>
+  <tbody id="body"></tbody>
+ </table>
+ <p id="none" hidden>No matching tags. Try a different search or reset the filters.</p>
+</div>
+<noscript>Enable JavaScript to filter the report, or use the labels.md table in the same folder.</noscript>
+</main>
+<footer>All calculations run offline. The report contains aggregate counts only. The reference sets overlap and have different kinds of annotations, so a single accuracy percentage across the 172 tags would be misleading.</footer>
+<script type="application/json" id="evidence">
+[
+{"key":"effect:808 bass","name":"808 bass","group":"Production","aliases":["808","808 sub"],"description":"A deep booming pitched bass with a decaying or sliding tone.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[1,0,1,0,null,0,null,0,null],"browser":null},
+{"key":"effect:acapella","name":"acapella","group":"Production","aliases":["a capella","a cappella","acapella vocal","acapellas"],"description":"Solo singing voice with no instruments, a cappella.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Voice and instrument comparisons","replay":[8,8,5,8,2,8,2,8,0],"browser":null},
+{"key":"source:accordion","name":"accordion","group":"Sound sources","aliases":[],"description":"An accordion playing bellows driven reed chords.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[20,1382,11,18,5,18,5,12,0],"browser":null},
+{"key":"effect:acid synth","name":"acid synth","group":"Production","aliases":["303","303 bass","acid bass","acid line"],"description":"A resonant squelching electronic synthesizer pattern with sliding notes.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[3,0,3,0,null,0,null,0,null],"browser":null},
+{"key":"effect:air horn","name":"air horn","group":"Production","aliases":["airhorn"],"description":"A loud brassy compressed-air horn blast.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Steelpan, bowls and air horns","replay":[2,4,1,2,0,2,0,2,0],"browser":null},
+{"key":"character:airy","name":"airy","group":"Character","aliases":[],"description":"A soft airy and breathy sound.","route":"Measured descriptor","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[2,0,1,0,null,0,null,1,null],"browser":null},
+{"key":"effect:ambience","name":"ambience","group":"Production","aliases":["ambiences","field ambience"],"description":"Any background ambience: rain, water, birds, crowd, machine hum or wind.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K additional","replay":[235,958,181,153,65,146,40,214,244],"browser":null},
+{"key":"source:animal sound","name":"animal sound","group":"Sound sources","aliases":[],"description":"An animal making calls cries or growls.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K additional","replay":[178,1015,139,108,20,104,2,150,24],"browser":null},
+{"key":"effect:applause","name":"applause","group":"Production","aliases":["audience applause","clapping crowd"],"description":"An audience applauding and clapping.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K","replay":[33,1354,27,32,16,32,16,32,2],"browser":null},
+{"key":"effect:atmospheric pad","name":"atmospheric pad","group":"Production","aliases":["ambient drone","atmosphere pad","drone","pad","soundscape","synth drone","texture"],"description":"A sustained atmospheric synthesizer pad with spacious soft chords.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[13,0,13,6,null,6,null,4,null],"browser":null},
+{"key":"source:banjo","name":"banjo","group":"Sound sources","aliases":[],"description":"A banjo playing bright twangy plucked strings.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Plucked strings and lamellophones","replay":[10,15,1,0,0,0,0,4,0],"browser":null},
+{"key":"effect:bass growl","name":"bass growl","group":"Production","aliases":["growl","growl bass"],"description":"A low aggressive distorted bass with growling vowel-like motion.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[1,0,1,0,null,0,null,1,null],"browser":null},
+{"key":"source:bass guitar","name":"bass guitar","group":"Sound sources","aliases":[],"description":"A bass guitar playing low plucked string notes.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[42,1360,30,22,7,22,10,25,12],"browser":null},
+{"key":"source:bassoon","name":"bassoon","group":"Sound sources","aliases":[],"description":"A bassoon playing low woody double reed tones.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Instrument solos","replay":[3,1,1,2,0,2,0,3,0],"browser":null},
+{"key":"effect:beatbox","name":"beatbox","group":"Production","aliases":["beatboxing"],"description":"A human mouth imitating rhythmic drum and percussion sounds.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Choir and solo voice","replay":[20,4,9,17,0,17,0,20,0],"browser":null},
+{"key":"source:bell","name":"bell","group":"Sound sources","aliases":["bell synth","synth bell"],"description":"A bell ringing with metallic resonant tones.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K additional","replay":[75,1118,69,46,9,45,1,67,15],"browser":null},
+{"key":"effect:bird ambience","name":"bird ambience","group":"Production","aliases":["birds"],"description":"Birds chirping and singing in the background.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K additional","replay":[54,1139,44,31,10,31,10,42,27],"browser":null},
+{"key":"character:bitcrushed","name":"bitcrushed","group":"Character","aliases":["bit crush","lo-fi digital"],"description":"A grainy digitally crushed sound with low resolution artifacts.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[4,0,4,0,null,0,null,2,null],"browser":null},
+{"key":"effect:bongo","name":"bongo","group":"Production","aliases":[],"description":"A high hollow hand-struck bongo drum sound.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Cymbals and hand drums","replay":[9,9,1,0,0,0,0,0,0],"browser":null},
+{"key":"source:horn","name":"brass","group":"Sound sources","aliases":["horn","trombone","tuba"],"description":"A horn playing rounded brassy sustained notes.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Note crops","replay":[32,214,5,0,0,0,0,16,20],"browser":null},
+{"key":"effect:brass synth","name":"brass synth","group":"Production","aliases":[],"description":"A synthesizer playing bright brass-like stabs or melodies.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"New creators","replay":[1,0,1,0,null,0,null,0,null],"browser":null},
+{"key":"effect:breakbeat","name":"breakbeat","group":"Production","aliases":["break","drum break"],"description":"A syncopated sampled drum break with kick snare and cymbals.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[7,0,4,4,null,4,null,2,null],"browser":null},
+{"key":"source:breath","name":"breath","group":"Sound sources","aliases":["breath sample","breathing","gasp","vocal breath","vocal gasp"],"description":"A person audibly inhaling or exhaling.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[45,1357,37,18,16,13,3,37,96],"browser":null},
+{"key":"character:bright","name":"bright","group":"Character","aliases":[],"description":"A bright sharp musical tone.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Full notes","replay":[59,323,18,30,10,30,10,48,87],"browser":null},
+{"key":"effect:cat meow","name":"cat meow","group":"Production","aliases":["cat","cats","meow"],"description":"A cat meowing.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K additional","replay":[26,1146,25,26,7,26,7,23,1],"browser":null},
+{"key":"source:cello","name":"cello","group":"Sound sources","aliases":[],"description":"A cello playing low resonant bowed notes.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Acoustic controls","replay":[24,16,1,12,1,14,1,8,1],"browser":null},
+{"key":"effect:chimes","name":"chimes","group":"Production","aliases":["chime","wind chime","wind chimes"],"description":"Wind chimes or chime bells ringing.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K additional","replay":[24,1169,20,19,0,19,0,22,24],"browser":null},
+{"key":"effect:chiptune synth","name":"chiptune synth","group":"Production","aliases":["8-bit","chiptune"],"description":"A retro video game synthesizer playing square wave or pulse tones.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[5,0,3,0,null,0,null,2,null],"browser":null},
+{"key":"effect:choir","name":"choir","group":"Production","aliases":["choir pad","choral","harmony vocals","vocal harmony","vocal pad"],"description":"Multiple human voices singing harmonized sustained tones.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Choir and solo voice","replay":[4,12,1,2,0,2,0,4,0],"browser":null},
+{"key":"effect:chops","name":"chops","group":"Production","aliases":["chop","chopped sample","sample chop","sample chops"],"description":"A rhythmic loop made from chopped and rearranged audio samples.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[8,0,6,1,null,1,null,1,null],"browser":null},
+{"key":"character:chorused","name":"chorused","group":"Character","aliases":["chorus"],"description":"A widened detuned sound with gentle beating tones.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Guitar effects","replay":[5,5,3,0,0,0,0,4,0],"browser":null},
+{"key":"effect:clap","name":"clap","group":"Production","aliases":["handclap"],"description":"A short sharp handclap or electronic clap percussion hit.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"Drum pack","replay":[50,150,1,32,0,41,2,22,2],"browser":null},
+{"key":"source:clarinet","name":"clarinet","group":"Sound sources","aliases":[],"description":"A clarinet playing hollow woody reed tones.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Acoustic controls","replay":[10,30,1,6,3,6,3,10,3],"browser":null},
+{"key":"effect:clave","name":"clave","group":"Production","aliases":["claves","woodblock"],"description":"A short dry woody clave stick hit.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Conga and clave","replay":[10,15,1,10,0,10,0,0,0],"browser":null},
+{"key":"effect:clock","name":"clock","group":"Production","aliases":["clock ticking","tick-tock","ticking clock"],"description":"A ticking clock.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K additional","replay":[11,1179,11,10,4,10,4,9,0],"browser":null},
+{"key":"effect:conga","name":"conga","group":"Production","aliases":[],"description":"A resonant hand-struck conga drum sound.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Conga and clave","replay":[12,13,1,12,0,12,0,12,0],"browser":null},
+{"key":"effect:cowbell","name":"cowbell","group":"Production","aliases":[],"description":"A short metallic clanking cowbell hit.","route":"Local detection","hidden":true,"original":true,"optional":false,"reference":"FSD50K","replay":[22,1380,16,17,1,17,1,7,1],"browser":null},
+{"key":"effect:crash cymbal","name":"crash cymbal","group":"Production","aliases":["crash"],"description":"A loud crashing cymbal with a long noisy decay.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[19,1383,16,11,4,12,4,16,5],"browser":null},
+{"key":"effect:crowd ambience","name":"crowd ambience","group":"Production","aliases":["crowd"],"description":"A crowd murmuring and reacting in the background.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[45,1357,37,32,4,43,16,44,45],"browser":null},
+{"key":"effect:cymbal","name":"cymbal","group":"Production","aliases":["cymbal hit"],"description":"A single crash, ride or splash cymbal hit, not a hi-hat.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[62,1340,44,32,23,28,8,20,2],"browser":null},
+{"key":"character:dark","name":"dark","group":"Character","aliases":["muffled"],"description":"A dark muffled musical tone.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Full notes","replay":[55,327,13,24,16,24,16,25,56],"browser":null},
+{"key":"character:distorted","name":"distorted","group":"Character","aliases":["distortion","overdriven","saturated"],"description":"A harsh distorted buzzing sound.","route":"Manual category","hidden":false,"original":false,"optional":false,"reference":"Full notes","replay":[94,288,11,0,0,0,0,20,10],"browser":null},
+{"key":"effect:door","name":"door","group":"Production","aliases":["door close","door slam"],"description":"A door opening, closing or slamming.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K additional","replay":[71,1122,64,53,19,53,19,29,35],"browser":null},
+{"key":"source:double bass","name":"double bass","group":"Sound sources","aliases":[],"description":"A double bass playing low resonant plucked or bowed notes.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Acoustic controls","replay":[16,24,1,4,0,4,0,9,5],"browser":null},
+{"key":"character:falling","name":"downlifter","group":"Character","aliases":["downer","downsweep","falling"],"description":"A sound falling in pitch over time.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[12,0,9,3,null,3,null,0,null],"browser":null},
+{"key":"effect:drum fill","name":"drum fill","group":"Production","aliases":["fill"],"description":"A short drum flourish or rolling pattern leading into a transition.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[1,0,1,1,null,1,null,1,null],"browser":null},
+{"key":"effect:drum loop","name":"drum loop","group":"Production","aliases":["drum groove"],"description":"A rhythmic drum loop with kick, snare and hi hats.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[10,0,8,5,null,5,null,6,null],"browser":null},
+{"key":"source:drums","name":"drums","group":"Sound sources","aliases":[],"description":"A drum kit or drum machine playing percussion.","route":"Local detection","hidden":false,"original":true,"optional":true,"reference":"FSD50K","replay":[100,1302,63,46,10,59,11,87,8],"browser":null},
+{"key":"character:dry","name":"dry","group":"Character","aliases":[],"description":"A close sound without audible reverberation or echo.","route":"Detector disabled","hidden":false,"original":false,"optional":false,"reference":"Guitar effects","replay":[1,1,1,0,0,0,0,1,1],"browser":null},
+{"key":"source:electric piano","name":"electric piano","group":"Sound sources","aliases":["rhodes","wurlitzer"],"description":"An electric piano playing soft bell-like keyboard notes.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Note crops","replay":[32,470,6,14,14,14,14,1,7],"browser":null},
+{"key":"source:environmental sound","name":"environmental sound","group":"Sound sources","aliases":["field recording"],"description":"Outdoor or indoor environmental ambience.","route":"Local detection","hidden":true,"original":true,"optional":false,"reference":"FSD50K","replay":[102,1300,79,63,14,68,19,89,292],"browser":null},
+{"key":"effect:explosion","name":"explosion","group":"Production","aliases":["blast","boom explosion"],"description":"An explosion or blast with a boom.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K","replay":[25,1364,23,21,16,21,16,11,0],"browser":null},
+{"key":"effect:female vocal","name":"female vocal","group":"Production","aliases":["female vocals","female vox"],"description":"A woman singing.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K","replay":[7,1388,7,4,1,4,1,5,1],"browser":null},
+{"key":"effect:filter sweep","name":"filter sweep","group":"Production","aliases":["filter fx","filtersweep","highpass sweep","lowpass sweep","noise sweep","sweep"],"description":"Music or noise swept through a resonant low-pass or high-pass filter.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[12,0,9,7,null,7,null,4,null],"browser":null},
+{"key":"character:filtered","name":"filtered","group":"Character","aliases":[],"description":"A sound with an audible frequency filter sweep.","route":"Detector disabled","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[12,0,6,0,null,0,null,7,null],"browser":null},
+{"key":"effect:finger snap","name":"finger snap","group":"Production","aliases":["snap"],"description":"A sharp short human finger snap.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[29,1373,28,21,3,22,7,23,5],"browser":null},
+{"key":"character:flanged","name":"flanged","group":"Character","aliases":["flanger"],"description":"A sound with moving comb-filter whooshing overtones.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Guitar effects","replay":[4,4,2,0,0,0,0,3,0],"browser":null},
+{"key":"source:flute","name":"flute","group":"Sound sources","aliases":[],"description":"A flute playing airy pitched musical notes.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Note crops","replay":[64,438,2,30,1,32,2,17,8],"browser":null},
+{"key":"effect:fm synth","name":"fm synth","group":"Production","aliases":["fm"],"description":"An electronic synth with bright clangorous metallic tones and complex overtones.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"New creators","replay":[5,0,2,2,null,2,null,0,null],"browser":null},
+{"key":"effect:foghorn bass","name":"foghorn bass","group":"Production","aliases":["foghorn"],"description":"A low loud horn-like electronic bass blast.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Additional creator tags","replay":[1,0,1,0,null,0,null,0,null],"browser":null},
+{"key":"source:foley","name":"foley","group":"Sound sources","aliases":["foley hit","found sound"],"description":"Close recorded everyday object movements, contacts and handling sounds.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K additional","replay":[300,893,208,242,85,173,22,264,291],"browser":null},
+{"key":"effect:footsteps","name":"footsteps","group":"Production","aliases":["footstep","walking"],"description":"Footsteps of a person walking.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K additional","replay":[26,1154,24,13,3,13,3,18,10],"browser":null},
+{"key":"character:glassy","name":"glassy","group":"Character","aliases":[],"description":"A clear glassy ringing musical tone.","route":"Measured descriptor","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[1,0,1,0,null,0,null,0,null],"browser":null},
+{"key":"character:gliding","name":"gliding","group":"Character","aliases":["portamento","slide"],"description":"A musical note smoothly gliding between pitches.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Creator tags","replay":[12,0,11,0,null,0,null,4,null],"browser":null},
+{"key":"effect:glitch effect","name":"glitch effect","group":"Production","aliases":["glitch","stutter","stutter effect"],"description":"Short irregular digital clicks cuts and bursts.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[25,0,10,9,null,9,null,6,null],"browser":null},
+{"key":"source:glockenspiel","name":"glockenspiel","group":"Sound sources","aliases":[],"description":"A glockenspiel playing high bright metallic pitched notes.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[33,1369,18,15,1,15,1,9,0],"browser":null},
+{"key":"source:gong","name":"gong","group":"Sound sources","aliases":[],"description":"A gong ringing with a deep expanding metallic wash.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[38,1364,26,27,2,27,6,11,0],"browser":null},
+{"key":"character:gritty","name":"gritty","group":"Character","aliases":["dirty","gritty tone"],"description":"A rough grainy noisy musical texture.","route":"Measured descriptor","hidden":false,"original":false,"optional":false,"reference":"Additional creator tags","replay":[10,0,10,0,null,0,null,4,null],"browser":null},
+{"key":"source:guitar","name":"guitar","group":"Sound sources","aliases":["acoustic guitar","electric guitar"],"description":"A guitar playing plucked or strummed musical notes.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[130,1272,89,104,28,101,4,75,9],"browser":null},
+{"key":"effect:gunshot","name":"gunshot","group":"Production","aliases":["gun shot","gunfire","gunshots"],"description":"A gunshot or burst of gunfire.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K","replay":[14,1388,11,13,6,13,6,10,3],"browser":null},
+{"key":"source:harmonica","name":"harmonica","group":"Sound sources","aliases":[],"description":"A harmonica playing breath driven bending reed tones.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[34,1368,23,32,9,32,9,27,2],"browser":null},
+{"key":"source:harp","name":"harp","group":"Sound sources","aliases":[],"description":"A harp playing resonant plucked string notes.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[26,1376,19,15,7,19,9,10,0],"browser":null},
+{"key":"effect:hi-hat","name":"hi-hat","group":"Production","aliases":["chh","closed hat","closed hi-hat","hat","hi hat","hihat","ohh","open hat","open hi-hat"],"description":"A single short hi-hat cymbal hit, open or closed.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"Drum pack","replay":[100,150,1,32,2,23,1,58,25],"browser":null},
+{"key":"character:hollow","name":"hollow","group":"Character","aliases":[],"description":"A hollow resonant tone with a woody or tubular sound.","route":"Measured descriptor","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[3,0,2,0,null,0,null,1,null],"browser":null},
+{"key":"effect:impact","name":"impact","group":"Production","aliases":["hit"],"description":"A single dramatic cinematic impact hit.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[14,0,12,13,null,13,null,2,null],"browser":null},
+{"key":"source:jaw harp","name":"jaw harp","group":"Sound sources","aliases":[],"description":"A jaw harp making twanging resonant rhythmic tones.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Plucked strings and lamellophones","replay":[10,10,2,1,0,1,0,5,0],"browser":null},
+{"key":"source:kalimba","name":"kalimba","group":"Sound sources","aliases":["mbira"],"description":"A kalimba playing soft metallic plucked tine notes.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Steelpan, bowls and air horns","replay":[10,10,1,10,0,10,0,0,0],"browser":null},
+{"key":"effect:kick","name":"kick","group":"Production","aliases":["bass drum","kick drum"],"description":"A low thumping bass drum hit.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"Drum pack","replay":[50,200,1,50,6,50,4,28,5],"browser":null},
+{"key":"effect:knock","name":"knock","group":"Production","aliases":["door knock","knocking"],"description":"Knocking on a door or wooden surface.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K additional","replay":[31,1162,31,27,2,27,2,27,19],"browser":null},
+{"key":"effect:laser","name":"laser","group":"Production","aliases":["zap"],"description":"A short electronic laser zap with a rapid pitch sweep.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[12,0,11,5,null,5,null,5,null],"browser":null},
+{"key":"effect:machine ambience","name":"machine ambience","group":"Production","aliases":["mechanical ambience"],"description":"Continuous mechanical whirring rattling or humming.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K additional","replay":[99,1094,81,53,17,42,12,88,78],"browser":null},
+{"key":"effect:male vocal","name":"male vocal","group":"Production","aliases":["male vocals","male vox"],"description":"A man singing.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K additional","replay":[10,1169,9,8,2,8,2,6,1],"browser":null},
+{"key":"source:mallet instrument","name":"mallet instrument","group":"Sound sources","aliases":["tuned percussion","xylophone"],"description":"A marimba, vibraphone or xylophone playing struck pitched notes.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[45,1357,26,36,14,35,7,18,7],"browser":null},
+{"key":"source:mandolin","name":"mandolin","group":"Sound sources","aliases":[],"description":"A mandolin playing bright short plucked notes.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Instrument solos","replay":[1,2,1,1,0,1,0,0,0],"browser":null},
+{"key":"source:marimba","name":"marimba","group":"Sound sources","aliases":[],"description":"A marimba playing rounded resonant wooden pitched notes.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Instrument solos","replay":[1,4,1,1,1,1,1,1,0],"browser":null},
+{"key":"character:metallic","name":"metallic","group":"Character","aliases":[],"description":"A bright metallic ringing sound.","route":"Measured descriptor","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[13,0,10,7,null,7,null,11,null],"browser":null},
+{"key":"character:nasal","name":"nasal","group":"Character","aliases":[],"description":"A narrow nasal pinched musical tone.","route":"Measured descriptor","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[1,0,1,0,null,0,null,0,null],"browser":null},
+{"key":"source:oboe","name":"oboe","group":"Sound sources","aliases":[],"description":"An oboe playing narrow nasal double reed tones.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Acoustic controls","replay":[10,20,1,10,4,10,4,3,0],"browser":null},
+{"key":"character:plucked","name":"one shot","group":"Character","aliases":["plucked"],"description":"Short plucked musical notes with a sharp attack and decay.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Acoustic controls","replay":[16,24,2,0,0,0,0,13,0],"browser":null},
+{"key":"source:organ","name":"organ","group":"Sound sources","aliases":["hammond","organ synth"],"description":"An organ playing sustained keyboard chords.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"Note crops","replay":[32,470,6,22,14,23,6,0,1],"browser":null},
+{"key":"source:percussion","name":"percussion","group":"Sound sources","aliases":["cajon","djembe","hand percussion","perc hit","percussion hit","triangle"],"description":"Unpitched percussion instruments playing a rhythm.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[193,1209,117,124,27,122,10,97,31],"browser":null},
+{"key":"effect:percussion loop","name":"percussion loop","group":"Production","aliases":["perc loop","shaker loop"],"description":"A repeating groove of hand percussion and rattling instruments.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[6,0,6,3,null,3,null,2,null],"browser":null},
+{"key":"character:percussive","name":"percussive","group":"Character","aliases":[],"description":"Short struck sounds with sharp transients.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Full notes","replay":[23,359,13,18,0,18,0,20,31],"browser":null},
+{"key":"effect:phone ring","name":"phone ring","group":"Production","aliases":["phone ringing","ringtone","telephone ring"],"description":"A telephone ringing.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K","replay":[15,1372,9,4,0,4,0,3,0],"browser":null},
+{"key":"source:piano","name":"piano","group":"Sound sources","aliases":[],"description":"An acoustic piano playing struck musical notes.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"Note crops","replay":[32,470,1,14,28,24,17,6,1],"browser":null},
+{"key":"effect:pitched vocal","name":"pitched vocal","group":"Production","aliases":["pitch shifted vocal"],"description":"A sampled human vocal shifted noticeably in pitch.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"New creators","replay":[1,0,1,0,null,0,null,1,null],"browser":null},
+{"key":"character:pulsing","name":"pulsing","group":"Character","aliases":[],"description":"A musical tone repeatedly pulsing in volume.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[5,0,3,0,null,0,null,3,null],"browser":null},
+{"key":"effect:rain ambience","name":"rain ambience","group":"Production","aliases":["rain"],"description":"Continuous rain pattering or splashing.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[45,1357,37,33,13,28,1,18,8],"browser":null},
+{"key":"effect:record stop","name":"record stop","group":"Production","aliases":["tape stop"],"description":"Music slowing rapidly in pitch and speed to a stop.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Additional creator tags","replay":[3,0,2,1,null,1,null,0,null],"browser":null},
+{"key":"effect:reese bass","name":"reese bass","group":"Production","aliases":["neuro","reese"],"description":"A low detuned buzzing bass sound with beating and moving overtones.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[4,0,2,3,null,3,null,1,null],"browser":null},
+{"key":"effect:reverse cymbal","name":"reverse cymbal","group":"Production","aliases":["reversed crash"],"description":"A backward cymbal swelling into a sharp ending.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[2,0,2,2,null,2,null,0,null],"browser":null},
+{"key":"effect:reverse effect","name":"reverse effect","group":"Production","aliases":["reverse","reverse impact","reverse vocal","reversed vocal"],"description":"A backward sounding effect with a swelling attack and abrupt end.","route":"Manual category","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[14,0,9,0,null,0,null,2,null],"browser":null},
+{"key":"character:rhythmic","name":"rhythmic","group":"Character","aliases":[],"description":"A rhythmic repeating musical pattern.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Creator tags","replay":[8,0,5,6,null,6,null,7,null],"browser":null},
+{"key":"effect:ride cymbal","name":"ride cymbal","group":"Production","aliases":["ride"],"description":"A bright metallic ride cymbal ping with ringing sustain.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Cymbals and hand drums","replay":[9,9,1,7,0,7,0,3,2],"browser":null},
+{"key":"effect:rimshot","name":"rimshot","group":"Production","aliases":["rim","rim click"],"description":"A sharp woody snare rimshot or rim click.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Acoustic controls","replay":[5,15,1,5,5,5,5,0,0],"browser":null},
+{"key":"effect:riser","name":"riser","group":"Production","aliases":["rising","uplifter","upsweep"],"description":"A rising electronic transition effect building in pitch and intensity.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[13,0,8,8,null,8,null,5,null],"browser":null},
+{"key":"character:rolling","name":"rolling","group":"Character","aliases":[],"description":"A continuous rapid rolling rhythm.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Acoustic controls","replay":[5,15,1,0,0,0,0,5,0],"browser":null},
+{"key":"source:saxophone","name":"saxophone","group":"Sound sources","aliases":[],"description":"A saxophone playing reedy musical notes.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Saxophones and whistling","replay":[10,10,1,7,2,7,2,8,5],"browser":null},
+{"key":"effect:shaker","name":"shaker","group":"Production","aliases":[],"description":"A short rattling shaker percussion sound.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K additional","replay":[4,1124,4,3,0,3,0,1,0],"browser":null},
+{"key":"source:singing bowl","name":"singing bowl","group":"Sound sources","aliases":[],"description":"A singing bowl ringing with long resonant metallic tones.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Steelpan, bowls and air horns","replay":[5,4,1,5,0,5,0,5,2],"browser":null},
+{"key":"effect:siren","name":"siren","group":"Production","aliases":[],"description":"An oscillating rising and falling alarm-like tone.","route":"Local detection","hidden":false,"original":true,"optional":true,"reference":"FSD50K","replay":[20,1382,18,13,2,13,2,14,3],"browser":null},
+{"key":"source:sitar","name":"sitar","group":"Sound sources","aliases":[],"description":"A sitar playing buzzing resonant plucked notes.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Instrument solos","replay":[1,3,1,0,0,0,0,0,0],"browser":null},
+{"key":"character:smooth","name":"smooth","group":"Character","aliases":[],"description":"A smooth even tone without rough or harsh overtones.","route":"Measured descriptor","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[2,0,2,0,null,0,null,0,null],"browser":null},
+{"key":"effect:snare","name":"snare","group":"Production","aliases":["snare drum"],"description":"A sharp noisy snare drum hit.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"Drum pack","replay":[50,150,1,21,0,35,16,28,11],"browser":null},
+{"key":"effect:snare roll","name":"snare roll","group":"Production","aliases":["drum roll"],"description":"Rapid repeating snare drum hits building intensity.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Acoustic controls","replay":[5,15,1,5,0,5,0,5,0],"browser":null},
+{"key":"source:sound effect","name":"sound effect","group":"Sound sources","aliases":["fx","sfx"],"description":"A designed transition, impact or special sound effect.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[12,0,7,11,null,10,null,7,null],"browser":null},
+{"key":"effect:spoken phrase","name":"spoken phrase","group":"Production","aliases":["dialogue","spoken word"],"description":"A human voice speaking words without singing.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K additional","replay":[146,1047,107,34,19,34,19,126,45],"browser":null},
+{"key":"character:staccato","name":"staccato","group":"Character","aliases":[],"description":"Short clipped separated musical notes.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Acoustic controls","replay":[8,16,1,2,0,2,0,7,0],"browser":null},
+{"key":"effect:static noise","name":"static noise","group":"Production","aliases":["noise","static","white noise"],"description":"Broadband radio-like static noise.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Vinyl and radio noise","replay":[2,4,2,1,0,1,0,2,0],"browser":null},
+{"key":"source:steel drum","name":"steel drum","group":"Sound sources","aliases":[],"description":"A steelpan playing bright resonant metallic pitched notes.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Steelpan, bowls and air horns","replay":[10,10,1,0,0,0,0,0,0],"browser":null},
+{"key":"source:steel guitar","name":"steel guitar","group":"Sound sources","aliases":[],"description":"A steel guitar playing smooth sliding string tones.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Instrument solos","replay":[3,1,1,0,0,0,0,1,0],"browser":null},
+{"key":"effect:string synth","name":"string synth","group":"Production","aliases":[],"description":"A synthesizer playing layered bowed-string-like tones.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"New creators","replay":[1,0,1,0,null,0,null,0,null],"browser":null},
+{"key":"source:strings","name":"strings","group":"Sound sources","aliases":["viola"],"description":"An ensemble of bowed string instruments.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[34,1368,20,22,2,21,2,15,4],"browser":null},
+{"key":"effect:sub bass","name":"sub bass","group":"Production","aliases":["sub"],"description":"A very low smooth synthesized bass tone with little high frequency content.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[3,0,1,0,null,0,null,0,null],"browser":null},
+{"key":"effect:sub drop","name":"sub drop","group":"Production","aliases":["bass drop"],"description":"A low booming bass effect falling in pitch.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[12,0,1,0,null,0,null,0,null],"browser":null},
+{"key":"effect:supersaw","name":"supersaw","group":"Production","aliases":["detuned saw","super saw"],"description":"A wide bright layered detuned sawtooth synthesizer playing musical notes.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[1,0,1,0,null,0,null,0,null],"browser":null},
+{"key":"character:sustained","name":"sustained","group":"Character","aliases":[],"description":"Long sustained sounds with a steady tone.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Acoustic controls","replay":[16,8,2,13,0,13,0,16,0],"browser":null},
+{"key":"character:swelling","name":"swelling","group":"Character","aliases":[],"description":"A sound slowly swelling from quiet to loud.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"New creators","replay":[5,0,4,4,null,4,null,4,null],"browser":null},
+{"key":"character:syncopated","name":"syncopated","group":"Character","aliases":[],"description":"A musical rhythm with accents between the main beats.","route":"Detector disabled","hidden":true,"original":false,"optional":false,"reference":"Creator tags","replay":[1,0,1,0,null,0,null,0,null],"browser":null},
+{"key":"effect:synth arpeggio","name":"synth arpeggio","group":"Production","aliases":["arp","arpeggio","sequence","sequencer","synth sequence"],"description":"Synthesized notes repeating in an ascending or descending arpeggiated sequence.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[1,0,1,1,null,1,null,0,null],"browser":null},
+{"key":"effect:synth bass","name":"synth bass","group":"Production","aliases":["bass hit","bass one-shot","bass pluck","bass shot","rubbery bass"],"description":"A deep electronic synth bass line.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Note crops","replay":[32,470,7,20,19,12,4,11,53],"browser":null},
+{"key":"effect:synth chord","name":"synth chord","group":"Production","aliases":["synth chords"],"description":"A synthesizer playing several musical notes together as chords.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[4,0,4,1,null,1,null,2,null],"browser":null},
+{"key":"effect:synth hit","name":"synth hit","group":"Production","aliases":["chord stab","stab","synth one-shot","synth shot","synth stab"],"description":"A single synthesizer note or chord one-shot, such as a stab or pluck.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Note crops","replay":[64,246,8,49,12,49,12,39,22],"browser":null},
+{"key":"effect:synth lead","name":"synth lead","group":"Production","aliases":["lead"],"description":"A synthesizer playing a prominent lead melody.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[8,0,4,0,null,0,null,0,null],"browser":null},
+{"key":"effect:synth pluck","name":"synth pluck","group":"Production","aliases":["pluck"],"description":"A short electronic synthesizer pluck with a sharp attack and quick decay.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Additional creator tags","replay":[10,0,10,1,null,1,null,2,null],"browser":null},
+{"key":"source:synthesizer","name":"synthesizer","group":"Sound sources","aliases":["synth"],"description":"Electronic synthesized musical tones.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Note crops","replay":[128,374,10,86,22,97,26,90,79],"browser":null},
+{"key":"source:tabla","name":"tabla","group":"Sound sources","aliases":[],"description":"A tabla playing resonant hand drum strokes with changing pitch.","route":"Local detection","hidden":true,"original":true,"optional":false,"reference":"FSD50K","replay":[6,1396,6,6,0,6,0,3,0],"browser":null},
+{"key":"effect:tambourine","name":"tambourine","group":"Production","aliases":[],"description":"A jingling tambourine percussion sound.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[15,1387,12,5,1,9,1,4,0],"browser":null},
+{"key":"effect:thunder","name":"thunder","group":"Production","aliases":["storm thunder","thunderclap"],"description":"Thunder rumbling or cracking in a storm.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K","replay":[19,1381,15,15,28,15,28,16,0],"browser":null},
+{"key":"effect:tom","name":"tom","group":"Production","aliases":["tom drum"],"description":"A round resonant pitched tom drum hit.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Acoustic controls","replay":[5,15,1,3,1,3,1,5,0],"browser":null},
+{"key":"effect:top loop","name":"top loop","group":"Production","aliases":["hat loop","hi-hat loop","tops","tops loop"],"description":"A repeating high percussion groove with cymbals hats and shakers.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[1,0,1,1,null,1,null,1,null],"browser":null},
+{"key":"effect:train","name":"train","group":"Production","aliases":["railway","train horn"],"description":"A train passing or rolling on rails.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K","replay":[13,1383,13,12,5,12,5,8,2],"browser":null},
+{"key":"source:trumpet","name":"trumpet","group":"Sound sources","aliases":[],"description":"A trumpet playing bright brassy musical notes.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[23,1379,14,19,0,19,0,17,2],"browser":null},
+{"key":"effect:typing","name":"typing","group":"Production","aliases":["keyboard typing","typewriter"],"description":"Typing on a computer keyboard or typewriter.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"FSD50K additional","replay":[36,1157,32,34,2,34,2,30,1],"browser":null},
+{"key":"source:ukulele","name":"ukulele","group":"Sound sources","aliases":[],"description":"A small ukulele playing light strummed or plucked chords.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Plucked strings and lamellophones","replay":[10,15,2,3,0,3,0,5,0],"browser":null},
+{"key":"source:vibraphone","name":"vibraphone","group":"Sound sources","aliases":[],"description":"A vibraphone playing sustained metallic pitched notes.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Instrument solos","replay":[2,3,1,1,0,1,0,2,0],"browser":null},
+{"key":"effect:vinyl crackle","name":"vinyl crackle","group":"Production","aliases":["crackle"],"description":"Small irregular crackles and pops from a vinyl recording.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Vinyl and radio noise","replay":[3,7,1,3,0,3,0,3,2],"browser":null},
+{"key":"effect:vinyl scratch","name":"vinyl scratch","group":"Production","aliases":["scratch","turntable","turntable scratch"],"description":"A DJ rhythmically scratching a vinyl record.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[30,1372,17,26,6,26,6,17,0],"browser":null},
+{"key":"source:violin / fiddle","name":"violin / fiddle","group":"Sound sources","aliases":["fiddle","violin"],"description":"A violin playing high bowed musical notes.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Melody excerpts","replay":[9,9,1,9,0,9,0,8,0],"browser":null},
+{"key":"effect:vocal ad-lib","name":"vocal ad-lib","group":"Production","aliases":["ad-lib","adlib"],"description":"Short expressive vocal interjections between musical phrases.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[1,0,1,0,null,0,null,1,null],"browser":null},
+{"key":"effect:vocal chant","name":"vocal chant","group":"Production","aliases":["chant"],"description":"Human voices rhythmically chanting repeated syllables.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Choir and solo voice","replay":[1,12,1,1,0,1,0,1,0],"browser":null},
+{"key":"effect:vocal chops","name":"vocal chops","group":"Production","aliases":["vocal chop","vox chop"],"description":"A vocal chop loop.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[10,0,1,8,null,8,null,6,null],"browser":null},
+{"key":"effect:vocal hum","name":"vocal hum","group":"Production","aliases":["ah","humming","oh","vocal vowel","vowel"],"description":"A human voice humming pitched notes with a closed mouth.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Choir and solo voice","replay":[1,4,1,1,0,1,0,1,0],"browser":null},
+{"key":"effect:vocal laugh","name":"vocal laugh","group":"Production","aliases":["laughter"],"description":"A human voice laughing.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[45,1357,42,29,6,25,3,37,9],"browser":null},
+{"key":"effect:vocal phrase","name":"vocal phrase","group":"Production","aliases":["vocal hook","vocal melody"],"description":"A human voice singing a melodic vocal phrase.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Voice and instrument comparisons","replay":[8,8,5,7,0,7,0,8,2],"browser":null},
+{"key":"effect:vocal scream","name":"vocal scream","group":"Production","aliases":["scream"],"description":"A human voice screaming or shrieking.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[43,1359,37,27,0,30,1,32,5],"browser":null},
+{"key":"effect:vocal shout","name":"vocal shout","group":"Production","aliases":["shout","yell"],"description":"A loud short human vocal shout.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[72,1330,60,45,2,59,4,63,19],"browser":null},
+{"key":"effect:vocal shush","name":"vocal shush","group":"Production","aliases":[],"description":"A person making a shh or shushing sound with their mouth to ask for quiet.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Voice and instrument comparisons","replay":[3,3,1,0,0,0,0,3,0],"browser":null},
+{"key":"effect:vocal-like synth","name":"vocal-like synth","group":"Production","aliases":["formant synth"],"description":"An electronic synthesizer with a vowel-like tone imitating a human voice.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"New creators","replay":[3,0,1,0,null,0,null,0,null],"browser":null},
+{"key":"effect:vocoder vocal","name":"vocoder vocal","group":"Production","aliases":["vocoder"],"description":"A robotic electronic vocal with articulated syllables and chordal tones.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[3,0,2,1,null,1,null,1,null],"browser":null},
+{"key":"source:voice","name":"voice","group":"Sound sources","aliases":["vocals","vox"],"description":"A human voice speaking or singing.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K additional","replay":[229,964,167,93,3,100,5,214,75],"browser":null},
+{"key":"character:warm","name":"warm","group":"Character","aliases":[],"description":"A warm mellow rounded musical tone.","route":"Measured descriptor","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[1,0,1,0,null,0,null,1,null],"browser":null},
+{"key":"effect:water ambience","name":"water ambience","group":"Production","aliases":["water"],"description":"Flowing splashing or rippling water.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[45,1357,37,27,42,23,15,38,69],"browser":null},
+{"key":"source:waterphone","name":"waterphone","group":"Sound sources","aliases":[],"description":"An eerie resonant metallic waterphone sound.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"Instrument solos","replay":[2,3,1,0,0,0,0,1,0],"browser":null},
+{"key":"character:reverberant","name":"wet","group":"Character","aliases":["delay","echo","echoing","reverb","reverberant"],"description":"A sound with a long reverberating tail.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Full notes","replay":[122,260,16,116,23,116,23,30,23],"browser":null},
+{"key":"effect:whisper","name":"whisper","group":"Production","aliases":["whispered vocal"],"description":"A person quietly whispering words.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[43,1359,37,22,1,29,1,37,0],"browser":null},
+{"key":"source:whistle","name":"whistle","group":"Sound sources","aliases":[],"description":"A pitched whistle tone produced by a person or whistle instrument.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Saxophones and whistling","replay":[10,10,10,7,0,7,0,10,0],"browser":null},
+{"key":"effect:whoosh","name":"whoosh","group":"Production","aliases":["swoosh"],"description":"A sweeping whoosh sound effect.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[26,1376,21,15,3,15,3,18,20],"browser":null},
+{"key":"effect:wind ambience","name":"wind ambience","group":"Production","aliases":["wind"],"description":"Wind blowing and rustling.","route":"Local detection","hidden":true,"original":true,"optional":false,"reference":"FSD50K","replay":[45,1357,35,17,37,13,11,23,42],"browser":null},
+{"key":"effect:wobble bass","name":"wobble bass","group":"Production","aliases":["wobble"],"description":"A low synthesized bass with a rhythmic opening and closing filter.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[8,0,5,0,null,0,null,3,null],"browser":null},
+{"key":"character:wobbling","name":"wobbling","group":"Character","aliases":[],"description":"A tone with repeated changes in pitch or filter color.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"New creators","replay":[11,0,8,1,null,1,null,5,null],"browser":null},
+{"key":"character:woody","name":"woody","group":"Character","aliases":[],"description":"A dry woody resonant sound.","route":"Measured descriptor","hidden":false,"original":false,"optional":false,"reference":"Additional creator tags","replay":[7,0,5,4,null,4,null,2,null],"browser":null}
+]
+</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const rows = JSON.parse(byId('evidence').textContent);
+const names = {before:'Before', local:'Local', astra:'Astra'};
+const colors = {before:'var(--base)', local:'var(--local)', astra:'var(--astra)'};
+const normalize = text => text.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const indexes = rows.map(r => normalize([r.name,r.key.split(':')[1],...r.aliases].join(' ')));
+const format = value => value == null ? '—' : (100 * value).toFixed(1) + '%';
+const strong = info => Math.min(info.pos, info.neg, info.groups) >= 5;
+const plural = n => n === 1 ? '' : 's';
+function element(parent, name, text, cls) {
+  const el = document.createElement(name);
+  if (text != null) el.textContent = text;
+  if (cls) el.className = cls;
+  parent.append(el);
+  return el;
+}
+function unpack(row, index) {
+  const [pos,neg,groups,...stats] = row[byId('method').value];
+  const models = {};
+  Object.keys(names).forEach((k,j) => {
+    const tp = stats[2*j], fp = stats[2*j+1], fn = pos-tp;
+    const recall = tp / pos, precision = neg && tp+fp ? tp/(tp+fp) : null;
+    const score = neg ? (2*tp)/(2*tp+fp+fn) : recall;
+    models[k] = {tp, fp, fn, precision, recall, score};
+  });
+  const delta = models.local.score - models[byId('comp').value].score;
+  return {row, index, pos, neg, groups, models, delta};
+}
+function detail(tr, info) {
+  const {row,models,pos,neg,groups} = info;
+  const cell = element(tr,'td');
+  cell.colSpan = 6;
+  const section = element(cell,'section');
+  const left = element(section,'div');
+  element(left,'h3',row.name);
+  element(left,'p',row.description);
+  element(left,'p',pos + ' positive' + plural(pos) + ' from ' + groups + ' group' + plural(groups)
+    + (neg ? ' and ' + neg + ' negative' + plural(neg) + '.' : '. No verified negatives.'));
+  const facts = [row.route, row.hidden ? 'Hidden by default' : 'Visible by default',
+    row.original ? 'Original 44' : 'Expanded catalog'];
+  if (row.optional) facts.push('Optional Astra switch');
+  element(left,'p',facts.join(' · '),'muted');
+  if (row.aliases.length) element(left,'p','Also listed as ' + row.aliases.join(', '),'muted');
+  const wrap = element(section,'div');
+  const table = element(wrap,'table');
+  table.setAttribute('aria-label','Counts for '+row.name);
+  const head = element(table,'thead').insertRow();
+  for (const title of ['Model','Found','Extra','Missed','Precision','Recall']) element(head,'th',title).scope = 'col';
+  const tb = element(table,'tbody');
+  for (const k of Object.keys(names)) {
+    const m = models[k], line = tb.insertRow();
+    element(line,'th',names[k],k).scope = 'row';
+    for (const v of [m.tp,m.fp ?? '—',m.fn,format(m.precision),format(m.recall)]) element(line,'td',v);
+  }
+  if (!neg) element(wrap,'p','Only listed positives are known. Missing creator tags are left unjudged.','muted');
+  else if (!strong(info)) element(wrap,'p','Limited support. This result may change with a few more examples.','muted');
+}
+function renderRow(info) {
+  const {row,index,pos,neg,groups,models,delta} = info;
+  const tr = byId('body').insertRow();
+  const name = tr.insertCell();
+  const toggle = element(name,'button',row.name);
+  toggle.type='button';
+  toggle.setAttribute('aria-expanded','false');
+  toggle.setAttribute('aria-controls','more-'+index);
+  element(name,'small',row.group+(row.hidden ? ' · Hidden' : ''));
+  const source = element(tr,'td',row.reference);
+  element(source,'small',pos+' positive'+plural(pos)+' · '+groups+' group'+plural(groups));
+  for (const k of Object.keys(names)) {
+    const m = models[k];
+    const cell = element(tr,'td',null,k);
+    cell.dataset.heading = names[k];
+    element(cell,'b',neg ? format(m.score) : m.tp + '/' + pos);
+    const bar = element(cell,'span',null,'meter');
+    element(bar,'i').style.width = 100*m.score+'%';
+  }
+  const text = delta === 0 ? 'Tie' : (delta>0 ? '+' : '−') + (100*Math.abs(delta)).toFixed(1)+' pp';
+  const cell = element(tr,'td',text,'delta ' + (delta===0 ? '' : delta>0 ? 'local' : byId('comp').value));
+  cell.dataset.heading = byId('deltaLabel').textContent;
+  element(cell,'small',neg ? 'F1' : 'Recall');
+  const more = byId('body').insertRow();
+  more.className='more';
+  more.hidden=true;
+  more.id='more-'+index;
+  toggle.addEventListener('click',() => {
+    if (!more.hasChildNodes()) detail(more,info);
+    more.hidden = !more.hidden;
+    tr.classList.toggle('chosen',!more.hidden);
+    toggle.setAttribute('aria-expanded',String(!more.hidden));
+  });
+}
+function paint() {
+  const mode=byId('method').value, compare=byId('comp').value;
+  const other=names[compare], support=byId('support').value, group=byId('group').value;
+  const q=normalize(byId('query').value);
+  const selected=rows.map(unpack).filter(info=>{
+    const {row,index,neg} = info;
+    return (!group || row.group===group) && (!byId('new').checked || !row.original)
+      && (!byId('hidden').checked || row.hidden) && (!q || indexes[index].includes(q))
+      && (support==='all' || (support==='weak' && !neg) || (support==='paired' && neg)
+        || (support==='high' && strong(info)));
+  });
+  const sort=byId('sort').value;
+  selected.sort((a,b)=>{
+    const byType=Number(!a.neg)-Number(!b.neg);
+    const byValue=sort==='count' ? b.groups-a.groups : sort==='win' ? b.delta-a.delta : sort==='loss' ? a.delta-b.delta : 0;
+    return byType || byValue || a.index-b.index;
+  });
+  const measured=selected.filter(r=>r.neg);
+  const data=measured.length ? measured : selected;
+  const wins=data.filter(r=>r.delta>0).length, losses=data.filter(r=>r.delta<0).length;
+  const bins=[[wins, 'Local leads', colors.local], [data.length-wins-losses,'Tied','var(--ties)'],
+    [losses,other+' leads',colors[compare]]];
+  byId('bar').replaceChildren();
+  byId('totals').replaceChildren();
+  byId('compTitle').textContent='Local vs '+other+' · '+(measured.length ? 'F1' : 'Listed tag recall');
+  for(const [n,label,color] of bins) {
+    const segment = element(byId('bar'),'span');
+    segment.style.backgroundColor = color;
+    segment.style.width = (data.length ? 100*n/data.length : 0)+'%';
+    const legend=element(byId('totals'),'span');
+    element(legend,'i').style.backgroundColor=color;
+    element(legend,'strong',n);
+    element(legend,'span',label);
+  }
+  const matched = measured.length;
+  const extra = selected.length-matched;
+  byId('scope').textContent=matched
+    ? matched+' tag'+plural(matched)+' with recorded positives and negatives. Each counts once. '
+      +(extra ? 'The table also includes '+extra+' tag'+plural(extra)+' with positive examples only. These are excluded from the chart.' : 'Ties use unrounded scores.')
+    : extra ? 'Only listed creator tags are scored. These examples cannot measure false positives.'
+            : 'No tags match these filters.';
+  byId('summary').textContent=selected.length+' of '+rows.length+' tags · '+(mode==='browser'?'Browser uploads':'Audio replay');
+  byId('deltaLabel').textContent='Δ vs '+other;
+  byId('body').replaceChildren();
+  byId('none').hidden=!!selected.length;
+  selected.forEach(renderRow);
+}
+if (rows.some(x=>!x.browser)) {
+  byId('method').value='replay';
+  byId('sourceChoice').hidden=true;
+}
+document.querySelectorAll('select,input').forEach(el=>el.addEventListener('input',paint));
+byId('reset').addEventListener('click',()=>{
+  byId('query').value='';
+  byId('hidden').checked=byId('new').checked=false;
+  for (const id of ['support','group','sort','comp']) byId(id).selectedIndex=0;
+  paint();
+});
+paint();
+</script>
+</body>
+</html>
