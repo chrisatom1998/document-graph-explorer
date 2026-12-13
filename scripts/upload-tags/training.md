@@ -213,3 +213,5 @@ OPENBLAS_NUM_THREADS=1 python "$P/cnvve_train.py" "$W" --transfer "$digest"
 The fit writes a single private checkpoint for both labels before scoring internal validation. Each classifier sees only its known targets. The transfer step checks that checkpoint against the fit report and uses the highest score across audible windows. `fit.json` and `transfer.json` contain aggregate counts. Treat the test as a comparison of isolated classifier outputs. The app applies additional rules for existing tags, duration and corroboration.
 
 Include the `ensemble-test` references in the transfer check. The humming example comes from one performer. Four unvoiced beatbox recordings give narrow negative controls. Do not infer additional negatives from choir, chanting or the absence of a creator tag.
+
+See [internal validation and transfer results](../../docs/evaluations/upload-accuracy-2026-12-13/vocal/). Both candidates missed all matched external positives, so neither is in the released model pack.

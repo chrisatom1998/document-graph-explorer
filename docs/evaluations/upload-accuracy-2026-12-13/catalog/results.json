@@ -4774,6 +4774,234 @@
         "release-before": null,
         "catalog-release": null
       }
+    },
+    "solos-test": {
+      "split": "test",
+      "clips": 14,
+      "groups": 8,
+      "creatorTags": false,
+      "scores": {
+        "before": {
+          "tp": 5,
+          "fp": 1,
+          "fn": 8,
+          "positives": 13,
+          "negatives": 17,
+          "precision": 0.8333333333333334,
+          "recall": 0.38461538461538464,
+          "falseAlarmRate": 0.058823529411764705,
+          "f1": 0.5263157894736842,
+          "macroF1": 0.44761904761904764,
+          "measured": 7,
+          "outputTags": 72,
+          "unknownPredictions": 66
+        },
+        "release": {
+          "tp": 5,
+          "fp": 1,
+          "fn": 8,
+          "positives": 13,
+          "negatives": 17,
+          "precision": 0.8333333333333334,
+          "recall": 0.38461538461538464,
+          "falseAlarmRate": 0.058823529411764705,
+          "f1": 0.5263157894736842,
+          "macroF1": 0.44761904761904764,
+          "measured": 7,
+          "outputTags": 65,
+          "unknownPredictions": 59
+        },
+        "catalog": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 5,
+          "positives": 13,
+          "negatives": 17,
+          "precision": 1.0,
+          "recall": 0.6153846153846154,
+          "falseAlarmRate": 0.0,
+          "f1": 0.7619047619047619,
+          "macroF1": 0.5952380952380952,
+          "measured": 7,
+          "outputTags": 100,
+          "unknownPredictions": 92
+        }
+      },
+      "paired": {
+        "release-before": null,
+        "catalog-release": null
+      }
+    },
+    "hits-test": {
+      "split": "test",
+      "clips": 25,
+      "groups": 1,
+      "creatorTags": false,
+      "scores": {
+        "before": {
+          "tp": 22,
+          "fp": 0,
+          "fn": 0,
+          "positives": 22,
+          "negatives": 28,
+          "precision": 1.0,
+          "recall": 1.0,
+          "falseAlarmRate": 0.0,
+          "f1": 1.0,
+          "macroF1": 1.0,
+          "measured": 2,
+          "outputTags": 137,
+          "unknownPredictions": 115
+        },
+        "release": {
+          "tp": 22,
+          "fp": 0,
+          "fn": 0,
+          "positives": 22,
+          "negatives": 28,
+          "precision": 1.0,
+          "recall": 1.0,
+          "falseAlarmRate": 0.0,
+          "f1": 1.0,
+          "macroF1": 1.0,
+          "measured": 2,
+          "outputTags": 144,
+          "unknownPredictions": 122
+        },
+        "catalog": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 10,
+          "positives": 22,
+          "negatives": 28,
+          "precision": 1.0,
+          "recall": 0.5454545454545454,
+          "falseAlarmRate": 0.0,
+          "f1": 0.7058823529411765,
+          "macroF1": 0.5,
+          "measured": 2,
+          "outputTags": 106,
+          "unknownPredictions": 94
+        }
+      },
+      "paired": {
+        "release-before": null,
+        "catalog-release": null
+      }
+    },
+    "ensemble-test": {
+      "split": "test",
+      "clips": 26,
+      "groups": 12,
+      "creatorTags": false,
+      "scores": {
+        "before": {
+          "tp": 21,
+          "fp": 0,
+          "fn": 5,
+          "positives": 26,
+          "negatives": 32,
+          "precision": 1.0,
+          "recall": 0.8076923076923077,
+          "falseAlarmRate": 0.0,
+          "f1": 0.8936170212765957,
+          "macroF1": 0.8963963963963963,
+          "measured": 4,
+          "outputTags": 178,
+          "unknownPredictions": 157
+        },
+        "release": {
+          "tp": 21,
+          "fp": 0,
+          "fn": 5,
+          "positives": 26,
+          "negatives": 32,
+          "precision": 1.0,
+          "recall": 0.8076923076923077,
+          "falseAlarmRate": 0.0,
+          "f1": 0.8936170212765957,
+          "macroF1": 0.8963963963963963,
+          "measured": 4,
+          "outputTags": 186,
+          "unknownPredictions": 165
+        },
+        "catalog": {
+          "tp": 26,
+          "fp": 0,
+          "fn": 0,
+          "positives": 26,
+          "negatives": 32,
+          "precision": 1.0,
+          "recall": 1.0,
+          "falseAlarmRate": 0.0,
+          "f1": 1.0,
+          "macroF1": 1.0,
+          "measured": 4,
+          "outputTags": 177,
+          "unknownPredictions": 151
+        }
+      },
+      "paired": {
+        "release-before": null,
+        "catalog-release": null
+      }
+    },
+    "pedals-test": {
+      "split": "test",
+      "clips": 19,
+      "groups": 4,
+      "creatorTags": false,
+      "scores": {
+        "before": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 11,
+          "positives": 11,
+          "negatives": 11,
+          "precision": null,
+          "recall": 0.0,
+          "falseAlarmRate": 0.0,
+          "f1": 0.0,
+          "macroF1": 0.0,
+          "measured": 4,
+          "outputTags": 65,
+          "unknownPredictions": 65
+        },
+        "release": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 11,
+          "positives": 11,
+          "negatives": 11,
+          "precision": null,
+          "recall": 0.0,
+          "falseAlarmRate": 0.0,
+          "f1": 0.0,
+          "macroF1": 0.0,
+          "measured": 4,
+          "outputTags": 54,
+          "unknownPredictions": 54
+        },
+        "catalog": {
+          "tp": 8,
+          "fp": 1,
+          "fn": 3,
+          "positives": 11,
+          "negatives": 11,
+          "precision": 0.8888888888888888,
+          "recall": 0.7272727272727273,
+          "falseAlarmRate": 0.09090909090909091,
+          "f1": 0.8,
+          "macroF1": 0.6031746031746031,
+          "measured": 4,
+          "outputTags": 208,
+          "unknownPredictions": 199
+        }
+      },
+      "paired": {
+        "release-before": null,
+        "catalog-release": null
+      }
     }
   },
   "fingerprints": {
@@ -5037,6 +5265,42 @@
         "release": "0259301bbd7e7e28a2e297b24de429334d239dcbfdfa6a83d58e45f3ff8e38b1"
       },
       "timbreSha256": "4ec45c920bb559a45da7c4dadd628c498778c05059467101e1729af5f7734f99"
+    },
+    "solos-test": {
+      "input": "48c032af3efe49243d35e7691ff16983103edda018ed6ba37b1efab0b63f5569",
+      "annotations": "6dc781177f0bdc8068cc759b693e66ef6226501f241a4d51e6a2d4c6bb52ca4c",
+      "displaySha256": {
+        "before": "90437c1455cff044453a0e593f229d68f5eb915dbecb98204251a94e7248aaac",
+        "release": "6fd6c4cb0c53c4ffdb821c97da22d444a8faf3e8c8434e883d76f8975df60917"
+      },
+      "timbreSha256": "1acc10f4e4fa8f688211244ebb74b2886c2bbd78f7cadcb7ae76462db9a627e8"
+    },
+    "hits-test": {
+      "input": "b9b803580c7554b5497f56acc520b7421e947af7af5dcce696d92f00fd8eeafe",
+      "annotations": "5b73439531319c23f7928fe76e7ca0b5540b650ee3501b6634b259318b6a950b",
+      "displaySha256": {
+        "before": "010eff2e5ec72eb2a2c2223fe67e7d6800c4920b7017afbcc34ec2d96e3e5c30",
+        "release": "6f211cc0991bb9b0850d0f6fd7fa6979b5bb25e11a81cdedc200104532f8edb5"
+      },
+      "timbreSha256": "01e86b9884c8e4ba06ed11717c8b6301d4bfb34a2fd985adda96e4ddba7de43e"
+    },
+    "ensemble-test": {
+      "input": "951d1a775f8acb4950e9be13b60cf0fa9e0c36d66e131f69a421e2ecb386f5d8",
+      "annotations": "b5f03cc5bfc070dfbcf4a35899e9f407211ee92099f100cfa6d5e7f049bca1f0",
+      "displaySha256": {
+        "before": "491d075eb3bb31f173473b7e54d06849e268fc89da8cd7fecdf522f46a719776",
+        "release": "15d5636b8da3b161524103a2ece7055ccef53054f31cb76fafab3620408f10cf"
+      },
+      "timbreSha256": "a0a883b939bf64312c6e46335e425ab6633f1cd87e6a3743b68a4e7c69f45e23"
+    },
+    "pedals-test": {
+      "input": "2f66bc552f0052a80fe592202bf6c41f7f893cff536e0182e96bf53e729df32e",
+      "annotations": "6e9a65e3c604ba73be8e4f75c4bc1519e04090427afc521082f4f53244bb26ac",
+      "displaySha256": {
+        "before": "14877db14fb415b6070ed404b6dee4702c3d78078a9c85ad9a3a5ec685dcdbce",
+        "release": "ca3744c16b05c728103091cc9dcba25a95f04d6cc8cb05c703b76d1e08d66885"
+      },
+      "timbreSha256": "b7a6c5a300bf033ab7950ee99fdcf874670b2ba3fee36a85d148ffb81a1d31f7"
     }
   }
 }

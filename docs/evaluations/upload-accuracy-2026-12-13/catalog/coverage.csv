@@ -24,17 +24,17 @@ source:environmental sound,source,1,1,0,1,161,0,23,0,eval transfer,134,0,35,0,tu
 source:harp,source,1,1,0,0,26,0,1,0,eval,21,0,3,0,tune
 source:horn,source,0,1,0,0,56,72,6,0,test-hit test-note,110,0,6,0,valid-hit valid-note valid-solo
 source:oboe,source,0,1,0,1,10,24,0,0,orchestra-test,18,0,0,0,valid-solo
-source:bassoon,source,0,1,0,0,0,24,1,0,,18,0,0,0,valid-solo
+source:bassoon,source,0,1,0,0,3,24,1,0,solos-test,18,0,0,0,valid-solo
 source:harmonica,source,1,1,0,0,34,0,0,0,eval,10,0,2,0,tune
 source:accordion,source,1,1,0,0,20,0,0,0,eval,24,0,0,0,tune valid-solo
 source:banjo,source,0,1,0,1,10,0,2,0,strings-test,0,0,3,0,
 source:ukulele,source,0,1,0,1,10,0,1,0,strings-test,0,0,1,0,
-source:sitar,source,0,1,0,1,0,0,1,0,,0,0,1,0,
-source:mandolin,source,0,1,0,1,0,0,2,0,,0,0,4,0,
-source:steel guitar,source,0,1,0,1,0,0,1,0,,0,0,0,0,
+source:sitar,source,0,1,0,1,1,0,1,0,solos-test,0,0,1,0,
+source:mandolin,source,0,1,0,1,1,0,2,0,solos-test,0,0,4,0,
+source:steel guitar,source,0,1,0,1,3,0,1,0,solos-test,0,0,0,0,
 source:double bass,source,0,1,0,1,16,24,4,0,orchestra-test,18,0,2,0,valid-solo
-source:marimba,source,0,1,0,0,0,0,9,0,,0,0,11,0,
-source:vibraphone,source,0,1,0,0,0,0,11,0,,0,0,5,0,
+source:marimba,source,0,1,0,0,1,0,9,0,solos-test,0,0,11,0,
+source:vibraphone,source,0,1,0,0,2,0,11,0,solos-test,0,0,5,0,
 source:steel drum,source,0,1,0,1,10,0,2,0,keys-test,0,0,3,0,
 source:glockenspiel,source,1,1,0,0,33,0,1,0,eval,6,0,1,0,tune
 source:kalimba,source,0,1,0,1,20,0,5,0,keys-test strings-test,0,0,3,0,
@@ -43,7 +43,7 @@ source:gong,source,1,1,0,0,42,0,3,0,eval keys-test,27,0,4,0,tune
 source:jaw harp,source,0,1,0,1,10,0,1,0,strings-test,0,0,6,0,
 source:whistle,source,0,1,0,0,10,0,12,0,winds-test,0,0,12,0,
 source:animal sound,source,1,1,0,0,246,0,0,0,eval short-test transfer,55,0,0,0,tune
-source:waterphone,source,0,1,0,1,0,0,1,0,,0,0,8,0,
+source:waterphone,source,0,1,0,1,2,0,1,0,solos-test,0,0,8,0,
 source:singing bowl,source,0,1,0,1,5,0,1,0,keys-test,0,0,1,0,
 effect:vocal chops,production,0,1,0,0,0,0,10,0,,0,0,6,0,
 effect:chops,production,0,1,0,0,0,0,8,5,,0,0,12,5,
@@ -51,13 +51,13 @@ effect:vocal phrase,production,0,1,0,0,8,0,2,0,voices-test,0,0,5,0,
 effect:spoken phrase,production,1,1,0,0,215,0,0,0,eval short-test transfer,55,0,0,0,tune
 effect:whisper,production,1,1,0,0,43,0,3,0,eval,22,0,0,0,tune
 effect:vocal shout,production,1,1,0,0,104,0,1,0,eval short-test transfer,55,0,1,0,tune
-effect:vocal chant,production,0,1,0,0,0,0,10,0,,0,0,10,0,
+effect:vocal chant,production,0,1,0,0,1,0,10,0,ensemble-test,0,0,10,0,
 effect:vocal ad-lib,production,0,1,0,0,0,0,1,0,,0,0,0,0,
-effect:vocal hum,production,0,1,0,0,0,0,5,0,,0,0,7,0,
-effect:choir,production,0,1,0,0,0,0,6,0,,0,0,10,0,
+effect:vocal hum,production,0,1,0,0,1,0,5,0,ensemble-test,0,0,7,0,
+effect:choir,production,0,1,0,0,4,0,6,0,ensemble-test,0,0,10,0,
 effect:vocal scream,production,1,1,0,0,43,0,4,0,eval,33,0,4,0,tune
 effect:vocal laugh,production,1,1,0,0,67,0,2,0,eval transfer,32,0,0,0,tune
-effect:beatbox,production,0,1,0,0,0,0,1,0,,0,0,5,0,
+effect:beatbox,production,0,1,0,0,20,0,1,0,ensemble-test,0,0,5,0,
 effect:vocoder vocal,production,0,1,0,0,0,0,4,0,,0,0,3,0,
 effect:pitched vocal,production,0,1,0,1,0,0,1,0,,0,0,2,0,
 effect:female vocal,production,0,1,0,0,14,0,2,0,eval transfer,0,0,12,0,
@@ -91,10 +91,10 @@ effect:rimshot,production,0,1,0,0,5,0,2,0,orchestra-test,0,0,6,0,
 effect:tom,production,0,1,0,0,5,0,14,0,orchestra-test,0,0,12,0,
 effect:shaker,production,0,1,0,0,9,0,3,5,eval short-test transfer,2,0,9,5,tune
 effect:tambourine,production,1,1,0,0,15,0,2,0,eval,16,0,1,0,tune
-effect:conga,production,0,1,0,0,0,0,5,0,,0,0,7,0,
+effect:conga,production,0,1,0,0,12,0,5,0,hits-test,0,0,7,0,
 effect:bongo,production,0,1,0,0,9,0,4,0,percussion-test,0,0,6,0,
 effect:cowbell,production,1,1,0,1,22,0,1,0,eval,10,0,2,0,tune
-effect:clave,production,0,1,0,0,0,0,3,5,,0,0,3,5,
+effect:clave,production,0,1,0,0,10,0,3,5,hits-test,0,0,3,5,
 effect:finger snap,production,1,1,0,0,29,0,8,0,eval,19,0,7,0,tune
 effect:drum loop,production,0,1,0,0,0,0,18,5,,0,0,21,5,
 effect:percussion loop,production,0,1,0,0,0,0,12,0,,0,0,12,0,
@@ -162,12 +162,12 @@ character:rhythmic,character,0,1,0,1,0,0,12,40,,0,0,12,40,
 character:pulsing,character,0,1,0,0,0,0,5,5,,0,0,3,5,
 character:syncopated,character,0,0,0,1,0,0,1,5,,0,0,1,5,
 character:rolling,character,0,1,0,1,5,0,1,5,orchestra-test,0,0,1,5,
-character:reverberant,character,0,1,0,0,122,0,38,10,test-note,126,0,22,10,valid-note
-character:dry,character,0,0,0,0,0,0,12,15,,0,0,12,15,
+character:reverberant,character,0,1,0,0,123,0,38,10,pedals-test test-note,126,0,22,10,valid-note
+character:dry,character,0,0,0,0,1,0,12,15,pedals-test,0,0,12,15,
 character:falling,character,0,1,0,0,0,0,12,25,,0,0,12,25,
 character:gliding,character,0,1,0,1,0,0,12,10,,0,0,13,10,
 character:wobbling,character,0,1,0,1,0,0,11,5,,0,0,7,5,
 character:bitcrushed,character,0,1,0,0,0,0,4,5,,0,0,5,5,
 character:filtered,character,0,0,0,0,0,0,12,20,,0,0,12,20,
-character:chorused,character,0,1,0,1,0,0,12,5,,0,0,12,5,
-character:flanged,character,0,1,0,1,0,0,12,5,,0,0,12,5,
+character:chorused,character,0,1,0,1,5,0,12,5,pedals-test,0,0,12,5,
+character:flanged,character,0,1,0,1,4,0,12,5,pedals-test,0,0,12,5,

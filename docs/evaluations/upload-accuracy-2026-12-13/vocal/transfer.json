@@ -1,0 +1,49 @@
+{
+  "candidateSha256": "3277cefc97b3ad2adfc001639acf1fb65cfc5e102b873f113f921ff687d764cf",
+  "results": {
+    "ensemble-test": {
+      "vocal hum": {
+        "f1": 0.0,
+        "fn": 1,
+        "fp": 0,
+        "negatives": 4,
+        "positiveGroups": 1,
+        "positives": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tp": 0
+      }
+    },
+    "extra-test": {
+      "vocal hum": {
+        "fn": 5,
+        "negatives": 0,
+        "positiveGroups": 2,
+        "positives": 5,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "vocal shush": {
+        "fn": 0,
+        "negatives": 0,
+        "positiveGroups": 1,
+        "positives": 1,
+        "recall": 1.0,
+        "tp": 1
+      }
+    },
+    "voices-test": {
+      "vocal shush": {
+        "f1": 0.0,
+        "fn": 3,
+        "fp": 0,
+        "negatives": 3,
+        "positiveGroups": 1,
+        "positives": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tp": 0
+      }
+    }
+  }
+}

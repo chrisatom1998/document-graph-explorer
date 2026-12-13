@@ -11,7 +11,7 @@ The **172 choices** in the DJ editor cover sources, production and character. Th
 | Expanded 61 references, full catalog prompt | 64.33% | 69.19% | **69.95%** | 60.97% |
 | First 44 references, original prompt | 63.73% | 69.23% | **70.16%** | 68.25% |
 
-Values are micro F1. The local rows use the audio-only replay. The optional switch uses the same two direct answers from the original prompt in both rows. The [expanded comparison](catalog/) includes a six-label alternative that scored 70.08% on 61 labels but fell below the two-label option on the original test. Across all recorded tests, **100 tags** have both positive and negative examples. For the remaining **72**, we report how many creator-supplied tags were recovered. There is no single accuracy figure for all 172.
+Values are micro F1. The local rows use the audio-only replay. The optional switch uses the same two direct answers from the original prompt in both rows. The [expanded comparison](catalog/) includes a six-label alternative that scored 70.08% on 61 labels but fell below the two-label option on the original test. Across all recorded tests, **116 tags** have both positive and negative examples. For the remaining **56**, we report how many creator-supplied tags were recovered. There is no single accuracy figure for all 172.
 
 ## Original comparison on 44 tags
 
@@ -119,6 +119,10 @@ For the late events, we put real 0.6–10 second sources or field events after 1
 - Some combined decisions missed the 60% precision or 30% recall convention. On the mixed recordings, piano precision was 55.2% and clap recall 26.7%. On the isolated drum controls, hi-hat precision was 95.8% with 23% recall. On cropped NSynth notes, mallet precision was 52.4%. Horn and clarinet remain tentative.
 - On 867 [likely negatives](negatives.csv), synthesizer alerts fell from 142 to 15 (1.73%). Horn stayed at 16 (1.85%). Both exceeded the 1% goal. These data cannot establish synthesizer recall. The IDMT control counts generic guitar as absent on bass notes. Bass detections rose from 131 to 185, but generic guitar false alarms also increased from 168 to 219. FSD50K often gives electric bass both labels.
 - On the 75-second song checks the local counts stayed unchanged. The replay detected only one drum part out of 20 in the full excerpts. The browser can use additional full-mix evidence. In a separate negative control with just drums and voice at 35–60 seconds, the release added one bass guitar tag in 20 clips. The original added none. Energy and stem removal are imperfect proxies and can leave audible bleed.
+
+## Additional vocal training
+
+We trained separate [humming and shushing classifiers](vocal/) on public vocal recordings and proxy negatives. Their internal vocal F1 scores were 91.23% and 90.91%. On other sources they missed the matched humming example and all three shush examples. Neither classifier is included in the release.
 
 ## What changed
 

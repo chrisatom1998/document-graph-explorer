@@ -8,6 +8,16 @@ Percentages are per-label F1. Fractions show listed tags recovered on positive-o
 
 Before and Local use the original and revised local classifiers. Astra uses the direct 172-tag prompt. This table describes testing. The [selection protocol](../../../../scripts/upload-tags/catalog.md) determines which tags can replace local estimates after consent.
 
+## How often the local model scored higher
+
+Each label counts once in its row. The higher support subset requires at least five positives, five negatives and five positive source groups in the reference shown below. A different source for the same label may also qualify. Ties use unrounded values. These counts describe the chosen examples and do not weight labels by how often people upload them.
+
+| Measure | Labels | Local above before | Tied | Below | Local above Astra | Tied | Below |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| F1, recorded positives and negatives | 116 | 28 | 78 | 10 | 60 | 8 | 48 |
+| F1, higher support subset | 68 | 22 | 37 | 9 | 43 | 0 | 25 |
+| Recall, creator positives only | 56 | 0 | 55 | 1 | 16 | 20 | 20 |
+
 ## Sound sources (46)
 
 | Tag | Test source | Positive | Groups | Negative | Before | Local | Astra |
@@ -16,7 +26,7 @@ Before and Local use the original and revised local classifiers. Astra uses the 
 | animal sound | FSD50K additional | 178 | 139 | 1015 | 70.6% | 73.2% | 85.2% |
 | banjo | Plucked strings and lamellophones | 10 | 1 | 15 | 0.0% | 0.0% | 57.1% |
 | bass guitar | FSD50K | 42 | 30 | 1360 | 62.0% | 59.5% | 63.3% |
-| bassoon | Creator tags | 1 | 1 | — | 0/1 | 0/1 | 0/1 |
+| bassoon | Instrument solos | 3 | 1 | 1 | 80.0% | 80.0% | 100.0% |
 | bell | FSD50K additional | 75 | 69 | 1118 | 70.8% | 74.4% | 85.4% |
 | brass (horn) | Note crops | 32 | 5 | 214 | 0.0% | 0.0% | 47.1% |
 | breath | FSD50K | 45 | 37 | 1357 | 45.6% | 42.6% | 41.6% |
@@ -36,27 +46,27 @@ Before and Local use the original and revised local classifiers. Astra uses the 
 | jaw harp | Plucked strings and lamellophones | 10 | 2 | 10 | 18.2% | 18.2% | 66.7% |
 | kalimba | Steelpan, bowls and air horns | 10 | 1 | 10 | 100.0% | 100.0% | 0.0% |
 | mallet instrument | FSD50K | 45 | 26 | 1357 | 75.8% | 80.5% | 51.4% |
-| mandolin | Creator tags | 2 | 2 | — | 2/2 | 2/2 | 0/2 |
-| marimba | Creator tags | 9 | 7 | — | 5/9 | 5/9 | 4/9 |
+| mandolin | Instrument solos | 1 | 1 | 2 | 100.0% | 100.0% | 0.0% |
+| marimba | Instrument solos | 1 | 1 | 4 | 66.7% | 66.7% | 100.0% |
 | oboe | Acoustic controls | 10 | 1 | 20 | 83.3% | 83.3% | 46.2% |
 | organ | Note crops | 32 | 6 | 470 | 64.7% | 75.4% | 0.0% |
 | percussion | FSD50K | 193 | 117 | 1209 | 72.1% | 75.1% | 60.4% |
 | piano | Note crops | 32 | 1 | 470 | 37.8% | 65.8% | 30.8% |
 | saxophone | Saxophones and whistling | 10 | 1 | 10 | 73.7% | 73.7% | 69.6% |
 | singing bowl | Steelpan, bowls and air horns | 5 | 1 | 4 | 100.0% | 100.0% | 83.3% |
-| sitar | Creator tags | 1 | 1 | — | 0/1 | 0/1 | 0/1 |
+| sitar | Instrument solos | 1 | 1 | 3 | 0.0% | 0.0% | 0.0% |
 | sound effect | Creator tags | 12 | 7 | — | 11/12 | 10/12 | 7/12 |
 | steel drum | Steelpan, bowls and air horns | 10 | 1 | 10 | 0.0% | 0.0% | 0.0% |
-| steel guitar | New creators | 1 | 1 | — | 0/1 | 0/1 | 0/1 |
+| steel guitar | Instrument solos | 3 | 1 | 1 | 0.0% | 0.0% | 50.0% |
 | strings | FSD50K | 34 | 20 | 1368 | 75.9% | 73.7% | 56.6% |
 | synthesizer | Note crops | 128 | 10 | 374 | 72.9% | 77.3% | 60.6% |
 | tabla | FSD50K | 6 | 6 | 1396 | 100.0% | 100.0% | 66.7% |
 | trumpet | FSD50K | 23 | 14 | 1379 | 90.5% | 90.5% | 81.0% |
 | ukulele | Plucked strings and lamellophones | 10 | 2 | 15 | 46.2% | 46.2% | 66.7% |
-| vibraphone | Creator tags | 11 | 3 | — | 5/11 | 5/11 | 2/11 |
+| vibraphone | Instrument solos | 2 | 1 | 3 | 66.7% | 66.7% | 100.0% |
 | violin / fiddle | Melody excerpts | 9 | 1 | 9 | 100.0% | 100.0% | 94.1% |
 | voice | FSD50K additional | 229 | 167 | 964 | 57.2% | 59.9% | 82.6% |
-| waterphone | Creator tags | 1 | 1 | — | 0/1 | 0/1 | 0/1 |
+| waterphone | Instrument solos | 2 | 1 | 3 | 0.0% | 0.0% | 66.7% |
 | whistle | Saxophones and whistling | 10 | 10 | 10 | 82.4% | 82.4% | 100.0% |
 
 ## Production (96)
@@ -71,7 +81,7 @@ Before and Local use the original and revised local classifiers. Astra uses the 
 | applause | FSD50K | 33 | 27 | 1354 | 79.0% | 79.0% | 95.5% |
 | atmospheric pad | New creators | 13 | 13 | — | 6/13 | 6/13 | 4/13 |
 | bass growl | New creators | 1 | 1 | — | 0/1 | 0/1 | 1/1 |
-| beatbox | Creator tags | 1 | 1 | — | 0/1 | 0/1 | 1/1 |
+| beatbox | Choir and solo voice | 20 | 9 | 4 | 91.9% | 91.9% | 100.0% |
 | bird ambience | FSD50K additional | 54 | 44 | 1139 | 65.3% | 65.3% | 68.3% |
 | bongo | Cymbals and hand drums | 9 | 1 | 9 | 0.0% | 0.0% | 0.0% |
 | brass synth | New creators | 1 | 1 | — | 0/1 | 0/1 | 0/1 |
@@ -79,12 +89,12 @@ Before and Local use the original and revised local classifiers. Astra uses the 
 | cat meow | FSD50K additional | 26 | 25 | 1146 | 88.1% | 88.1% | 92.0% |
 | chimes | FSD50K additional | 24 | 20 | 1169 | 88.4% | 88.4% | 62.9% |
 | chiptune synth | New creators | 5 | 3 | — | 0/5 | 0/5 | 2/5 |
-| choir | Creator tags | 4 | 3 | — | 1/4 | 1/4 | 1/4 |
+| choir | Choir and solo voice | 4 | 1 | 12 | 66.7% | 66.7% | 100.0% |
 | chops | Creator tags | 8 | 6 | — | 1/8 | 1/8 | 1/8 |
 | clap | Drum pack | 50 | 1 | 150 | 78.0% | 88.2% | 59.5% |
-| clave | Creator tags | 2 | 2 | — | 1/2 | 1/2 | 0/2 |
+| clave | Conga and clave | 10 | 1 | 15 | 100.0% | 100.0% | 0.0% |
 | clock | FSD50K additional | 11 | 11 | 1179 | 80.0% | 80.0% | 90.0% |
-| conga | Creator tags | 5 | 5 | — | 1/5 | 1/5 | 1/5 |
+| conga | Conga and clave | 12 | 1 | 13 | 100.0% | 100.0% | 100.0% |
 | cowbell | FSD50K | 22 | 16 | 1380 | 85.0% | 85.0% | 46.7% |
 | crash cymbal | FSD50K | 19 | 16 | 1383 | 64.7% | 68.6% | 80.0% |
 | crowd ambience | FSD50K | 45 | 37 | 1357 | 79.0% | 82.7% | 65.7% |
@@ -144,9 +154,9 @@ Before and Local use the original and revised local classifiers. Astra uses the 
 | vinyl crackle | Vinyl and radio noise | 3 | 1 | 7 | 100.0% | 100.0% | 75.0% |
 | vinyl scratch | FSD50K | 30 | 17 | 1372 | 83.9% | 83.9% | 72.3% |
 | vocal ad-lib | Creator tags | 1 | 1 | — | 0/1 | 0/1 | 1/1 |
-| vocal chant | Creator tags | 6 | 4 | — | 4/6 | 4/6 | 2/6 |
+| vocal chant | Choir and solo voice | 1 | 1 | 12 | 100.0% | 100.0% | 100.0% |
 | vocal chops | Creator tags | 10 | 1 | — | 8/10 | 8/10 | 6/10 |
-| vocal hum | New creators | 5 | 2 | — | 0/5 | 0/5 | 1/5 |
+| vocal hum | Choir and solo voice | 1 | 1 | 4 | 100.0% | 100.0% | 100.0% |
 | vocal laugh | FSD50K | 45 | 42 | 1357 | 72.5% | 68.5% | 81.3% |
 | vocal phrase | Voice and instrument comparisons | 8 | 5 | 8 | 93.3% | 93.3% | 88.9% |
 | vocal scream | FSD50K | 43 | 37 | 1359 | 77.1% | 81.1% | 80.0% |
@@ -167,13 +177,13 @@ Before and Local use the original and revised local classifiers. Astra uses the 
 | airy | New creators | 2 | 1 | — | 0/2 | 0/2 | 1/2 |
 | bitcrushed | Creator tags | 4 | 4 | — | 0/4 | 0/4 | 2/4 |
 | bright | Full notes | 59 | 18 | 323 | 60.6% | 60.6% | 49.5% |
-| chorused | Creator tags | 12 | 10 | — | 1/12 | 1/12 | 0/12 |
+| chorused | Guitar effects | 5 | 3 | 5 | 0.0% | 0.0% | 88.9% |
 | dark | Full notes | 55 | 13 | 327 | 50.5% | 50.5% | 36.8% |
 | distorted | Full notes | 94 | 11 | 288 | 0.0% | 0.0% | 32.3% |
 | downlifter (falling) | Creator tags | 12 | 9 | — | 3/12 | 3/12 | 0/12 |
-| dry | Creator tags | 12 | 5 | — | 0/12 | 0/12 | 3/12 |
+| dry | Guitar effects | 1 | 1 | 1 | 0.0% | 0.0% | 66.7% |
 | filtered | Creator tags | 12 | 6 | — | 0/12 | 0/12 | 7/12 |
-| flanged | Creator tags | 12 | 4 | — | 0/12 | 0/12 | 2/12 |
+| flanged | Guitar effects | 4 | 2 | 4 | 0.0% | 0.0% | 85.7% |
 | glassy | Creator tags | 1 | 1 | — | 0/1 | 0/1 | 0/1 |
 | gliding | Creator tags | 12 | 11 | — | 0/12 | 0/12 | 4/12 |
 | gritty | Additional creator tags | 10 | 10 | — | 0/10 | 0/10 | 4/10 |

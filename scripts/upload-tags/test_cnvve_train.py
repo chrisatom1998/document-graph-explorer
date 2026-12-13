@@ -1,13 +1,48 @@
 """Keep the development candidates and their sparse test evidence separate."""
+import csv
+from pathlib import Path
 import unittest
 
 import numpy as np
 
-from cnvve_train import (SPLITS, holdout, one_window, partition, predict, split,
-                          transfer_counts, validate)
+from cnvve_train import (METADATA, SPLITS, TAGS, TRAIN, VOCAL, display_key, holdout, load,
+                         one_window, partition, predict, split, transfer_counts, validate)
 
 
 class VocalCandidateTest(unittest.TestCase):
+    def test_published_transfer_uses_frozen_classifiers_and_same_sparse_references(self):
+        root = Path(__file__).resolve().parents[2] / 'docs/evaluations/upload-accuracy-2026-12-13'
+        fit = load(root / 'vocal/fit.json')
+        meta = fit['metadata']
+        self.assertEqual((meta['metadataSha256'], meta['trainingSha256'], meta['vocalSha256']),
+                         (METADATA, TRAIN, VOCAL))
+        transfer = load(root / 'vocal/transfer.json')
+        self.assertEqual(transfer['candidateSha256'], meta['candidateSha256'])
+        self.assertEqual(set(fit['results']), set(TAGS))
+        for target in fit['results'].values():
+            validation = target['validation']
+            voice, proxy, total = (validation[k] for k in ('vocal', 'proxy', 'combined'))
+            self.assertEqual(voice['clips'], voice['oneShots'])
+            self.assertEqual(sum(validation['vocalFalseAlarms'].values()), voice['fp'])
+            self.assertEqual(proxy['clips'], meta['proxy']['validation'])
+            for key in ('positives', 'groups', 'fp', 'clips', 'oneShots'):
+                self.assertEqual(voice[key] + proxy[key], total[key])
+            for row in (voice, total):
+                self.assertEqual(row['positives'], row['tp'] + row['fn'])
+                self.assertAlmostEqual(row['f1'], 2 * row['tp'] / (2 * row['tp'] + row['fp'] + row['fn']))
+        with (root / 'catalog/tags.csv').open() as f:
+            truth = {(r['dataset'], r['key']): r for r in csv.DictReader(f)
+                     if r['dataset'] in ('extra-test', 'voices-test', 'ensemble-test')
+                     and r['key'] in {display_key(t) for t in TAGS}}
+        observed = {(dataset, display_key(t)): row for dataset, tags in transfer['results'].items()
+                    for t, row in tags.items()}
+        self.assertEqual(observed.keys(), truth.keys())
+        for k, row in observed.items():
+            for field in ('positives', 'negatives', 'positiveGroups'):
+                self.assertEqual(row[field], int(truth[k][field]))
+            self.assertEqual(row['tp'] + row['fn'], row['positives'])
+            self.assertEqual('fp' in row, bool(row['negatives']))
+
     def test_proxy_grouping_has_three_partitions(self):
         authors = [f'group-{n}' for n in range(200)]
         assigned = {k: split(k) for k in authors}

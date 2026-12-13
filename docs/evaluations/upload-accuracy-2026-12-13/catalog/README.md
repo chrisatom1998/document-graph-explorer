@@ -12,16 +12,18 @@ The [inventory](inventory.json) maps the original 216 names to the 172 choices a
 
 | Group | Choices | In the first experiment | Recorded positives and negatives | Creator tags only |
 | --- | ---: | ---: | ---: | ---: |
-| Sound sources | 46 | 21 | 38 | 8 |
-| Production | 96 | 23 | 53 | 43 |
-| Character | 30 | 0 | 9 | 21 |
-| **Total** | **172** | **44** | **100** | **72** |
+| Sound sources | 46 | 21 | 45 | 1 |
+| Production | 96 | 23 | 59 | 37 |
+| Character | 30 | 0 | 12 | 18 |
+| **Total** | **172** | **44** | **116** | **56** |
 
-Every tag has a positive test example outside the generated controls. **There is no defensible single accuracy percentage for all 172.** For 100 we have at least one test source with both positive and negative references. The other 72 have positive-only evidence from creators. Even some of the 100 have few recordings, few independent sources or only a narrow definition of the tag. Combining unrelated reference sets would give more weight to labels and sounds that happen to recur.
+Every tag has a positive test example outside the generated controls. **There is no defensible single accuracy percentage for all 172.** For 116 we have at least one test source with both positive and negative references. The other 56 have positive-only evidence from creators. Even some of the 116 have few recordings, few independent sources or only a narrow definition of the tag. Combining unrelated reference sets would give more weight to labels and sounds that happen to recur.
 
-Of the 100, **94** have at least five positive and five negative examples within one recorded test set. **73** also have five or more source groups with positives in that set. These counts describe sample support. They do not guarantee reliable predictions. The [per-tag table](labels.md) includes the number of groups behind each score.
+Of the 116, **97** have at least five positive and five negative examples within one recorded test set. **73** also have five or more source groups with positives in that set. These counts describe sample support. They do not guarantee reliable predictions. The [per-tag table](labels.md) includes the number of groups behind each score.
 
-The full prompt was used in 188 independent listening sessions across 25 panels, covering 3,695 development inputs and 4,952 test inputs. Some panels reuse notes or compositions. The 8,647 inputs include edited and generated probes. We count related comparisons separately in the results below.
+In the [per-tag table](labels.md), the local release had higher F1 than Astra on **60** of the 116 tags with both kinds of references. Eight tied and Astra led on 48. Local improved on the original classifiers for 28 tags, tied on 78 and lost on ten. Only 68 of the 73 well-supported labels meet the same support rule on the specific source shown in the index. Local led Astra on 43 of those 68, Astra led on 25. The reference choice uses only the annotations. A tag counts once, regardless of how often it occurs in a library.
+
+The full prompt was used in 192 separate listening sessions across 29 panels, covering 3,695 development inputs and 5,036 test inputs. Some panels reuse notes or compositions. The 8,731 inputs include edited and generated probes. We count related comparisons separately in the results below.
 
 - Of 172 labels, **158** have a local model or a rule that derives a parent from model estimates. For example, rain ambience can imply ambience. The only prompts for **dry**, **filtered** and **syncopated** are blocked. The remaining 11 labels comprise nine signal descriptors and two manual categories, **reverse effect** and **distorted**. We asked about all of them in the diagnostic. The app preserves the manual and signal-based rules. A missing local detection for a manual category reflects that policy.
 - The instrument vocabulary has 67 names, 32 without an equivalent key in the DJ picker. The broader recognition record tracks 190 entries including roles and vocal labels. Of those, 49 lack a corresponding picker key. These lists overlap. For example, a confirmed harpsichord can remain a separate instrument when the listener saves a DJ change.
@@ -103,7 +105,7 @@ Each row uses its own known decisions. The columns are micro F1. Overlapping not
 
 ## Recorded comparisons for additional labels
 
-We added 206 recordings from seven comparisons after the first coverage audit. They supplied positive and negative examples for 17 more tags. Each has its own test references. The scores below are micro F1. Groups refer to performers, recordists or collections, so a collection can count as one group even when it contains different instruments. The comparisons did not affect the release choice.
+We added 206 recordings from seven comparisons after the first coverage audit. They supplied positive and negative examples for 17 more tags. Four later comparisons added 84 recordings and another 16 tags with both kinds of examples. Each has its own test references. The scores below are micro F1. Groups refer to performers, recordists or collections, so a collection can count as one group even when it contains different instruments. The comparisons did not affect the release choice.
 
 | Source | Clips | Groups | Tags | Before | Local | Astra alone |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -114,12 +116,20 @@ We added 206 recordings from seven comparisons after the first coverage audit. T
 | Steelpan, singing bowls and signals | 35 | 3 | 5 | 78.43% | 78.43% | 42.86% |
 | Sung phrases and shushing | 22 | 7 | 3 | 83.33% | 83.33% | 95.00% |
 | Vinyl and radio noise | 10 | 3 | 2 | 88.89% | 88.89% | 83.33% |
+| Instrument solos | 14 | 8 | 7 | 52.63% | 52.63% | 76.19% |
+| Conga and clave | 25 | 1 | 2 | 100.00% | 100.00% | 70.59% |
+| Choir and solo voice | 26 | 12 | 4 | 89.36% | 89.36% | 100.00% |
+| Guitar and bass effects | 19 | 4 | 4 | 0.00% | 0.00% | 80.00% |
 
 - **Drums and strings.** The local release found seven of nine rides with no extras. It also misidentified 12 of the 15 other cymbal or hat samples as crashes. Neither system found a bongo in nine examples. Astra recovered four of ten banjo samples, while local missed all ten. All banjo notes came from one instrument. Kalimba and jaw harp used different recording setups and short attacks.
 - **Winds and melodies.** On matched melodies, Astra identified all ten whistles and local identified seven. Both avoided all ten sung controls. The saxophone comparisons gave different results across registers and pieces. Against lead saxophone, local found all nine violin excerpts and Astra found eight. The comparison has no viola.
 - **Steelpan, bowls and signals.** Local found all ten kalimba notes. Both systems missed all ten steel drum notes at the same pitches. Each instrument had one performer. The test includes only two air horn positives.
 - **Voices.** The solo phrases and instrument-only parts support both vocal phrase and acapella. They cannot check for the presence of accompaniment under a voice. Shushing has three positives from one person. The comparison sounds vary in duration.
 - **Playback noise.** Local found the three vinyl examples with no extras. Astra found all three and called two controls vinyl too. Only two recordings are known positives for static noise. One is a narrow-band receiver recording. Some clips share a recordist with the voice and bowl comparisons.
+- **Instrument solos.** Astra found all three bassoon examples and both vibraphones. Local found two bassoons and one vibraphone. Local alone found the mandolin. Both missed the sitar. Each of the seven instruments has just one source group with positives.
+- **Conga and clave.** Both systems identified all 12 conga hits. Local found all ten clave hits, while Astra missed all ten. The different strike strengths come from one kit.
+- **Choir and solo voice.** Local found 17 of 20 beatbox recordings and two of four choir recordings. Astra found all of them. Both found the chant and hum. These narrow contrasts leave most tag and recording pairs unknown. Separate [experimental classifiers](../vocal/) missed the external hum and shush controls.
+- **Guitar and bass effects.** Astra found four of five examples of chorus and three of four of flanging, with no false positives on the matched bypasses. Local missed all nine. Astra also called the reverberant example dry. Repeated performers and gear limit the comparison. Dry has no active local detector.
 
 The [control descriptions](../../../../scripts/upload-tags/catalog.md#matched-instrument-and-vocal-controls) explain the permissions, excerpts and matching. Repeated instrument samples do not count as independent evidence about different players or instruments.
 
