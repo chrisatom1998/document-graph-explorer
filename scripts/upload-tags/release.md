@@ -156,3 +156,17 @@ On the separate 156 recordings require at least 25% fewer false hi-hats, at most
 The [reference sensitivity check](../../docs/evaluations/upload-accuracy-2026-12-13/catalog/#when-splashes-and-impacts-count) changes the interpretation of the earlier water decision. The app's water description explicitly includes splashing. With those positives counted, the existing 0.80 phase 4 rule finds three of six short development examples. One of the four firings remains unmatched. With only the original mapping all four count as false positives.
 
 Check just that existing cutoff through 2.25 seconds as a tentative fallback where a second model is ineligible. Keep the longer recording and reliable-only behavior. Evaluate both original and expanded references, and compare independently on short public recordings of water and other impacts. Require at least five correct additions from at least three creators, 60% precision and 30% recall on fresh short water examples with matched controls and higher F1 with the expanded water references. Require no new reliable-only tags, no loss of the 25% reduction in extra tags on the primary comparison and no material F1 regression on the original 61-label recordings. For this trial use 0.5 percentage points as the maximum tolerated decline on either cohort. Keep the existing release if these checks fail.
+
+### Separate water controls
+
+Before scoring, we selected **51 intact recordings by 51 creators** on Freesound. The [manifest](water_panel.py) records the original public IDs. It includes 11 splashes or sloshes, four individual droplet impacts and six flow sounds. The 30 contrast recordings contain keys, gravel, coins, claps, paper, glass, foliage, metal or a shaker. These are explicit descriptions of other sounds. We never treated a missing creator tag alone as a negative. The two median durations both round to 1.23 seconds. The clips range from 0.25 to 2.1331 seconds. No crops or constructed examples are included.
+
+All recordings arrived after the 554,850-row Freesound metadata snapshot and have different uploader names from that snapshot, FSD50K and the other catalog sources. This reduces the risk of training overlap. Public metadata cannot completely rule out earlier exposure or related recordings. We checked the 36 CC0 and 15 CC BY 4.0 permissions on individual source pages. Keep the local credits alongside the mono FLAC conversions of the previews.
+
+```bash
+python scripts/upload-tags/water_panel.py "$W" --download
+python scripts/upload-tags/water_panel.py "$W"
+python scripts/upload-tags/catalog_listen.py "$W" prepare water-test
+```
+
+The recording manifest SHA-256 is `2a882b3b5f6759e6ed0375eff53e3bf75bf8b930cfc5ce08dee9cd7f7703c42d`. A separate GPT-6.3 Astra session processed the anonymous recordings with all 172 choices in 11 batches. It received no information about the target. The task SHA-256 is `b8b4372bca0b33ab1000376ad7a3322671f91b5a1c84b95a820c84e191991ad0` and the sealed answer SHA-256 is `0f1c9f1d089deaab1be35ffa8a4312f67df9532a057c2e2c2f53e8096c56181e`. The single-rule trial uses tagger policy SHA-256 `ee2ba1ed7dcd7ed73e6774763743d1f9a7f425b8de33c5b3a25d1ea174fc54e8`.

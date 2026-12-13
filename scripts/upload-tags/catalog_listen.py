@@ -40,8 +40,8 @@ FLAC['ensemble-test'] = ('ensemble', 'test')
 FLAC['pedals-test'] = ('pedals', 'test')
 FLAC['producer-test'] = ('producer', 'test')
 SETS = [*REPEATS, *WAV, *FLAC]
-# Keep the independent, later drum-kit test out of the frozen catalog totals.
-SEPARATE = {'hats-test': ('hats', 'test'), 'metal-test': ('metal', 'test')}
+# Keep later, targeted tests out of the frozen catalog totals.
+SEPARATE = {'hats-test': ('hats', 'test'), 'metal-test': ('metal', 'test'), 'water-test': ('water', 'test')}
 SYNTHETIC = {'dev': '83ada1b7fa269b3fa4fc1e6047c5cd7da3fa3477e1985b2dbd100b9ac4121deb',
              'test': '66faab16577ab52f441b7506dcebb545146b6980134a33168ddd789b52677be4'}
 
