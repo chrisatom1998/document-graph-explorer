@@ -6,8 +6,8 @@ import wave
 from pathlib import Path
 from unittest.mock import patch
 
-from astra import LABELS, MODEL, REPO, REVISION
-from combinations import annotation_identity, evaluate, summarize
+from astra import LABELS, MIXED, MODEL, REPO, REVISION
+from combinations import POLICY, annotation_identity, evaluate, summarize
 from compare import PARTS
 from compare_astra import MERGES, count, input_identity
 
@@ -90,8 +90,20 @@ class TestCombinations(unittest.TestCase):
             with (patch('combinations.check_lock', return_value=lock), patch('combinations.require_public') as check,
                   patch('combinations.collect', return_value=self.answers)):
                 paired = evaluate(*args, source='agents')
-                check.assert_called_once_with(lock)
+                check.assert_called_once_with(lock, MIXED)
             self.assertEqual(paired['runs'][MODEL]['parts'], local['runs']['before']['parts'])
+            selection = work / 'selection.json'
+            selection.write_text('{}')
+            (folder / 'release.json').write_text(json.dumps({**report, 'policyFiles': POLICY}))
+            (folder / 'release-labels.json').write_text(json.dumps(displayed))
+            heard = {uid: ['voice', 'drums'] for uid in self.answers}
+            with (patch('combinations.check_lock', return_value=lock), patch('combinations.require_public'),
+                  patch('combinations.collect', return_value=heard), patch('combinations.load_selection', return_value=['drums'])):
+                combined = evaluate(work, work / 'reports', ['release'], 'agents', selection=selection)
+            parts = combined['runs']
+            self.assertEqual(parts['keepUnder10Local']['parts'], parts['release']['parts'])
+            self.assertEqual(parts['bySound']['parts']['none']['labels']['fp'], 1)
+            self.assertEqual(parts[MODEL]['parts']['none']['labels']['fp'], 2)
             text = (work / 'reports/combinations.json').read_text()
             self.assertNotIn('hidden-', text)
             self.assertNotIn('fsd50k-eval:', text)
