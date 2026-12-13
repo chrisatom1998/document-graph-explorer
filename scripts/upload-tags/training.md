@@ -187,3 +187,11 @@ python scripts/upload-tags/assemble.py "$W" "$W/original-sound-model" "$W/stage4
 git show d4ffaa9:scripts/upload-tags/selection.json > "$W/frozen-selection.json"
 python scripts/upload-tags/assemble.py "$W" "$W/original-sound-model" "$W/stage5" --selection "$W/frozen-selection.json"
 ```
+
+## Additional one-shot vocal experiments
+
+The complete catalog review identified two vocal effects currently handled by text prompts on longer clips. Explore dedicated CLAP classifiers for **vocal shush** and **vocal hum**. These development experiments leave the frozen browser builds and the prior selection unchanged. There are too few independent positive groups outside the new training collection to qualify either head as a replacement.
+
+Use the clean, single-take CNVVE v1.0 files, with no raw duplicates. The [CC BY 4.0 collection](https://doi.org/10.18419/DARUS-3898) by Ramin Hedeshy, Raphael Menges and Steffen Staab contains 921 recordings. The [preparation](cnvve_data.py) keeps the 48 distinct participant codes in a fixed 32/8/8 split for fitting, calibration and internal validation. The authors report 42 participants, so we can verify code separation only. A request for quiet is positive for vocal shush. A continuous hum is positive for vocal hum. Leave spoken assent and dissent sounds unknown for hum. All calibration and validation recordings are at most 2.25 seconds.
+
+Use ordinary environmental and instrumental sounds from the existing FSD50K training subset as additional negative examples. Exclude labeled voice, speech, singing, music and breath. Assign uploaders consistently to fit, calibration and internal validation with a fixed hash and 60/20/20 proportions. These are proxy negatives. Apply the same logistic fits, threshold grid, support floors and one-shot restrictions as above, using calibration only for parameter selection. Report internal held-out counts separately for vocal confusions and these additional negatives. No threshold may be chosen on external comparisons. Keep selected candidate weights outside the application model pack. Use the additional vocal controls and new creator examples only to check transfer, respecting their sparse references.
