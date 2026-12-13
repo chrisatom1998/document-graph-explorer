@@ -4,6 +4,7 @@ import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { astraPending, MAX_ASTRA_RESULTS, useAstraTags } from '../store/astraTags';
 import { runAstraForNode } from '../ai/astraTagRun';
+import { isAstraEligible } from '../audio/astraEligibility';
 import './MusicBackgroundStatus.css';
 
 /** Errors that would fail every file the same way: stop the run instead of spending through the whole library. */
@@ -19,23 +20,28 @@ export default function AstraAutoTagger() {
   const mode = useAstraTags(s => s.mode);
   const localShort = useAstraTags(s => s.localShort);
   const results = useAstraTags(s => s.results);
-  const [current, setCurrent] = useState('');
+  const [current, setCurrent] = useState<{ id: string; fingerprint?: string }>();
   const [stopped, setStopped] = useState('');
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
-  const enabled = !AIRGAP && consent === 'on' && apiKey.trim() !== '' && !offline && phase === 'ready' && !stopped;
-  const { queue, limited } = useMemo(() => enabled
+  const enabled = !AIRGAP && consent === 'on' && apiKey.trim() !== '' && !offline && !stopped;
+  const { queue, limited } = useMemo(() => enabled && phase === 'ready'
     ? astraPending(nodes, { results, mode, localShort }, failed)
-    : { queue: [], limited: false }, [enabled, nodes, results, failed, mode, localShort]);
-  // Ignore unrelated graph re-renders but invalidate a changed recording.
-  const nextId = queue[0]?.id;
-  const fingerprint = queue[0]?.audio?.recognition?.audioFingerprint;
+    : { queue: [], limited: false }, [enabled, phase, nodes, results, failed, mode, localShort]);
+  // A dispatched check already has a reserved slot, so it leaves the queue.
+  // Let it finish through an unrelated import but abort on removal or opt-out.
+  const sent = enabled && current && results[current.id]?.attempted
+    ? nodes.find(n => n.id === current.id && n.fileType === 'audio' && n.audio && n.audio.stage !== 'preview' &&
+      n.audio.recognition?.audioFingerprint === current.fingerprint && isAstraEligible(n.audio.durationSeconds, mode, localShort))
+    : undefined;
+  const nextId = (sent ?? queue[0])?.id;
+  const fingerprint = (sent ?? queue[0])?.audio?.recognition?.audioFingerprint;
   useEffect(() => {
     const next = nextId ? useGraphStore.getState().nodes.find(n => n.id === nextId) : undefined;
     if (!next || next.audio?.recognition?.audioFingerprint !== fingerprint ||
         Object.hasOwn(useAstraTags.getState().results, next.id)) return;
     const controller = new AbortController();
-    setCurrent(next.title);
-    void runAstraForNode(next, apiKey, controller.signal)
+    setCurrent({ id: next.id, fingerprint });
+    void runAstraForNode(next, apiKey, controller.signal, 'automatic')
       .then(result => { if (!controller.signal.aborted) useAstraTags.getState().saveResult(next.id, result); })
       .catch((e: unknown) => {
         if (controller.signal.aborted) return;
@@ -43,25 +49,26 @@ export default function AstraAutoTagger() {
         if (STOPS_RUN.test(message)) setStopped(message);
         else setFailed(prev => new Set(prev).add(JSON.stringify([next.id, fingerprint])));
       })
-      .finally(() => { if (!controller.signal.aborted) setCurrent(''); });
-    return () => controller.abort();
+      .finally(() => { if (!controller.signal.aborted) setCurrent(undefined); });
+    return () => { controller.abort(); setCurrent(undefined); };
   }, [nextId, fingerprint, apiKey, mode]);
   // A new key or switching Astra back on retries after a stop.
   useEffect(() => { setStopped(''); setFailed(new Set()); }, [apiKey, consent]);
   if (stopped && consent === 'on') return <aside className="music-background-status" aria-label="Astra tagging">
     <div role="alert"><strong>Astra tagging stopped</strong><p>{stopped} Tags come from this device until it is fixed.</p></div>
     <div className="music-background-status-actions">
-      <button onClick={() => setStopped('')}>Try again</button>
+      <button onClick={() => setStopped('')}>Continue with remaining files</button>
       <button onClick={() => useAstraTags.getState().setConsent('off')}>Turn Astra off</button>
     </div>
   </aside>;
-  if (!queue.length) return limited ? <aside className="music-background-status" aria-label="Astra tagging">
+  const count = queue.length + (sent ? 1 : 0);
+  if (!count) return limited ? <aside className="music-background-status" aria-label="Astra tagging">
     <div role="status">Astra has reached the {MAX_ASTRA_RESULTS.toLocaleString()}-file limit. Other files use local tags.</div>
     <div className="music-background-status-actions"><button onClick={() => useAstraTags.getState().setConsent('off')}>Turn Astra off</button></div>
   </aside> : null;
   return <aside className="music-background-status" aria-label="Astra tagging">
-    <div role="status"><strong>Astra is tagging {queue.length} {queue.length === 1 ? 'file' : 'files'}</strong>
-      <p>{current ? `Listening to ${current}. ` : ''}{mode === 'primary'
+    <div role="status"><strong>Astra is tagging {count} {count === 1 ? 'file' : 'files'}</strong>
+      <p>{current ? `Listening to ${(sent ?? queue[0]).title}. ` : ''}{mode === 'primary'
         ? 'OpenRouter sends OpenAI up to 30 seconds of audio only. Budget about 10¢ per file at the output limit.'
         : 'OpenRouter sends OpenAI tag names and up to 30 seconds of audio for review. Estimate about 2¢ per file.'}</p></div>
     <div className="music-background-status-actions"><button onClick={() => useAstraTags.getState().setConsent('off')}>Turn Astra off</button></div>

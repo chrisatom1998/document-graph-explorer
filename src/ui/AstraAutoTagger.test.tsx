@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import type { DocNode } from '../model/types';
-import { MAX_ASTRA_RESULTS, astraResultFor, loadAstraState, useAstraTags } from '../store/astraTags';
+import { MAX_ASTRA_RESULTS, astraResultFor, loadAstraState, refreshAstraStorage, useAstraTags } from '../store/astraTags';
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
 import AstraAutoTagger from './AstraAutoTagger';
@@ -26,8 +26,9 @@ afterEach(() => {
   run.mockReset();
   useGraphStore.getState().reset();
   useSettingsStore.setState({ openRouterKey: '', offlineMode: true });
-  useAstraTags.setState(loadAstraState(null));
   localStorage.removeItem('dge:astra-tags:v1');
+  refreshAstraStorage();
+  useAstraTags.setState(loadAstraState(null));
 });
 
 it('evicts inactive results first and stops when the active library exceeds capacity', async () => {
@@ -77,6 +78,59 @@ it('cancels an in-flight check when the recording changes before there is a save
   await act(async () => finish(answer('first')));
   expect(useAstraTags.getState().results.clip).toEqual(answer('second'));
   expect(run).toHaveBeenCalledTimes(2);
+});
+
+it('lets a dispatched request finish when another import starts, without starting another POST', async () => {
+  useGraphStore.getState().addNodes([file('clip'), file('next')]);
+  let finish!: (value: ReturnType<typeof answer>) => void;
+  run.mockImplementationOnce(() => {
+    useAstraTags.getState().saveResult('clip', { ...answer('clip'), invalid: true, attempted: true });
+    return new Promise(resolve => { finish = resolve; });
+  }).mockResolvedValueOnce(answer('next'));
+  render(<AstraAutoTagger/>);
+  expect(run).toHaveBeenCalledOnce();
+  act(() => useGraphStore.getState().setPhase('parsing'));
+  expect(run.mock.calls[0][2].aborted).toBe(false);
+  expect(run).toHaveBeenCalledOnce();
+  await act(async () => finish(answer('clip', 2)));
+  expect(useAstraTags.getState().results.clip).toEqual(answer('clip', 2));
+  act(() => useGraphStore.getState().setPhase('ready'));
+  await waitFor(() => expect(useAstraTags.getState().results.next).toBeDefined());
+  expect(run.mock.calls.map(([n]) => n.id)).toEqual(['clip', 'next']);
+});
+
+it('honors another tab narrowing or revoking permission and never starts on its opt-in', () => {
+  const key = 'dge:astra-tags:v1';
+  const notify = (consent: string, localShort: boolean) => act(() => {
+    const newValue = JSON.stringify({ consent, mode: 'primary', localShort, results: {} });
+    localStorage.setItem(key, newValue);
+    window.dispatchEvent(new StorageEvent('storage', { key, newValue }));
+  });
+  useGraphStore.getState().addNodes([file('short', 'short', 8), file('long')]);
+  run.mockImplementation(() => new Promise(() => {}));
+  render(<AstraAutoTagger/>);
+  notify('on', true);
+  expect(run.mock.calls[0][2].aborted).toBe(true);
+  expect(run.mock.calls[1][0].id).toBe('long');
+  notify('off', true);
+  expect(run.mock.calls[1][2].aborted).toBe(true);
+  notify('on', false);
+  expect(useAstraTags.getState()).toMatchObject({ consent: 'off', localShort: true });
+  expect(run).toHaveBeenCalledTimes(2);
+});
+
+it('keeps a dispatched attempt off the queue after an opt-out and reload', () => {
+  useGraphStore.getState().addNodes([file('clip')]);
+  run.mockImplementation(() => new Promise(() => {}));
+  const { unmount } = render(<AstraAutoTagger/>);
+  act(() => useAstraTags.getState().saveResult('clip', { ...answer('clip'), invalid: true, attempted: true }));
+  act(() => useAstraTags.getState().setConsent('off'));
+  expect(run.mock.calls[0][2].aborted).toBe(true);
+  unmount();
+  useAstraTags.setState(loadAstraState(localStorage.getItem('dge:astra-tags:v1')));
+  useAstraTags.getState().setConsent('on');
+  render(<AstraAutoTagger/>);
+  expect(run).toHaveBeenCalledOnce();
 });
 
 it('applies the primary limits before queueing, with long excerpts only for explicit review', async () => {

@@ -77,6 +77,15 @@ it('requires a deliberate paid recheck to replace an answer for different audio 
   expect(screen.queryByText(/saved answer uses different audio/)).toBeNull();
 });
 
+it('explains that retrying an interrupted request may incur a second charge', () => {
+  const attempted = { ...saved, attempted: true as const, invalid: true as const };
+  useAstraTags.setState({ consent: 'on', results: { test: attempted } });
+  render(<AstraTagCheck node={file(12)} />);
+  expect(screen.getByText(/asking again may cost extra/)).toBeVisible();
+  expect(screen.getByRole('button', { name: /Ask Astra again/ })).toBeEnabled();
+  expect(run).not.toHaveBeenCalled();
+});
+
 it('aborts a manual check when the mode changes and ignores late replies', async () => {
   useAstraTags.setState({ consent: 'on' });
   let respond!: (result: typeof saved) => void;

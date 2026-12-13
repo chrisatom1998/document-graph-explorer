@@ -11,7 +11,7 @@ import { soundReviewKey } from '../audio/soundReviewIdentity';
 import { DJ_HIDDEN_LABELS, DJ_PICKER_LABELS } from '../audio/djTags';
 import { ASTRA_MODEL, ASTRA_SAMPLE_RATE, ASTRA_SECONDS, astraClip, checkTagsWithAstra } from './astraTagCheck';
 import { ASTRA_PRIMARY_RATE } from './astraPrimary';
-import { useAstraTags, type AstraMode, type AstraResult } from '../store/astraTags';
+import { refreshAstraStorage, useAstraTags, type AstraMode, type AstraResult } from '../store/astraTags';
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
 
@@ -28,7 +28,7 @@ export function localShownTags(audio: MusicAnalysis, node: Pick<DocNode, 'path' 
 type AudioNode = Pick<DocNode, 'id' | 'path' | 'title' | 'audio'>;
 
 /** Check again just before sending. A decoder can finish after the clip, key or consent changed. */
-function currentNode(node: AudioNode, apiKey: string, mode: AstraMode, signal?: AbortSignal) {
+function currentNode(node: AudioNode, apiKey: string, mode: AstraMode, signal?: AbortSignal, sent = false) {
   signal?.throwIfAborted();
   const settings = useSettingsStore.getState();
   const astra = useAstraTags.getState();
@@ -36,7 +36,7 @@ function currentNode(node: AudioNode, apiKey: string, mode: AstraMode, signal?: 
       !apiKey.trim() || settings.openRouterKey !== apiKey) throw Error('Astra tagging is disabled or the key changed.');
   const { phase, nodes, nodeIndex } = useGraphStore.getState();
   const live = nodes[nodeIndex[node.id]];
-  if (phase !== 'ready' || !node.audio || !live?.audio || live.fileType !== 'audio' || live.audio.stage === 'preview' ||
+  if ((!sent && phase !== 'ready') || !node.audio || !live?.audio || live.fileType !== 'audio' || live.audio.stage === 'preview' ||
       !isAstraEligible(live.audio.durationSeconds, mode, astra.localShort) ||
       live.audio.recognition?.audioFingerprint !== node.audio.recognition?.audioFingerprint) {
     throw Error('This file has changed or is not ready for Astra.');
@@ -44,7 +44,7 @@ function currentNode(node: AudioNode, apiKey: string, mode: AstraMode, signal?: 
   return { node: live, audio: live.audio };
 }
 
-async function checkFile(node: AudioNode, apiKey: string, mode: AstraMode, signal: AbortSignal): Promise<AstraResult> {
+async function checkFile(node: AudioNode, apiKey: string, mode: AstraMode, signal: AbortSignal, recheck: boolean): Promise<AstraResult> {
   const original = await getOriginal(node.id);
   signal.throwIfAborted();
   if (!original || original.hash !== node.id) throw Error('Add the original audio file again before Astra can hear it.');
@@ -61,19 +61,44 @@ async function checkFile(node: AudioNode, apiKey: string, mode: AstraMode, signa
   const decoder = await openMusicDecoder(original.blob, original.name, signal);
   let samples: Float32Array;
   try {
-    if (primary && decoder.durationSeconds > 0 && !isAstraEligible(decoder.durationSeconds, mode, useAstraTags.getState().localShort)) {
+    if (primary && !isAstraEligible(decoder.durationSeconds, mode, useAstraTags.getState().localShort)) {
       throw Error('The original duration is outside the selected Astra range.');
     }
     samples = await decoder.read(0, ASTRA_SECONDS, primary ? ASTRA_PRIMARY_RATE : ASTRA_SAMPLE_RATE);
   } finally { decoder.close(); }
-  const live = currentNode(node, apiKey, mode, signal);
-  // Direct recognition receives no file identity, hints, reviews or local predictions.
-  // A failed request never falls through to another remote mode.
-  const verdict = primary
-    ? { primary: await primary.tagAudioWithAstra({ apiKey, samples, signal }), checked: {}, extras: {} }
-    : await reviewTags(live.node, live.audio, samples, apiKey, signal);
-  currentNode(node, apiKey, mode, signal);
-  return { ...verdict, at: Date.now(), model: ASTRA_MODEL, audioFingerprint };
+  const send = async (): Promise<AstraResult> => {
+    refreshAstraStorage();
+    const live = currentNode(node, apiKey, mode, signal);
+    const state = useAstraTags.getState();
+    // A container may report a longer duration than the decoded recording.
+    if (primary && !isAstraEligible(samples.length / ASTRA_PRIMARY_RATE, mode, state.localShort)) {
+      throw Error('The decoded audio is outside the selected Astra range.');
+    }
+    if (Object.hasOwn(state.results, node.id)) {
+      if (!recheck) throw Error('Astra already checked this file in another tab.');
+    } else {
+      // Reserve the slot before the POST. A reload, timeout or interrupted
+      // response cannot tell us whether the provider already charged for it.
+      state.saveResult(node.id, { at: Date.now(), model: ASTRA_MODEL, audioFingerprint,
+        checked: {}, extras: {}, invalid: true, attempted: true });
+      currentNode(node, apiKey, mode, signal);
+    }
+    // Direct recognition receives no file identity, hints, reviews or local predictions.
+    // A failed request never falls through to another remote mode.
+    const verdict = primary
+      ? { primary: await primary.tagAudioWithAstra({ apiKey, samples, signal }), checked: {}, extras: {} }
+      : await reviewTags(live.node, live.audio, samples, apiKey, signal);
+    refreshAstraStorage();
+    currentNode(node, apiKey, mode, signal, true);
+    return { ...verdict, at: Date.now(), model: ASTRA_MODEL, audioFingerprint };
+  };
+  // A per-file Web Lock covers concurrent tabs, including explicit rechecks.
+  // Don't queue a second paid upload behind an unfinished one.
+  if (typeof navigator === 'undefined' || !navigator.locks) return send();
+  return navigator.locks.request('dge:astra:' + node.id, { ifAvailable: true }, lock => {
+    if (!lock) throw Error('Astra is checking this file in another tab.');
+    return send();
+  });
 }
 
 function reviewTags(node: AudioNode, audio: MusicAnalysis, samples: Float32Array, apiKey: string, signal: AbortSignal) {
@@ -96,7 +121,8 @@ const inFlight = new Map<string, Flight>();
 
 /** An automatic request and a manual check of the same file share one upload.
  * Closing one of the views must not cancel the other caller's request. */
-export async function runAstraForNode(node: AudioNode, apiKey: string, signal?: AbortSignal): Promise<AstraResult> {
+export async function runAstraForNode(node: AudioNode, apiKey: string, signal?: AbortSignal,
+  intent: 'manual' | 'automatic' = 'manual'): Promise<AstraResult> {
   const { mode } = useAstraTags.getState();
   const { audio } = currentNode(node, apiKey, mode, signal);
   const fingerprint = audio.recognition?.audioFingerprint;
@@ -104,7 +130,8 @@ export async function runAstraForNode(node: AudioNode, apiKey: string, signal?: 
   if (!flight || flight.apiKey !== apiKey || flight.fingerprint !== fingerprint || flight.mode !== mode) {
     flight?.controller.abort();
     const controller = new AbortController();
-    const promise = checkFile(node, apiKey, mode, controller.signal).finally(() => {
+    const recheck = intent === 'manual' && Object.hasOwn(useAstraTags.getState().results, node.id);
+    const promise = checkFile(node, apiKey, mode, controller.signal, recheck).finally(() => {
       if (inFlight.get(node.id)?.controller === controller) inFlight.delete(node.id);
     });
     flight = { controller, promise, apiKey, fingerprint, mode, users: 0 };

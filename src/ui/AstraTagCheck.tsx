@@ -106,7 +106,11 @@ export default function AstraTagCheck({ node }: { node: DocNode }) {
     <AstraSettings compact />
     {consent === 'on' && !eligible && <p className="sound-tags__note">This clip stays local under your current settings.</p>}
     {consent === 'on' && eligible && atLimit && <p className="sound-tags__note">This clip is outside the {LIMIT}-file limit.</p>}
-    {consent === 'on' && eligible && cached && !active && <p className="sound-tags__note">The saved answer uses different audio or settings. Local tags stay in place until you ask again.</p>}
+    {consent === 'on' && eligible && cached && !active && <p className="sound-tags__note">
+      {results[node.id].attempted
+        ? 'An Astra check started for this clip. Local tags stay in place until it answers. If the check was interrupted, asking again may cost extra.'
+        : 'The saved answer uses different audio or settings. Local tags stay in place until you ask again.'}
+    </p>}
     {canRun && <button type="button" className="music-status__action" disabled={busy} onClick={() => void run()}>
       {busy ? 'Asking Astra…' : cached ? `Ask Astra again (${cost})` : `Ask Astra now (${cost})`}
     </button>}

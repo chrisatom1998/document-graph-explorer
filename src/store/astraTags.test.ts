@@ -64,6 +64,20 @@ it('pauses instead of assuming consent covers a malformed scope', () => {
   expect(loadAstraState('{"consent":"on","mode":"primary","localShort":"false"}').consent).toBe('off');
 });
 
+it.each([
+  { consent: 'off', mode: 'primary', localShort: false, expected: 'off' },
+  { consent: 'on', mode: 'primary', localShort: true, expected: 'on' },
+  { consent: 'on', mode: 'review', localShort: false, expected: 'off' },
+])('a late result cannot restore the previous grant after another tab sets $mode $consent $localShort', ({ expected, ...next }) => {
+  let disk: string | null = null;
+  vi.stubGlobal('localStorage', { getItem: () => disk, setItem: (_: string, value: string) => { disk = value; } });
+  useAstraTags.getState().setConsent('on');
+  disk = JSON.stringify({ ...next, results: { other: saved } });
+  useAstraTags.getState().saveResult('first', saved);
+  expect(useAstraTags.getState()).toMatchObject({ consent: expected, mode: 'primary', localShort: next.localShort });
+  expect(loadAstraState(disk)).toEqual({ ...next, results: { other: saved, first: saved } });
+});
+
 it('keeps corrupt primary answers off both displays and reserves their cache slots after reloading', () => {
   for (const primary of [null, 'voice', ['not a tag'], ['voice', 'voice'], [0.9]]) {
     const decoded = loadAstraState(JSON.stringify({ consent: 'on', mode: 'primary', results: { first: { ...saved, primary } } }));

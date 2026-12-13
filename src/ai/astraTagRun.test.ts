@@ -4,7 +4,7 @@ import { ASTRA_MODEL } from './astraTagCheck';
 import { astraPrimaryRequestBody } from './astraPrimaryRequest';
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
-import { useAstraTags } from '../store/astraTags';
+import { loadAstraState, useAstraTags } from '../store/astraTags';
 import { createRecognition } from '../audio/recognition';
 import type { MusicAnalysis } from '../audio/musicTypes';
 import { sha256Hex } from '../pipeline/hash';
@@ -89,6 +89,51 @@ describe('Astra request safeguards', () => {
     expect(send).toHaveBeenCalledOnce();
   });
 
+  it('reserves the file before posting and requires an explicit recheck after an interrupted answer', async () => {
+    let disk: string | null = null;
+    vi.stubGlobal('localStorage', { getItem: () => disk, setItem: (_: string, value: string) => { disk = value; } });
+    useAstraTags.getState().setConsent('on');
+    send.mockImplementationOnce(() => {
+      expect(loadAstraState(disk).results.track).toMatchObject({ invalid: true, attempted: true });
+      throw new Error('Connection lost after dispatch');
+    });
+    await expect(runAstraForNode(node, key, undefined, 'automatic')).rejects.toThrow('Connection lost');
+    useAstraTags.setState(loadAstraState(disk));
+    await expect(runAstraForNode(node, key, undefined, 'automatic')).rejects.toThrow('already checked');
+    expect(send).toHaveBeenCalledOnce();
+    await expect(runAstraForNode(node, key)).resolves.toMatchObject({ model: ASTRA_MODEL });
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it('checks disk for an opt-out during decoding before its storage event is delivered', async () => {
+    let disk: string | null = null;
+    vi.stubGlobal('localStorage', { getItem: () => disk, setItem: (_: string, value: string) => { disk = value; } });
+    useAstraTags.getState().setConsent('on');
+    mocks.read.mockImplementationOnce(() => {
+      disk = JSON.stringify({ consent: 'off', mode: 'review' });
+      return new Float32Array(80);
+    });
+    await expect(runAstraForNode(node, key)).rejects.toThrow('disabled');
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('refuses a duplicate upload while another tab owns the file lock', async () => {
+    const request = vi.fn((_key, _options, callback) => callback(null));
+    vi.stubGlobal('navigator', { locks: { request } });
+    await expect(runAstraForNode(node, key)).rejects.toThrow('another tab');
+    expect(request).toHaveBeenCalledWith('dge:astra:track', { ifAvailable: true }, expect.any(Function));
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('accepts an unchanged answer if an unrelated import starts while the provider is listening', async () => {
+    send.mockImplementationOnce(() => {
+      useGraphStore.getState().setPhase('parsing');
+      return { ok: true, json: async () => ({ output_text: '{"checked":{},"extras":{"voice":0.9}}' }) };
+    });
+    await expect(runAstraForNode(node, key, undefined, 'automatic')).resolves.toMatchObject({ extras: { voice: 0.9 } });
+    expect(send).toHaveBeenCalledOnce();
+  });
+
   it('drops a late direct answer if the user switched to review while it was in flight', async () => {
     useAstraTags.setState({ mode: 'primary' });
     send.mockImplementationOnce(() => {
@@ -112,12 +157,22 @@ describe('Astra request safeguards', () => {
     expect(mocks.read).toHaveBeenCalledWith(0, 30, 16000);
   });
 
-  it('checks original duration when a stored analysis claims the song is a sample', async () => {
+  it.each([0, 31])('checks original duration (%s) when a stored analysis claims the song is a sample', async duration => {
     useAstraTags.setState({ mode: 'primary' });
-    mocks.duration = 31;
+    mocks.duration = duration;
     await expect(runAstraForNode(node, key)).rejects.toThrow('duration');
     expect(mocks.close).toHaveBeenCalledOnce();
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it('keeps a short decode local even when the container duration crosses the threshold', async () => {
+    useAstraTags.setState({ mode: 'primary', localShort: true });
+    mocks.duration = 10.01;
+    useGraphStore.getState().patchNodes(new Map([[node.id, { audio: { ...node.audio!, durationSeconds: mocks.duration } }]]));
+    mocks.read.mockResolvedValueOnce(new Float32Array(441000 - 1));
+    await expect(runAstraForNode(node, key)).rejects.toThrow('decoded audio');
+    expect(send).not.toHaveBeenCalled();
+    expect(useAstraTags.getState().results.track).toBeUndefined();
   });
 
   it.each(['mode', 'localShort'])('rechecks %s after decoding with no automatic route change', async change => {

@@ -21,6 +21,8 @@ export interface AstraResult extends AstraVerdict {
   primary?: string[];
   /** Retain the cache slot for a corrupt response so it is never silently billed again. */
   invalid?: true;
+  /** The POST may have been billed even if the tab closed before the response. */
+  attempted?: true;
 }
 
 const STORAGE_KEY = 'dge:astra-tags:v1';
@@ -105,7 +107,9 @@ export function loadAstraState(raw: string | null): SavedAstraState {
         if (!r || typeof r !== 'object' || typeof r.at !== 'number' || typeof r.model !== 'string') continue;
         const meta = { at: r.at, model: r.model,
           ...(typeof r.audioFingerprint === 'string' && r.audioFingerprint ? { audioFingerprint: r.audioFingerprint } : {}) };
-        if (r.invalid || Object.hasOwn(r, 'primary')) {
+        if (r.attempted) {
+          results[id] = { ...meta, checked: {}, extras: {}, invalid: true, attempted: true };
+        } else if (r.invalid || Object.hasOwn(r, 'primary')) {
           results[id] = { ...meta, checked: {}, extras: {},
             ...(!r.invalid && validAstraPrimary(r.primary) ? { primary: r.primary } : { invalid: true as const }) };
         } else results[id] = { ...meta, checked: cleanScores(r.checked), extras: cleanScores(r.extras) };
@@ -115,28 +119,59 @@ export function loadAstraState(raw: string | null): SavedAstraState {
   } catch { return { consent: 'unset', mode: 'primary', localShort: false, results: {} }; }
 }
 
+function storedAstra() {
+  try { return localStorage.getItem(STORAGE_KEY); }
+  catch { return undefined; }
+}
+
+// Storage events may arrive after a decoder or request finishes. Recheck the
+// stored value at both boundaries. Another tab can restrict this session but
+// cannot opt it in or authorize a different method on its behalf.
+let lastStored = storedAstra();
+let saved = loadAstraState(lastStored ?? null);
+export function refreshAstraStorage() {
+  const raw = storedAstra();
+  if (raw === undefined || raw === lastStored) return;
+  lastStored = raw;
+  saved = loadAstraState(raw);
+  const state = useAstraTags.getState();
+  const revoked = saved.consent !== 'on' || saved.mode !== state.mode;
+  useAstraTags.setState({
+    consent: state.consent === 'on' && revoked ? 'off' : state.consent,
+    localShort: state.localShort || (saved.mode === 'primary' && saved.localShort),
+    results: saved.results,
+  });
+}
+
 function persist({ consent, mode, localShort, results }: SavedAstraState) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ consent, mode, localShort, results })); }
+  try {
+    const next = { consent, mode, localShort, results };
+    const raw = JSON.stringify(next);
+    localStorage.setItem(STORAGE_KEY, raw);
+    lastStored = raw;
+    saved = next;
+  }
   catch {
     // A quota failure must not reload stale consent and charge again for missing
     // answers. Preserve the last saved answers. 0 takes less space than "on",
     // so opting out still fits even when changing "on" to "off" would fail.
     try {
       const previous = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
-      if (previous?.consent === 'on') localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...previous, consent: 0 }));
+      if (previous?.consent === 'on') {
+        const raw = JSON.stringify({ ...previous, consent: 0 });
+        localStorage.setItem(STORAGE_KEY, raw);
+        lastStored = raw;
+        saved = loadAstraState(raw);
+      }
     } catch { /* Storage access itself is unavailable. */ }
   }
 }
 
-const initial = (() => {
-  try { return loadAstraState(localStorage.getItem(STORAGE_KEY)); }
-  catch { return loadAstraState(null); }
-})();
-
 export const useAstraTags = create<AstraState>((set, get) => ({
-  ...initial,
-  setConsent: (consent) => { set({ consent }); persist(get()); },
+  ...saved,
+  setConsent: (consent) => { refreshAstraStorage(); set({ consent }); persist(get()); },
   setMode: (mode) => {
+    refreshAstraStorage();
     const state = get();
     if (state.mode === mode) return;
     // Review can send tag hints and excerpts of longer recordings. Ask again before changing scope.
@@ -144,6 +179,7 @@ export const useAstraTags = create<AstraState>((set, get) => ({
     persist(get());
   },
   setLocalShort: (localShort) => {
+    refreshAstraStorage();
     const state = get();
     if (state.localShort === localShort) return;
     const expandsScope = !localShort && state.mode === 'primary' && state.consent === 'on';
@@ -151,12 +187,18 @@ export const useAstraTags = create<AstraState>((set, get) => ({
     persist(get());
   },
   saveResult: (id, result) => {
+    refreshAstraStorage();
     if (get().results[id] === result) return;
     const results = bounded({ ...get().results, [id]: result }, id);
-    set({ results }); persist(get());
+    // A late reply may update the cache, never the persisted permission.
+    set({ results }); persist({ ...saved, results });
   },
-  clearResults: () => { set({ results: {} }); persist(get()); },
+  clearResults: () => { refreshAstraStorage(); set({ results: {} }); persist({ ...saved, results: {} }); },
 }));
+
+if (typeof window !== 'undefined') window.addEventListener('storage', event => {
+  if (event.key === STORAGE_KEY || event.key === null) refreshAstraStorage();
+});
 
 // Review answers belong to the inspector only. Publish primary answers before
 // invalidating filters, so every subscriber sees the same display snapshot.
