@@ -6,10 +6,37 @@ from unittest.mock import patch
 
 from astra import digest
 from catalog_listen import PROMPT, canonical
-from catalog_score import load_decisions, read_answers
+from catalog_score import audio_fingerprint, load_decisions, read_answers, same_replay
 
 
 class TestRepeat(unittest.TestCase):
+    def test_moving_workspaces_preserves_only_the_portable_audio_identity(self):
+        rows = [{'id': 'set:one'}, {'id': 'set:two'}]
+        with tempfile.TemporaryDirectory() as tmp:
+            left, right = Path(tmp) / 'left', Path(tmp) / 'right'
+            for base in (left, right):
+                (base / 'audio').mkdir(parents=True)
+                (base / 'audio/one.wav').write_bytes(b'a')
+                (base / 'audio/two.wav').write_bytes(b'bc')
+            cache, content = audio_fingerprint(left, 'eval', rows)
+            other, moved = audio_fingerprint(right, 'eval', rows)
+            self.assertNotEqual(cache, other)
+            self.assertEqual(content, moved)
+            self.assertNotEqual(content, audio_fingerprint(right, 'eval', rows[::-1])[1])
+            # Concatenated bytes stay unchanged, file boundaries change.
+            (right / 'audio/one.wav').write_bytes(b'ab')
+            (right / 'audio/two.wav').write_bytes(b'c')
+            self.assertNotEqual(content, audio_fingerprint(right, 'eval', rows)[1])
+
+    def test_replay_still_requires_exact_display_and_annotations(self):
+        archived = dict(input='original', annotations='truth', displaySha256={'before': 'a', 'release': 'b'},
+                        timbreSha256=None)
+        new = dict(archived, input='moved')
+        self.assertTrue(same_replay(new, archived))
+        for key in ('annotations', 'displaySha256', 'timbreSha256'):
+            self.assertFalse(same_replay(dict(new, **{key: 'wrong'}), archived))
+        self.assertFalse(same_replay({}, {}))
+
     def test_separate_digests_for_a_new_answer_and_the_original(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

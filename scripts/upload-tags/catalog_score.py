@@ -5,6 +5,7 @@ contain only aggregate counts and file digests. See catalog.md for the design.
 """
 import argparse
 import csv
+import hashlib
 import json
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -14,6 +15,7 @@ from astra_selection import POLICY
 from catalog_listen import FLAC, PROMPT, REFERENCES, REPEATS, SETS, canonical, load, prompt_labels
 from catalog_report import tag_index
 from compare import COUNTS, bootstrap, metrics
+from compare_astra import input_identity
 from verify_astra import BASE, MODELS, SCOPE, exact_f1, require
 
 ARCHIVE = Path(__file__).resolve().parents[2] / 'docs/evaluations/upload-accuracy-2026-12-13/catalog'
@@ -110,6 +112,22 @@ def picker_aliases(inventory):
     return aliases
 
 
+def audio_fingerprint(work, dataset, records):
+    """Return the cache identity and the same ordered file check without paths."""
+    base = work / ('catalog-' + FLAC[dataset][0]) if dataset in FLAC else work
+    extension = '.flac' if dataset in FLAC or dataset == 'transfer' else '.wav'
+    content = hashlib.sha256()
+    cache = input_identity(base.resolve(), records, extension, content=content)
+    return cache, content.hexdigest()
+
+
+def same_replay(current, archived):
+    """Only compare path-independent fields after checking the audio locally."""
+    fields = {'annotations', 'displaySha256', 'timbreSha256'}
+    return (current.keys() == archived.keys() == fields | {'input'}
+            and all(current[k] == archived[k] for k in fields))
+
+
 def local(work, dataset, records, inventory):
     """Check the model identities, exact set membership and reference ordering."""
     new = dataset in FLAC
@@ -139,6 +157,9 @@ def local(work, dataset, records, inventory):
         fingerprints[name] = digest(canonical(rows))
         decisions[name] = {uid: ({aliases.get(t, t) for t in values} & keys) | set(timbre.get(uid, []))
                            for uid, values in rows.items()}
+    cache, content = audio_fingerprint(work, dataset, records)
+    require(identity[0] == cache and content == load(ARCHIVE / 'audio.json')[dataset],
+            'Different audio files or stale local cache')
     return decisions, dict(input=identity[0], annotations=identity[1], displaySha256=fingerprints,
                            timbreSha256=digest(canonical(timbre)) if new else None)
 
@@ -347,7 +368,9 @@ def all_scores(work, short):
     records = load(work / 'catalog-references/items.json', REFERENCES)
     original = {keys[t] for t in LABELS}
     frozen = load(ARCHIVE / 'selection.json')
-    require(frozen == select(work), 'Development choice changed')
+    current = select(work)
+    require(same_replay(current['local'], frozen['local']) and dict(current, local=frozen['local']) == frozen,
+            'Development choice changed')
     selected = set(frozen['selected'])
     listeners = merged_answers(work, keys, FSD if short else SETS)
     datasets = FSD if short else list(dict.fromkeys(r['dataset'] for r in records)) + list(FLAC)

@@ -128,18 +128,26 @@ def verify_local(counts, recorded):
         raise ValueError('Local decisions do not reproduce the benchmark')
 
 
-def input_identity(work, items, extension='.wav'):
-    """Match eval-tag-input.ts for the file-based replay.sh protocol, including paths."""
+def input_identity(work, items, extension='.wav', *, content=None):
+    """Match eval-tag-input.ts, optionally hashing the same ordered inputs without absolute paths."""
     ids = [item['id'] for item in items]
     options = dict(interpretation=dict(rowSeconds=0, fromFiles=True, ids=ids), withFast=True, tail=True)
     h = hashlib.sha256(b'eval-tag-cache-v2')
-    h.update(json.dumps(options, separators=(',', ':')).encode())
+    encoded = json.dumps(options, separators=(',', ':')).encode()
+    h.update(encoded)
+    if content is not None:
+        content.update(encoded)
     for uid in ids:
         path = work / 'audio' / (uid.split(':')[1] + extension)
         h.update(os.path.abspath(path).encode())
+        file_hash = hashlib.sha256() if content is not None else None
         with path.open('rb') as f:
             while block := f.read(1024 * 1024):
                 h.update(block)
+                if file_hash is not None:
+                    file_hash.update(block)
+        if file_hash is not None:
+            content.update(file_hash.digest())
     return h.hexdigest()
 
 

@@ -136,6 +136,9 @@ def verify(directory, checkout=None, *, main_only=False):
     require(result['fingerprints'].keys() == datasets.keys(), 'Missing source fingerprints')
     if not main_only:
         check_sessions(sessions, datasets)
+        content = load(directory / 'audio.json')
+        require(content.keys() == datasets.keys() and all(digest.fullmatch(v) for v in content.values()),
+                'Missing portable audio fingerprints')
         manifests = load(directory / 'manifests.json')
         require(set(FLAC) == manifests.keys() and all(digest.fullmatch(v) for v in manifests.values()),
                 'Incomplete paired data')

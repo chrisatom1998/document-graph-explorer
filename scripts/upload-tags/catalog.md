@@ -115,7 +115,7 @@ python "$P/catalog_listen.py" "$W" seal "$panel" --lock "$TASK_SHA"
 python "$P/catalog_repeat.py" "$W" "$panel" "$ANSWERS_SHA" "$W/$panel-repeat.json"
 ```
 
-Give a fresh GPT-6.3 Astra listener at medium reasoning only the contents of its `catalog-listening/PANEL/blind-NN` directory. Use `prompt.txt` and each group of files in `batches.json`, in order. Save one JSON object per batch named `batch-0.json`, `batch-1.json` and so on, mapping each exact recording code to a list of allowed tags. Preserve empty arrays. A missing response fails the run. The repeat scorer verifies the batches and local replay against the archive. It reports only direct comparisons, keeps creator recall separate from F1 and never changes the app's chosen model.
+Give a fresh GPT-6.3 Astra listener at medium reasoning only the contents of its `catalog-listening/PANEL/blind-NN` directory. Use `prompt.txt` and each group of files in `batches.json`, in order. Save one JSON object per batch named `batch-0.json`, `batch-1.json` and so on, mapping each exact recording code to a list of allowed tags. Preserve empty arrays. A missing response fails the run. The repeat scorer verifies the batches and local replay against the archive. It recalculates the path-specific cache identifier locally and checks a second SHA-256 digest of the ordered IDs, settings and individual file hashes against audio.json. Moving the work directory requires a fresh local replay. It preserves the second digest. It reports only direct comparisons, keeps creator recall separate from F1 and never changes the app's chosen model.
 
 ### Recompute the archived selection
 

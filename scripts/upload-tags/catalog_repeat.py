@@ -13,7 +13,7 @@ from pathlib import Path
 
 from astra import LABELS
 from catalog_listen import PROMPT, REFERENCES, SETS, load, seal
-from catalog_score import ARCHIVE, FLAC, inventory_keys, load_decisions, read_answers, score_rows, tag_rows
+from catalog_score import ARCHIVE, FLAC, inventory_keys, load_decisions, read_answers, same_replay, score_rows, tag_rows
 from verify_astra import require
 
 
@@ -32,7 +32,7 @@ def score(work, cohort, answer_sha):
     # A single blind session can mix two tests with different ground truth.
     for dataset in sorted({r['dataset'] for r in lock['clips'].values()}):
         rows, pred, identity, _ = load_decisions(work, dataset, source, inventory, keys, answers, direct_only=True)
-        require(identity == reference[dataset], 'Changed local replay')
+        require(same_replay(identity, reference[dataset]), 'Changed local replay')
         info, tags = score_rows(dataset, rows, pred, original)
         reports[dataset] = dict(info, labels=tag_rows(dataset, tags, info), fingerprints=identity)
         for r in rows:
