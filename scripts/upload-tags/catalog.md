@@ -46,3 +46,5 @@ To check more of the labels for which only creator tags were available, add the 
 - [Percussion](catalog_percussion.py) compares nine ride cymbal recordings to nine crashes and hi-hats, and nine bongo strikes to nine darbuka hits. The cymbals share a performer with the snare controls. The hand drums come from one recording session. No conga or clave comparisons use the historical VCSL and VSCO collections.
 
 - [Plucked strings and lamellophones](catalog_strings.py) compares ten banjo recordings with ten ukulele and five lyre or zither controls. The other comparison uses ten jaw harp and ten kalimba recordings. Strumming, individual notes, duration and encoding vary by source.
+
+- [Saxophones and whistling](catalog_winds.py) compares five alto and five baritone saxophone parts to clarinet and bass clarinet playing the same parts. These come from the same collection as the oboe controls. Ten more pairs compare whistling with singing the same melody by the same person, using just the response from each trial.

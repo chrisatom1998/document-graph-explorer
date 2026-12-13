@@ -118,5 +118,11 @@
     "groups": 30,
     "lockSha256": "88b3b4b94af3087acea9b7887b86edcd1813fc184d9ac7ef2e4098af167b15d5",
     "batches": 347
+  },
+  "winds-test": {
+    "clips": 40,
+    "groups": 2,
+    "lockSha256": "ce72fcc5bb8a5d7da5b2de71a93521dff7f65b434f6fc9e7b16a9215f7562f4d",
+    "batches": 9
   }
 }
