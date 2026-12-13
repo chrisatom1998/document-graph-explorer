@@ -8,36 +8,36 @@ The **172 choices** in the DJ editor cover sources, production and character. Th
 
 | Scope on the primary recordings | Before | Updated local | Local with optional two-label switch | Astra alone |
 | --- | ---: | ---: | ---: | ---: |
-| Expanded 61 references, full catalog prompt | 64.33% | 69.19% | **69.95%** | 60.97% |
-| First 44 references, original prompt | 63.73% | 69.23% | **70.16%** | 68.25% |
+| Expanded 61 references, full catalog prompt | 64.33% | 69.28% | **70.03%** | 60.97% |
+| First 44 references, original prompt | 63.73% | 69.28% | **70.21%** | 68.25% |
 
-Values are micro F1. The local rows use the audio-only replay. The optional switch uses the same two direct answers from the original prompt in both rows. The [expanded comparison](catalog/) includes a six-label alternative that scored 70.08% on 61 labels but fell below the two-label option on the original test. Across all recorded tests, **116 tags** have both positive and negative examples. For the remaining **56**, we report how many creator-supplied tags were recovered. There is no single accuracy figure for all 172.
+Values are micro F1. Both local scores round to 69.28%. The 61-label comparison has 1,620 correct tags and 424 extra tags. The corresponding counts for 44 labels are 1,318 and 287. The local rows use the audio-only replay. The optional switch uses the same two direct answers from the original prompt in both rows. The [expanded comparison](catalog/) includes a six-label alternative that scored 70.17% on 61 labels but fell below the two-label option on the original test. Across all recorded tests, **116 tags** have both positive and negative examples. For the remaining **56**, we report how many creator-supplied tags were recovered. There is no single accuracy figure for all 172.
 
 ## Original comparison on 44 tags
 
-Across **1,402 original recordings from 744 uploaders**, the local release found 49 additional annotated sounds and produced 223 fewer unmatched tags than the original. F1 rose **5.50 percentage points**. The revised release is a follow-up. We saw the first comparison before deciding which changes to keep.
+Across **1,402 original recordings from 744 uploaders**, the local release found 51 additional annotated sounds and produced 222 fewer unmatched tags than the original. F1 rose **5.54 percentage points**, calculated from the unrounded scores. The revised release is a follow-up. We saw the first comparison before deciding which changes to keep.
 
 | Full scan, audio only | Correct tags | Extra tags | Missed tags | Precision | Recall | Micro F1 | Macro F1 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Before | 1,267 | 509 | 933 | 71.34% | 57.59% | 63.73% | 65.37% |
 | After phases 1–4 | 1,249 | 342 | 951 | 78.50% | 56.77% | 65.89% | 65.29% |
 | Phase 5, frozen | 1,268 | 259 | 932 | 83.04% | 57.64% | 68.04% | 66.22% |
-| Local release | 1,316 | 286 | 884 | 82.15% | 59.82% | 69.23% | 68.44% |
+| Local release | 1,318 | 287 | 882 | 82.12% | 59.91% | 69.28% | 68.49% |
 | GPT-6.3 Astra alone | 1,709 | 1,099 | 491 | 60.86% | 77.68% | 68.25% | 68.72% |
-| Astra for drums and siren | 1,353 | 304 | 847 | 81.65% | 61.50% | 70.16% | 68.73% |
-| Astra for 10–30 seconds | 1,581 | 694 | 619 | 69.49% | 71.86% | 70.66% | 70.34% |
+| Astra for drums and siren | 1,355 | 305 | 845 | 81.63% | 61.59% | 70.21% | 68.78% |
+| Astra for 10–30 seconds | 1,583 | 695 | 617 | 69.49% | 71.95% | 70.70% | 70.40% |
 
-Before restoring two one-shot cutoffs, the local release scored 69.09% and the two-label switch scored 70.09%. The table includes the [correction](../../../scripts/upload-tags/release.md#correcting-the-one-shot-holdback).
+Before restoring two one-shot cutoffs, the local release scored 69.09% and the two-label switch scored 70.09%. The [kick and hi-hat fix](../../../scripts/upload-tags/release.md#correcting-the-one-shot-holdback) raised those to 69.23% and 70.16%. The table includes a further [rain correction](../../../scripts/upload-tags/release.md#agreement-when-the-second-classifier-cannot-run). It restores tentative estimates on short clips where a required second model could never supply an answer.
 
-The first three rows and the direct Astra run were [frozen together](frozen/). Astra led the strongest frozen local model by **0.21 points**. Its 95% paired interval ran from −3.06 to +3.26 points. Against the revised local release, Astra trailed by **0.98 points** with an interval from −3.99 to +1.78. Neither comparison establishes a clear overall advantage for Astra. Its higher recall comes with 813 more unmatched tags than the revised local model.
+The first three rows and the direct Astra run were [frozen together](frozen/). Astra led the strongest frozen local model by **0.21 points**. Its 95% paired interval ran from −3.06 to +3.26 points. Against the revised local release, Astra trailed by **1.03 points** with an interval from −4.02 to +1.71. Neither comparison establishes a clear overall advantage for Astra. Its higher recall comes with 812 more unmatched tags than the revised local model.
 
 | Change in micro F1 | Difference in points | Paired 95% interval |
 | --- | ---: | ---: |
 | Phases 1–4 vs before | +2.16 | +0.86 to +3.46 |
 | Frozen phase 5 vs before | +4.31 | +2.84 to +5.92 |
-| Local release vs before | +5.50 | +4.14 to +6.85 |
-| Astra for drums and siren vs local release | +0.93 | +0.44 to +1.50 |
-| Astra for 10–30 seconds vs local release | +1.43 | −0.59 to +3.37 |
+| Local release vs before | +5.54 | +4.20 to +6.91 |
+| Astra for drums and siren vs local release | +0.93 | +0.44 to +1.49 |
+| Astra for 10–30 seconds vs local release | +1.42 | −0.60 to +3.37 |
 
 The last two strategies are exploratory. The duration option uses the existing 10-second boundary. For the other option, a [fixed screen](selection.json) selected two labels on 1,703 separate development recordings. Each needed at least five positives, 60% precision, 30% recall and higher F1 than the local release. On the primary evaluation, Astra improved **drums** from 69.41% to 86.64% F1, but **siren** fell from 74.29% to 69.77% with just 20 positives. We kept the selected pair intact for the second comparison.
 
@@ -45,18 +45,20 @@ The last two strategies are exploratory. The duration option uses the existing 1
 
 | Duration | Clips | Before | Phases 1–4 | Frozen phase 5 | Local release | Astra alone |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Up to 2.25 s | 72 | 65.56% | 74.71% | 78.31% | 76.74% | 68.39% |
+| Up to 2.25 s | 72 | 65.56% | 74.71% | 78.31% | 77.71% | 68.39% |
 | Over 2.25 to under 10 s | 710 | 68.32% | 69.40% | 72.51% | 74.20% | 69.01% |
 | 10 to 30 s | 620 | 58.79% | 61.33% | 62.30% | 63.17% | 67.49% |
 
-All entries are micro F1. On the 72 one-shots, **recall missed the 15% relative improvement target**. The original found 59 of 96 annotated sounds. Phases 1–4 and the frozen phase 5 each found 65 (+10.2% relative). The release found 66 (+11.9%) with 10 extra tags, down from 25. Across all durations, the **43.8% drop in extra tags** beat the 25% goal. Macro F1 improved in phase 5. Under the fast scan, F1 went from 63.37% to 68.43%. With reliable tags only it went from 62.62% to 67.26%. Allowing original name hints gave 65.58% to 70.72%. These are separate runs.
+All entries are micro F1. On the 72 primary one-shots, **recall rose 15.3% relative**, just above the 15% target. The original found 59 of 96 annotated sounds. Phases 1–4 and the frozen phase 5 each found 65 (+10.2% relative). The previous local release found 66 (+11.9%) with 10 extra tags. Restoring tentative rain estimates brought the total to 68 of 96 with 11 extra tags, down from 25. That is an increase from 61.46% to 70.83% recall. Just two recovered rain annotations made the difference, and the gain did not repeat on the second set.
+
+Across all durations, the **43.6% drop in extra tags** beat the 25% goal. Macro F1 improved in phase 5. Under the fast scan, F1 went from 63.37% to 68.48%. With reliable tags only it went from 62.62% to 67.26%. Allowing original name hints gave 65.58% to 70.77%. These are separate runs.
 
 | What the entire tag list got right | Before | Phases 1–4 | Frozen phase 5 | Local release | Astra alone |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Exact set of measured labels, 1,402 clips | 658 | 747 | 791 | 796 | 545 |
-| Exact set with multiple labels, 567 clips | 123 | 141 | 161 | 170 | 187 |
+| Exact set with multiple labels, 567 clips | 123 | 141 | 161 | 171 | 187 |
 | All annotated tags recovered, allowing extras, 201 clips with multiple families | 7 | 14 | 8 | 8 | 95 |
-| At least one extra tag on 450 clips with no mapped positives | 169 | 90 | 66 | 71 | 346 |
+| At least one extra tag on 450 clips with no mapped positives | 169 | 90 | 66 | 72 | 346 |
 
 Exact matches rose from 46.93% to 56.78% for the local release. Astra scored 38.87%. On recordings with several kinds of sound, Astra recovered more complete sets. The [combination counts](combinations.json) group related tags, such as drums and individual kit pieces, to distinguish several sounds from several descriptions of one sound.
 
@@ -78,15 +80,15 @@ Astra performed better on **1,193 other recordings from 660 uploaders**. Only 22
 
 The local change from the original was +0.22 points (−1.55 to +2.06) and the two-label switch added just +0.07 points over local (−0.14 to +0.31). There were seven drum positives and no siren positives. The duration option helped on these recordings, but missed the false positive goal on the primary set.
 
-**Short clips remain a risk.** On the 98 additional one-shots, local recall fell from 40/55 to 29/55, with 13 extra tags instead of 22. Direct Astra recovered 40 but added 40. Eight of the 44 tags had positive examples. We checked a [third short sample](catalog/#additional-short-recordings) separately. [Full counts](astra-transfer.json) · [per tag](astra-transfer-tags.csv) · [multiple sounds](combinations-transfer.json)
+**Short clips remain a risk.** On the 98 additional one-shots, local recall fell from 40/55 to 29/55, with 13 extra tags instead of 22. The stricter Foley rule accounts for ten of those eleven net misses. It found 16 of 33 Foley annotations, down from 26, and cut false alarms from eight to two. Direct Astra recovered 40 across the 44 labels but added 40. Eight of the 44 tags had positive examples. We checked a [third short sample](catalog/#additional-short-recordings) separately. [Full counts](astra-transfer.json) · [per tag](astra-transfer-tags.csv) · [multiple sounds](combinations-transfer.json)
 
 ![Paired changes in micro F1 for three uses of Astra on the two groups of recordings](paired-f1.svg)
 
 ### Sensitivity to previously used recordings and overlapping labels
 
-Older experiments used 674 of the 1,402 primary recordings. Dropping every uploader associated with those experiments left 409 clips from 315 uploaders. F1 was 60.98% before, 67.56% for the release and 64.55% for Astra. Dropping 18 labels with historical exposure instead gave 60.76%, 67.16% and 67.78%. This second check removes both labels in the optional switch.
+Older experiments used 674 of the 1,402 primary recordings. Dropping every uploader associated with those experiments left 409 clips from 315 uploaders. F1 was 60.98% before, 67.70% for the release and 64.55% for Astra. Dropping 18 labels with historical exposure instead gave 60.76%, 67.16% and 67.78%. This second check removes both labels in the optional switch.
 
-All 42 bass guitar references on the primary set also carry the guitar label. Counting every predicted bass guitar as a guitar too raised local F1 to 69.32% and Astra to 69.21%. These [exploratory checks](sensitivity.json) show how the sample and the reference conventions can affect the ranking. They did not change the app defaults.
+All 42 bass guitar references on the primary set also carry the guitar label. Counting every predicted bass guitar as a guitar too raised local F1 to 69.37% and Astra to 69.21%. These [exploratory checks](sensitivity.json) show how the sample and the reference conventions can affect the ranking. They did not change the app defaults.
 
 ## Hits, loops and endings
 
@@ -132,7 +134,7 @@ We trained separate [humming and shushing classifiers](vocal/) on public vocal r
 4. **Corrections and filtering.** Listener choices outrank detections. The inspector distinguishes confirmations, likely and possible sounds and name hints. A reliable-only filter omits weak suggestions. In a separate [simulation](feedback.json) on 1,141 development recordings from 703 uploaders, matching simulated corrections from other uploaders added ten true and two false positives. This optimistic exercise did not use anyone's private corrections or train the live app.
 5. **Training.** The release includes 15 learned classifiers and three one-shot classifiers on the existing CLAP encoder. CPU training used 2,809 eligible FSD50K development clips, 1,470 NSynth training note crops and 914 rendered phrases. The [training recipe](../../../scripts/upload-tags/training.md) explains the individual fits, validation splits and licenses. No user recordings went into training. Reassembling the selected coefficients from the fits reproduced the app's assets byte for byte.
 
-The frozen candidate missed too many drum hits and spoken phrases. We kept the earlier kick, clap and hi-hat classifiers, retained the earlier phrase rule, dropped the experimental foley example bank and marked weaker evidence as tentative. An audit found that two one-shot cutoffs still suppressed kick and hi-hat evidence from the restored classifiers. Restoring those cutoffs for supported one-shots added four matches on two primary clips without changing the extra tag count. The [follow-up protocol](../../../scripts/upload-tags/release.md) records the changes before scoring that revision. We did not fit any new cutoffs on the evaluation files.
+The frozen candidate missed too many drum hits and spoken phrases. We kept the earlier kick, clap and hi-hat classifiers, retained the earlier phrase rule, dropped the experimental foley example bank and marked weaker evidence as tentative. An audit found that two one-shot cutoffs still suppressed kick and hi-hat evidence from the restored classifiers. Restoring those cutoffs for supported one-shots added four matches on two primary clips without changing the extra tag count. A later audit found the coverage problem on short rain sounds. The restored rule found two of the three development examples and produced no false alarms on 408 negatives. The water rule stays conservative because its earlier cutoff produced four false alarms with no positives in that same set. The [follow-up protocol](../../../scripts/upload-tags/release.md) records the changes before scoring that revision. We did not fit any new cutoffs on the evaluation files.
 
 ## How to interpret the tests
 

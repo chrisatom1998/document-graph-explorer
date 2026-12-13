@@ -121,7 +121,7 @@ Each label counts once in its row. The higher support subset requires at least f
 | percussion loop | New creators | 6 | 6 | — | 3/6 | 3/6 | 2/6 |
 | phone ring | FSD50K | 15 | 9 | 1372 | 42.1% | 42.1% | 33.3% |
 | pitched vocal | New creators | 1 | 1 | — | 0/1 | 0/1 | 1/1 |
-| rain ambience | FSD50K | 45 | 37 | 1357 | 72.5% | 75.7% | 50.7% |
+| rain ambience | FSD50K | 45 | 37 | 1357 | 72.5% | 77.9% | 50.7% |
 | record stop | Additional creator tags | 3 | 2 | — | 1/3 | 1/3 | 0/3 |
 | reese bass | Creator tags | 4 | 2 | — | 3/4 | 3/4 | 1/4 |
 | reverse cymbal | Creator tags | 2 | 2 | — | 2/2 | 2/2 | 0/2 |

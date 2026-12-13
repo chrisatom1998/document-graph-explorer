@@ -7,9 +7,10 @@ from label_explorer import ARCHIVE, START, END, pack, updated
 
 class TestExplorer(unittest.TestCase):
     def test_published_catalog(self):
-        rows = pack(ARCHIVE)
+        reports = pack(ARCHIVE)
+        rows = reports['tags']
         html = (ARCHIVE / 'explorer.html').read_text(encoding='utf-8')
-        self.assertEqual(updated(html, rows), html, 'Run label_explorer.py --write')
+        self.assertEqual(updated(html, reports), html, 'Run label_explorer.py --write')
         self.assertEqual(len(rows), 172)
         self.assertEqual(sum(r['original'] for r in rows), 44)
         self.assertEqual(sum(r['hidden'] for r in rows), 34)
@@ -30,8 +31,19 @@ class TestExplorer(unittest.TestCase):
                     else:
                         self.assertIsNone(fp, 'No negatives does not mean zero wrong predictions')
 
+    def test_instrument_and_recognition_keys_are_not_extra_scores(self):
+        entries = {r['key']: r for r in pack(ARCHIVE)['recognition']}
+        self.assertEqual(len(entries), 190)
+        self.assertEqual(sum(e['instrument'] for e in entries.values()), 67)
+        separate = [r for r in entries.values() if not r['target']]
+        self.assertEqual(len(separate), 49)
+        self.assertEqual(sum(e['instrument'] for e in separate), 32)
+        self.assertEqual(entries['source:hi-hat']['target'], 'effect:hi-hat')
+        self.assertEqual(entries['source:tuba']['target'], 'source:horn')
+        self.assertIsNone(entries['source:harpsichord']['target'])
+
     def test_script_breakout_and_idempotent_replacement(self):
-        rows = [{'name': '</script><script>bad()</script>', 'unicode': 'a < b & c\u2028'}]
+        rows = {'tags': [{'name': '</script><script>bad()</script>', 'unicode': 'a < b & c\u2028'}]}
         html = updated('before' + START + 'old' + END + 'after', rows)
         self.assertEqual(html.count(END), 1)
         self.assertEqual(json.loads(html.split(START)[1].split(END)[0]), rows)

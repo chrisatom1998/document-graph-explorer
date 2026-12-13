@@ -2,11 +2,11 @@
 
 [Look up a tag](labels.md) · [All counts by source](tags.csv) · [Reference coverage](coverage.csv) · [Full results and intervals](results.json) · [Release decision](../README.md)
 
-For an interactive comparison, save [the offline explorer](explorer.html) using **Download raw file** on GitHub and open it in a browser. Search by tag or alias, filter by sample support and select a tag to inspect the counts. The explorer includes aggregate data and runs without a network connection.
+For an interactive comparison, save [the offline explorer](explorer.html) using **Download raw file** on GitHub and open it in a browser. Search by tag or alias, filter by sample support and select a tag to inspect the counts. Open **Instrument and recognition names** to see which of the other names in the app share a correction with a DJ tag. The explorer includes aggregate data and runs without a network connection.
 
 The editor offers **172 distinct tags**. The original listening comparison tested a 44-label subset. The wider test gave GPT-6.3 Astra the complete catalog and reused the audio from that comparison. We used new listeners who had no filenames, reference labels or local suggestions.
 
-**Keep local tagging as the default.** On the primary set, the full catalog prompt found 283 more annotated sounds than the revised local system and produced 1,275 more unmatched tags. The narrower, optional switch for drums and siren gave a better balance. A user who wants to inspect suggestions for the wider range can choose **Full catalog** in Music analysis. That method sends eligible audio after consent and leaves the decision to the listener.
+**Keep local tagging as the default.** On the primary set, the full catalog prompt found 279 more annotated sounds than the revised local system and produced 1,273 more unmatched tags. The narrower, optional switch for drums and siren gave a better balance. A user who wants to inspect suggestions for the wider range can choose **Full catalog** in Music analysis. That method sends eligible audio after consent and leaves the decision to the listener.
 
 ## What the labels mean
 
@@ -39,17 +39,17 @@ The local rows use the audio-only CPU replay. **Two labels** means the local rel
 
 ### Primary recordings
 
-There are 1,402 recordings, 744 uploaders and 2,633 positive annotations. The 61 labels cover only part of each model’s output. We could score **2,038 of 6,539** local predictions and **3,596 of 8,316** full-prompt Astra predictions. We omitted the 4,501 and 4,720 unjudged predictions respectively from precision. A prediction without a reference counts as neither correct nor incorrect.
+There are 1,402 recordings, 744 uploaders and 2,633 positive annotations. The 61 labels cover only part of each model’s output. We could score **2,044 of 6,545** local predictions and **3,596 of 8,316** full-prompt Astra predictions. We omitted the 4,501 and 4,720 unjudged predictions respectively from precision. A prediction without a reference counts as neither correct nor incorrect.
 
 | System | Correct | Extra | Missed | Precision | Recall | Micro F1 | Macro F1 | F1 on original 44 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Before | 1,576 | 691 | 1,057 | 69.52% | 59.86% | 64.33% | 64.40% | 63.73% |
-| Local release | 1,616 | 422 | 1,017 | 79.29% | 61.37% | 69.19% | 66.72% | 69.23% |
-| **Two labels** | 1,653 | 440 | 980 | 78.98% | 62.78% | **69.95%** | 66.93% | **70.16%** |
+| Local release | 1,620 | 424 | 1,013 | 79.26% | 61.53% | 69.28% | 66.77% | 69.28% |
+| **Two labels** | 1,657 | 442 | 976 | 78.94% | 62.93% | **70.03%** | 66.98% | **70.21%** |
 | Astra alone | 1,899 | 1,697 | 734 | 52.81% | 72.12% | 60.97% | 64.22% | 59.81% |
-| Six labels | 1,620 | 370 | 1,013 | 81.41% | 61.53% | 70.08% | 68.17% | 69.36% |
+| Six labels | 1,624 | 372 | 1,009 | 81.36% | 61.68% | 70.17% | 68.22% | 69.41% |
 
-The new local model recovered 40 additional tags while cutting extra tags by 269, or 38.9%. The F1 increase was 4.86 percentage points, with a 95% paired interval from +3.65 to +6.13. Adding the two opt-in estimates raised F1 by another 0.76 points (+0.35 to +1.23). For Astra alone versus local the interval was −11.41 to −5.16 points.
+The new local model recovered 44 additional tags while cutting extra tags by 267, or 38.6%. The F1 increase was 4.95 percentage points, with a 95% paired interval from +3.77 to +6.19. Adding the two opt-in estimates raised F1 by another 0.76 points (+0.35 to +1.23). For Astra alone versus local the interval was −11.48 to −5.25 points.
 
 ### Additional uploaders
 
@@ -69,7 +69,7 @@ Here, the local release cut extra tags by 182 but also lost 76 correct matches. 
 
 Two of the 1,703 development files have identical audio and labels from the same uploader. Omitting either copy leaves both candidate lists unchanged. We kept the original development counts. The [development screen](selection.json) chose applause, clock, finger snap, thunder, typing and bass guitar. They improved expanded primary F1 by 0.13 points compared with the two-label system. Its interval ran from −0.35 to +0.61. On the additional set the difference was 0.11 points (−0.19 to +0.41). The six-label version also lowered the original primary 44-label score by 0.79 points. That failed the [predefined safeguard](../../../../scripts/upload-tags/catalog.md#choosing-defaults-after-consent). We kept the earlier pair intact.
 
-Before the [one-shot correction](../../../../scripts/upload-tags/release.md#correcting-the-one-shot-holdback), primary F1 on the 61 was 69.08% local, 69.90% with two labels and 69.97% with six. Reapplying the development rules produced the same two lists. The comparison used the same listening answers.
+Before the [one-shot correction](../../../../scripts/upload-tags/release.md#correcting-the-one-shot-holdback), primary F1 on the 61 was 69.08% local, 69.90% with two labels and 69.97% with six. After that correction the scores were 69.19%, 69.95% and 70.08%. The current table includes the [one-shot rain fix](../../../../scripts/upload-tags/release.md#agreement-when-the-second-classifier-cannot-run). Two additional matches and one additional false alarm also counted toward the parent ambience tag. Reapplying the development rules produced the same two lists. The comparison used the same listening answers.
 
 ## Additional short recordings
 

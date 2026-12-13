@@ -1,5 +1,5 @@
 dataset,split,key,positives,negatives,positiveGroups,before_tp,before_fp,before_fn,release_tp,release_fp,release_fn,incumbent_tp,incumbent_fp,incumbent_fn,catalog_tp,catalog_fp,catalog_fn,selected_tp,selected_fp,selected_fn
-tune,dev,effect:ambience,276,1427,222,213,105,63,224,58,52,224,58,52,246,259,30,224,58,52
+tune,dev,effect:ambience,276,1427,222,213,105,63,226,58,50,226,58,50,246,259,30,226,58,50
 tune,dev,effect:applause,36,1630,26,36,13,0,36,13,0,36,13,0,34,2,2,34,2,2
 tune,dev,effect:bird ambience,32,1671,27,18,14,14,18,14,14,18,14,14,28,40,4,18,14,14
 tune,dev,effect:cat meow,3,1699,3,3,5,0,3,5,0,3,5,0,3,0,0,3,5,0
@@ -22,7 +22,7 @@ tune,dev,effect:knock,5,1698,4,4,5,1,4,5,1,4,5,1,5,21,0,4,5,1
 tune,dev,effect:machine ambience,55,1648,44,41,37,14,36,24,19,36,24,19,45,103,10,36,24,19
 tune,dev,effect:male vocal,0,1703,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 tune,dev,effect:phone ring,6,1696,5,3,2,3,3,2,3,3,2,3,3,2,3,3,2,3
-tune,dev,effect:rain ambience,55,1648,52,48,14,7,46,5,9,46,5,9,29,8,26,46,5,9
+tune,dev,effect:rain ambience,55,1648,52,48,14,7,48,5,7,48,5,7,29,8,26,48,5,7
 tune,dev,effect:shaker,2,1109,2,1,2,1,1,2,1,1,2,1,2,2,0,1,2,1
 tune,dev,effect:siren,10,1693,10,8,3,2,8,3,2,9,4,1,7,4,3,8,3,2
 tune,dev,effect:snare,52,1651,33,42,20,10,41,17,11,41,17,11,46,47,6,41,17,11
@@ -60,7 +60,7 @@ tune,dev,source:strings,50,1653,32,44,6,6,43,8,7,43,8,7,14,11,36,43,8,7
 tune,dev,source:tabla,4,1699,2,0,1,4,0,1,4,0,1,4,0,0,4,0,1,4
 tune,dev,source:trumpet,15,1688,8,9,0,6,9,0,6,9,0,6,9,5,6,9,0,6
 tune,dev,source:voice,150,1553,92,104,7,46,120,21,30,120,21,30,143,135,7,120,21,30
-eval,test,effect:ambience,230,1172,165,160,81,70,151,35,79,151,35,79,214,211,16,151,35,79
+eval,test,effect:ambience,230,1172,165,160,81,70,153,36,77,153,36,77,214,211,16,153,36,77
 eval,test,effect:applause,33,1354,27,32,16,1,32,16,1,32,16,1,32,2,1,32,2,1
 eval,test,effect:bird ambience,45,1357,39,24,4,21,24,4,21,24,4,21,39,22,6,24,4,21
 eval,test,effect:cat meow,0,1402,0,0,2,0,0,2,0,0,2,0,0,0,0,0,2,0
@@ -83,7 +83,7 @@ eval,test,effect:knock,2,1400,2,1,2,1,1,2,1,1,2,1,1,21,1,1,2,1
 eval,test,effect:machine ambience,45,1357,42,22,19,23,19,4,26,19,4,26,35,75,10,19,4,26
 eval,test,effect:male vocal,5,1388,4,2,0,3,2,0,3,2,0,3,4,1,1,2,0,3
 eval,test,effect:phone ring,15,1372,9,4,0,11,4,0,11,4,0,11,3,0,12,4,0,11
-eval,test,effect:rain ambience,45,1357,37,33,13,12,28,1,17,28,1,17,18,8,27,28,1,17
+eval,test,effect:rain ambience,45,1357,37,33,13,12,30,2,15,30,2,15,18,8,27,30,2,15
 eval,test,effect:shaker,4,878,3,1,0,3,1,0,3,1,0,3,3,1,1,1,0,3
 eval,test,effect:siren,20,1382,18,13,2,7,13,2,7,15,8,5,14,3,6,13,2,7
 eval,test,effect:snare,45,1357,29,16,6,29,14,6,31,14,6,31,43,9,2,14,6,31

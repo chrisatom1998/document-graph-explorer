@@ -50,7 +50,19 @@ details{font-size:.9rem}
 summary{color:var(--local);font-weight:620}
 details p{margin:7px 0;color:var(--sub);max-width:86ch}
 .explanation{padding-bottom:15px}
+#dictionary{margin-bottom:15px}
+#dictionary .options{margin:9px 0 10px}
+#dictionary label{font-size:.84rem}
+#dictionary .tablebox{max-height:18rem}
+#dictionary table{table-layout:fixed}
+#dictionary th:first-child{width:36%}
+#dictionary th{position:sticky;top:0}
+#dictionary td,#dictionary th{text-align:left;white-space:normal;overflow-wrap:anywhere;font-size:.82rem;padding:9px 10px}
+#dictionary .muted{font-size:.8rem}
+#dictionary p{max-width:92ch}
+#dictionary small{margin-top:1px}
 .tablebox{border:1px solid var(--edge);border-radius:10px;overflow:auto}
+#comparison[hidden]+.explanation{margin-top:22px}
 table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums;line-height:1.35}
 th,td{padding:13px 14px;text-align:right;border-bottom:1px solid var(--edge);vertical-align:middle}
 th{font-weight:600;font-size:.8rem;white-space:nowrap;color:#425b55;background:var(--soft)}
@@ -103,6 +115,7 @@ footer{padding-block:21px 42px;max-width:1190px}
   #list>tbody>tr.more{display:block;background:#f8faf9}
   .more section{padding:0 7px}
   .more table td,.more table th{padding:6px 2px;font-size:clamp(.65rem,3.1vw,.78rem)}
+  #dictionary td,#dictionary th{padding:7px 5px;font-size:clamp(.75rem,3.1vw,.82rem)}
   header{font-size:.86rem;padding-block:16px}
   header time{font-size:.78rem;white-space:nowrap}
 }
@@ -128,7 +141,7 @@ footer{padding-block:21px 42px;max-width:1190px}
  <label><input id="hidden" type="checkbox">Hidden by default</label>
  <button id="reset" type="button">Reset filters</button>
 </div>
-<section class="comparison" aria-label="Comparison summary">
+<section id="comparison" class="comparison" aria-label="Comparison summary">
  <div class="change"><h2 id="compTitle">Local vs Astra</h2>
  <label>Compare local with<select id="comp"><option value="astra">Astra</option><option value="before">Before</option></select></label></div>
  <div id="bar" aria-hidden="true"></div>
@@ -142,6 +155,22 @@ footer{padding-block:21px 42px;max-width:1190px}
  <p><b>Δ</b> is Local minus the comparison score, in percentage points (pp). Positive values favor the updated local model. Counts and sorting use unrounded scores. When both measures appear, F1 rows come first.</p>
  <p>For each tag we choose one recorded source using annotation support alone, preferring both positive and negative references. A source group can be a contributor, instrument or collection. Higher support requires five positives, five negatives and five positive groups in the displayed sample. Small differences on rare labels may come from a single example.</p>
 </details>
+<details id="dictionary">
+ <summary id="otherTitle">Instrument and recognition names</summary>
+ <p>The instrument editor has 67 choices. The recognition system uses 190 entries including all 67. A shared entry uses the same correction as its DJ tag. A score for a broader tag like brass cannot tell us how well the app recognizes a tuba. Separate entries have no DJ score.</p>
+ <p>Use the search box above to find names in both lists. Category, evidence and score filters apply only to the results below.</p>
+ <div class="options">
+  <label><input id="instruments" type="checkbox">Instrument choices only</label>
+  <label><input id="separate" type="checkbox">No shared DJ tag</label>
+ </div>
+ <div class="tablebox" tabindex="0" role="region" aria-label="Matching names">
+  <table aria-label="Other names and their matching tags">
+   <thead><tr><th scope="col">Name</th><th scope="col">Use</th><th scope="col">Shared DJ tag</th></tr></thead>
+   <tbody id="native"></tbody>
+  </table>
+  <p id="noentry" hidden>No recognition entries match.</p>
+ </div>
+</details>
 <div class="barhead"><p id="summary" role="status"></p><span class="muted">Each row uses one reference source</span></div>
 <div class="tablebox">
  <table id="list" aria-label="Scores by sound tag">
@@ -154,7 +183,8 @@ footer{padding-block:21px 42px;max-width:1190px}
 </main>
 <footer>All calculations run offline. The report contains aggregate counts only. The reference sets overlap and have different kinds of annotations, so a single accuracy percentage across the 172 tags would be misleading.</footer>
 <script type="application/json" id="evidence">
-[
+{
+"tags":[
 {"key":"effect:808 bass","name":"808 bass","group":"Production","aliases":["808","808 sub"],"description":"A deep booming pitched bass with a decaying or sliding tone.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[1,0,1,0,null,0,null,0,null],"browser":null},
 {"key":"effect:acapella","name":"acapella","group":"Production","aliases":["a capella","a cappella","acapella vocal","acapellas"],"description":"Solo singing voice with no instruments, a cappella.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Voice and instrument comparisons","replay":[8,8,5,8,2,8,2,8,0],"browser":null},
 {"key":"source:accordion","name":"accordion","group":"Sound sources","aliases":[],"description":"An accordion playing bellows driven reed chords.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[20,1382,11,18,5,18,5,12,0],"browser":null},
@@ -252,7 +282,7 @@ footer{padding-block:21px 42px;max-width:1190px}
 {"key":"source:piano","name":"piano","group":"Sound sources","aliases":[],"description":"An acoustic piano playing struck musical notes.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"Note crops","replay":[32,470,1,14,28,24,17,6,1],"browser":null},
 {"key":"effect:pitched vocal","name":"pitched vocal","group":"Production","aliases":["pitch shifted vocal"],"description":"A sampled human vocal shifted noticeably in pitch.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"New creators","replay":[1,0,1,0,null,0,null,1,null],"browser":null},
 {"key":"character:pulsing","name":"pulsing","group":"Character","aliases":[],"description":"A musical tone repeatedly pulsing in volume.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[5,0,3,0,null,0,null,3,null],"browser":null},
-{"key":"effect:rain ambience","name":"rain ambience","group":"Production","aliases":["rain"],"description":"Continuous rain pattering or splashing.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[45,1357,37,33,13,28,1,18,8],"browser":null},
+{"key":"effect:rain ambience","name":"rain ambience","group":"Production","aliases":["rain"],"description":"Continuous rain pattering or splashing.","route":"Local detection","hidden":false,"original":true,"optional":false,"reference":"FSD50K","replay":[45,1357,37,33,13,30,2,18,8],"browser":null},
 {"key":"effect:record stop","name":"record stop","group":"Production","aliases":["tape stop"],"description":"Music slowing rapidly in pitch and speed to a stop.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Additional creator tags","replay":[3,0,2,1,null,1,null,0,null],"browser":null},
 {"key":"effect:reese bass","name":"reese bass","group":"Production","aliases":["neuro","reese"],"description":"A low detuned buzzing bass sound with beating and moving overtones.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[4,0,2,3,null,3,null,1,null],"browser":null},
 {"key":"effect:reverse cymbal","name":"reverse cymbal","group":"Production","aliases":["reversed crash"],"description":"A backward cymbal swelling into a sharp ending.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"Creator tags","replay":[2,0,2,2,null,2,null,0,null],"browser":null},
@@ -327,16 +357,212 @@ footer{padding-block:21px 42px;max-width:1190px}
 {"key":"effect:wobble bass","name":"wobble bass","group":"Production","aliases":["wobble"],"description":"A low synthesized bass with a rhythmic opening and closing filter.","route":"Local detection","hidden":false,"original":false,"optional":false,"reference":"New creators","replay":[8,0,5,0,null,0,null,3,null],"browser":null},
 {"key":"character:wobbling","name":"wobbling","group":"Character","aliases":[],"description":"A tone with repeated changes in pitch or filter color.","route":"Local detection","hidden":true,"original":false,"optional":false,"reference":"New creators","replay":[11,0,8,1,null,1,null,5,null],"browser":null},
 {"key":"character:woody","name":"woody","group":"Character","aliases":[],"description":"A dry woody resonant sound.","route":"Measured descriptor","hidden":false,"original":false,"optional":false,"reference":"Additional creator tags","replay":[7,0,5,4,null,4,null,2,null],"browser":null}
+],
+"recognition":[
+{"key":"source:accordion","name":"accordion","target":"source:accordion","instrument":true},
+{"key":"source:acoustic guitar","name":"acoustic guitar","target":"source:guitar","instrument":true},
+{"key":"effect:air horn","name":"air horn","target":"effect:air horn","instrument":false},
+{"key":"character:airy","name":"airy","target":"character:airy","instrument":false},
+{"key":"effect:ambience","name":"ambience","target":"effect:ambience","instrument":false},
+{"key":"effect:ambient drone","name":"ambient drone","target":"effect:atmospheric pad","instrument":false},
+{"key":"source:animal sound","name":"animal sound","target":"source:animal sound","instrument":false},
+{"key":"effect:applause","name":"applause","target":"effect:applause","instrument":false},
+{"key":"role:arpeggio","name":"arpeggio","target":null,"instrument":false},
+{"key":"effect:atmosphere","name":"atmosphere","target":null,"instrument":false},
+{"key":"role:atmosphere","name":"atmosphere","target":null,"instrument":false},
+{"key":"source:bagpipes","name":"bagpipes","target":null,"instrument":true},
+{"key":"source:banjo","name":"banjo","target":"source:banjo","instrument":true},
+{"key":"role:bass","name":"bass","target":null,"instrument":false},
+{"key":"source:bass","name":"bass","target":null,"instrument":false},
+{"key":"source:bass drum","name":"bass drum","target":null,"instrument":true},
+{"key":"source:bass guitar","name":"bass guitar","target":"source:bass guitar","instrument":true},
+{"key":"source:bassoon","name":"bassoon","target":"source:bassoon","instrument":false},
+{"key":"source:bell","name":"bell","target":"source:bell","instrument":true},
+{"key":"effect:bird ambience","name":"bird ambience","target":"effect:bird ambience","instrument":false},
+{"key":"character:bitcrushed","name":"bitcrushed","target":"character:bitcrushed","instrument":false},
+{"key":"source:bongo","name":"bongo","target":"effect:bongo","instrument":false},
+{"key":"source:bowed string instrument","name":"bowed string instrument","target":null,"instrument":true},
+{"key":"source:horn","name":"brass","target":"source:horn","instrument":false},
+{"key":"source:brass instrument","name":"brass instrument","target":null,"instrument":true},
+{"key":"source:breath","name":"breath","target":"source:breath","instrument":true},
+{"key":"character:bright","name":"bright","target":"character:bright","instrument":false},
+{"key":"source:cajon","name":"cajon","target":"source:percussion","instrument":false},
+{"key":"effect:cat meow","name":"cat meow","target":"effect:cat meow","instrument":false},
+{"key":"source:cello","name":"cello","target":"source:cello","instrument":true},
+{"key":"source:chime","name":"chime","target":null,"instrument":true},
+{"key":"effect:chimes","name":"chimes","target":"effect:chimes","instrument":false},
+{"key":"vocal:choir","name":"choir","target":null,"instrument":false},
+{"key":"role:chord","name":"chord","target":null,"instrument":false},
+{"key":"character:chorused","name":"chorused","target":"character:chorused","instrument":false},
+{"key":"source:clarinet","name":"clarinet","target":"source:clarinet","instrument":true},
+{"key":"effect:clock","name":"clock","target":"effect:clock","instrument":false},
+{"key":"source:conga","name":"conga","target":"effect:conga","instrument":false},
+{"key":"effect:crowd ambience","name":"crowd ambience","target":"effect:crowd ambience","instrument":false},
+{"key":"source:cymbal","name":"cymbal","target":"effect:cymbal","instrument":true},
+{"key":"source:cymbals","name":"cymbals","target":"effect:cymbal","instrument":false},
+{"key":"character:dark","name":"dark","target":"character:dark","instrument":false},
+{"key":"source:didgeridoo","name":"didgeridoo","target":null,"instrument":true},
+{"key":"character:distorted","name":"distorted","target":"character:distorted","instrument":false},
+{"key":"source:djembe","name":"djembe","target":"source:percussion","instrument":false},
+{"key":"effect:door","name":"door","target":"effect:door","instrument":false},
+{"key":"source:double bass","name":"double bass","target":"source:double bass","instrument":true},
+{"key":"character:falling","name":"downlifter","target":"character:falling","instrument":false},
+{"key":"effect:downlifter","name":"downlifter","target":"character:falling","instrument":false},
+{"key":"source:drum","name":"drum","target":null,"instrument":true},
+{"key":"source:drum kit","name":"drum kit","target":null,"instrument":true},
+{"key":"source:drum machine","name":"drum machine","target":null,"instrument":true},
+{"key":"source:drums","name":"drums","target":"source:drums","instrument":false},
+{"key":"character:dry","name":"dry","target":"character:dry","instrument":false},
+{"key":"character:echoing","name":"echoing","target":"character:reverberant","instrument":false},
+{"key":"source:electric guitar","name":"electric guitar","target":"source:guitar","instrument":true},
+{"key":"source:electric piano","name":"electric piano","target":"source:electric piano","instrument":true},
+{"key":"source:electronic organ","name":"electronic organ","target":null,"instrument":true},
+{"key":"source:environmental sound","name":"environmental sound","target":"source:environmental sound","instrument":false},
+{"key":"effect:explosion","name":"explosion","target":"effect:explosion","instrument":false},
+{"key":"effect:filter sweep","name":"filter sweep","target":"effect:filter sweep","instrument":false},
+{"key":"character:filtered","name":"filtered","target":"character:filtered","instrument":false},
+{"key":"character:flanged","name":"flanged","target":"character:flanged","instrument":false},
+{"key":"source:flute","name":"flute","target":"source:flute","instrument":true},
+{"key":"source:foley","name":"foley","target":"source:foley","instrument":false},
+{"key":"effect:foley hit","name":"foley hit","target":"source:foley","instrument":false},
+{"key":"effect:footsteps","name":"footsteps","target":"effect:footsteps","instrument":false},
+{"key":"source:french horn","name":"french horn","target":null,"instrument":true},
+{"key":"character:glassy","name":"glassy","target":"character:glassy","instrument":false},
+{"key":"character:gliding","name":"gliding","target":"character:gliding","instrument":false},
+{"key":"effect:glitch effect","name":"glitch effect","target":"effect:glitch effect","instrument":false},
+{"key":"source:glockenspiel","name":"glockenspiel","target":"source:glockenspiel","instrument":true},
+{"key":"source:gong","name":"gong","target":"source:gong","instrument":true},
+{"key":"character:gritty","name":"gritty","target":"character:gritty","instrument":false},
+{"key":"source:guitar","name":"guitar","target":"source:guitar","instrument":true},
+{"key":"effect:gunshot","name":"gunshot","target":"effect:gunshot","instrument":false},
+{"key":"source:hammond organ","name":"hammond organ","target":null,"instrument":true},
+{"key":"source:hand percussion","name":"hand percussion","target":"source:percussion","instrument":false},
+{"key":"source:harmonica","name":"harmonica","target":"source:harmonica","instrument":true},
+{"key":"source:harp","name":"harp","target":"source:harp","instrument":true},
+{"key":"source:harpsichord","name":"harpsichord","target":null,"instrument":true},
+{"key":"source:hi-hat","name":"hi-hat","target":"effect:hi-hat","instrument":true},
+{"key":"character:hollow","name":"hollow","target":"character:hollow","instrument":false},
+{"key":"effect:impact","name":"impact","target":"effect:impact","instrument":false},
+{"key":"source:jaw harp","name":"jaw harp","target":"source:jaw harp","instrument":false},
+{"key":"source:jingle bell","name":"jingle bell","target":null,"instrument":true},
+{"key":"source:kalimba","name":"kalimba","target":"source:kalimba","instrument":false},
+{"key":"source:keyboard (musical)","name":"keyboard (musical)","target":null,"instrument":true},
+{"key":"effect:knock","name":"knock","target":"effect:knock","instrument":false},
+{"key":"effect:laser","name":"laser","target":"effect:laser","instrument":false},
+{"key":"role:lead","name":"lead","target":null,"instrument":false},
+{"key":"effect:machine ambience","name":"machine ambience","target":"effect:machine ambience","instrument":false},
+{"key":"source:mallet instrument","name":"mallet instrument","target":"source:mallet instrument","instrument":false},
+{"key":"source:mallet percussion","name":"mallet percussion","target":null,"instrument":true},
+{"key":"source:mallet_percussion","name":"mallet percussion","target":null,"instrument":false},
+{"key":"source:mandolin","name":"mandolin","target":"source:mandolin","instrument":true},
+{"key":"source:maraca","name":"maraca","target":null,"instrument":true},
+{"key":"source:marimba","name":"marimba","target":"source:marimba","instrument":false},
+{"key":"source:marimba / xylophone","name":"marimba / xylophone","target":null,"instrument":true},
+{"key":"source:melodica","name":"melodica","target":null,"instrument":false},
+{"key":"character:metallic","name":"metallic","target":"character:metallic","instrument":false},
+{"key":"character:nasal","name":"nasal","target":"character:nasal","instrument":false},
+{"key":"source:noise","name":"noise","target":"effect:static noise","instrument":false},
+{"key":"effect:noise sweep","name":"noise sweep","target":"effect:filter sweep","instrument":false},
+{"key":"source:oboe","name":"oboe","target":"source:oboe","instrument":false},
+{"key":"character:plucked","name":"one shot","target":"character:plucked","instrument":false},
+{"key":"source:organ","name":"organ","target":"source:organ","instrument":true},
+{"key":"role:pad","name":"pad","target":null,"instrument":false},
+{"key":"source:percussion","name":"percussion","target":"source:percussion","instrument":true},
+{"key":"character:percussive","name":"percussive","target":"character:percussive","instrument":false},
+{"key":"effect:phone ring","name":"phone ring","target":"effect:phone ring","instrument":false},
+{"key":"source:piano","name":"piano","target":"source:piano","instrument":true},
+{"key":"source:plucked string instrument","name":"plucked string instrument","target":null,"instrument":true},
+{"key":"character:pulsing","name":"pulsing","target":"character:pulsing","instrument":false},
+{"key":"effect:rain ambience","name":"rain ambience","target":"effect:rain ambience","instrument":false},
+{"key":"source:rattle (instrument)","name":"rattle (instrument)","target":null,"instrument":true},
+{"key":"effect:record stop","name":"record stop","target":"effect:record stop","instrument":false},
+{"key":"effect:reverse cymbal","name":"reverse cymbal","target":"effect:reverse cymbal","instrument":false},
+{"key":"effect:reverse effect","name":"reverse effect","target":"effect:reverse effect","instrument":false},
+{"key":"effect:reverse impact","name":"reverse impact","target":"effect:reverse effect","instrument":false},
+{"key":"role:rhythm","name":"rhythm","target":null,"instrument":false},
+{"key":"character:rhythmic","name":"rhythmic","target":"character:rhythmic","instrument":false},
+{"key":"character:rhythmic stabs","name":"rhythmic stabs","target":null,"instrument":false},
+{"key":"effect:riser","name":"riser","target":"effect:riser","instrument":false},
+{"key":"character:rising","name":"rising","target":"effect:riser","instrument":false},
+{"key":"character:rolling","name":"rolling","target":"character:rolling","instrument":false},
+{"key":"source:sampler","name":"sampler","target":null,"instrument":true},
+{"key":"character:saturated","name":"saturated","target":"character:distorted","instrument":false},
+{"key":"source:saxophone","name":"saxophone","target":"source:saxophone","instrument":true},
+{"key":"source:shofar","name":"shofar","target":null,"instrument":true},
+{"key":"vocal:singing","name":"singing","target":null,"instrument":false},
+{"key":"source:singing bowl","name":"singing bowl","target":"source:singing bowl","instrument":true},
+{"key":"effect:siren","name":"siren","target":"effect:siren","instrument":false},
+{"key":"source:sitar","name":"sitar","target":"source:sitar","instrument":true},
+{"key":"character:smooth","name":"smooth","target":"character:smooth","instrument":false},
+{"key":"source:snare drum","name":"snare drum","target":null,"instrument":true},
+{"key":"source:sound effect","name":"sound effect","target":"source:sound effect","instrument":false},
+{"key":"vocal:speech","name":"speech","target":null,"instrument":false},
+{"key":"character:staccato","name":"staccato","target":"character:staccato","instrument":false},
+{"key":"effect:static noise","name":"static noise","target":"effect:static noise","instrument":false},
+{"key":"source:steel drum","name":"steel drum","target":"source:steel drum","instrument":false},
+{"key":"source:steel guitar","name":"steel guitar","target":"source:steel guitar","instrument":false},
+{"key":"source:steel guitar / slide guitar","name":"steel guitar / slide guitar","target":null,"instrument":true},
+{"key":"source:steelpan","name":"steelpan","target":null,"instrument":true},
+{"key":"source:string section","name":"string section","target":null,"instrument":true},
+{"key":"source:strings","name":"strings","target":"source:strings","instrument":false},
+{"key":"effect:stutter effect","name":"stutter effect","target":"effect:glitch effect","instrument":false},
+{"key":"effect:sub drop","name":"sub drop","target":"effect:sub drop","instrument":false},
+{"key":"character:sustained","name":"sustained","target":"character:sustained","instrument":false},
+{"key":"character:swelling","name":"swelling","target":"character:swelling","instrument":false},
+{"key":"character:syncopated","name":"syncopated","target":"character:syncopated","instrument":false},
+{"key":"source:synthesizer","name":"synthesizer","target":"source:synthesizer","instrument":true},
+{"key":"source:tabla","name":"tabla","target":"source:tabla","instrument":true},
+{"key":"source:tambourine","name":"tambourine","target":"effect:tambourine","instrument":true},
+{"key":"effect:texture","name":"texture","target":"effect:atmospheric pad","instrument":false},
+{"key":"role:texture","name":"texture","target":null,"instrument":false},
+{"key":"source:theremin","name":"theremin","target":null,"instrument":true},
+{"key":"effect:thunder","name":"thunder","target":"effect:thunder","instrument":false},
+{"key":"source:timpani","name":"timpani","target":null,"instrument":true},
+{"key":"effect:train","name":"train","target":"effect:train","instrument":false},
+{"key":"source:triangle","name":"triangle","target":"source:percussion","instrument":false},
+{"key":"source:trombone","name":"trombone","target":"source:horn","instrument":true},
+{"key":"source:trumpet","name":"trumpet","target":"source:trumpet","instrument":true},
+{"key":"source:tuba","name":"tuba","target":"source:horn","instrument":false},
+{"key":"source:tubular bells","name":"tubular bells","target":null,"instrument":true},
+{"key":"source:tuned percussion","name":"tuned percussion","target":"source:mallet instrument","instrument":false},
+{"key":"source:turntable","name":"turntable","target":"effect:vinyl scratch","instrument":false},
+{"key":"effect:typing","name":"typing","target":"effect:typing","instrument":false},
+{"key":"source:ukulele","name":"ukulele","target":"source:ukulele","instrument":true},
+{"key":"source:vibraphone","name":"vibraphone","target":"source:vibraphone","instrument":true},
+{"key":"effect:vinyl crackle","name":"vinyl crackle","target":"effect:vinyl crackle","instrument":false},
+{"key":"effect:vinyl scratch","name":"vinyl scratch","target":"effect:vinyl scratch","instrument":false},
+{"key":"source:viola","name":"viola","target":"source:strings","instrument":false},
+{"key":"source:violin","name":"violin","target":"source:violin / fiddle","instrument":false},
+{"key":"source:violin / fiddle","name":"violin / fiddle","target":"source:violin / fiddle","instrument":true},
+{"key":"vocal:vocal chops","name":"vocal chops","target":null,"instrument":false},
+{"key":"source:voice","name":"voice","target":"source:voice","instrument":true},
+{"key":"character:warm","name":"warm","target":"character:warm","instrument":false},
+{"key":"effect:water ambience","name":"water ambience","target":"effect:water ambience","instrument":false},
+{"key":"source:waterphone","name":"waterphone","target":"source:waterphone","instrument":false},
+{"key":"character:reverberant","name":"wet","target":"character:reverberant","instrument":false},
+{"key":"source:whistle","name":"whistle","target":"source:whistle","instrument":false},
+{"key":"effect:whoosh","name":"whoosh","target":"effect:whoosh","instrument":false},
+{"key":"effect:wind ambience","name":"wind ambience","target":"effect:wind ambience","instrument":false},
+{"key":"source:wind instrument / woodwind instrument","name":"wind instrument / woodwind instrument","target":null,"instrument":true},
+{"key":"character:wobbling","name":"wobbling","target":"character:wobbling","instrument":false},
+{"key":"source:wood block","name":"wood block","target":null,"instrument":true},
+{"key":"character:woody","name":"woody","target":"character:woody","instrument":false},
+{"key":"source:xylophone","name":"xylophone","target":"source:mallet instrument","instrument":false},
+{"key":"source:zither","name":"zither","target":null,"instrument":true}
 ]
+}
 </script>
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
-const rows = JSON.parse(byId('evidence').textContent);
+const {tags:rows, recognition} = JSON.parse(byId('evidence').textContent);
 const names = {before:'Before', local:'Local', astra:'Astra'};
 const colors = {before:'var(--base)', local:'var(--local)', astra:'var(--astra)'};
 const normalize = text => text.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const indexes = rows.map(r => normalize([r.name,r.key.split(':')[1],...r.aliases].join(' ')));
+const namesByKey = new Map(rows.map(r=>[r.key,r.name]));
+const indexes = rows.map(r => normalize([r.name,r.key.split(':')[1],...r.aliases,
+  ...recognition.filter(e=>e.target===r.key).map(e=>e.name)].join(' ')));
+const nativeIndex = recognition.map(e => normalize([e.name,e.key,namesByKey.get(e.target)].join(' ')));
 const format = value => value == null ? '—' : (100 * value).toFixed(1) + '%';
 const strong = info => Math.min(info.pos, info.neg, info.groups) >= 5;
 const plural = n => n === 1 ? '' : 's';
@@ -373,6 +599,8 @@ function detail(tr, info) {
     row.original ? 'Original 44' : 'Expanded catalog'];
   if (row.optional) facts.push('Optional Astra switch');
   element(left,'p',facts.join(' · '),'muted');
+  if (row.key==='effect:rain ambience') element(left,'p','Rain estimates through 2.25 seconds are tentative.','muted');
+  if (row.key==='effect:water ambience') element(left,'p','The local detectors abstain on water through 2.25 seconds.','muted');
   if (row.aliases.length) element(left,'p','Also listed as ' + row.aliases.join(', '),'muted');
   const wrap = element(section,'div');
   const table = element(wrap,'table');
@@ -422,6 +650,25 @@ function renderRow(info) {
     toggle.setAttribute('aria-expanded',String(!more.hidden));
   });
 }
+function lookup(q, empty) {
+  const instrumentOnly=byId('instruments').checked, separate=byId('separate').checked;
+  const matching=recognition.filter((e,i)=>nativeIndex[i].includes(q)
+    && (!instrumentOnly || e.instrument) && (!separate || !e.target));
+  byId('otherTitle').textContent='Instrument and recognition names · '+matching.length+' of '+recognition.length;
+  const destination=byId('native');
+  destination.replaceChildren();
+  if (empty && q && matching.length) byId('dictionary').open=true;
+  byId('noentry').hidden=!!matching.length;
+  const dimensions = {source:'Source', effect:'Effect', character:'Character', role:'Role', vocal:'Vocal'};
+  for (const entry of matching) {
+    const [dimension,label]=entry.key.split(':');
+    const tr=destination.insertRow();
+    const name=element(tr,'td',entry.name);
+    if (entry.name!==label) element(name,'small',label);
+    element(tr,'td',dimensions[dimension]+(entry.instrument ? ' · Instrument editor' : ''));
+    element(tr,'td',entry.target ? namesByKey.get(entry.target) : 'Separate entry',entry.target?'local':'muted');
+  }
+}
 function paint() {
   const mode=byId('method').value, compare=byId('comp').value;
   const other=names[compare], support=byId('support').value, group=byId('group').value;
@@ -433,6 +680,7 @@ function paint() {
       && (support==='all' || (support==='weak' && !neg) || (support==='paired' && neg)
         || (support==='high' && strong(info)));
   });
+  lookup(q, !selected.length);
   const sort=byId('sort').value;
   selected.sort((a,b)=>{
     const byType=Number(!a.neg)-Number(!b.neg);
@@ -466,6 +714,7 @@ function paint() {
   byId('summary').textContent=selected.length+' of '+rows.length+' tags · '+(mode==='browser'?'Browser uploads':'Audio replay');
   byId('deltaLabel').textContent='Δ vs '+other;
   byId('body').replaceChildren();
+  byId('comparison').hidden=!selected.length;
   byId('none').hidden=!!selected.length;
   selected.forEach(renderRow);
 }
@@ -477,6 +726,7 @@ document.querySelectorAll('select,input').forEach(el=>el.addEventListener('input
 byId('reset').addEventListener('click',()=>{
   byId('query').value='';
   byId('hidden').checked=byId('new').checked=false;
+  byId('separate').checked=byId('instruments').checked=byId('dictionary').open=false;
   for (const id of ['support','group','sort','comp']) byId(id).selectedIndex=0;
   paint();
 });

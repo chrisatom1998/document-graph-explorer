@@ -42,7 +42,7 @@ Keep the absolute work directory and cached audio fixed between revisions. Use t
 | `before` | `5f86805` | Original local decisions with the paired measurement code |
 | `phase4` | `b21ab93` | Duration and agreement rules with the previous weights |
 | `phase5` | `d4ffaa9` | First frozen trained candidate |
-| `release` | `0674f6e` | Revised classifiers with the corrected short-clip cutoffs |
+| `release` | `9d83be5` | Revised classifiers with the corrected drum cutoffs and tentative rain on one-shots |
 
 ```sh
 bash scripts/upload-tags/replay.sh "$W" tune phase4 --decide-only

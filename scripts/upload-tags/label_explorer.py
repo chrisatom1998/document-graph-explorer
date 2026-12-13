@@ -54,18 +54,29 @@ def pack(folder):
                          optional=key in selected, reference=NAMES[primary[key]], replay=replay[key],
                          browser=browser.get(key)))
     require(len(rows) == len(primary) == len({r['key'] for r in rows}), 'Missing catalog entries')
-    return rows
+    instruments = {r['key']: r for r in inventory['instruments']}
+    native = []
+    for row in sorted(inventory['recognition'], key=lambda x: (x['shown'], x['dimension'])):
+        key, target = row['key'], row['pickerKey']
+        require(target is None or target in primary, 'Dangling catalog identity')
+        require(instruments.get(key, row) == row, 'Different instrument spelling or key')
+        native.append(dict(key=key, name=row['shown'], target=target, instrument=key in instruments))
+    unique = {r['key'] for r in native}
+    require(instruments.keys() <= unique and len(unique) == len(native), 'Incomplete recognition vocabulary')
+    return dict(tags=rows, recognition=native)
 
 
-def updated(html, rows):
+def updated(html, reports):
     """Protect script boundaries even if a future label contains HTML."""
     require(html.count(START) == 1, 'Missing or duplicate data block')
     head, tail = html.split(START)
     _, end, content = tail.partition(END)
     require(end, 'Unterminated data block')
-    data = ',\n'.join(json.dumps(row, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
-                       for row in rows).replace('<', '\\u003c')
-    return head + START + '\n[\n' + data + '\n]\n' + END + content
+    def encode(row):
+        return json.dumps(row, ensure_ascii=False, separators=(',', ':'), allow_nan=False).replace('<', '\\u003c')
+
+    data = ',\n'.join(encode(key) + ':[\n' + ',\n'.join(map(encode, rows)) + '\n]' for key, rows in reports.items())
+    return head + START + '\n{\n' + data + '\n}\n' + END + content
 
 
 if __name__ == '__main__':
@@ -80,4 +91,4 @@ if __name__ == '__main__':
         target.write_text(result, encoding='utf-8')
     else:
         require(result == source, 'Stale report. Run label_explorer.py --write.')
-    print(f'Checked {len(reports)} labels.')
+    print(f'Checked {len(reports["tags"])} tags and {len(reports["recognition"])} recognition entries.')
