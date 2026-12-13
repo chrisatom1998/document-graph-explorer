@@ -72,6 +72,20 @@ it('starts playback from the displayed center after closing details before the f
   expect(usePlayerStore.getState().currentId).toBe('bass');
 });
 
+it('keeps the inspected sound and its map history while skipping through previews', () => {
+  const map = openSoundMap();
+  fireEvent.click(within(map).getByRole('button', { name: 'Soft bass' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Connection details' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Previous sample' }));
+  expect(usePlayerStore.getState().currentId).toBe('pad');
+  expect(useUiStore.getState().selectedId).toBe('bass');
+  expect(useUiStore.getState().cameraCommand).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Back to connections' }));
+  expect(screen.getByRole('button', { name: 'Reset zoom' })).toHaveTextContent('115%');
+  expect(screen.getByRole('button', { name: 'Back to Warm pad' })).toBeVisible();
+});
+
 it('updates the line, legend and explanation when a filter changes the strongest visible reason', () => {
   const map = openSoundMap();
   const legend = within(map).getByLabelText('Line colors');

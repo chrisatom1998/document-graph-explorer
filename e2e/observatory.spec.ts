@@ -108,7 +108,17 @@ test('observatory sound player and crate', async ({ page }, info) => {
 
     await name.click();
     await expect(center).toHaveText(related);
-    await page.getByRole('button', { name: /^Back to / }).click();
+    await center.click();
+    await expect(details(page)).toBeVisible();
+    await player.getByRole('button', { name: 'Next sample' }).click();
+    await expect(track).not.toHaveText(related);
+    await expect(details(page)).toBeVisible();
+    await player.getByRole('button', { name: 'Previous sample' }).click();
+    await expect(track).toHaveText(related);
+    await expect(details(page)).toBeVisible();
+    await closeDetails(page);
+    await expect(center).toHaveText(related);
+    await map.getByRole('button', { name: `Back to ${original}`, exact: true }).click();
     await expect(center).toHaveText(original);
     await expect.poll(async () => (await neighbor.boundingBox())!.x).toBeCloseTo(movedX, 0);
     await map.getByRole('button', { name: 'Reset layout' }).click();

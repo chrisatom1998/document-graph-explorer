@@ -118,8 +118,11 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
         (state.comparePick && !prev.comparePick) || (state.pathMode && !prev.pathMode)) setView('Graph');
   }), [hasAudio, view, corpus]);
 
-  const canFocus = hasAudio && view === 'Graph' && (dims === 2 || preview) && !picking && !details && (!selected || selected.fileType === 'audio');
-  const cards = canFocus && !fullMap;
+  const canFocus = hasAudio && view === 'Graph' && (dims === 2 || preview) && !picking && (!selected || selected.fileType === 'audio');
+  // Details temporarily hide the cards. The player must still preview without
+  // changing the inspected sound or losing the map behind it.
+  const cardMode = canFocus && !fullMap;
+  const cards = cardMode && !details;
   const spatial = view === 'Graph' && !cards && dims === 3;
   const showInspector = view === 'Graph' && selected && !cards;
   const openDetails = (node: typeof sound) => {
@@ -167,7 +170,7 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
         <div className="ob-tools">
           {hasAudio && !studio && switcher}
           <Suspense fallback={null}><ResonanceFilters floating /></Suspense>
-          {canFocus && <button className="st-map-mode" aria-label={cards ? 'Show full graph' : 'Show sound cards'}
+          {canFocus && !details && <button className="st-map-mode" aria-label={cards ? 'Show full graph' : 'Show sound cards'}
             title={cards ? 'Show full graph' : 'Show sound cards'} onClick={() => {
               if (cards && dims === 3) switchGraphDimensions(2, { fitAfterSettle: true });
               setPreview(false);
@@ -198,7 +201,7 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
         {showInspector && <Inspector key={selected.id} node={selected} neighbors={neighbors} details={details} onToggle={() => setDetails(v => !v)} />}
       </main>
       {hasAudio && <Player audio={audio} focus={sound} onLibrary={() => setView('Library')}
-        onExplore={cards ? id => id === sound.id ? openDetails(sound) : map.explore(id) : undefined} />}
+        onExplore={cardMode ? id => id === sound.id ? openDetails(sound) : map.explore(id) : undefined} />}
     </div>
   );
 }
