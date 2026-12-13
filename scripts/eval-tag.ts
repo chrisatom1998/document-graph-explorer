@@ -379,8 +379,14 @@ function decide(rec: CachedClip, o: Overrides): Map<string, Shown> {
     const windows = mode === 'full' ? rec.clap : rec.fast ? [rec.fast] : rec.clap.filter(w => w.start === descriptionStarts(rec.duration, 'fast')[0]);
     if (!windows.length) throw new Error('Missing CLAP window');
     for (const w of windows) {
-      if (!w.embedding) { descriptions.add([], w); continue; }
-      let learnedScores = learnedDjScores(w.embedding, learnedModel, { shortRecording: rec.duration < 10 - 1e-3 });
+      // Silent windows still count towards the sustained-head vote, as in analyzeDecodedMusic.
+      if (!w.embedding) {
+        descriptions.add([], w);
+        djEvidence.add([], w.start, w.end);
+        continue;
+      }
+      const shortRecording = Math.round((w.end - w.start) * 48000) < 48000 * 10 - 8;
+      let learnedScores = learnedDjScores(w.embedding, learnedModel, { shortRecording });
       const short = w.start === 0 && w.end >= rec.duration - 1e-6 && rec.duration <= SHORT_CLIP_MAX_SECONDS && w.end - w.start <= shortModel.maxSeconds;
       const oneShot = short ? shortClipScores(shortModel, { clapRepeat: w.embedding }).scores : [];
       if (short) learnedScores = oneShotClipScores(learnedScores, learnedModel);
