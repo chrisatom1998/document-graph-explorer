@@ -207,7 +207,8 @@ hears the middle 30 seconds. Other detectors can hear additional passages in a f
 scan can miss them. The [decision map](tag-decision-map.md) gives the rules for each label.
 
 Kick, clap and hi-hat use their original CLAP classifiers. The tagger uses separate cutoffs for
-one-shots and can identify a hit without a second detector. Spoken phrases use the existing CLAP
+one-shots and can identify a strong hit on its own. A weaker kick or hi-hat score also counts
+on a one-shot if an independent, reliable estimate agrees. Spoken phrases use the existing CLAP
 detector. Wind and foley estimates from the tagger carry **Maybe** status. A reliable door, knock
 or footsteps detection can support a weaker foley score on a sample.
 
@@ -242,26 +243,29 @@ modes on public recordings, see the [upload benchmark](../scripts/upload-tags/RE
 OpenRouter key in **Settings → AI connections**. The key alone does not turn on audio uploads.
 Check the file count and estimated charge before enabling the option. This checks eligible
 files in the open library and future additions, up to 5,000 active files. OpenRouter bills
-your account. The estimates use published token prices and actual charges vary.
+your account. The estimates use assumed token rates and actual charges vary.
 
 | Method | What GPT-6.3 Astra receives through OpenRouter | Where the result appears |
 | --- | --- | --- |
 | Direct listening | The complete eligible clip, at most 30 seconds, as mono 44.1 kHz WAV with a fixed prompt and code. File identity, local estimates and title hints stay on this device. | The inspector, sound filters and sample search use the selected Astra labels. A match also supported by a reliable local estimate can be **Likely**. Astra alone gives **Possible**. |
+| Full catalog | The same eligible audio as direct listening, with descriptions of all 172 sound categories and a different prompt. | Open **Astra suggestions** in Sounds to review additions. Only your accepted changes affect tags. Hidden categories, manually assigned tags and signal-based descriptions retain their usual rules. |
 | Assisted review | The first 30 seconds or the whole shorter clip as mono 16 kHz WAV, plus local tag names. Those names can include hints derived from a title or folder. | The inspector shows review results. Local tags remain in filters and exports. |
 
 Direct listening replaces the **drums** and **siren** estimates by default after opt-in. The pair
 scored better together on both public tests. Most of the gain came from drums. Siren had more
-false alarms. **Use Astra for all 44 sound labels** favors finding more sounds at the cost of
+false alarms. **Use Astra for the 44 benchmark labels** favors finding more sounds at the cost of
 more extra tags. Both choices use the same answer. You can switch without another request.
 
-Direct listening keeps longer recordings local. **Keep clips under 10 seconds local** also excludes
+Direct listening and Full catalog keep longer recordings local. **Keep clips under 10 seconds local** also excludes
 short samples. Changing the method or widening the allowed duration while enabled pauses Astra
 until you opt back in. Earlier opt-ins to assisted review keep that method.
 
-Without a usable answer the app keeps local estimates. A valid empty list clears eligible guesses.
+Without a usable answer the app keeps local estimates. In Direct listening, a valid empty list
+clears eligible guesses. An empty Full catalog answer offers no additions.
 Confirmed tags, corrections and labels outside the measured vocabulary remain in place.
-The app reuses direct answers for byte-identical copies and renamed files. Your edits stay with each
-file. Assisted answers stay with the original library entry because its name and local suggestions
+The app reuses audio-only answers for byte-identical copies and renamed files within the same
+method. Each method has its own prompt. Your edits stay with each file.
+Assisted answers stay with the original library entry because its name and local suggestions
 can affect the review. The app avoids automatic retries after a possible charge. To change a
 saved answer or retry an interrupted check, use **Ask Astra again**. A new request can cost extra.
 Switching Astra off restores local tagging. Offline mode prevents new requests. Air-gapped builds
@@ -279,12 +283,13 @@ weights unchanged. An explicit tag review or a saved list of confirmed tags take
 
 Open the **Sample assistant**, find the sound, and choose **More → Correct
 tags** (the same picker appears on Copilot review cards). Pick source,
-production-type and character labels from the catalog, then **Save DJ tags**;
-**Use automatic DJ tags** removes the correction. Confirmed labels replace the
+production-type and character labels from the catalog, then choose **Save DJ tags**.
+Search to see all 172 choices, including 34 initially hidden. If you already confirmed an
+instrument outside this vocabulary, its checkbox stays selected unless you clear it.
+**Use automatic DJ tags** removes the DJ correction. Confirmed labels replace the
 displayed model labels, take priority in sample search and relationship
 evidence, and persist through saving, export and reanalysis. These are explicit
-user labels, not model training or a guarantee about future uploads. The full
-vocabulary is in [dj-sound-catalog.md](dj-sound-catalog.md).
+user labels. They do not train the model. See [all sound tags and their tests](evaluations/upload-accuracy-2026-12-13/catalog/labels.md).
 
 ## Licences
 

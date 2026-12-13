@@ -20,7 +20,7 @@ The three supplied `Vocal_BreathFemale`, `Vocal_BreathFemale2` and `Vocal_Breath
 
 ## Expanded catalog
 
-See [DJ sound category catalog](dj-sound-catalog.md) for the 192-category vocabulary, per-category descriptions, recognition limitations and evaluation workflow. Categories are defined once in `src/audio/djCatalog.json`; the correction UI, validators and prompt generation share it. The earlier same-pack breath validation above applies to the original breath prompts, not the full expanded vocabulary.
+The [current category index](evaluations/upload-accuracy-2026-12-13/catalog/labels.md) covers all 172 choices in the editor. The correction UI, validators and prompt generation share `src/audio/djCatalog.json` and the aliases in `src/audio/djTags.ts`. The [original catalog study](dj-sound-catalog.md) describes the first expansion. The same-pack breath check above measures only the original breath prompts.
 
 ## Learn from your reviewed sounds
 

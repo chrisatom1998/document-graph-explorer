@@ -13,7 +13,7 @@ of a built artifact.)
 |---|---|
 | `npm run build:airgap` (air-gapped) | **None.** Zero external destinations — enforced, see below. |
 | `npm run build`, external features **off** (default) | **None.** Document content and audio stay in the browser. |
-| Normal build or dev server, **Astra sound tagging** enabled separately with an OpenRouter key | The browser sends mono WAV audio via `openrouter.ai` to GPT-6.3 Astra. Direct tagging sends eligible clips up to 30 seconds with a fixed prompt and anonymous clip code. Assisted review sends up to the first 30 seconds plus local tag names, including possible hints from filenames and folders. Neither sends the original filename or path. This runs automatically on eligible current and future files while enabled, online and keyed. Audio itself can identify a person. Turning it off stops further requests. The provider can still process and bill a request already sent. |
+| Normal build or dev server, **Astra sound tagging** enabled separately with an OpenRouter key | The browser sends mono WAV audio via `openrouter.ai` to GPT-6.3 Astra. Direct listening and Full catalog send complete eligible clips up to 30 seconds with the chosen prompt and an anonymous clip code. Assisted review sends up to the first 30 seconds plus local tag names, including possible hints from filenames and folders. All three methods omit the original filename and path. This runs automatically on eligible current and future files while enabled, online and keyed. Audio itself can identify a person. Turning it off stops further requests. The provider can still process and bill a request already sent. |
 | `npm run build`, AI enrichment **on** with the **OpenRouter** provider (opt-in, user supplies an OpenRouter key) | Each document's full stored text is sent to `openrouter.ai`, which routes it to the model the user selected, **only** for the AI features the user explicitly triggers. Enormous files are capped at 240,000 characters. Off by default. |
 | `npm run build`, chat provider set to **OpenRouter** (opt-in, user supplies an OpenRouter key) | When you ask a question, the browser sends it, recent chat history and retrieved passages to `openrouter.ai` for the model you selected. A music query can include a text summary of local audio analysis. Recent messages may contain sound labels from earlier local replies. Chat does not attach audio or the saved Astra response. Off by default. |
 | `npm run build`, enrichment or chat provider set to **Ollama** (opt-in) | **No external network.** Requests go to a user-run Ollama server on this machine (`127.0.0.1:11434` / `localhost:11434`); nothing leaves the device. The CSP admits only those two loopback hosts for it. |
@@ -43,7 +43,7 @@ browser's File System Access API; rescans happen only while the app is open and
 permission may need to be granted again after a restart or browser policy change.
 
 Astra consent, method, duration preference and cached answers live in browser local storage.
-The cache binds results to file hashes and records attempts to avoid automatically retrying
+The cache binds audio-only answers to their method and file hash. It records attempts to avoid automatically retrying
 an interrupted paid request. It holds no WAV bytes or API key. Turning Astra off keeps the
 cache for reuse. **Settings → Data → Clear all data** removes it and turns automatic tagging off.
 The OpenRouter key has its own remember setting. See [Astra tagging](docs/audio-analysis.md#optional-astra-tagging).

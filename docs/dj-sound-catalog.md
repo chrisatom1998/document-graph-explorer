@@ -1,6 +1,12 @@
 # DJ sound category catalog
 
-Version 1: 192 categories. This is a curated music-production vocabulary, not a complete enumeration of all possible audio.
+The current editor has [172 distinct categories](evaluations/upload-accuracy-2026-12-13/catalog/labels.md)
+after merging overlapping names from 216 entries. See the [decision map](tag-decision-map.md)
+for the detectors behind each label and the [upload study](evaluations/upload-accuracy-2026-12-13/)
+for the trained classifiers, reference coverage and current results.
+
+The rest of this document describes the original version 1 expansion to 192 categories and the
+models and checks available at that time.
 
 ## Recognition status
 
