@@ -1,0 +1,1614 @@
+{
+  "annotationsSha256": "fcd8c7e7ccaffd9c5f0348e5191b98186bc1bc0b20f04c36d5b078dc678d41d5",
+  "catalogSha256": "bcc1aec338d4349dc198ecb8c8c26e326efdc81f15c544faeb7809513fae03e3",
+  "exclusionsSha256": "ef0dfc0884c4e5fbc500aa14ae011f84bf25bb10044b039ad16a2e4e780e1c41",
+  "labels": 122,
+  "metadata": {
+    "dev": "b31a2eb130aea6d545d4b48511b24dfd0120420567a8d1066c52d54968bb3735",
+    "eval": "ced921d00c4f7ace86b92c259689a1a40a8452808e93235021165ad2d8b77e6c"
+  },
+  "omitted": {},
+  "priorPcmSha256": "c78f31719d7c45b93a2fb62c66a1c15b79604ac68fa33eacd72d52aaf5cd0830",
+  "protected": "Additional uploader exclusions from the historical Freesound tagger training script.",
+  "resultSha256": "2c0aa8587f70ac116c21c9a4c24df55fee73a2e3c29287d323375a9fcc18e959",
+  "scope": "Previous heads were scored on portions of the underlying held-out sets. The public files cannot exclude every private training source.",
+  "selectionSha256": "8a44b2350984c1215f5aa6f0d12387bea3ab23b45bc42a8ee17c0394b48985b9",
+  "sources": {
+    "dj-effects-2026-10-06/candidates.json": "a7ab86e33a031e86b3f0c49bb607dfa2f20b31353523d82ce028b7f5943aef24",
+    "dj-effects-2026-10-06/clips.json": "5e3d1a9b5cfc1d9c60974d3f5470b4adc7823755ce7a85163d693329766ffa0a",
+    "dj-effects-2026-10-09/clips.json": "230d2954af4dbd22585d1efa218bdb190d975351f4424d34049f25700af3e87b",
+    "short-clips-2026-10-04/reserved-test-families.json": "66460890f0484303bfede839fe1fd5d6740b0cb29da302d3037b516c1fc0f602",
+    "synth-clips-2026-10-05/reserved-test-families.json": "733e4470f0d2f6a12ebb0d0f15432855924d435a4050df7d59ba313a95bd030d",
+    "tag-heads-2026-10-09/clips.json": "6fdb5b225dddab50981ad4888254d6bc9d802d514e71c31592b87ddfbaaa77f9"
+  },
+  "splits": {
+    "dev": {
+      "artists": 172,
+      "byLabel": {
+        "acapella": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "air horn": {
+          "artists": 2,
+          "cropped": 0,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 1
+        },
+        "airy": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 0
+        },
+        "ambience": {
+          "artists": 14,
+          "cropped": 13,
+          "exactTag": 22,
+          "positives": 22,
+          "protected": 14
+        },
+        "applause": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "banjo": {
+          "artists": 2,
+          "cropped": 1,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 0
+        },
+        "beatbox": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "bell": {
+          "artists": 8,
+          "cropped": 4,
+          "exactTag": 8,
+          "positives": 8,
+          "protected": 4
+        },
+        "bird ambience": {
+          "artists": 8,
+          "cropped": 7,
+          "exactTag": 8,
+          "positives": 8,
+          "protected": 3
+        },
+        "bitcrushed": {
+          "artists": 4,
+          "cropped": 1,
+          "exactTag": 2,
+          "positives": 4,
+          "protected": 0
+        },
+        "bongo": {
+          "artists": 4,
+          "cropped": 4,
+          "exactTag": 3,
+          "positives": 5,
+          "protected": 1
+        },
+        "breakbeat": {
+          "artists": 4,
+          "cropped": 0,
+          "exactTag": 6,
+          "positives": 6,
+          "protected": 1
+        },
+        "breath": {
+          "artists": 4,
+          "cropped": 1,
+          "exactTag": 5,
+          "positives": 5,
+          "protected": 4
+        },
+        "cello": {
+          "artists": 4,
+          "cropped": 3,
+          "exactTag": 4,
+          "positives": 4,
+          "protected": 0
+        },
+        "chimes": {
+          "artists": 3,
+          "cropped": 0,
+          "exactTag": 3,
+          "positives": 3,
+          "protected": 1
+        },
+        "chiptune synth": {
+          "artists": 2,
+          "cropped": 0,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 1
+        },
+        "choir": {
+          "artists": 3,
+          "cropped": 5,
+          "exactTag": 6,
+          "positives": 6,
+          "protected": 2
+        },
+        "chops": {
+          "artists": 3,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 12,
+          "protected": 12
+        },
+        "chorused": {
+          "artists": 4,
+          "cropped": 9,
+          "exactTag": 0,
+          "positives": 12,
+          "protected": 3
+        },
+        "clave": {
+          "artists": 2,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 3,
+          "protected": 2
+        },
+        "clock": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "conga": {
+          "artists": 2,
+          "cropped": 6,
+          "exactTag": 7,
+          "positives": 7,
+          "protected": 1
+        },
+        "crowd ambience": {
+          "artists": 3,
+          "cropped": 4,
+          "exactTag": 5,
+          "positives": 5,
+          "protected": 3
+        },
+        "cymbal": {
+          "artists": 3,
+          "cropped": 1,
+          "exactTag": 3,
+          "positives": 3,
+          "protected": 0
+        },
+        "distorted": {
+          "artists": 11,
+          "cropped": 5,
+          "exactTag": 13,
+          "positives": 18,
+          "protected": 3
+        },
+        "door": {
+          "artists": 5,
+          "cropped": 0,
+          "exactTag": 5,
+          "positives": 5,
+          "protected": 2
+        },
+        "double bass": {
+          "artists": 2,
+          "cropped": 2,
+          "exactTag": 0,
+          "positives": 2,
+          "protected": 1
+        },
+        "drum loop": {
+          "artists": 8,
+          "cropped": 1,
+          "exactTag": 10,
+          "positives": 10,
+          "protected": 4
+        },
+        "drums": {
+          "artists": 13,
+          "cropped": 15,
+          "exactTag": 41,
+          "positives": 41,
+          "protected": 26
+        },
+        "dry": {
+          "artists": 2,
+          "cropped": 0,
+          "exactTag": 0,
+          "positives": 12,
+          "protected": 12
+        },
+        "electric piano": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "environmental sound": {
+          "artists": 15,
+          "cropped": 33,
+          "exactTag": 35,
+          "positives": 35,
+          "protected": 8
+        },
+        "explosion": {
+          "artists": 3,
+          "cropped": 0,
+          "exactTag": 13,
+          "positives": 13,
+          "protected": 12
+        },
+        "falling": {
+          "artists": 11,
+          "cropped": 2,
+          "exactTag": 11,
+          "positives": 12,
+          "protected": 8
+        },
+        "filter sweep": {
+          "artists": 5,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 12,
+          "protected": 8
+        },
+        "filtered": {
+          "artists": 7,
+          "cropped": 0,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 1
+        },
+        "finger snap": {
+          "artists": 4,
+          "cropped": 1,
+          "exactTag": 0,
+          "positives": 7,
+          "protected": 3
+        },
+        "flanged": {
+          "artists": 10,
+          "cropped": 4,
+          "exactTag": 11,
+          "positives": 12,
+          "protected": 6
+        },
+        "flute": {
+          "artists": 2,
+          "cropped": 3,
+          "exactTag": 3,
+          "positives": 3,
+          "protected": 3
+        },
+        "foley": {
+          "artists": 6,
+          "cropped": 2,
+          "exactTag": 13,
+          "positives": 13,
+          "protected": 6
+        },
+        "footsteps": {
+          "artists": 3,
+          "cropped": 1,
+          "exactTag": 10,
+          "positives": 10,
+          "protected": 2
+        },
+        "gliding": {
+          "artists": 8,
+          "cropped": 3,
+          "exactTag": 0,
+          "positives": 13,
+          "protected": 9
+        },
+        "glitch effect": {
+          "artists": 6,
+          "cropped": 3,
+          "exactTag": 1,
+          "positives": 12,
+          "protected": 9
+        },
+        "glockenspiel": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "gong": {
+          "artists": 1,
+          "cropped": 4,
+          "exactTag": 4,
+          "positives": 4,
+          "protected": 0
+        },
+        "guitar": {
+          "artists": 9,
+          "cropped": 6,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 3
+        },
+        "harmonica": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "harp": {
+          "artists": 2,
+          "cropped": 0,
+          "exactTag": 3,
+          "positives": 3,
+          "protected": 1
+        },
+        "hi-hat": {
+          "artists": 2,
+          "cropped": 0,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 2
+        },
+        "hollow": {
+          "artists": 3,
+          "cropped": 0,
+          "exactTag": 3,
+          "positives": 3,
+          "protected": 0
+        },
+        "horn": {
+          "artists": 2,
+          "cropped": 1,
+          "exactTag": 6,
+          "positives": 6,
+          "protected": 0
+        },
+        "impact": {
+          "artists": 14,
+          "cropped": 3,
+          "exactTag": 0,
+          "positives": 29,
+          "protected": 19
+        },
+        "kalimba": {
+          "artists": 3,
+          "cropped": 2,
+          "exactTag": 3,
+          "positives": 3,
+          "protected": 1
+        },
+        "kick": {
+          "artists": 7,
+          "cropped": 0,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 10
+        },
+        "knock": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "laser": {
+          "artists": 3,
+          "cropped": 0,
+          "exactTag": 13,
+          "positives": 13,
+          "protected": 12
+        },
+        "mallet instrument": {
+          "artists": 3,
+          "cropped": 7,
+          "exactTag": 10,
+          "positives": 10,
+          "protected": 0
+        },
+        "mandolin": {
+          "artists": 2,
+          "cropped": 4,
+          "exactTag": 4,
+          "positives": 4,
+          "protected": 0
+        },
+        "marimba": {
+          "artists": 2,
+          "cropped": 3,
+          "exactTag": 11,
+          "positives": 11,
+          "protected": 11
+        },
+        "metallic": {
+          "artists": 8,
+          "cropped": 2,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 6
+        },
+        "organ": {
+          "artists": 5,
+          "cropped": 2,
+          "exactTag": 5,
+          "positives": 5,
+          "protected": 2
+        },
+        "percussion": {
+          "artists": 12,
+          "cropped": 16,
+          "exactTag": 39,
+          "positives": 39,
+          "protected": 23
+        },
+        "percussion loop": {
+          "artists": 5,
+          "cropped": 1,
+          "exactTag": 6,
+          "positives": 6,
+          "protected": 2
+        },
+        "percussive": {
+          "artists": 2,
+          "cropped": 1,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 12
+        },
+        "piano": {
+          "artists": 10,
+          "cropped": 1,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 5
+        },
+        "rain ambience": {
+          "artists": 6,
+          "cropped": 5,
+          "exactTag": 6,
+          "positives": 6,
+          "protected": 1
+        },
+        "record stop": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 1
+        },
+        "reese bass": {
+          "artists": 2,
+          "cropped": 0,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 1
+        },
+        "reverberant": {
+          "artists": 13,
+          "cropped": 6,
+          "exactTag": 19,
+          "positives": 22,
+          "protected": 11
+        },
+        "reverse cymbal": {
+          "artists": 2,
+          "cropped": 1,
+          "exactTag": 0,
+          "positives": 2,
+          "protected": 0
+        },
+        "reverse effect": {
+          "artists": 12,
+          "cropped": 3,
+          "exactTag": 0,
+          "positives": 12,
+          "protected": 7
+        },
+        "rhythmic": {
+          "artists": 6,
+          "cropped": 5,
+          "exactTag": 10,
+          "positives": 10,
+          "protected": 0
+        },
+        "rimshot": {
+          "artists": 2,
+          "cropped": 0,
+          "exactTag": 4,
+          "positives": 6,
+          "protected": 6
+        },
+        "riser": {
+          "artists": 7,
+          "cropped": 1,
+          "exactTag": 14,
+          "positives": 14,
+          "protected": 9
+        },
+        "shaker": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "siren": {
+          "artists": 12,
+          "cropped": 10,
+          "exactTag": 10,
+          "positives": 12,
+          "protected": 8
+        },
+        "sitar": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "snare": {
+          "artists": 7,
+          "cropped": 2,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 11
+        },
+        "sound effect": {
+          "artists": 6,
+          "cropped": 0,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 3
+        },
+        "staccato": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 0
+        },
+        "static noise": {
+          "artists": 2,
+          "cropped": 0,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 1
+        },
+        "steel drum": {
+          "artists": 1,
+          "cropped": 3,
+          "exactTag": 2,
+          "positives": 3,
+          "protected": 3
+        },
+        "strings": {
+          "artists": 9,
+          "cropped": 7,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 6
+        },
+        "sub drop": {
+          "artists": 5,
+          "cropped": 0,
+          "exactTag": 0,
+          "positives": 5,
+          "protected": 0
+        },
+        "sustained": {
+          "artists": 1,
+          "cropped": 2,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 0
+        },
+        "synth arpeggio": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 4,
+          "positives": 4,
+          "protected": 0
+        },
+        "synthesizer": {
+          "artists": 16,
+          "cropped": 4,
+          "exactTag": 28,
+          "positives": 28,
+          "protected": 7
+        },
+        "tabla": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "tambourine": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "thunder": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "tom": {
+          "artists": 6,
+          "cropped": 0,
+          "exactTag": 0,
+          "positives": 12,
+          "protected": 0
+        },
+        "train": {
+          "artists": 5,
+          "cropped": 5,
+          "exactTag": 5,
+          "positives": 5,
+          "protected": 3
+        },
+        "trumpet": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "typing": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "vibraphone": {
+          "artists": 3,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 4,
+          "protected": 0
+        },
+        "vinyl scratch": {
+          "artists": 5,
+          "cropped": 3,
+          "exactTag": 0,
+          "positives": 12,
+          "protected": 10
+        },
+        "violin / fiddle": {
+          "artists": 6,
+          "cropped": 4,
+          "exactTag": 7,
+          "positives": 7,
+          "protected": 2
+        },
+        "vocal chant": {
+          "artists": 2,
+          "cropped": 5,
+          "exactTag": 5,
+          "positives": 5,
+          "protected": 0
+        },
+        "vocal chops": {
+          "artists": 2,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 2,
+          "protected": 2
+        },
+        "vocal scream": {
+          "artists": 2,
+          "cropped": 0,
+          "exactTag": 4,
+          "positives": 4,
+          "protected": 2
+        },
+        "vocal shout": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "vocoder vocal": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "voice": {
+          "artists": 7,
+          "cropped": 8,
+          "exactTag": 14,
+          "positives": 14,
+          "protected": 7
+        },
+        "water ambience": {
+          "artists": 10,
+          "cropped": 9,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 6
+        },
+        "waterphone": {
+          "artists": 2,
+          "cropped": 1,
+          "exactTag": 8,
+          "positives": 8,
+          "protected": 0
+        },
+        "whistle": {
+          "artists": 12,
+          "cropped": 6,
+          "exactTag": 11,
+          "positives": 12,
+          "protected": 8
+        },
+        "whoosh": {
+          "artists": 11,
+          "cropped": 2,
+          "exactTag": 18,
+          "positives": 18,
+          "protected": 5
+        }
+      },
+      "clips": 377,
+      "cropped": 108,
+      "labels": 107,
+      "protected": 176
+    },
+    "test": {
+      "artists": 197,
+      "byLabel": {
+        "acapella": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "air horn": {
+          "artists": 2,
+          "cropped": 1,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 0
+        },
+        "airy": {
+          "artists": 2,
+          "cropped": 1,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 0
+        },
+        "ambience": {
+          "artists": 13,
+          "cropped": 16,
+          "exactTag": 20,
+          "positives": 20,
+          "protected": 6
+        },
+        "applause": {
+          "artists": 2,
+          "cropped": 3,
+          "exactTag": 3,
+          "positives": 3,
+          "protected": 0
+        },
+        "banjo": {
+          "artists": 2,
+          "cropped": 0,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 0
+        },
+        "bassoon": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "beatbox": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "bell": {
+          "artists": 6,
+          "cropped": 2,
+          "exactTag": 7,
+          "positives": 7,
+          "protected": 3
+        },
+        "bird ambience": {
+          "artists": 6,
+          "cropped": 7,
+          "exactTag": 7,
+          "positives": 7,
+          "protected": 2
+        },
+        "bitcrushed": {
+          "artists": 4,
+          "cropped": 2,
+          "exactTag": 0,
+          "positives": 4,
+          "protected": 2
+        },
+        "bongo": {
+          "artists": 2,
+          "cropped": 2,
+          "exactTag": 4,
+          "positives": 4,
+          "protected": 2
+        },
+        "breakbeat": {
+          "artists": 4,
+          "cropped": 1,
+          "exactTag": 5,
+          "positives": 5,
+          "protected": 1
+        },
+        "breath": {
+          "artists": 3,
+          "cropped": 1,
+          "exactTag": 5,
+          "positives": 5,
+          "protected": 3
+        },
+        "cello": {
+          "artists": 3,
+          "cropped": 2,
+          "exactTag": 3,
+          "positives": 3,
+          "protected": 0
+        },
+        "chimes": {
+          "artists": 3,
+          "cropped": 0,
+          "exactTag": 3,
+          "positives": 3,
+          "protected": 2
+        },
+        "chiptune synth": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "choir": {
+          "artists": 3,
+          "cropped": 4,
+          "exactTag": 4,
+          "positives": 4,
+          "protected": 0
+        },
+        "chops": {
+          "artists": 6,
+          "cropped": 2,
+          "exactTag": 3,
+          "positives": 8,
+          "protected": 3
+        },
+        "chorused": {
+          "artists": 10,
+          "cropped": 4,
+          "exactTag": 0,
+          "positives": 12,
+          "protected": 3
+        },
+        "clap": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "clarinet": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 0
+        },
+        "clave": {
+          "artists": 2,
+          "cropped": 1,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 0
+        },
+        "clock": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "conga": {
+          "artists": 5,
+          "cropped": 1,
+          "exactTag": 4,
+          "positives": 5,
+          "protected": 1
+        },
+        "cowbell": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "crowd ambience": {
+          "artists": 4,
+          "cropped": 4,
+          "exactTag": 5,
+          "positives": 5,
+          "protected": 2
+        },
+        "cymbal": {
+          "artists": 2,
+          "cropped": 0,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 0
+        },
+        "distorted": {
+          "artists": 16,
+          "cropped": 8,
+          "exactTag": 18,
+          "positives": 22,
+          "protected": 10
+        },
+        "door": {
+          "artists": 6,
+          "cropped": 0,
+          "exactTag": 6,
+          "positives": 6,
+          "protected": 1
+        },
+        "double bass": {
+          "artists": 4,
+          "cropped": 1,
+          "exactTag": 0,
+          "positives": 4,
+          "protected": 1
+        },
+        "drum fill": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "drum loop": {
+          "artists": 8,
+          "cropped": 1,
+          "exactTag": 10,
+          "positives": 10,
+          "protected": 2
+        },
+        "drums": {
+          "artists": 18,
+          "cropped": 10,
+          "exactTag": 23,
+          "positives": 23,
+          "protected": 3
+        },
+        "dry": {
+          "artists": 5,
+          "cropped": 2,
+          "exactTag": 0,
+          "positives": 12,
+          "protected": 1
+        },
+        "environmental sound": {
+          "artists": 9,
+          "cropped": 21,
+          "exactTag": 23,
+          "positives": 23,
+          "protected": 9
+        },
+        "explosion": {
+          "artists": 7,
+          "cropped": 1,
+          "exactTag": 9,
+          "positives": 9,
+          "protected": 3
+        },
+        "falling": {
+          "artists": 9,
+          "cropped": 5,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 6
+        },
+        "female vocal": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "filter sweep": {
+          "artists": 9,
+          "cropped": 3,
+          "exactTag": 1,
+          "positives": 12,
+          "protected": 3
+        },
+        "filtered": {
+          "artists": 6,
+          "cropped": 3,
+          "exactTag": 9,
+          "positives": 12,
+          "protected": 8
+        },
+        "finger snap": {
+          "artists": 7,
+          "cropped": 0,
+          "exactTag": 0,
+          "positives": 8,
+          "protected": 4
+        },
+        "flanged": {
+          "artists": 4,
+          "cropped": 3,
+          "exactTag": 11,
+          "positives": 12,
+          "protected": 3
+        },
+        "flute": {
+          "artists": 2,
+          "cropped": 1,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 0
+        },
+        "foley": {
+          "artists": 6,
+          "cropped": 7,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 9
+        },
+        "footsteps": {
+          "artists": 2,
+          "cropped": 1,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 0
+        },
+        "glassy": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "gliding": {
+          "artists": 11,
+          "cropped": 4,
+          "exactTag": 0,
+          "positives": 12,
+          "protected": 5
+        },
+        "glitch effect": {
+          "artists": 10,
+          "cropped": 3,
+          "exactTag": 0,
+          "positives": 25,
+          "protected": 7
+        },
+        "glockenspiel": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "gong": {
+          "artists": 2,
+          "cropped": 2,
+          "exactTag": 3,
+          "positives": 3,
+          "protected": 0
+        },
+        "guitar": {
+          "artists": 12,
+          "cropped": 6,
+          "exactTag": 13,
+          "positives": 13,
+          "protected": 2
+        },
+        "harp": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "hi-hat": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 3,
+          "positives": 3,
+          "protected": 0
+        },
+        "hollow": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "horn": {
+          "artists": 5,
+          "cropped": 2,
+          "exactTag": 4,
+          "positives": 6,
+          "protected": 2
+        },
+        "impact": {
+          "artists": 12,
+          "cropped": 5,
+          "exactTag": 0,
+          "positives": 14,
+          "protected": 5
+        },
+        "kalimba": {
+          "artists": 3,
+          "cropped": 2,
+          "exactTag": 2,
+          "positives": 3,
+          "protected": 0
+        },
+        "kick": {
+          "artists": 7,
+          "cropped": 0,
+          "exactTag": 14,
+          "positives": 14,
+          "protected": 1
+        },
+        "knock": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "laser": {
+          "artists": 11,
+          "cropped": 0,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 8
+        },
+        "male vocal": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "mallet instrument": {
+          "artists": 5,
+          "cropped": 1,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 7
+        },
+        "mandolin": {
+          "artists": 2,
+          "cropped": 0,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 1
+        },
+        "marimba": {
+          "artists": 7,
+          "cropped": 1,
+          "exactTag": 9,
+          "positives": 9,
+          "protected": 3
+        },
+        "metallic": {
+          "artists": 10,
+          "cropped": 4,
+          "exactTag": 13,
+          "positives": 13,
+          "protected": 6
+        },
+        "organ": {
+          "artists": 4,
+          "cropped": 3,
+          "exactTag": 4,
+          "positives": 4,
+          "protected": 1
+        },
+        "percussion": {
+          "artists": 23,
+          "cropped": 11,
+          "exactTag": 43,
+          "positives": 43,
+          "protected": 13
+        },
+        "percussion loop": {
+          "artists": 5,
+          "cropped": 0,
+          "exactTag": 6,
+          "positives": 6,
+          "protected": 1
+        },
+        "percussive": {
+          "artists": 7,
+          "cropped": 3,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 2
+        },
+        "phone ring": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "piano": {
+          "artists": 11,
+          "cropped": 6,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 3
+        },
+        "rain ambience": {
+          "artists": 6,
+          "cropped": 5,
+          "exactTag": 8,
+          "positives": 8,
+          "protected": 1
+        },
+        "reese bass": {
+          "artists": 2,
+          "cropped": 0,
+          "exactTag": 4,
+          "positives": 4,
+          "protected": 4
+        },
+        "reverberant": {
+          "artists": 15,
+          "cropped": 8,
+          "exactTag": 29,
+          "positives": 38,
+          "protected": 13
+        },
+        "reverse cymbal": {
+          "artists": 2,
+          "cropped": 1,
+          "exactTag": 0,
+          "positives": 2,
+          "protected": 1
+        },
+        "reverse effect": {
+          "artists": 9,
+          "cropped": 8,
+          "exactTag": 0,
+          "positives": 14,
+          "protected": 10
+        },
+        "rhythmic": {
+          "artists": 5,
+          "cropped": 0,
+          "exactTag": 8,
+          "positives": 8,
+          "protected": 3
+        },
+        "rimshot": {
+          "artists": 2,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 2,
+          "protected": 2
+        },
+        "riser": {
+          "artists": 8,
+          "cropped": 1,
+          "exactTag": 11,
+          "positives": 13,
+          "protected": 4
+        },
+        "saxophone": {
+          "artists": 1,
+          "cropped": 2,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 0
+        },
+        "shaker": {
+          "artists": 3,
+          "cropped": 1,
+          "exactTag": 3,
+          "positives": 3,
+          "protected": 1
+        },
+        "siren": {
+          "artists": 12,
+          "cropped": 9,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 4
+        },
+        "sitar": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 1
+        },
+        "snare": {
+          "artists": 10,
+          "cropped": 0,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 2
+        },
+        "sound effect": {
+          "artists": 7,
+          "cropped": 3,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 0
+        },
+        "static noise": {
+          "artists": 2,
+          "cropped": 2,
+          "exactTag": 5,
+          "positives": 5,
+          "protected": 0
+        },
+        "steel drum": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 0,
+          "positives": 1,
+          "protected": 0
+        },
+        "strings": {
+          "artists": 7,
+          "cropped": 4,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 2
+        },
+        "sub bass": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 3,
+          "positives": 3,
+          "protected": 0
+        },
+        "sub drop": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 0,
+          "positives": 12,
+          "protected": 0
+        },
+        "syncopated": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "synth arpeggio": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "synthesizer": {
+          "artists": 19,
+          "cropped": 10,
+          "exactTag": 31,
+          "positives": 31,
+          "protected": 17
+        },
+        "tabla": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "tambourine": {
+          "artists": 1,
+          "cropped": 2,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 0
+        },
+        "thunder": {
+          "artists": 2,
+          "cropped": 2,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 1
+        },
+        "tom": {
+          "artists": 6,
+          "cropped": 0,
+          "exactTag": 0,
+          "positives": 14,
+          "protected": 7
+        },
+        "train": {
+          "artists": 5,
+          "cropped": 3,
+          "exactTag": 5,
+          "positives": 5,
+          "protected": 3
+        },
+        "trumpet": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "typing": {
+          "artists": 2,
+          "cropped": 0,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 1
+        },
+        "vibraphone": {
+          "artists": 3,
+          "cropped": 0,
+          "exactTag": 8,
+          "positives": 11,
+          "protected": 0
+        },
+        "vinyl scratch": {
+          "artists": 5,
+          "cropped": 0,
+          "exactTag": 0,
+          "positives": 12,
+          "protected": 10
+        },
+        "violin / fiddle": {
+          "artists": 5,
+          "cropped": 3,
+          "exactTag": 6,
+          "positives": 6,
+          "protected": 1
+        },
+        "vocal ad-lib": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "vocal chant": {
+          "artists": 4,
+          "cropped": 4,
+          "exactTag": 6,
+          "positives": 6,
+          "protected": 0
+        },
+        "vocal chops": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 9,
+          "positives": 10,
+          "protected": 0
+        },
+        "vocal laugh": {
+          "artists": 2,
+          "cropped": 0,
+          "exactTag": 2,
+          "positives": 2,
+          "protected": 0
+        },
+        "vocal scream": {
+          "artists": 4,
+          "cropped": 1,
+          "exactTag": 4,
+          "positives": 4,
+          "protected": 1
+        },
+        "vocal shout": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "vocoder vocal": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "voice": {
+          "artists": 11,
+          "cropped": 4,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 5
+        },
+        "water ambience": {
+          "artists": 9,
+          "cropped": 7,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 5
+        },
+        "waterphone": {
+          "artists": 1,
+          "cropped": 1,
+          "exactTag": 1,
+          "positives": 1,
+          "protected": 0
+        },
+        "whisper": {
+          "artists": 1,
+          "cropped": 0,
+          "exactTag": 3,
+          "positives": 3,
+          "protected": 3
+        },
+        "whistle": {
+          "artists": 12,
+          "cropped": 4,
+          "exactTag": 12,
+          "positives": 12,
+          "protected": 8
+        },
+        "whoosh": {
+          "artists": 9,
+          "cropped": 2,
+          "exactTag": 9,
+          "positives": 12,
+          "protected": 6
+        }
+      },
+      "clips": 393,
+      "cropped": 111,
+      "labels": 117,
+      "protected": 141
+    }
+  },
+  "transferPcmSha256": "13cefbc846a36efb5dce57f3bc73154966e3b0f066883d822ccdd42f9381471f",
+  "truth": "Weak creator positives only. Missing labels are unknown. Do not use omissions as negatives."
+}

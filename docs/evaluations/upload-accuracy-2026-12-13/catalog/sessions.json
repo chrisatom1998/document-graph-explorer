@@ -35,6 +35,18 @@
     "lockSha256": "0b444a14c6336450ff40cfaca4361a85ca57223da58eeff6260136385f59eb29",
     "batches": 27
   },
+  "freesound-dev": {
+    "clips": 377,
+    "groups": 10,
+    "lockSha256": "6f11c4a0f22e5d8fac42bce655cb76bbd79591c81c5a533ee4caca0b98a5c74a",
+    "batches": 79
+  },
+  "freesound-test": {
+    "clips": 393,
+    "groups": 12,
+    "lockSha256": "e93e95e262d1ea831acfaec24f85d868a628b680f6a03c07ea4db3ba8a1fbfe9",
+    "batches": 84
+  },
   "hits": {
     "clips": 752,
     "groups": 13,
