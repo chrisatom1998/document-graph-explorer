@@ -10,6 +10,8 @@ import { primaryAstraFor } from './activeAstra';
 import { ASTRA_PRIMARY_LABELS } from '../ai/astraPrimary';
 import { nodeSoundTagsWithOrigin, soundFilterKey } from './soundFilterTags';
 import { soundTagFixState } from './soundTagFixes';
+import { requiresKeyboardAgreement, TAGGER_POLICY, taggerClearlyAbsent, taggerDecisions } from './tagger';
+import { SHORT_CLIP_MAX_SECONDS } from './shortClipModel';
 
 import type { SampleQuery } from './sampleQuery';
 export { EMPTY_SAMPLE_QUERY, parseSampleQuery, type SampleQuery } from './sampleQuery';
@@ -47,16 +49,28 @@ export function genreEnergyEvidence(a: MusicAnalysis | undefined, term: string):
 }
 type Evidence = { label: string; source: 'confirmed' | 'estimated' | 'suggested' };
 
-// Only the replaced vocabulary and explicit fixes follow the Sounds row.
-// All unrelated evidence, including unreviewed suggestions, stays searchable.
+// The Sounds row resolves disagreements between detectors, replacements and
+// fixes. Unrelated evidence, including unreviewed suggestions, stays searchable.
 function overridesFor(node: DocNode): ReadonlySet<string> | undefined {
   const a = node.audio;
   if (!a) return;
   const primary = primaryAstraFor(node.id, a) ? primaryLabels : undefined;
-  if (!a.soundTagFixes?.length) return primary;
   const affected = new Set(primary);
+  for (const { tag } of taggerDecisions(a.tagger, a.durationSeconds) ?? []) {
+    for (const label of tag.decides) affected.add(canonical(label));
+    for (const alias of tag.alsoDecides ?? []) affected.add(canonical(alias.label));
+  }
+  // Some short-clip heads also require agreement when the tagger does not
+  // independently decide their label. Read the displayed result in that case.
+  for (const head of a.soundProfile?.djTags ?? []) {
+    if (head.group !== 'source' || (head.model !== 'Trained head' && head.model !== 'Trained head (maybe)')) continue;
+    if (a.durationSeconds <= SHORT_CLIP_MAX_SECONDS ||
+      TAGGER_POLICY.tags.some(t => t.label === head.label && requiresKeyboardAgreement(t, a.durationSeconds))) {
+      affected.add(canonical(head.label));
+    }
+  }
   for (const fix of soundTagFixState(a.soundTagFixes).values()) affected.add(canonical(fix.label));
-  return affected;
+  return affected.size ? affected : undefined;
 }
 
 function resolvedLabels(node: DocNode, overrides: ReturnType<typeof overridesFor>): Evidence[] {
@@ -115,14 +129,23 @@ export function searchSamples(nodes: DocNode[], query: SampleQuery, referenceId?
       if (label) return `${label.source === 'confirmed' ? 'Confirmed by you' : label.source === 'suggested' ? 'AI-suggested property' : 'Estimated from audio'}: ${label.label}`;
       const recording = query.confirmedOnly ? undefined : genreEnergyEvidence(a, term);
       if (recording) return recording;
-      // A filename cannot reintroduce a removed or absent primary label.
-      if (overrides?.has(wanted)) return undefined;
+      // A name cannot restore a vetoed estimate. If the app kept the hint
+      // despite inconclusive audio, it remains searchable only as a hint.
+      if (overrides?.has(wanted)) {
+        const hint = !query.confirmedOnly && nodeSoundTagsWithOrigin(node)
+          .find(t => t.confidence === 'filename' && canonical(t.label) === wanted);
+        return hint ? `Filename hint: ${hint.label}` : undefined;
+      }
       const isCategory = categoryLabels.has(wanted);
       const isSource = sourceLabels.has(wanted);
       const latest=a?.soundReviews?.filter(r=>r.dimension==='source'&&canonical(r.labelId)===wanted).at(-1);
       if(isSource && a && (confirmedInstrumentList(a)!==undefined || (latest&&latest.decision!=='confirmed')))return undefined;
       if (a && (!djReviewAllows(a,'production',wanted)||!djReviewAllows(a,'character',wanted))) return undefined;
-      if (!query.confirmedOnly && !(isCategory && a?.confirmedDjTags !== undefined) && normalize(node.title).includes(normalize(term))) return `Filename hint: ${term}`;
+      if (!query.confirmedOnly && !(isCategory && a?.confirmedDjTags !== undefined) && normalize(node.title).includes(normalize(term))) {
+        // A short keyboard score can rule out the name even without a native head.
+        if (isSource && a && taggerClearlyAbsent(a.tagger, a.durationSeconds, 'source', wanted)) return undefined;
+        return `Filename hint: ${term}`;
+      }
       return undefined;
     };
     if (query.exclude.some(term => termEvidence(term))) continue;

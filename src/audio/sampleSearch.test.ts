@@ -3,6 +3,7 @@ import type { DocNode } from '../model/types';
 import { EMPTY_SAMPLE_QUERY as empty, parseSampleQuery, searchSamples, sampleLabels } from './sampleSearch';
 import model from './genreEnergyModel.json';
 import { GENRE_ENERGY_VERSION } from './genreEnergy';
+import { TAGGER_REVISION } from './tagger';
 
 const clip = (id: string, overrides: Partial<NonNullable<DocNode['audio']>> = {}): DocNode => ({
   id, kind: 'document', title: id, fileType: 'audio', topics: [], keywords: [], entities: [],
@@ -10,6 +11,51 @@ const clip = (id: string, overrides: Partial<NonNullable<DocNode['audio']>> = {}
   audio: { version: 2, durationSeconds: 4, analyzedSeconds: 4, instruments: [], notes: [], ...overrides },
 });
 const tags = { source: ['voice'], production: ['vocal chops'], character: [] };
+describe('retrieval of the displayed local tagging decisions', () => {
+  const tagger = (scores: Record<string, number>) => ({ revision: TAGGER_REVISION, windows: 1, scores });
+  const profile = (label: string) => ({
+    version: 1 as const, models: [], character: [], roles: [], disagreement: false,
+    djTags: [{ group: 'source' as const, label, score: .9, model: 'Trained head' as const }],
+  });
+  it('finds sounds heard by the tagger alone through their aliases without promoting them to confirmed tags', () => {
+    const n = clip('neutral.wav', { tagger: tagger({ 'cat:violin / fiddle': .9, 'cat:cymbal': .9 }) });
+    const terms = ['fiddle', 'cymbal hit'];
+    expect(searchSamples([n], { ...empty, terms })[0].reasons)
+      .toEqual(['Estimated from audio: violin', 'Estimated from audio: cymbals']);
+    expect(searchSamples([n], { ...empty, exclude: ['violin'] })).toEqual([]);
+    expect(searchSamples([n], { ...empty, terms, confirmedOnly: true })).toEqual([]);
+  });
+  it('does not revive a rejected native alias through the name or a suggestion, and leaves unrelated evidence alone', () => {
+    const n = clip('guitar.wav', {
+      soundProfile: profile('acoustic guitar'), tagger: tagger({ 'cat:guitar': 0 }),
+      copilotProperties: { model: 'draft', tags: { source: ['electric guitar', 'flute'], production: [], character: [] } },
+    });
+    expect(sampleLabels(n)).toEqual([{ label: 'flute', source: 'suggested' }]);
+    expect(searchSamples([n], { ...empty, terms: ['guitar'] })).toEqual([]);
+    const corrected = { ...n, audio: { ...n.audio!, confirmedInstruments: ['guitar'] } };
+    expect(searchSamples([corrected], { ...empty, terms: ['guitar'], confirmedOnly: true })[0].reasons)
+      .toEqual(['Confirmed by you: guitar']);
+  });
+  it('retains filename hints as such when the audio is inconclusive', () => {
+    const n = clip('violin.wav', { tagger: tagger({ 'cat:violin / fiddle': .5 }) });
+    expect(sampleLabels(n)).toEqual([]);
+    expect(searchSamples([n], { ...empty, terms: ['violin'] })[0].reasons[0]).toMatch(/^Filename hint: violin/);
+  });
+  it('respects short keyboard agreement and leaves longer native-only decisions searchable', () => {
+    const soundProfile = profile('piano');
+    const scored = tagger({ piano: 0 });
+    for (const n of [clip('piano.wav', { soundProfile, tagger: scored }), clip('piano.wav', { tagger: scored })]) {
+      expect(searchSamples([n], { ...empty, terms: ['piano'] })).toEqual([]);
+    }
+    const song = clip('song.wav', { soundProfile, durationSeconds: 75, tagger: { ...tagger({ piano: 0 }), windows: 3 } });
+    expect(sampleLabels(song)).toEqual([{ label: 'piano', source: 'estimated' }]);
+  });
+  it('does not return a gated one-shot head by itself if the tagger is unavailable', () => {
+    const soundProfile = profile('guitar');
+    expect(sampleLabels(clip('shot.wav', { soundProfile, durationSeconds: 2.25 }))).toEqual([]);
+    expect(sampleLabels(clip('note.wav', { soundProfile }))).toEqual([{ label: 'guitar', source: 'estimated' }]);
+  });
+});
 describe('sample assistant local retrieval', () => {
   it('ranks confirmed labels above filename hints and reports the distinction', () => {
     const result = searchSamples([clip('vocal chops.wav'), clip('confirmed', { confirmedDjTags: tags })], { ...empty, terms: ['vocal chops'] });
