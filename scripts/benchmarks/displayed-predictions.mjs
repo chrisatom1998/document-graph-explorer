@@ -13,6 +13,7 @@ export function displayedPredictions(manifest, graph, tier = 'all') {
   }
   const nameOf = s => {
     const key = `${s.dimension}:${s.label}`;
+    if (key === 'source:violin' && requested.has('source:violin / fiddle')) return 'source:violin / fiddle';
     return requested.has(key) ? key : aliases.get(soundReviewKey(s.dimension, s.label)) ?? key;
   };
   const byName = new Map();

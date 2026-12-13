@@ -4,7 +4,7 @@ The benchmark separates the audio-only result from the optional reliable filter,
 
 ## Set up
 
-Use this branch's first benchmark commit for the baseline. It adds the same evaluator and confidence predicate used by the candidate, with the original app decisions. The commands below assume installed Node.js dependencies, FFmpeg, curl, Python 3.12 and NumPy. The optional instrument and drum controls also use soundfile and PyArrow.
+For the baseline use the benchmark-only commit “Check browser model coverage and align upload duration and violin scoring”. It adds the same evaluator and confidence predicate used by the candidate, with the original app decisions. The commands below assume installed Node.js dependencies, FFmpeg, curl, Python 3.12 and NumPy. The optional instrument and drum controls also use soundfile and PyArrow.
 
 ```sh
 npm ci
@@ -84,3 +84,15 @@ node_modules/.bin/vite-node scripts/benchmarks/score.mjs "$W/browser-set/manifes
 ```
 
 Only compare exports with all analyses complete. Browser wall time includes the file-picker handoff, worker startup, inference, graph persistence and the benchmark's stability wait. Keep model caches, machine load, browser version and hardware comparable.
+
+Copy each build's policy to its run directory before switching revisions. Run the same commands for `browser-after` on the candidate. Use the current benchmark scripts on both checkouts.
+
+```sh
+cp src/audio/taggerPolicy.json "$W/browser-before/tagger-policy.json"
+# After the second import and scorecard
+cp src/audio/taggerPolicy.json "$W/browser-after/tagger-policy.json"
+node_modules/.bin/vite-node scripts/upload-tags/browser-report.mjs \
+  "$W/browser-before" "$W/browser-after" "$W/paired-browser.json"
+```
+
+The pairing check requires full scans, matching hardware, browser and manifest, complete CLAP and AST jobs, and identical availability of other model families per file. It verifies the trained tagger's revision, every expected whole window, output and overlap. The summary uses the same duration cutoffs as the CLI. A kind such as “sample” describes content and does not determine those durations. The orchestral probes credit a displayed violin under the catalog label “violin / fiddle” in both evaluators.

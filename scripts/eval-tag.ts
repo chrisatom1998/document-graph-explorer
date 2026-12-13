@@ -407,6 +407,10 @@ function decide(rec: CachedClip, o: Overrides): Map<string, Shown> {
     // One sound can show under another name the app treats as the same identity (soundReviewKey: a tagger's alsoDecides
     // aliases, e.g. the tagger's source "cymbals" for the one-shot "cymbal"). The set's label counts as shown under either.
     for (const [key, s] of [...shown]) { const [d, ...l] = key.split(':'); const id = `=${soundReviewKey(d as 'source', l.join(':'))}`; if (!shown.has(id) || (shown.get(id)!.maybe && !s.maybe)) shown.set(id, s); }
+    // The orchestral reference uses the catalog spelling. Both labels mean the
+    // same instrument, unlike a broad family such as bass versus double bass.
+    const violin = shown.get('source:violin');
+    if (violin) shown.set('=source:violin / fiddle', violin);
     return shown;
   });
 }

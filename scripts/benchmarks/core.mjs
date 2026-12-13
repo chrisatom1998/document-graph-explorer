@@ -100,6 +100,13 @@ export function scoreClips(manifest, predictions, { split = 'test', minSupport =
   const buckets = {
     'under-2s': c => c.seconds < 2, '2-to-10s': c => c.seconds >= 2 && c.seconds <= 10,
     'over-10s': c => c.seconds > 10,
+    // Keep the legacy slices and content kinds. The upload benchmark uses
+    // these disjoint duration buckets, matching scripts/eval-tag.ts.
+    oneShots: c => c.seconds <= 2.25,
+    shortSamples: c => c.seconds > 2.25 && c.seconds < 10,
+    medium: c => c.seconds >= 10 && c.seconds <= 30,
+    longSamples: c => c.seconds > 30 && c.seconds <= 60,
+    songs: c => c.seconds > 60,
     ...Object.fromEntries(clipKinds.map(k => [k, c => c.kind === k])),
   };
   return { version: 1, manifestSha256: manifestDigest(manifest), split, clips: clips.length, status,

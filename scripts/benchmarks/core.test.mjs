@@ -59,6 +59,12 @@ test('failed and missing clips penalize recall and never earn true negatives or 
   assert.equal(report.labels[labels[0]].meets70, false);
   assert.equal(report.labels[labels[1]].unscored, 2);
 });
+test('the upload slices match the one-shot and window boundaries, independently of kind', () => {
+  const seconds = [2, 2.25, 2.26, 9.99, 10, 30, 30.01, 60, 60.1];
+  const clips = seconds.map((seconds, i) => clip(String(i + 1), [1, 0], { seconds }));
+  const { slices } = scoreClips(manifest(clips), []);
+  assert.deepEqual(['oneShots', 'shortSamples', 'medium', 'longSamples', 'songs'].map(k => slices[k].clips), [2, 2, 2, 2, 1]);
+});
 test('support floor prevents claiming a one-example win; duration/kind slices are independent', () => {
   const report = scoreClips(manifest([clip('1', [1, 0], { seconds: 1, kind: 'one-shot' })]), [{ id: '1', status: 'complete', labels: [labels[0]] }]);
   assert.equal(report.labels[labels[0]].supported, false);
