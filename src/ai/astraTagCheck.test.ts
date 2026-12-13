@@ -30,7 +30,8 @@ describe('astraTagCheck', () => {
   it('keeps only asked tags and catalog extras, clamped', () => {
     const v = parseAstraVerdict('Sure: {"checked":{"kick":0.93,"snare":"1.4","made up":0.9,"hat":"x"},"extras":["clap","dragon","kick","clap"]}',
       ['kick', 'snare', 'hat'], ['clap', 'kick']);
-    expect(v).toEqual({ checked: { kick: 0.93, snare: 1 }, extras: ['clap'] });
+    expect(v).toEqual({ checked: { kick: 0.93, snare: 1 }, extras: { clap: 0.5 } });
+    expect(parseAstraVerdict('{"checked":{},"extras":{"clap":0.8,"dragon":0.9,"kick":0.9}}', ['kick'], ['clap', 'kick']).extras).toEqual({ clap: 0.8 });
     expect(() => parseAstraVerdict('no json', ['kick'], [])).toThrow(/expected format/);
   });
 
@@ -41,7 +42,7 @@ describe('astraTagCheck', () => {
     expect(text).toContain('"brass"');
     expect(text).not.toContain('"plucked"');
     expect(parseAstraVerdict('{"checked":{"one shot":0.7,"plucked":0.9},"extras":["brass","horn"]}', ['plucked'], ['horn']))
-      .toEqual({ checked: { plucked: 0.7 }, extras: ['horn'] });
+      .toEqual({ checked: { plucked: 0.7 }, extras: { horn: 0.5 } });
   });
 
   it('reads output_text or output content', () => {
@@ -51,7 +52,7 @@ describe('astraTagCheck', () => {
   });
 
   it('calls OpenRouter responses with the user key and explains a bad key', async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ output_text: '{"checked":{"kick":0.8},"extras":[]}' }), { status: 200 }))
+    const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ output_text: '{"checked":{"kick":0.8},"extras":{}}' }), { status: 200 }))
       .mockResolvedValueOnce(new Response('{}', { status: 401 }));
     vi.stubGlobal('fetch', fetchMock);
     const v = await checkTagsWithAstra({ apiKey: ' sk-or-x \n', wavBase64: 'QQ==', tags: ['kick'], candidates: [] });

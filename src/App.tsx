@@ -75,6 +75,7 @@ const SettingsPanel = retryableLazy(() => import('./ui/SettingsPanel'));
 const UploadInsightsAgent = retryableLazy(() => import('./ui/UploadInsights').then(module => ({ default: module.UploadInsightsAgent })));
 const DjAssistant = retryableLazy(() => import('./ui/DjAssistant'));
 const MusicBackgroundStatus = retryableLazy(() => import('./ui/MusicBackgroundStatus'));
+const AstraAutoTagger = retryableLazy(() => import('./ui/AstraAutoTagger'));
 const ChatPanel = retryableLazy(() => import('./ui/ChatPanel'));
 const HelpPopover = retryableLazy(() => import('./ui/HelpPopover'));
 
@@ -344,7 +345,7 @@ export default function App() {
     <div className="app-root">
       <SectionErrorBoundary label="Background services" variant="silent">
         <Suspense fallback={null}><CollabAppBridge /></Suspense>
-        <Suspense fallback={null}><TitleRelationships /><DjAssistant showLauncher={false} /><MusicBackgroundStatus /><UploadInsightsAgent /></Suspense>
+        <Suspense fallback={null}><TitleRelationships /><DjAssistant showLauncher={false} /><MusicBackgroundStatus /><AstraAutoTagger /><UploadInsightsAgent /></Suspense>
       </SectionErrorBoundary>
       <Suspense fallback={<div className="scene-loading" role="status" aria-label="Loading interactive graph" />}>
         <ResonanceShell>

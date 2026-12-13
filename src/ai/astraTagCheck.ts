@@ -30,7 +30,7 @@ const OUTPUT_PER_TOKEN = 40 / 1e6;
 const AUDIO_TOKENS_PER_SECOND = 20;
 const PROMPT_TOKENS = 900;
 const OUTPUT_TOKENS = 300;
-const MAX_EXTRAS = 5;
+const MAX_EXTRAS = 8;
 const TIMEOUT_MS = 120_000;
 
 /** Rough USD cost of one check for a clip of this length (only the first 30 s are sent). */
@@ -46,8 +46,8 @@ export function formatCost(usd: number): string {
 export interface AstraVerdict {
   /** p_yes per checked tag, 0 to 1. Tags Astra skipped are missing. */
   checked: Record<string, number>;
-  /** Other catalog tags Astra hears clearly. Untested: shown apart, never saved. */
-  extras: string[];
+  /** Other catalog tags Astra hears clearly, with its probability. */
+  extras: Record<string, number>;
 }
 
 export function astraPrompt(tagIds: readonly string[], candidateIds: readonly string[]): string {
@@ -56,8 +56,8 @@ export function astraPrompt(tagIds: readonly string[], candidateIds: readonly st
   return [
     "This is a clip from a music producer's sample library. Judge only from what you hear, not from any file name.",
     `For each of these tags, give your probability (0 to 1) that it is clearly audible somewhere in the clip: ${JSON.stringify(tags)}.`,
-    `Then list up to ${MAX_EXTRAS} other tags, only from this list, that are clearly audible: ${JSON.stringify(candidates)}.`,
-    'Reply with JSON only: {"checked": {"<tag>": <probability>}, "extras": ["<tag>"]}',
+    `Then name up to ${MAX_EXTRAS} other tags, only from this list, that are clearly audible, each with your probability: ${JSON.stringify(candidates)}.`,
+    'Reply with JSON only: {"checked": {"<tag>": <probability>}, "extras": {"<tag>": <probability>}}',
   ].join('\n');
 }
 
@@ -97,9 +97,16 @@ export function parseAstraVerdict(text: string, tags: readonly string[], candida
     }
   }
   const allowed = byShownName(candidates);
-  const extras = Array.isArray(obj.extras)
-    ? [...new Set(obj.extras.flatMap(t => typeof t === 'string' && !asked.has(t) && allowed.has(t) ? [allowed.get(t)!] : []))].slice(0, MAX_EXTRAS)
-    : [];
+  // An object maps tag -> probability; a bare list (older reply shape) counts each name at the yes line.
+  const pairs: [unknown, unknown][] = Array.isArray(obj.extras) ? obj.extras.map(t => [t, ASTRA_YES])
+    : obj.extras && typeof obj.extras === 'object' ? Object.entries(obj.extras as Record<string, unknown>) : [];
+  const extras: Record<string, number> = {};
+  for (const [shown, value] of pairs) {
+    if (Object.keys(extras).length >= MAX_EXTRAS) break;
+    const tag = typeof shown === 'string' && !asked.has(shown) ? allowed.get(shown) : undefined;
+    const p = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
+    if (tag && !(tag in extras) && Number.isFinite(p)) extras[tag] = Math.min(1, Math.max(0, p));
+  }
   return { checked, extras };
 }
 

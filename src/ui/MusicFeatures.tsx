@@ -127,7 +127,7 @@ export default function MusicFeatures({ node, onSeek, onMessage, status }: { nod
       {analysis.structure && <TrackStructure structure={analysis.structure} duration={analysis.durationSeconds} onSeek={onSeek} />}
       <TrackVersions node={node} />
       <ConfidentSoundSummary audio={analysis} node={node} onFix={phase === 'ready' ? saveFix : undefined} />
-      {phase === 'ready' && <AstraTagCheck node={node} tags={shownSounds} durationSeconds={analysis.durationSeconds} />}
+      {phase === 'ready' && <AstraTagCheck node={node} />}
       <SoundDescription audio={analysis} exclude={shownSounds} />
       <MusicNeighbours node={node} nodes={nodes} nodeIndex={nodeIndex} edges={edges} />
       <details className="music-analysis-details">

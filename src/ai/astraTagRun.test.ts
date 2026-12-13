@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ASTRA_CANDIDATES } from './AstraTagCheck';
+import { ASTRA_CANDIDATES } from './astraTagRun';
 
 describe('ASTRA_CANDIDATES', () => {
   it('leaves out hidden tags (group-qualified keys)', () => {
