@@ -37,6 +37,15 @@ test('observatory sound player and crate', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Search sounds', exact: true }).click();
   await expect(page.locator('.st-picks')).toContainText(/bass/i);
   await page.getByRole('button', { name: 'Sound Map', exact: true }).click();
+  await page.getByRole('button', { name: 'Switch to 3D view' }).click();
+  const preview = page.locator('.ob-preview');
+  await expect(page.locator('.ob-cover')).toContainText('2.0 s');
+  await preview.getByRole('button', { name: /^Pause / }).click();
+  await expect(player.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  await preview.getByRole('button', { name: /^Play / }).click();
+  await expect(pause).toBeVisible();
+  await page.screenshot({ path: info.outputPath('Graph-3D.png') });
+  await page.getByRole('button', { name: 'Switch to 2D view' }).click();
   await page.locator('.st-center button[title]').first().click();
   await expect(details(page)).toBeVisible();
   await closeDetails(page);

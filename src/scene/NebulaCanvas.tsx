@@ -35,6 +35,7 @@ import {
 } from './flatMapBackdrop';
 import CameraRig from './CameraRig';
 import Starfield from './Starfield';
+import StudioBackdrop from './StudioBackdrop';
 import AiCore from './AiCore';
 import FocusLight from './FocusLight';
 import Nodes from './Nodes';
@@ -206,7 +207,7 @@ function NebulaCanvasView({ onReloadCanvas }: { onReloadCanvas: () => void }) {
         }}
       >
         <Fragment key={sceneKey}>
-          <color attach="background" args={[bg]} />
+          {observatory && !flat ? <StudioBackdrop /> : <color attach="background" args={[bg]} />}
           {/* density tracks the layout shell radius — the wider spacing would
               otherwise fog out the nebula's far side */}
           <fogExp2 attach="fog" args={[bg, 0.001]} />

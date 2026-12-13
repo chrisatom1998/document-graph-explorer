@@ -102,12 +102,13 @@ export function CoverArt({ node, className = '', radius = 8 }: { node: DocNode; 
 
 export function Chips({ node, className = '' }: { node: DocNode; className?: string }) {
   const f = clipFacts(node);
+  const duration = usePlayerStore(s => s.currentId === node.id ? s.duration : null) ?? f.seconds;
   return (
     <span className={`mx-chips ${className}`}>
       {f.key && <span className="mx-chip mx-chip--key" title="Musical key">{f.key}</span>}
       {f.bpm !== null && <span className="mx-chip mx-chip--bpm" title="Tempo">{f.bpm} BPM</span>}
       {f.shape && <span className="mx-chip">{f.shape}</span>}
-      {node.fileType === 'audio' && f.seconds !== null && <span className="mx-chip mx-chip--time">{clock(f.seconds)}</span>}
+      {node.fileType === 'audio' && duration !== null && <span className="mx-chip mx-chip--time">{clock(duration)}</span>}
       {node.fileType !== 'audio' && <span className="mx-chip">{node.fileType.toUpperCase()}</span>}
     </span>
   );

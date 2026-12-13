@@ -76,8 +76,8 @@ export function togglePlayback(): void {
 /** A new waveform starts at the chosen point. The current one keeps its pause state. */
 export function seekTo(id: string, fraction: number): void {
   const at = Math.min(1, Math.max(0, fraction));
-  if (usePlayerStore.getState().currentId === id) send('seek', at);
-  else startClip(id, at);
+  if (usePlayerStore.getState().currentId !== id) return startClip(id, at);
+  usePlayerStore.setState({ progress: at, command: { kind: 'seek', at, nonce: ++nonce } });
 }
 
 export function audioClips() {

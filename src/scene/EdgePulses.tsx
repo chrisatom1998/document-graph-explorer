@@ -8,13 +8,15 @@
  * - qualityTier >= 3 drops hover pulses and keeps selection-only.
  */
 
-import { useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useGraphStore } from '../store/graphStore';
 import { useUiStore } from '../store/uiStore';
+import { ObservatoryContext } from '../design/designMode';
 import { positionBuffer, slotOfId } from './positionBuffer';
 import { EDGE_TINTS } from './palette';
+import { STUDIO_LINK_LIGHT, STUDIO_LINK_TINTS } from './studioLinks';
 import { edgeControlPoint, evalEdgePoint } from './edgeCurve';
 import { prefersReducedMotion } from '../util/motion';
 import { edgeMatchesFilter } from './emphasis';
@@ -32,6 +34,7 @@ const NO_RAYCAST = (): void => {
 };
 
 export default function EdgePulses() {
+  const observatory = useContext(ObservatoryContext);
   const meshRef = useRef<THREE.InstancedMesh>(null);
 
   // Active pulse set (rebuilt on focus/edges/tier changes, read per frame).
@@ -42,6 +45,7 @@ export default function EdgePulses() {
   const rebuildDirty = useRef(true);
 
   useEffect(() => {
+    rebuildDirty.current = true;
     const mesh = meshRef.current;
     if (mesh && !mesh.instanceColor) {
       const attr = new THREE.InstancedBufferAttribute(
@@ -56,6 +60,7 @@ export default function EdgePulses() {
       if (
         s.hoveredId !== prev.hoveredId ||
         s.selectedId !== prev.selectedId ||
+        s.dims !== prev.dims ||
         s.qualityTier !== prev.qualityTier ||
         s.filter !== prev.filter ||
         s.clusterCollapsed !== prev.clusterCollapsed ||
@@ -71,12 +76,13 @@ export default function EdgePulses() {
       offUi();
       offGraph();
     };
-  }, []);
+  }, [observatory]);
 
   const rebuild = (mesh: THREE.InstancedMesh): void => {
     const { edges } = useGraphStore.getState();
-    const { hoveredId, selectedId, qualityTier, filter, clusterCollapsed, topicNodesEnabled } =
+    const { hoveredId, selectedId, qualityTier, filter, clusterCollapsed, topicNodesEnabled, dims } =
       useUiStore.getState();
+    const studio = observatory && dims === 3;
     // No pulses in cluster-collapsed mode or under prefers-reduced-motion
     if (clusterCollapsed || prefersReducedMotion()) { activeEdges.current = 0; return; }
     // degraded tiers: pulses only for the explicit selection, not hover
@@ -94,8 +100,12 @@ export default function EdgePulses() {
         if (from === undefined || to === undefined) continue;
         fromSlot.current[k] = from; // OUTWARD from the focus node
         toSlot.current[k] = to;
-        speeds.current[k] = 0.35 + 0.5 * e.weight;
-        tmpColor.copy(EDGE_TINTS[e.kind]).multiplyScalar(1.8); // hot: feeds bloom
+        speeds.current[k] = studio ? 0.21 + 0.21 * e.weight : 0.35 + 0.5 * e.weight;
+        if (studio) {
+          tmpColor.copy(STUDIO_LINK_TINTS[e.kind]).lerp(STUDIO_LINK_LIGHT, 0.36).multiplyScalar(1.28);
+        } else {
+          tmpColor.copy(EDGE_TINTS[e.kind]).multiplyScalar(1.8);
+        }
         if (mesh.instanceColor) {
           mesh.setColorAt(k * 2, tmpColor);
           mesh.setColorAt(k * 2 + 1, tmpColor);
@@ -163,7 +173,8 @@ export default function EdgePulses() {
           );
           dummy.position.set(pt[0], pt[1], pt[2]);
           // swell mid-flight
-          dummy.scale.setScalar(0.5 + 0.5 * Math.sin(Math.PI * t));
+          const swell = Math.sin(Math.PI * t);
+          dummy.scale.setScalar(observatory && !flat ? 0.72 * swell : 0.5 + 0.5 * swell);
         }
         dummy.updateMatrix();
         mesh.setMatrixAt(idx, dummy.matrix);

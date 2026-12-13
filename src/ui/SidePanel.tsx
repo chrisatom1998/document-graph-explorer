@@ -4,7 +4,7 @@ import { useGraphStore } from '../store/graphStore';
 import { useUiStore } from '../store/uiStore';
 import { docVectorStore } from '../store/runtimeStores';
 import { useDocText } from './useDocText';
-import { hexFor } from '../scene/palette';
+import { useClusterHex } from '../scene/useClusterHex';
 import { timeAgo } from '../util/relativeTime';
 import { useSettingsStore } from '../store/settingsStore';
 import { codeLanguageForNode, fileTypeChip, fileTypeLabel } from '../pipeline/codeLanguage';
@@ -57,6 +57,7 @@ function Disclose({
  * clearing the selection.
  */
 export default function SidePanel({ inline = false, onClose }: { inline?: boolean; onClose?: () => void } = {}) {
+  const hexFor = useClusterHex();
   const selectedId = useUiStore((s) => s.selectedId);
   const readerHighlight = useUiStore((s) => s.readerHighlight);
   const offlineMode = useSettingsStore((s) => s.offlineMode);

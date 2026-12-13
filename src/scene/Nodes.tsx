@@ -26,6 +26,7 @@ import type { ThreeEvent } from '@react-three/fiber';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { layoutPin, layoutUnpin } from '../layout/layoutBridge';
 import { useGraphStore } from '../store/graphStore';
+import { useSettingsStore } from '../store/settingsStore';
 import { useUiStore } from '../store/uiStore';
 import { applyComparePick } from '../ui/openCompare';
 import { computeEmphasis } from './emphasis';
@@ -50,6 +51,7 @@ import {
   FLAT_NODE_OUTER,
   FLAT_NODE_RING,
 } from './palette';
+import { studioClusterColor } from './studioPalette';
 import { prefersReducedMotion } from '../util/motion';
 import { startNodeDragLifecycle } from './nodeDragLifecycle';
 import { VISUAL_DENSITY_SOFTEN_FULL, VISUAL_DENSITY_SOFTEN_START } from '../config';
@@ -130,6 +132,89 @@ const haloMaterial = new THREE.ShaderMaterial({
     }
   `,
 });
+
+// Resonance keeps a solid surface for depth testing, so a link behind a node
+// still disappears under it. Shade in view space to keep the light high and
+// to the left as the graph turns. Even the glint scales with the instance
+// color, so dimmed search results and unreadable documents stay dim.
+const studioCoreShader = {
+  toneMapped: false,
+  vertexShader: /* glsl */ `
+    varying vec3 vColor;
+    varying vec3 vNormal;
+    varying vec3 vEye;
+    void main() {
+      vColor = vec3(1.0);
+      #ifdef USE_INSTANCING_COLOR
+        vColor = instanceColor;
+      #endif
+      vec4 mv = modelViewMatrix * (instanceMatrix * vec4(position, 1.0));
+      // Instances only translate and scale uniformly.
+      vNormal = normalMatrix * normal;
+      vEye = -mv.xyz;
+      gl_Position = projectionMatrix * mv;
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    varying vec3 vColor;
+    varying vec3 vNormal;
+    varying vec3 vEye;
+    void main() {
+      vec3 n = normalize(vNormal);
+      vec3 eye = normalize(vEye);
+      vec3 key = vec3(-0.48, 0.64, 0.60);
+      float face = clamp(dot(n, eye), 0.0, 1.0);
+      float light = max(dot(n, key), 0.0);
+      float rim = (1.0 - face) * (1.0 - face);
+      float glint = pow(max(dot(n, normalize(eye + key)), 0.0), 64.0);
+      float energy = max(max(vColor.r, vColor.g), vColor.b);
+      vec3 body = vColor * (0.22 + 0.44 * face * face + 0.56 * light + 0.82 * rim);
+      vec3 shine = vec3(0.87, 0.94, 1.0) * energy
+                 * (0.88 * glint + 0.22 * rim + 0.07 * pow(face, 8.0));
+      gl_FragColor = vec4(body + shine, 1.0);
+      #include <colorspace_fragment>
+    }
+  `,
+};
+
+// Reuse the halo's existing instance transforms for one soft, camera-facing
+// quad per node. The glow fades to zero before the corners, without sampling
+// a texture or relying on a full-screen blur.
+const studioHaloMaterial = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  toneMapped: false,
+  blending: THREE.AdditiveBlending,
+  uniforms: { uIntensity: { value: HALO_INTENSITY } },
+  vertexShader: /* glsl */ `
+    varying vec3 vColor;
+    varying vec2 vOffset;
+    void main() {
+      vColor = vec3(1.0);
+      #ifdef USE_INSTANCING_COLOR
+        vColor = instanceColor;
+      #endif
+      vOffset = uv * 2.0 - 1.0;
+      vec4 center = modelViewMatrix * instanceMatrix[3];
+      center.xy += position.xy * instanceMatrix[0].x;
+      gl_Position = projectionMatrix * center;
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    uniform float uIntensity;
+    varying vec3 vColor;
+    varying vec2 vOffset;
+    void main() {
+      float falloff = max(0.0, 1.0 - dot(vOffset, vOffset));
+      float soft = falloff * falloff;
+      float inner = soft * soft;
+      float glow = soft * (0.18 + 1.37 * inner * inner);
+      gl_FragColor = vec4(vColor * uIntensity * glow, 1.0);
+      #include <colorspace_fragment>
+    }
+  `,
+});
+
 const GHOST_COLOR_FACTOR = 0.35;
 const GHOST_SCALE_FACTOR = 0.8;
 const PIN_THROTTLE_MS = 33;
@@ -235,13 +320,19 @@ export default function Nodes() {
   const topicNodesEnabled = useUiStore((s) => s.topicNodesEnabled);
   // 2D constellation mode: flat unlit dual discs instead of glossy marbles
   // (the material swap below) and smaller near-uniform sizing.
-  const flat = useUiStore((s) => s.dims === 2);
+  const dims = useUiStore((s) => s.dims);
+  const flat = dims === 2;
+  const studio = observatory && dims === 3;
   // Slot capacity grows on demand (layoutAddNodes); InstancedMesh capacity is
   // fixed at construction, so a growth step remounts the meshes via key/args.
   const capacity = useSyncExternalStore(subscribeSlotCapacity, slotCapacity);
   // At 4,097 nodes, simpler lighting and smaller meshes cut ~18M triangles
   // to ~820k while retaining the same halo and analytic picking radius.
   const coarseGeometry = useGraphStore((s) => s.nodes.length > DENSE_GRAPH_NODES);
+  const performanceMode = useSettingsStore((s) => studio && s.graphClarity === 'performance');
+  const reducedQuality = useUiStore((s) => studio && s.qualityTier >= 2);
+  const compact = coarseGeometry || performanceMode || reducedQuality;
+  const activeHaloMaterial = studio ? studioHaloMaterial : haloMaterial;
   const rootGet = useThree((s) => s.get);
 
   const coreRef = useRef<THREE.InstancedMesh>(null);
@@ -324,8 +415,10 @@ export default function Nodes() {
           .copy(FLAT_NODE_OUTER)
           .lerp(clusterColor(n.cluster), FLAT_NODE_CLUSTER_BLEND * 0.65);
       } else {
-        tmpColor.copy(clusterColor(n.cluster)).lerp(coreHighlight, 0.12);
-        tmpOuterColor.copy(clusterColor(n.cluster));
+        const hue = studio ? studioClusterColor(n.cluster) : clusterColor(n.cluster);
+        tmpColor.copy(hue);
+        if (!studio) tmpColor.lerp(coreHighlight, 0.12);
+        tmpOuterColor.copy(hue);
       }
       if (n.kind === 'topic') {
         tmpColor.multiplyScalar(1.28);
@@ -342,11 +435,11 @@ export default function Nodes() {
       // Core and outer disc must move together, so each state is ONE branch
       // that sets both. (Interleaving separate `else if` chains for the two
       // colors silently made the outer-disc branches unreachable.)
-      if (n.id === hoveredId) {
+      if (n.id === hoveredId && !(studio && n.id === selectedId)) {
         tmpColor.multiplyScalar(isFlat ? 1.65 - soften * 0.12 : 1.75 - soften * 0.18);
         tmpOuterColor.multiplyScalar(isFlat ? 1.7 - soften * 0.08 : 1.4 - soften * 0.12);
       } else if (n.id === selectedId) {
-        if (observatory && !isFlat) tmpColor.set('#d5a6ff');
+        if (studio) tmpColor.set('#d5a6ff');
         tmpColor.multiplyScalar(isFlat ? 1.55 - soften * 0.1 : 1.65 - soften * 0.16);
         tmpOuterColor.multiplyScalar(isFlat ? 1.6 - soften * 0.08 : 1.3 - soften * 0.1);
       } else if (emphasis && emphasis.has(n.id)) {
@@ -399,6 +492,11 @@ export default function Nodes() {
     if (topic?.instanceColor) topic.instanceColor.needsUpdate = true;
     return true;
   };
+
+  // Repaint even when switching layouts without changing the graph.
+  useLayoutEffect(() => {
+    lastCount.current = -1;
+  }, [studio]);
 
   // Pre-create instance color attributes at full capacity. setColorAt would
   // otherwise size the buffer from the CURRENT count and break when it grows.
@@ -640,7 +738,7 @@ export default function Nodes() {
         count <= HALO_FADE_START
           ? 1
           : Math.max(HALO_FADE_FLOOR, Math.sqrt(HALO_FADE_START / count));
-      haloMaterial.uniforms.uIntensity.value = HALO_INTENSITY * haloFade;
+      activeHaloMaterial.uniforms.uIntensity.value = HALO_INTENSITY * haloFade;
     }
     if (metaDirty.current) {
       refreshSlotMeta();
@@ -784,15 +882,16 @@ export default function Nodes() {
         onClick={handleClick}
         onDoubleClick={handleDoubleClick}
       >
-        {flat ? <circleGeometry args={[1, 64]} /> : <sphereGeometry args={coarseGeometry ? [1, 10, 8] : [1, 48, 32]} />}
-        {/* 3D: glassy marble — per-instance cluster hue as diffuse under a
-            clearcoat, reflecting the procedural Lightformer environment
-            (NebulaCanvas) so cores read as polished glass orbs rather than
-            plastic. The fresnel halo below supplies the nebula glow that
-            feeds bloom.
-            2D: outer map disc — the inner highlight is the halo mesh below. */}
+        {flat ? (
+          <circleGeometry args={[1, 64]} />
+        ) : (
+          <sphereGeometry args={coarseGeometry ? [1, 10, 8] : compact ? [1, 20, 14] : [1, 48, 32]} />
+        )}
+        {/* 2D map disc, self-lit Resonance sphere, or classic glass marble. */}
         {flat ? (
           <meshBasicMaterial toneMapped={false} depthWrite={false} />
+        ) : studio ? (
+          <shaderMaterial {...studioCoreShader} />
         ) : coarseGeometry ? (
           <meshPhongMaterial shininess={36} specular="#9892bf" />
         ) : (
@@ -806,8 +905,8 @@ export default function Nodes() {
         )}
       </instancedMesh>
 
-      {/* fresnel corona halo (limb-brightened, additive) that feeds bloom.
-          In 2D this becomes the smaller bright map core above the darker disc. */}
+      {/* Resonance uses a soft glow in place of the classic shell. In 2D
+          this becomes the smaller bright map core above the darker disc. */}
       <instancedMesh
         key={`halo-${capacity}`}
         ref={haloRef}
@@ -816,11 +915,17 @@ export default function Nodes() {
         raycast={NO_RAYCAST}
         renderOrder={flat ? 1 : 0}
       >
-        {flat ? <circleGeometry args={[0.58, 48]} /> : <sphereGeometry args={coarseGeometry ? [1, 8, 6] : [1, 32, 24]} />}
+        {flat ? (
+          <circleGeometry args={[0.58, 48]} />
+        ) : studio ? (
+          <planeGeometry args={compact ? [2.8, 2.8] : [4, 4]} />
+        ) : (
+          <sphereGeometry args={coarseGeometry ? [1, 8, 6] : [1, 32, 24]} />
+        )}
         {flat ? (
           <meshBasicMaterial toneMapped={false} depthTest={false} depthWrite={false} />
         ) : (
-          <primitive object={haloMaterial} attach="material" />
+          <primitive object={activeHaloMaterial} attach="material" />
         )}
       </instancedMesh>
 
@@ -836,6 +941,8 @@ export default function Nodes() {
           <octahedronGeometry args={[1, 0]} />
           {flat ? (
             <meshBasicMaterial toneMapped={false} />
+          ) : studio ? (
+            <shaderMaterial {...studioCoreShader} />
           ) : (
             <meshPhysicalMaterial
               roughness={0.14}

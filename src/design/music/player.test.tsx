@@ -86,6 +86,18 @@ describe('shared player', () => {
     expect(usePlayerStore.getState().currentId).toBe('snare');
   });
 
+  it('keeps the latest waveform position if Play is pressed before metadata arrives', async () => {
+    const { container } = render(<NowPlayingAudio />);
+    act(() => seekTo('snare', 0.4));
+    await waitFor(() => expect(container.querySelector('audio')).not.toBeNull());
+    const el = container.querySelector('audio')!;
+    act(() => seekTo('snare', 0.65));
+    act(() => togglePlayback());
+    Object.defineProperty(el, 'duration', { value: 8 });
+    fireEvent.loadedMetadata(el);
+    expect(el.currentTime).toBeCloseTo(5.2);
+  });
+
   it('steps from the first visible sample before playback has started', () => {
     skip(1);
     expect(usePlayerStore.getState().currentId).toBe('snare');

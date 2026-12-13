@@ -105,8 +105,10 @@ export default function NowPlayingAudio() {
       onLoadedMetadata={event => {
         const duration = event.currentTarget.duration;
         if (!Number.isFinite(duration) || duration <= 0) return;
-        // A first click on a waveform arrives before we know the duration.
-        if (command?.at) event.currentTarget.currentTime = command.at * duration;
+        // Play/pause can supersede the seek command while storage is still
+        // loading. Preserve the chosen point until the duration is known.
+        const { progress } = usePlayerStore.getState();
+        if (progress > 0) event.currentTarget.currentTime = progress * duration;
         usePlayerStore.setState({ duration });
       }}
       onCanPlay={event => { if (wantsPlay.current && event.currentTarget.paused) requestPlay(event.currentTarget, currentId); }}

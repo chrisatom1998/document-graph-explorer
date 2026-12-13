@@ -5,9 +5,9 @@ import { ConnectionEvidence } from '../../ui/resonance/ConnectedClips';
 import { useCrate } from '../../store/useCrate';
 import { useUiStore } from '../../store/uiStore';
 import { clipFacts, clipTags, type Neighbor } from '../music/library';
-import { Chips, PlayButton, useClipPeaks, WaveBars } from '../music/parts';
+import { Chips, PlayButton, Scrubber, useClipPeaks, WaveBars } from '../music/parts';
 import { activateClip } from '../music/player';
-import artwork from './velvet.webp';
+import { Art } from './Art';
 
 const SidePanel = lazy(() => import('../../ui/SidePanel'));
 
@@ -47,14 +47,20 @@ function SoundInfo({ node, onEdit }: { node: DocNode; onEdit: () => void }) {
   const tags = clipTags(node).filter(t => !['Shape', 'Key', 'Tempo'].includes(t.group));
   return <>
     <div className="ob-cover">
-      <img src={artwork} alt="" />
+      <Art node={node} />
       <div><h2>{node.title}</h2><Chips node={node} />
         {!facts.shape && !facts.key && facts.seconds === null && <small>Audio sample</small>}
       </div>
     </div>
+    <div className="ob-preview">
+      <PlayButton node={node} />
+      <Scrubber node={node} color="#55efc9" />
+    </div>
     <div className="ob-tags">
       {tags.slice(0, 4).map(t => <span title={t.fromName ? 'From file or folder name' : t.group} key={t.group + t.label}>{t.label}</span>)}
-      <button aria-label="Sound details and tags" title="Sound details and tags" onClick={onEdit}><IconPencil /></button>
+      <button aria-label="Sound details and tags" title="Sound details and tags" onClick={onEdit}>
+        <IconPencil />{!tags.length && 'Edit tags'}
+      </button>
     </div>
     <CrateButton node={node} />
   </>;

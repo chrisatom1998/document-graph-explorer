@@ -4,6 +4,7 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import type { DocNode } from '../../model/types';
 import { useGraphStore } from '../../store/graphStore';
+import { DEFAULT_FILTER, useUiStore } from '../../store/uiStore';
 import Observatory from './Observatory';
 
 const readme: DocNode = {
@@ -13,10 +14,29 @@ const readme: DocNode = {
 const audio: DocNode = { ...readme, id: 'pad', title: 'Warm pad', fileType: 'audio' };
 
 beforeEach(() => {
+  useUiStore.setState({ selectedId: null, cameraCommand: null, filter: DEFAULT_FILTER, dims: 3 });
   useGraphStore.getState().reset();
   useGraphStore.getState().addNodes([readme]);
 });
 afterEach(cleanup);
+
+it('collapses the 3D legend without losing its filter and can center the active file', () => {
+  useUiStore.setState({ selectedId: readme.id });
+  render(<Observatory graph={null} onSwitch={() => {}} />);
+  const toggle = screen.getByRole('button', { name: /^Groups/ });
+  const groupName = /^Cluster 1/;
+  fireEvent.click(screen.getByRole('button', { name: groupName }));
+  expect(useUiStore.getState().filter.clusters).toEqual([0]);
+  fireEvent.click(toggle);
+  expect(screen.queryByRole('button', { name: groupName })).toBeNull();
+  fireEvent.click(toggle);
+  expect(screen.getByRole('button', { name: groupName })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Center on selection' }));
+  expect(useUiStore.getState().cameraCommand).toMatchObject({ kind: 'frameNode', ids: [readme.id] });
+  act(() => useUiStore.setState({ dims: 2 }));
+  expect(screen.queryByRole('button', { name: 'Center on selection' })).toBeNull();
+  expect(screen.getByRole('button', { name: groupName })).toHaveAttribute('aria-pressed', 'true');
+});
 
 it('follows an incremental import and leaves Discover when the last audio file is removed', () => {
   render(<Observatory graph={<button>Canvas control</button>} onSwitch={() => {}} />);

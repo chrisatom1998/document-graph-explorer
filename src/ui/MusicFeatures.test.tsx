@@ -57,6 +57,13 @@ it('keeps name-derived instruments after an unsure machine-label review', () => 
   expect(within(screen.getByRole('region', { name: 'Sound identification' })).getByText('piano')).toBeVisible();
 });
 const node: DocNode = { id: 'track', kind: 'document', title: 'Track', fileType: 'audio', topics: [], entities: [], keywords: [], wordCount: 0, cluster: 0, degree: 0, status: 'ok', audio: { version: 2, durationSeconds: 180, analyzedSeconds: 60, notes: [], instrumentScan: { complete: true, analyzedSeconds: 180, windows: 35 }, instruments: [{ label: 'trumpet', status: 'likely', score: .9, segments: [{ start: 70, end: 80, score: .9 }] }, { label: 'cello', status: 'possible', score: .5 }] } };
+it('shows the playable length while a preview is still being analyzed', () => {
+  const clip = { ...node, audio: { ...node.audio!, durationSeconds: 0, stage: 'preview' as const } };
+  const view = render(<MusicFeatures node={clip} />);
+  expect(screen.getByText('Length').nextElementSibling).toHaveTextContent('—');
+  view.rerender(<MusicFeatures node={clip} playbackDuration={0.43} />);
+  expect(screen.getByText('Length').nextElementSibling).toHaveTextContent('0.4 s');
+});
 it('shows whole-track coverage and lets listeners verify the strongest instrument passage', () => {
   useGraphStore.getState().setPhase('ready');
   const seek = vi.fn();

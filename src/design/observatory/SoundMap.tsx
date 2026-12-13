@@ -3,7 +3,8 @@ import { IconArrowsMaximize, IconHandStop, IconMinus, IconPlus, IconPointer, Ico
 import type { DocNode } from '../../model/types';
 import { PlayButton, Scrubber } from '../music/parts';
 import { libraryLabels } from '../music/library';
-import { Art, choose } from './Studio';
+import { Art } from './Art';
+import { choose } from './Studio';
 import { describe } from './sound';
 
 const positions = [[23, 22], [76, 24], [23, 77], [77, 70], [17, 39], [70, 85]];

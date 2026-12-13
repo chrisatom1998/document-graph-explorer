@@ -4,7 +4,7 @@ import { useUiStore } from '../../store/uiStore';
 import { clipFacts, clock } from '../music/library';
 import { Scrubber, TransportGlyph } from '../music/parts';
 import { skip, togglePlayback, usePlayerStore } from '../music/player';
-import { Art } from './Studio';
+import { Art } from './Art';
 import { describe } from './sound';
 
 export default function Player({ audio, onLibrary }: { audio: DocNode[]; onLibrary: () => void }) {

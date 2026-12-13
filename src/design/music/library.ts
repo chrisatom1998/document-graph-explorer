@@ -36,7 +36,8 @@ export function clipFacts(node: DocNode): ClipFacts {
   return {
     bpm: bpm === null ? null : Math.round(bpm),
     key,
-    seconds: node.audio?.durationSeconds ?? null,
+    // Analysis can publish a zero-length placeholder before decoding finishes.
+    seconds: node.audio && node.audio.durationSeconds > 0 ? node.audio.durationSeconds : null,
     shape: shape === 'loop' ? 'Loop' : shape === 'one-shot' ? 'One-shot' : null,
     kind: audio ? 'Sample' : node.fileType.toUpperCase(),
     ...(audio && bpm !== null && resolved?.hints.tempo ? { bpmFromName: true } : {}),

@@ -8,6 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { clusterColor, hexFor, oklabLightness, VOID } from './palette';
+import { studioClusterColor, studioHexFor } from './studioPalette';
 
 const CLUSTERS = 12; // "first N clusters" scope of the audit
 const SURFACE = new THREE.Color(VOID);
@@ -44,6 +45,27 @@ function contrast(a: THREE.Color, b: THREE.Color): number {
 describe('void token', () => {
   it('matches the spec §7.1 observatory background', () => {
     expect(VOID).toBe('#050510');
+  });
+});
+
+describe('Resonance 3D palette', () => {
+  it('keeps legend swatches and rendered nodes consistent beyond the first twelve groups', () => {
+    const background = new THREE.Color('#21184a');
+    const swatches = new Set<string>();
+    for (let i = -1; i < 32; i++) {
+      const color = studioClusterColor(i);
+      expect(studioClusterColor(i)).toBe(color);
+      expect(studioHexFor(i)).toBe('#' + color.getHexString());
+      expect(contrast(color, background)).toBeGreaterThan(3);
+      swatches.add(studioHexFor(i));
+    }
+    expect(swatches.size).toBe(33);
+  });
+
+  it('distinguishes adjacent groups against the tinted canvas', () => {
+    for (let i = 0; i < CLUSTERS - 1; i++) {
+      expect(deltaEok(studioClusterColor(i), studioClusterColor(i + 1))).toBeGreaterThan(0.12);
+    }
   });
 });
 

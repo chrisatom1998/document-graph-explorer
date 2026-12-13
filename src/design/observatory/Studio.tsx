@@ -9,13 +9,10 @@ import { focusNode } from '../../ui/focusNode';
 import { clockTime } from '../../ui/clockTime';
 import { PlayButton, Scrubber } from '../music/parts';
 import { usePlayerStore, activateClip } from '../music/player';
-import { artIndex, describe, soundMatcher } from './sound';
+import { describe, soundMatcher } from './sound';
+import { Art } from './Art';
 import { CrateButton } from './Inspector';
 import pack from './pack.webp';
-
-export function Art({ node }: { node: DocNode }) {
-  return <span aria-hidden="true" className={`st-art st-art-${artIndex(node)}`} />;
-}
 
 export function choose(node: DocNode) {
   const ui = useUiStore.getState();

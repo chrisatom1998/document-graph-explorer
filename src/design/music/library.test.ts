@@ -24,6 +24,10 @@ describe('music design library helpers', () => {
     // A name key the audio does not agree with is dropped: the clip shows no key rather than the name's.
     expect(clipFacts(clip('demo/pad-loop-Am-100.wav', 2.4)).key).toBeFalsy();
   });
+  it('does not show a temporary zero duration as the length of a clip', () => {
+    expect(clipFacts(clip('still-loading.wav', 0)).seconds).toBeNull();
+    expect(clipFacts(clip('short-hit.wav', .12)).seconds).toBe(.12);
+  });
   it('lists every tag category, key and tempo first, without duplicates', () => {
     const tags = clipTags(pad);
     expect(tags.slice(0, 3)).toEqual([

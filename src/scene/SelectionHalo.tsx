@@ -9,9 +9,10 @@
  * Unmounted entirely while nothing is selected.
  */
 
-import { useMemo, useRef } from 'react';
+import { useContext, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
+import { ObservatoryContext } from '../design/designMode';
 import { useUiStore } from '../store/uiStore';
 import { positionBuffer, scaleOfSlot, slotOfId } from './positionBuffer';
 import { writeSlotTravelPosition } from './ingestBirth';
@@ -50,7 +51,44 @@ const ringMaterial = new THREE.ShaderMaterial({
   `,
 });
 
+// Keep the stroke visible at overview zoom and fine at close range. The
+// diagonal tint and soft edge share the same plane as the selection ring.
+const studioRingMaterial = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  toneMapped: false,
+  blending: THREE.AdditiveBlending,
+  uniforms: {
+    uViolet: { value: new THREE.Color('#b98aff') },
+    uMint: { value: new THREE.Color('#6affdb') },
+    uIntensity: { value: 1 },
+  },
+  vertexShader: ringMaterial.vertexShader,
+  fragmentShader: /* glsl */ `
+    uniform vec3 uViolet;
+    uniform vec3 uMint;
+    uniform float uIntensity;
+    varying vec2 vUv;
+    void main() {
+      vec2 p = vUv * 2.0 - 1.0;
+      float radius = length(p);
+      float pixel = max(0.0001, length(vec2(dFdx(radius), dFdy(radius))));
+      float width = clamp(0.037, 0.75 * pixel, 2.0 * pixel);
+      float gap = abs(radius - 0.76);
+      float ring = 1.0 - smoothstep(width - 0.60 * pixel, width + 0.60 * pixel, gap);
+      float bloom = 0.13 * (1.0 - smoothstep(0.0, 0.21, gap));
+      float tint = smoothstep(-0.65, 0.65, dot(p, vec2(0.6, 0.8)));
+      vec3 color = mix(uViolet, uMint, tint);
+      gl_FragColor = vec4(color * uIntensity * (ring + bloom), 1.0);
+      #include <colorspace_fragment>
+    }
+  `,
+});
+
 export default function SelectionHalo() {
+  const observatory = useContext(ObservatoryContext);
+  const studio = useUiStore((s) => observatory && s.dims === 3);
+  const material = studio ? studioRingMaterial : ringMaterial;
   const selectedId = useUiStore((s) => s.selectedId);
   const meshRef = useRef<THREE.Mesh>(null);
   const geometry = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
@@ -79,14 +117,14 @@ export default function SelectionHalo() {
       ? 0
       : Math.sin(clock.elapsedTime * PULSE_HZ * Math.PI * 2) * PULSE_AMPLITUDE;
     mesh.scale.setScalar(radius * RING_SCALE * (1 + pulse));
-    ringMaterial.uniforms.uIntensity.value = 1 + 0.5 * pulse;
+    material.uniforms.uIntensity.value = 1 + 0.5 * pulse;
   });
 
   if (!selectedId) return null;
 
   return (
     <mesh name="selection-halo" ref={meshRef} geometry={geometry} frustumCulled={false} raycast={() => {}}>
-      <primitive object={ringMaterial} attach="material" />
+      <primitive object={material} attach="material" />
     </mesh>
   );
 }

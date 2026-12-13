@@ -67,7 +67,8 @@ function ClipCard({ node, accent, active, action, player = true }: { node: DocNo
   const { url, peaks } = useClipAudio(node);
   const file = node.path?.split('/').pop() ?? node.title;
   const meta = node.fileType === 'audio'
-    ? [formatClock(node.audio?.durationSeconds), tempoOf(node) !== null ? `${bpmText(node)} BPM` : null, keyOf(node)]
+    ? [node.audio && node.audio.durationSeconds > 0 ? formatClock(node.audio.durationSeconds) : null,
+      tempoOf(node) !== null ? `${bpmText(node)} BPM` : null, keyOf(node)]
     : [node.fileType.toUpperCase(), `${node.wordCount.toLocaleString()} words`];
   return (
     <article className="rs-clip">

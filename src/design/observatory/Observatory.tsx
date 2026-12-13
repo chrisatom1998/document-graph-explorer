@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { IconWaveSine, IconTopologyStar, IconChartDots3, IconCircleFilled, IconFolder, IconLayoutGrid, IconMinus, IconPlus, IconShare, IconSparkles } from '@tabler/icons-react';
+import { IconWaveSine, IconTopologyStar, IconChartDots3, IconChevronDown, IconCircleFilled, IconFocus2, IconFolder, IconLayoutGrid, IconMinus, IconPlus, IconShare, IconSparkles } from '@tabler/icons-react';
 import { useGraphStore } from '../../store/graphStore';
 import { useUiStore } from '../../store/uiStore';
 import { useChatStore } from '../../store/chatStore';
 import { openSampleAssistant } from '../../store/sampleAssistantStore';
-import { hexFor } from '../../scene/palette';
+import { useClusterHex } from '../../scene/useClusterHex';
 import { DimsToggleButton } from '../../ui/DimsToggleButton';
 import MusicAnalysisStatusButton from '../../ui/MusicAnalysisStatusButton';
 import SnapshotDiffBanner from '../../ui/SnapshotDiffBanner';
@@ -30,7 +30,9 @@ const CorpusSwitcher = lazy(() => import('../../ui/CorpusSwitcher'));
 const Minimap = lazy(() => import('../../ui/Minimap'));
 const ResonanceFilters = lazy(() => import('../../ui/resonance/ResonanceFilters'));
 
-function Legend() {
+function Legend({ spatial }: { spatial: boolean }) {
+  const hexFor = useClusterHex();
+  const [expanded, setExpanded] = useState(true);
   const nodes = useGraphStore(s => s.nodes);
   const names = useGraphStore(s => s.clusterNames);
   const local = useGraphStore(s => s.localClusterNames);
@@ -44,13 +46,17 @@ function Legend() {
   }, [nodes]);
   if (!clusters.length) return null;
   return <div className="ob-legend" aria-label="Clusters">
-    {clusters.map(([id, count]) => {
+    {spatial && <button className="ob-group-toggle" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+      Groups <small>{clusters.length}</small><IconChevronDown size={15} />
+    </button>}
+    {(!spatial || expanded) && <div className="ob-group-list">{clusters.map(([id, count]) => {
       const label = names[id] || local[id] || `Cluster ${id + 1}`;
       return <button key={id} title={`${label} · ${count} files`} aria-pressed={active?.includes(id) ?? false}
         onClick={() => useUiStore.getState().setFilter({ clusters: active?.includes(id) ? null : [id] })}>
         <IconCircleFilled color={hexFor(id)} size={14} /><span>{label}</span>
+        {spatial && <small>{count}</small>}
       </button>;
-    })}
+    })}</div>}
   </div>;
 }
 
@@ -101,6 +107,7 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
 
   const canFocus = hasAudio && view === 'Graph' && (dims === 2 || preview) && !picking && !details && (!selected || selected.fileType === 'audio');
   const cards = canFocus && !fullMap;
+  const spatial = view === 'Graph' && !cards && dims === 3;
   const showInspector = view === 'Graph' && selected && !cards;
   const openDetails = (node: typeof sound) => {
     useUiStore.getState().setSelected(node.id);
@@ -136,7 +143,7 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
           <WorkspaceTools onSwitch={onSwitch} switchLabel="Use classic layout" />
         </div>
       </header>
-      <main aria-label="Graph" className="ob-stage">
+      <main aria-label="Graph" className={spatial ? 'ob-stage ob-spatial' : 'ob-stage'}>
         <div className={`ob-canvas${studio || cards ? ' st-behind' : ''}`} inert={studio || cards}>
           {graph}
           {view === 'Graph' && !cards && <Suspense fallback={null}><Minimap /></Suspense>}
@@ -165,10 +172,12 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
         {!hasAudio && view === 'Library' && <div className="ns-browse ob-drawer"><Suspense fallback={null}><GraphNavigator embedded /></Suspense></div>}
         {view === 'Export' && <div className="ns-export ob-drawer"><Suspense fallback={null}><ExportImportMenu onClose={() => setView('Graph')} /></Suspense></div>}
         <div className="ob-corner" hidden={studio || cards}>
-          <Legend />
+          <Legend spatial={spatial} />
           <div className="ob-zoom">
-            <button aria-label="Zoom in" onClick={() => useUiStore.getState().sendCamera('zoomIn')}><IconPlus /></button>
-            <button aria-label="Zoom out" onClick={() => useUiStore.getState().sendCamera('zoomOut')}><IconMinus /></button>
+            <button title="Zoom in" aria-label="Zoom in" onClick={() => useUiStore.getState().sendCamera('zoomIn')}><IconPlus /></button>
+            <button title="Zoom out" aria-label="Zoom out" onClick={() => useUiStore.getState().sendCamera('zoomOut')}><IconMinus /></button>
+            {spatial && selected && <button title="Center on selection" aria-label="Center on selection"
+              onClick={() => useUiStore.getState().sendCamera('frameNode', [selected.id])}><IconFocus2 /></button>}
             <button aria-label="Fit graph to view" title="Fit graph to view (Home)" onClick={fitGraph}><IconFit /></button>
           </div>
           <span role="status" className="rs-top__status">{status}</span>
