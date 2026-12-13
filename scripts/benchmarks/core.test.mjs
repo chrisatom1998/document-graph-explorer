@@ -17,6 +17,12 @@ test('manifest seals are stable across JSON key order', () => {
   const m = manifest([clip('1')]);
   assert.equal(manifestDigest(m), manifestDigest({ clips: m.clips, labels: m.labels, version: 1 }));
 });
+test('field recordings need no guessed loop or mix label', () => {
+  const report = scoreClips(manifest([clip('1', [0, 1], { kind: 'sample' })]), []);
+  assert.equal(report.slices.sample.clips, 1);
+  assert.equal(report.slices.mix.clips, 0);
+  assert.throws(() => validateManifest(manifest([clip('1', [0, 1], { kind: 'unknown' })])), /invalid kind/);
+});
 test('rejects missing/guessed ground truth and leaking names', () => {
   for (const override of [{ truth: {} }, { truth: { [labels[0]]: 1, [labels[1]]: false } },
     { provenance: { type: 'model', reference: 'guess' } }, { file: 'synth-loop.wav' }, { file: '../c000001.wav' }]) {

@@ -1,6 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { installObserver, settlementStart } from './browser.mjs';
+import { importButton, installObserver, settlementStart } from './browser.mjs';
+
+test('the upload benchmark supports both welcome layouts without matching graph or folder import', () => {
+  const controls = ['Import a graph', 'Import a folder', 'Add a folder'];
+  const page = {
+    getByRole(role, { name }) {
+      assert.equal(role, 'button');
+      return { first: () => controls.find(label => name.test(label)) };
+    },
+  };
+  assert.equal(importButton(page), undefined);
+  for (const label of ['Add files', 'Add your sounds WAV, MP3, FLAC, AIFF and more', 'Import Clips, folders, or drag and drop']) {
+    controls.push(label);
+    assert.equal(importButton(page), label);
+    controls.pop();
+  }
+});
 
 test('cached graph starts settling when readiness changes without a graph change', () => {
   const graph = 'complete saved graph';

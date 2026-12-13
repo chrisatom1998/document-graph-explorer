@@ -15,6 +15,7 @@ describe('evaluator rejects invalid requests before inference', () => {
     [['--row-seconds', 'NaN', '--tag', 'kick'], '--row-seconds must be a number'],
     [['--limit', '-1', '--tag', 'kick'], '--limit must be a number'],
     [['--shard', '1/1', '--tag', 'kick'], '--shard must be i/n'],
+    [['--with-names', '--reliable-only', '--tag', 'kick'], 'Name hints cannot be included'],
     [['--clap-backend', 'cuda', '--tag', 'kick'], '--clap-backend must be cpu or wasm'],
     [['--tag', 'warm'], 'comes from DSP rules'],
     [['--tag', 'kick', '--watch', 'airy'], 'comes from DSP rules'],
@@ -49,16 +50,20 @@ it('uses current labels, invalidates row interpretation, and sweeps merged polic
     writeFileSync(npy, bytes); mkdirSync(cache);
     const manifest = JSON.parse(readFileSync('public/sound-model/manifest.json', 'utf8'));
     const tagger = JSON.parse(readFileSync('public/tagger-model/model.json', 'utf8'));
-    const identity = inputCacheIdentity([npy], { rowSeconds: 0, fromFiles: false, ids: ['one'], offsets: undefined });
+    const identity = inputCacheIdentity([npy], { interpretation: { rowSeconds: 0, fromFiles: false, ids: ['one'], offsets: undefined }, withFast: false, tail: true });
     const name = `set.${identity}.${manifest.sha256['onnx/audio_model_quantized.onnx'].slice(0, 8)}-${tagger.sha256['model.onnx'].slice(0, 8)}.shard-0-of-1.jsonl`;
-    writeFileSync(join(cache, name), JSON.stringify({ id: 'one', group: 'old-group', labels: { 'effect:kick': 1 }, duration: 4, clap: [], tagger: [] }) + '\n');
+    writeFileSync(join(cache, name), JSON.stringify({ id: 'one', group: 'old-group', labels: { 'effect:kick': 1 }, duration: 4, clap: [{ start: 0, end: 4, embedding: null }], tagger: [{ start: 0, end: 4, scores: tagger.classes.map(() => 0) }] }) + '\n');
     const out = join(dir, 'report.json');
     const args = ['--tag', 'clap,downlifter,vinyl scratch', '--set', setPath, '--cache', cache, '--decide-only', '--grid-head', '0.5', '--grid-tagger', '0.5', '--out', out];
     const result = cli(...args);
     expect(result.status, result.stderr).toBe(0);
     const report = JSON.parse(readFileSync(out, 'utf8'));
     expect(report.complete).toBe(true);
-    expect(report.current['effect:clap'].all.positives).toBe(1);
+    expect(report.current['effect:clap'].all).toMatchObject({ positives: 1, fn: 1, f1: 0 });
+    expect(report.current['effect:clap'].shortSamples.positives).toBe(1);
+    expect(report.durations).toMatchObject({ shortSamples: 1, oneShots: 0 });
+    expect(report.annotationIdentity).toMatch(/^[a-f0-9]{64}$/);
+    expect(report.policyFiles.learned).toBe(manifest.sha256['learned.json']);
     expect(report.candidates.downlifter.tagger.note).toContain('cat:falling');
     expect(report.candidates.downlifter['clap-head'].note).toContain('falling');
     expect(report.candidates['vinyl scratch'].tagger.note).toContain('cat:turntable');
@@ -131,3 +136,44 @@ it('reads --clips folders named after the tag as typed, not only the merged dest
     expect(report.unscoredClips).toBe(1); // the clip was found and labelled; with an empty cache it is unscored
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }, 30000);
+
+it('replays a separate tail window in fast and full mode and honors alternative policy coverage', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'eval-tag-tail-'));
+  try {
+    const { setPath, cache } = tinySet(dir, { 'cat:clap': 1 });
+    const manifest = JSON.parse(readFileSync('public/sound-model/manifest.json', 'utf8'));
+    const tagger = JSON.parse(readFileSync('public/tagger-model/model.json', 'utf8'));
+    const policy = JSON.parse(readFileSync('src/audio/taggerPolicy.json', 'utf8'));
+    const identity = inputCacheIdentity([join(dir, 'set.npy')], {
+      interpretation: { rowSeconds: 0, fromFiles: false, ids: ['one'] }, withFast: true, tail: true,
+    });
+    const prefix = [manifest.sha256['onnx/audio_model_quantized.onnx'], tagger.sha256['model.onnx']].map(s => s.slice(0, 8)).join('-');
+    const record = { id: 'one', duration: 15, group: 'g',
+      clap: [0, 5].map(start => ({ start, end: start + 10, embedding: null })),
+      fast: { start: 2.5, end: 12.5, embedding: null },
+      tagger: [{ start: 0, end: 10, scores: tagger.classes.map(() => 0) }],
+      tail: { start: 5, end: 15, scores: tagger.classes.map(k => k === 'cat:clap' ? .98 : 0) },
+    };
+    writeFileSync(join(cache, `set.${identity}.${prefix}.shard-0-of-1.jsonl`), JSON.stringify(record) + '\n');
+    const out = join(dir, 'report.json');
+    const replay = (...extra) => {
+      const result = cli('--tag', 'clap', '--set', setPath, '--cache', cache, '--decide-only', '--with-fast', '--no-sweep', '--out', out, ...extra);
+      expect(result.status, result.stderr).toBe(0);
+      return JSON.parse(readFileSync(out, 'utf8'));
+    };
+    const full = replay();
+    expect(full.complete).toBe(true);
+    expect(full.current['effect:clap'].medium).toMatchObject({ tp: 1, fn: 0, f1: 1 });
+    expect(full.candidates).toEqual({});
+    const fast = replay('--fast', '--reliable-only');
+    expect(fast).toMatchObject({ mode: 'fast', reliableOnly: true, withNames: false, annotationIdentity: full.annotationIdentity });
+    expect(fast.current['effect:clap'].all.tp).toBe(1);
+    const alt = join(dir, 'alt.json');
+    delete policy.tags.find(t => t.output === 'cat:clap').tail;
+    writeFileSync(alt, JSON.stringify(policy));
+    const without = replay('--policy', alt);
+    expect(without.inputIdentity).toBe(full.inputIdentity);
+    expect(without.policyFiles.policy).not.toBe(full.policyFiles.policy);
+    expect(without.current['effect:clap'].medium).toMatchObject({ tp: 0, fn: 1 });
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}, 75000);

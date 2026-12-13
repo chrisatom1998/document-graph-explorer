@@ -34,6 +34,13 @@ export interface DisplaySound { dimension: Dimension; label: string; origin: 'co
   uncalibrated?: boolean;
   /** The native aggregate may include unheard sections, but its saved evidence cannot establish a score there. */
   coverageUnknown?: boolean }
+
+/** The strict filter always keeps listener confirmations. An estimate needs tested, likely evidence with known coverage. */
+export function isReliableSound(sound: DisplaySound): boolean {
+  return sound.origin === 'confirmed by you' ||
+    (sound.tier === 'likely' && !sound.maybe && !sound.uncalibrated && !sound.coverageUnknown);
+}
+
 /** Labels that have a held-out-tested detector (learned.json / short-clip.json); kept in sync by add-maybe-heads.py and a test. */
 export const CALIBRATED_LABELS: ReadonlySet<string> = new Set(calibratedLabelList as string[]);
 /** Raw-CLAP fallback floor. Measured on 9,000 clips: at 0.40 only 23% of fallback tags agreed with the clip's own

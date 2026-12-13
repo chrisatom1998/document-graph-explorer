@@ -3,9 +3,10 @@ import { spawn, execFileSync } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { hash, inspectGraph, manifestDigest, percentile, validateManifest } from './core.mjs';
-import { exportGraph, importBatch, installObserver, writeReport } from './browser.mjs';
+import { exportGraph, importBatch, importButton, installObserver, writeReport } from './browser.mjs';
 
 const [mode, manifestPath, outputArg, ...args] = process.argv.slice(2);
 if (!['accuracy', 'import'].includes(mode) || !manifestPath || !outputArg) {
@@ -67,7 +68,8 @@ try {
   commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   dirty = !!execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim();
 } catch { /* Source may be a release archive; deployed bytes still identify it. */ }
-const report = { version: 1, mode, split, at: new Date().toISOString(), commit, dirty,
+const identityOnnx = process.env.BENCHMARK_UNCOMPRESSED_ONNX === '1';
+const report = { version: 1, identityOnnx, mode, split, at: new Date().toISOString(), commit, dirty,
   manifestSha256: digest, buildSha256: await buildDigest(dist), node: process.version,
   platform: process.platform, runs: [],
   boundaries: 'File-picker handoff through complete saved graph, including 500ms polling and 1.5s stability wait; excludes directory enumeration and export time.',
@@ -76,7 +78,10 @@ const report = { version: 1, mode, split, at: new Date().toISOString(), commit, 
 };
 mkdirSync(output, { recursive: true });
 writeReport(join(output, 'manifest.json'), manifest);
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort', '--outDir', dist], { stdio: ['ignore', 'pipe', 'pipe'] });
+const previewArgs = identityOnnx
+  ? [fileURLToPath(new URL('./preview.mjs', import.meta.url)), String(port), dist]
+  : ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort', '--outDir', dist];
+const server = spawn(process.execPath, previewArgs, { stdio: ['ignore', 'pipe', 'pipe'] });
 let serverError = '', serverExited = false;
 server.stdout.on('data', c => { serverError = (serverError + c).slice(-3000); });
 server.stderr.on('data', c => { serverError = (serverError + c).slice(-3000); });
@@ -113,7 +118,7 @@ try {
     await page.addInitScript(() => globalThis.localStorage.setItem('knowledge-nebula-settings', JSON.stringify({ musicAnalysisMode: 'full' })));
     try {
       await page.goto(`http://127.0.0.1:${port}`, { waitUntil: 'domcontentloaded' });
-      await page.getByRole('button', { name: 'Add files', exact: true }).waitFor();
+      await importButton(page).waitFor();
       report.hardware = await page.evaluate(() => ({ cores: globalThis.navigator.hardwareConcurrency,
         deviceMemoryGiB: globalThis.navigator.deviceMemory ?? null, userAgent: globalThis.navigator.userAgent,
         isolated: globalThis.crossOriginIsolated }));

@@ -1,16 +1,14 @@
-/* Measure one or more sound tags the way the app decides them.
+/* Measure the app’s CLAP + tagger path on one or more sound tags.
  *
  * Runs the app's own chain on labelled clips: CLAP fingerprints (transformers.js, the q8 weights in public/sound-model,
  * 10 s windows with a 5 s hop as analyzeDecodedMusic plans them), the trained heads in learned.json, the one-shot heads
  * in short-clip.json for clips of at most 2.25 s, prompt selection (selectDjTags), the trained tagger (public/tagger-model,
- * whole 10 s windows at 32 kHz as taggerWindowStarts cuts them) and finally the display policy (confidentSoundSummary).
+ * whole 10 s windows at 32 kHz plus the overlapping tail when applicable) and finally the display policy (confidentSoundSummary).
  * A tag counts as "shown" when that display lists it, normal or faded "maybe".
  *
- * Not run: AST and Jamendo (the sound profile is built with those two marked incomplete). They never change a trained
- * head's or the tagger's decision: applyDjClassification and mergeDjTags filter raw-prompt tags by the AST source, but
- * both end with applyReviewedDecisions, which puts every fired head back. They only steer raw-CLAP guesses, which the
- * display shows as faded "possible" at best. The one-shot event windows of long recordings (vinyl scratch only) are also
- * skipped, and the nine DSP-rule words (warm, airy, metallic, ...) are refused as targets because no model decides them.
+ * This is a proxy for browser uploads. Omitted models can add or veto results (notably on mixes, where full-mix
+ * instrument heads can replace bass estimates). The nine DSP-rule words are refused as targets. For end-to-end
+ * checks use real browser imports alongside these paired replays. See SCOPE below for exclusions.
  *
  * Audio: file-backed clips (--clips, or --set with --audio-dir) are decoded by FFmpeg straight to 48 kHz for CLAP and
  * 32 kHz for the tagger, as the app does. A .npy set holds 32 kHz audio only, so its CLAP windows are upsampled from
@@ -32,21 +30,28 @@
  *          --row-seconds N (fixed-length .npy rows: the clips' real length, e.g. 4 for NSynth notes),
  *          --score-only / --decide-only, --watch a,b (extra tags measured under every candidate), --decisions <file> (shown tags per clip, today's cutoffs), --parity (check the
  *          tagger against src/audio/taggerParity.fixture.json first), --grid-tagger / --grid-head "0.1,0.2,...".
+ *          --no-sweep reports current decisions only. --with-fast also caches the fast scan's central window.
+ *          --fast selects that window (without structure-based drop selection). --reliable-only restricts results
+ *          to the app's reliable filter. --with-names adds hints from each item's optional name field (never inferred
+ *          from the path used to store the dataset). Default measurements always exclude names.
  * Requires: npm run setup:music (model weights) and ffmpeg on PATH (resampling, decoding).
  */
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, writeFileSync, appendFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { DJ_CATALOG, DjTagEvidence, MERGED_DJ_LABELS, selectDjTags, type DjGroup } from '../src/audio/djTags';
 import { mergeDjTags } from '../src/audio/djClassification';
 import { combineSoundModels } from '../src/audio/ensemble';
-import { confidentSoundSummary } from '../src/audio/confidentSoundSummary';
+import { confidentSoundSummary, isReliableSound } from '../src/audio/confidentSoundSummary';
 import { DescriptionAccumulator, descriptionScores, type DescriptionPrompt, type DescriptionScore } from '../src/audio/profileDescriptions';
 import { learnedDjScores, oneShotClipScores, sanitizeLearnedDjModel, type LearnedDjModel } from '../src/audio/learnedDjModel';
 import { sanitizeShortClipModel, shortClipScores, SHORT_CLIP_MAX_SECONDS, type ShortClipModel } from '../src/audio/shortClipModel';
+import { descriptionStarts } from '../src/audio/analysisPlan';
+import { filenameSoundFallback } from '../src/audio/filenameSoundFallback';
 import { instrumentWindowStarts } from '../src/audio/instrumentEvidence';
-import { TAGGER_POLICY, TAGGER_SAMPLE_RATE, TAGGER_WINDOW_SAMPLES, TaggerEvidence, taggerWindow, taggerWindowStarts, type TaggerTag } from '../src/audio/tagger';
+import { TAGGER_POLICY, TAGGER_SAMPLE_RATE, TAGGER_WINDOW_SAMPLES, TaggerEvidence, taggerWindow, taggerTailStart, taggerWindowStarts, TAGGER_TAIL_OUTPUTS, type TaggerTag } from '../src/audio/tagger';
 import type { MusicAnalysis } from '../src/audio/musicTypes';
 import { inputCacheIdentity } from './eval-tag-input';
 import { isRuleDescribedLabel } from '../src/audio/timbreDescriptions';
@@ -62,6 +67,10 @@ const opt = (name: string, fallback?: string) => {
 };
 const num = (name: string, fallback: string) => { const v = Number(opt(name, fallback)); if (!Number.isFinite(v) || v < 0) { console.error(`--${name} must be a number, got "${opt(name, fallback)}"`); process.exit(2); } return v; };
 const flag = (name: string) => argv.includes(`--${name}`);
+const mode = flag('fast') ? 'fast' : 'full';
+const withFast = mode === 'fast' || flag('with-fast');
+const reliableOnly = flag('reliable-only'), withNames = flag('with-names');
+if (reliableOnly && withNames) throw new Error('Name hints cannot be included in reliable-only results.');
 const tags = (opt('tag') ?? '').split(',').map(s => s.trim()).filter(Boolean);
 const watch = (opt('watch') ?? '').split(',').map(s => s.trim()).filter(Boolean);
 const clipsDir = opt('clips'), setPath = opt('set');
@@ -87,9 +96,21 @@ const soundManifest = JSON.parse(readFileSync(join(PUBLIC, 'sound-model/manifest
 const prompts = JSON.parse(readFileSync(join(PUBLIC, 'sound-model/prompts.json'), 'utf8')) as DescriptionPrompt[];
 // Candidate model files (a branch's learned.json, a proposed short-clip.json or taggerPolicy.json) can stand in for
 // the shipped ones; the cached model outputs are reused because the CLAP weights and the tagger weights do not change.
-const learnedRaw = JSON.parse(readFileSync(opt('learned') ?? join(PUBLIC, 'sound-model/learned.json'), 'utf8'));
-const shortRaw = JSON.parse(readFileSync(opt('short-clip') ?? join(PUBLIC, 'sound-model/short-clip.json'), 'utf8'));
-if (opt('policy')) { const alt = JSON.parse(readFileSync(opt('policy')!, 'utf8')) as typeof TAGGER_POLICY; if (alt.modelSha256 !== TAGGER_POLICY.modelSha256) throw new Error('--policy is for another tagger model'); TAGGER_POLICY.tags.length = 0; TAGGER_POLICY.tags.push(...alt.tags); }
+const digest = (text: string | Float32Array) => createHash('sha256').update(text).digest('hex');
+const learnedPath = opt('learned') ?? join(PUBLIC, 'sound-model/learned.json');
+const shortPath = opt('short-clip') ?? join(PUBLIC, 'sound-model/short-clip.json');
+const policyPath = opt('policy') ?? join(ROOT, 'src/audio/taggerPolicy.json');
+const learnedRaw = JSON.parse(readFileSync(learnedPath, 'utf8'));
+const shortRaw = JSON.parse(readFileSync(shortPath, 'utf8'));
+const policyFiles = { learned: digest(readFileSync(learnedPath, 'utf8')), shortClip: digest(readFileSync(shortPath, 'utf8')), policy: digest(readFileSync(policyPath, 'utf8')) };
+if (opt('policy')) {
+  const alt = JSON.parse(readFileSync(policyPath, 'utf8')) as typeof TAGGER_POLICY;
+  if (alt.modelSha256 !== TAGGER_POLICY.modelSha256) throw new Error('--policy is for another tagger model');
+  TAGGER_POLICY.tags.splice(0, TAGGER_POLICY.tags.length, ...alt.tags);
+  TAGGER_POLICY.revision = alt.revision;
+  TAGGER_TAIL_OUTPUTS.clear();
+  for (const tag of alt.tags) if (tag.tail) TAGGER_TAIL_OUTPUTS.add(tag.output);
+}
 const learned = sanitizeLearnedDjModel(learnedRaw), shortClip = sanitizeShortClipModel(shortRaw);
 if (!learned || !shortClip) throw new Error('learned.json or short-clip.json did not pass the app\'s own sanitizer');
 if (shortClip.blocks.some(b => b !== 'clapRepeat')) throw new Error(`short-clip model uses blocks ${shortClip.blocks.join(', ')}; this evaluator only computes clapRepeat (the shipped model's one block)`);
@@ -122,7 +143,7 @@ const targets = tags.map(resolveTag), watched = watch.map(resolveTag);
 // ---------- clips ----------
 /** `read(rate)` decodes the clip at that rate; a file-backed clip decodes straight from the file (as the app does), a .npy clip
  * resamples its 32 kHz samples. */
-interface Clip { id: string; group: string; labels: Record<string, 0 | 1>; read: (rate: number) => Float32Array; fromFile: boolean }
+interface Clip { id: string; name?: string; group: string; labels: Record<string, 0 | 1>; read: (rate: number) => Float32Array; fromFile: boolean }
 const fnv = (s: string) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
 const half = (group: string) => fnv(group) % 2 === 0 ? 'pick' : 'check';
 function parseNpy(path: string): { offset: number; shape: number[]; dtype: string } {
@@ -147,7 +168,7 @@ const labelOf = (labels: Record<string, unknown>, t: ResolvedTag): 0 | 1 | undef
   return absent ? 0 : undefined;
 };
 function loadSet(path: string): { name: string; clips: Clip[] } {
-  const meta = JSON.parse(readFileSync(path, 'utf8')) as { items: { id: string; artist?: string; labels?: Record<string, unknown> }[]; offsets?: number[] };
+  const meta = JSON.parse(readFileSync(path, 'utf8')) as { items: { id: string; name?: string; artist?: string; labels?: Record<string, unknown> }[]; offsets?: number[] };
   const npyPath = opt('npy') ?? path.replace(/\.json$/, '.npy');
   const npy = audioDir ? undefined : parseNpy(npyPath); // the .npy is only read when the audio is not given as files
   const seen = new Set<string>();
@@ -168,7 +189,7 @@ function loadSet(path: string): { name: string; clips: Clip[] } {
     };
     const file = audioDir ? join(audioDir, item.id.slice(item.id.indexOf(':') + 1) + audioExt) : undefined;
     const read = file ? (rate: number) => decode(file, rate) : (rate: number) => rate === TAGGER_SAMPLE_RATE ? read32() : resample(read32(), rate);
-    return { id: item.id, group: item.artist || item.id, labels, read, fromFile: !!file };
+    return { id: item.id, name: item.name, group: item.artist || item.id, labels, read, fromFile: !!file };
   });
   if (audioDir) { const missing = clips.filter(c => !existsSync(join(audioDir, c.id.slice(c.id.indexOf(':') + 1) + audioExt))).length; if (missing) console.log(`${missing} of ${clips.length} clips have no file under ${audioDir}; they remain unscored and count toward completeness`); }
   return { name: basename(path, '.json') + (audioDir ? '-files' : ''), clips };
@@ -203,7 +224,7 @@ console.log(`${set.name}: ${clips.length} labelled clips (${unlabelled} without 
 
 // ---------- phase 1: model outputs per clip, cached ----------
 interface CachedWindow { start: number; end: number; embedding: number[] | null }
-interface CachedClip { id: string; group: string; duration: number; labels: Record<string, 0 | 1>; clap: CachedWindow[]; tagger: { start: number; end: number; scores: number[] }[]; clapAudio?: 'file' | 'resampled-32k' }
+interface CachedClip { id: string; name?: string; fast?: CachedWindow; tail?: { start: number; end: number; scores: number[] }; group: string; duration: number; labels: Record<string, 0 | 1>; clap: CachedWindow[]; tagger: { start: number; end: number; scores: number[] }[]; clapAudio?: 'file' | 'resampled-32k' }
 mkdirSync(cacheDir, { recursive: true });
 // Content identity includes the selected audio and row interpretation, but not labels: current annotations are overlaid below.
 const inputPaths: string[] = [];
@@ -221,7 +242,10 @@ if (setPath) {
   } };
   walk(clipsDir!);
 }
-const inputIdentity = inputCacheIdentity(inputPaths, interpretation);
+const inputIdentity = inputCacheIdentity(inputPaths, { interpretation, withFast, tail: true });
+const annotationIdentity = digest(JSON.stringify(clips.map(c => [
+  c.id, c.group, Object.entries(c.labels).sort(([a], [b]) => a.localeCompare(b)), withNames ? c.name : null,
+])));
 const cachePrefix = `${set.name}.${inputIdentity}.${modelIdentity.clap.slice(0, 8)}${clapBackend === 'wasm' ? '-wasm' : ''}-${modelIdentity.tagger.slice(0, 8)}.`;
 const cacheFile = (i: number, n: number) => join(cacheDir, `${cachePrefix}shard-${i}-of-${n}.jsonl`);
 function readCache(): Map<string, CachedClip> {
@@ -296,18 +320,32 @@ async function scorePhase() {
   for (const clip of todo) {
     try {
       const pcm = clip.read(TAGGER_SAMPLE_RATE); const duration = pcm.length / TAGGER_SAMPLE_RATE;
+      if (!(duration > 0)) throw new Error('Empty audio');
       const rec: CachedClip = { id: clip.id, group: clip.group, duration, labels: clip.labels, clap: [], tagger: [], clapAudio: clip.fromFile ? 'file' : 'resampled-32k' };
       // The app decodes each CLAP window at 48 kHz from the source file; a .npy clip can only offer its 32 kHz samples.
       const pcm48 = clip.read(48000);
-      for (const start of instrumentWindowStarts(duration)) {
+      // Avoid recomputing bit-identical windows in a loop. Preserve every observation and interval in the cache.
+      const fingerprints = new Map<string, number[]>();
+      const readWindow = async (start: number): Promise<CachedWindow> => {
         const end = Math.min(duration, start + 10);
         const samples48 = pcm48.subarray(Math.round(start * 48000), Math.min(pcm48.length, Math.round(end * 48000)));
-        rec.clap.push({ start, end, embedding: audible(samples48) ? await models.embed(samples48) : null });
+        if (!audible(samples48)) return { start, end, embedding: null };
+        const key = digest(samples48);
+        let embedding = fingerprints.get(key);
+        if (!embedding) { embedding = await models.embed(samples48); fingerprints.set(key, embedding); }
+        return { start, end, embedding };
+      };
+      for (const start of instrumentWindowStarts(duration)) rec.clap.push(await readWindow(start));
+      if (withFast) {
+        const start = descriptionStarts(duration, 'fast')[0];
+        if (!rec.clap.some(w => w.start === start)) rec.fast = await readWindow(start);
       }
       for (const start of taggerWindowStarts(duration)) {
         const seconds = Math.min(10, duration - start), from = Math.round(start * TAGGER_SAMPLE_RATE);
         rec.tagger.push({ start, end: start + seconds, scores: await models.tag(pcm.slice(from, from + Math.round(seconds * TAGGER_SAMPLE_RATE))) });
       }
+      const tail = taggerTailStart(duration);
+      if (tail !== undefined) rec.tail = { start: tail, end: duration, scores: await models.tag(pcm.slice(Math.round(tail * TAGGER_SAMPLE_RATE))) };
       appendFileSync(file, JSON.stringify(rec) + '\n');
     } catch (error) { console.log(`  skip ${clip.id}: ${(error as Error).message.slice(0, 120)}`); }
     if (++done % 50 === 0 || done === todo.length) { const rate = done / ((Date.now() - started) / 1000); console.log(`  ${done}/${todo.length}  ${rate.toFixed(2)} clips/s  ~${((todo.length - done) / rate / 60).toFixed(0)} min left`); }
@@ -332,14 +370,15 @@ function withPolicy<T>(o: Overrides, run: () => T): T {
   } finally { policyTags.length = 0; policyTags.push(...original); }
 }
 interface Shown { maybe: boolean; tier?: string; uncalibrated?: boolean }
-/** What the Sounds row would list for this clip, keyed "dimension:label", with AST, Jamendo and the long-recording event
- * windows not run (see the header for why they do not move a head's or the tagger's decision). */
-const SCOPE = 'AST, Jamendo and long-recording event windows not run';
+/** Same display code, limited to the models run here. Do not infer end-to-end accuracy or a bound from this. */
+const SCOPE = 'CLAP + tagger replay. Excludes AST, Jamendo, fusion, full-mix heads, event windows and fast drop selection.';
 function decide(rec: CachedClip, o: Overrides): Map<string, Shown> {
   const learnedModel = withHeads(learned!, o.headThreshold), shortModel = withShort(shortClip!, o.shortThreshold);
   return withPolicy(o, () => {
     const descriptions = new DescriptionAccumulator(), djEvidence = new DjTagEvidence();
-    for (const w of rec.clap) {
+    const windows = mode === 'full' ? rec.clap : rec.fast ? [rec.fast] : rec.clap.filter(w => w.start === descriptionStarts(rec.duration, 'fast')[0]);
+    if (!windows.length) throw new Error('Missing CLAP window');
+    for (const w of windows) {
       if (!w.embedding) { descriptions.add([], w); continue; }
       let learnedScores = learnedDjScores(w.embedding, learnedModel, { shortRecording: rec.duration < 10 - 1e-3 });
       const short = w.start === 0 && w.end >= rec.duration - 1e-6 && rec.duration <= SHORT_CLIP_MAX_SECONDS && w.end - w.start <= shortModel.maxSeconds;
@@ -351,12 +390,20 @@ function decide(rec: CachedClip, o: Overrides): Map<string, Shown> {
     }
     const evidence = new TaggerEvidence();
     for (const w of rec.tagger) evidence.add(Object.fromEntries(taggerClasses.map((k, i) => [k, w.scores[i]])), { start: w.start, end: w.end });
+    const tail = rec.tail;
+    if (tail) evidence.addTail(Object.fromEntries(taggerClasses.map((k, i) => [k, tail.scores[i]])), tail);
     const average = descriptions.average();
     const profile = combineSoundModels([], {}, average, { ast: false, jamendo: false, clap: true });
     mergeDjTags(profile, djEvidence.results(), average);
     const analysis: MusicAnalysis = { version: 2, durationSeconds: rec.duration, analyzedSeconds: rec.duration, instruments: [], notes: [], soundProfile: profile,
-      tagger: evidence.results(), instrumentScan: { mode: 'full', complete: true, analyzedSeconds: rec.duration, windows: rec.clap.length } };
-    const shown = new Map<string, Shown>(confidentSoundSummary(analysis).map(s => [`${s.dimension}:${s.label}`, { maybe: !!s.maybe, tier: s.tier, uncalibrated: !!s.uncalibrated }]));
+      tagger: evidence.results(), instrumentScan: { mode, complete: true, analyzedSeconds: mode === 'fast' ? Math.min(10, rec.duration) : rec.duration, windows: windows.length } };
+    const sounds = confidentSoundSummary(analysis);
+    const shown = new Map<string, Shown>(sounds.filter(s => !reliableOnly || isReliableSound(s)).map(s => [`${s.dimension}:${s.label}`, { maybe: !!s.maybe, tier: s.tier, uncalibrated: !!s.uncalibrated }]));
+    if (withNames && rec.name) {
+      for (const hint of filenameSoundFallback(analysis, { path: rec.name, title: rec.name }, sounds)) {
+        shown.set(`${hint.dimension}:${hint.label}`, { maybe: false });
+      }
+    }
     // One sound can show under another name the app treats as the same identity (soundReviewKey: a tagger's alsoDecides
     // aliases, e.g. the tagger's source "cymbals" for the one-shot "cymbal"). The set's label counts as shown under either.
     for (const [key, s] of [...shown]) { const [d, ...l] = key.split(':'); const id = `=${soundReviewKey(d as 'source', l.join(':'))}`; if (!shown.has(id) || (shown.get(id)!.maybe && !s.maybe)) shown.set(id, s); }
@@ -365,31 +412,41 @@ function decide(rec: CachedClip, o: Overrides): Map<string, Shown> {
 }
 interface Counts { positives: number; negatives: number; tp: number; fp: number; fn: number; tpMaybe: number; fpMaybe: number }
 const blank = (): Counts => ({ positives: 0, negatives: 0, tp: 0, fp: 0, fn: 0, tpMaybe: 0, fpMaybe: 0 });
-const metrics = (c: Counts) => ({ ...c, precision: c.tp + c.fp ? +(c.tp / (c.tp + c.fp)).toFixed(3) : null, recall: c.positives ? +(c.tp / c.positives).toFixed(3) : null,
+const metrics = (c: Counts) => ({ ...c,
+  f1: 2 * c.tp + c.fp + c.fn ? +(2 * c.tp / (2 * c.tp + c.fp + c.fn)).toFixed(4) : null, precision: c.tp + c.fp ? +(c.tp / (c.tp + c.fp)).toFixed(3) : null, recall: c.positives ? +(c.tp / c.positives).toFixed(3) : null,
   falseAlarmRate: c.negatives ? +(c.fp / c.negatives).toFixed(4) : null, passes6030: unscoredClips.length === 0 && c.tp + c.fp > 0 && c.positives > 0 && c.tp / (c.tp + c.fp) >= .6 && c.tp / c.positives >= .3 });
 let unscoredClips: Clip[] = [];
 function evaluate(records: CachedClip[], o: Overrides, keys: string[]) {
-  type Part = 'pick' | 'check' | 'all' | 'oneShots' | 'longer';
-  const table: Record<string, Record<Part, Counts>> = Object.fromEntries(keys.map(k => [k, { pick: blank(), check: blank(), all: blank(), oneShots: blank(), longer: blank() }]));
+  const parts = ['pick', 'check', 'all', 'oneShots', 'longer', 'shortSamples', 'medium', 'longSamples', 'songs'] as const;
+  type Part = typeof parts[number];
+  const table = Object.fromEntries(keys.map(k => [k, Object.fromEntries(parts.map(p => [p, blank()]))])) as Record<string, Record<Part, Counts>>;
   const decisions: Record<string, string[]> = {};
+  // Order is first appearance in the manifest. The annotation hash binds that order, plus group membership.
+  const groups = new Map<string, Counts>();
   for (const clip of unscoredClips) for (const key of keys) {
     const truth = clip.labels[key]; if (truth === undefined) continue;
     for (const part of [half(clip.group), 'all'] as const) { const c = table[key][part]; if (truth) { c.positives++; c.fn++; } else c.negatives++; }
   }
   for (const rec of records) {
     const shown = decide(rec, o), h = half(rec.group), bucket: Part = rec.duration <= SHORT_CLIP_MAX_SECONDS ? 'oneShots' : 'longer';
+    const group = groups.get(rec.group) ?? blank();
+    groups.set(rec.group, group);
     decisions[rec.id] = [...shown.keys()].filter(k => !k.startsWith('='));
     for (const key of keys) {
       const truth = rec.labels[key]; if (truth === undefined) continue;
       const [d, ...l] = key.split(':'), s = shown.get(key) ?? shown.get(`=${soundReviewKey(d as 'source', l.join(':'))}`);
-      for (const part of [h, 'all', bucket] as const) {
-        const c = table[key][part];
+      const length: Part = rec.duration < 10 ? 'shortSamples' : rec.duration <= 30 ? 'medium' : rec.duration <= 60 ? 'longSamples' : 'songs';
+      const counts = table[key];
+      const rows = [group, counts[h], counts.all, counts[bucket]];
+      if (bucket !== 'oneShots') rows.push(counts[length]);
+      for (const c of rows) {
         if (truth) { c.positives++; if (s) { c.tp++; if (s.maybe) c.tpMaybe++; } else c.fn++; }
         else { c.negatives++; if (s) { c.fp++; if (s.maybe) c.fpMaybe++; } }
       }
     }
   }
-  return { table: Object.fromEntries(keys.map(k => [k, { pick: metrics(table[k].pick), check: metrics(table[k].check), all: metrics(table[k].all), oneShots: metrics(table[k].oneShots), longer: metrics(table[k].longer) }])), decisions };
+  const results = Object.fromEntries(keys.map(k => [k, Object.fromEntries(parts.map(p => [p, metrics(table[k][p])]))])) as Record<string, Record<Part, ReturnType<typeof metrics>>>;
+  return { table: results, decisions, groups: [...groups.values()] };
 }
 const parseGrid = (s: string | undefined, fallback: number[]) => s ? s.split(',').map(Number) : fallback;
 const TAGGER_GRID = parseGrid(opt('grid-tagger'), [0.005, 0.01, 0.02, 0.03, 0.05, 0.075, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 0.97, 0.99]);
@@ -404,7 +461,7 @@ function pickCutoff(points: { cutoff: number; pick: ReturnType<typeof metrics>; 
 function decidePhase() {
   const cached = readCache();
   // The cache holds model outputs only as far as the decision is concerned: labels and groups come from the current set.
-  const records = clips.map(c => { const r = cached.get(c.id); return r ? { ...r, labels: c.labels, group: c.group } : undefined; }).filter((r): r is CachedClip => !!r);
+  const records = clips.map(c => { const r = cached.get(c.id); return r ? { ...r, labels: c.labels, group: c.group, name: c.name } : undefined; }).filter(r => r !== undefined);
   // A clip that was never scored (not run yet, or FFmpeg/model failure) still counts: as a miss when it is labelled present.
   // A run with unscored clips is marked incomplete and cannot be read as a pass.
   const unscored = clips.filter(c => !cached.has(c.id));
@@ -413,20 +470,19 @@ function decidePhase() {
   unscoredClips = unscored;
   const clapAudio = [...new Set(records.map(r => r.clapAudio ?? 'resampled-32k'))];
   console.log(`CLAP audio: ${clapAudio.join(' and ')}${clapAudio.includes('resampled-32k') ? ' (upsampled from 32 kHz: content above 16 kHz is missing, an approximation of the app)' : ' (decoded at 48 kHz from the files, as the app does)'}`);
-  const report: Record<string, unknown> = { scope: SCOPE, set: set.name, clips: records.length, models: modelIdentity, inputIdentity, clapBackend, clapAudio, taggerRevision: TAGGER_POLICY.revision, learnedRevision: learned!.revision, shortClipRevision: shortClip!.revision,
+  const report: Record<string, unknown> = { scope: SCOPE, mode, reliableOnly, withNames, set: set.name, clips: records.length, models: modelIdentity, policyFiles, inputIdentity, annotationIdentity, clapBackend, clapAudio, taggerRevision: TAGGER_POLICY.revision, learnedRevision: learned!.revision, shortClipRevision: shortClip!.revision,
     halves: 'groups (uploader / artist / file prefix) hashed into pick and check', unscoredClips: unscored.length, complete: unscored.length === 0, current: {}, candidates: {} };
-  // Tested Jamendo scores (FULL_MIX_JAMENDO) can also show piano, synthesizer and drums on recordings of 10 s or more; this
-  // evaluator does not run Jamendo, so for those three the "today" recall on such clips is a lower bound.
-  const jamendoTags = [...targets, ...watched].filter(t => ['piano', 'synthesizer', 'drums'].includes(t.label) && records.some(r => r.duration >= 10));
-  if (jamendoTags.length) { console.log(`note: ${jamendoTags.map(t => t.label).join(', ')} can also show through tested Jamendo scores on recordings of 10 s or more, which this evaluator does not run; "today" recall for them is a lower bound.`); report.jamendoLowerBound = jamendoTags.map(t => t.label); }
+  console.log(SCOPE);
   const current = evaluate(records, {}, keys);
-  (report.current as Record<string, unknown>) = current.table;
+  report.current = current.table;
+  // No uploader names or per-clip predictions in the aggregate report.
+  if (!unscored.length) report.groupCounts = current.groups.map(({ tp, fp, fn, negatives }) => ({ tp, fp, fn, negatives }));
   // --decisions <file>: the tags shown per clip under today's cutoffs (for error analysis on a dev set; never tune on a judge set).
   const decisionsPath = opt('decisions'); if (decisionsPath) writeFileSync(decisionsPath, JSON.stringify(current.decisions));
   console.log(`\n== today (the app as shipped; ${SCOPE}) ==`);
   for (const k of keys) { const m = current.table[k]; console.log(`${k.padEnd(28)} all P ${fmt(m.all.precision)} R ${fmt(m.all.recall)} FA ${fmt(m.all.falseAlarmRate)}  (tp ${m.all.tp} fp ${m.all.fp} fn ${m.all.fn}; pos ${m.all.positives} neg ${m.all.negatives})  pick P ${fmt(m.pick.precision)} R ${fmt(m.pick.recall)}  check P ${fmt(m.check.precision)} R ${fmt(m.check.recall)}  one-shots R ${fmt(m.oneShots.recall)} (${m.oneShots.positives}) longer R ${fmt(m.longer.recall)} (${m.longer.positives})  ${m.all.passes6030 ? 'PASSES 60/30' : 'fails 60/30'}`); }
   const candidates = report.candidates as Record<string, unknown>;
-  for (const t of targets) {
+  for (const t of flag('no-sweep') ? [] : targets) {
     const key = t.displayKey, out: Record<string, unknown> = {}; candidates[t.input] = out;
     const run = (name: string, make: (cutoff: number) => Overrides, grid: number[], note: string) => {
       const points = grid.map(cutoff => { const r = evaluate(records, make(cutoff), keys); return { cutoff, pick: r.table[key].pick, check: r.table[key].check, all: r.table[key].all, oneShots: r.table[key].oneShots, longer: r.table[key].longer, others: Object.fromEntries(keys.filter(k => k !== key).map(k => [k, r.table[k].all])) }; });
@@ -454,7 +510,14 @@ function decidePhase() {
     if (!Object.keys(out).length) console.log(`\n== ${t.input}: no tagger output, head or one-shot head exists; nothing to sweep ==`);
   }
   const durations = records.map(r => r.duration).sort((a, b) => a - b);
-  report.durations = { min: durations[0], median: durations[Math.floor(durations.length / 2)], max: durations.at(-1), oneShots: durations.filter(d => d <= SHORT_CLIP_MAX_SECONDS).length };
+  report.durations = {
+    min: durations[0], median: durations[Math.floor(durations.length / 2)], max: durations.at(-1),
+    oneShots: durations.filter(d => d <= SHORT_CLIP_MAX_SECONDS).length,
+    shortSamples: durations.filter(d => d > SHORT_CLIP_MAX_SECONDS && d < 10).length,
+    medium: durations.filter(d => d >= 10 && d <= 30).length,
+    longSamples: durations.filter(d => d > 30 && d <= 60).length,
+    songs: durations.filter(d => d > 60).length,
+  };
   if (outPath) { mkdirSync(dirname(resolve(outPath)), { recursive: true }); writeFileSync(outPath, JSON.stringify(report, null, 1)); console.log(`\nreport: ${outPath}`); }
 }
 const DIMENSION_OF: Record<DjGroup, 'source' | 'effect' | 'character'> = { source: 'source', production: 'effect', character: 'character' };

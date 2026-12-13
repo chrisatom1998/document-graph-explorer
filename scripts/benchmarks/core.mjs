@@ -7,6 +7,8 @@ export const manifestDigest = manifest => hash(stableJSON(manifest));
 export const terminal = audio => audio?.stage !== 'preview'
   && ['complete', 'partial', 'failed', 'cancelled'].includes(audio?.recognition?.status);
 export const usable = audio => terminal(audio) && audio.recognition.status === 'complete';
+// Public field recordings don't necessarily fit a DJ-specific clip kind.
+const clipKinds = ['one-shot', 'loop', 'mix', 'sample'];
 
 export function validateManifest(manifest) {
   const fail = message => { throw new Error(`Invalid benchmark: ${message}`); };
@@ -26,7 +28,7 @@ export function validateManifest(manifest) {
     if (typeof clip.group !== 'string' || !clip.group.trim()) fail(`${clip.id}: missing artist/pack/family group`);
     if (groups.has(clip.group) && groups.get(clip.group) !== clip.split) fail(`${clip.id}: group crosses development/test`);
     groups.set(clip.group, clip.split);
-    if (!['one-shot', 'loop', 'mix'].includes(clip.kind) || !Number.isFinite(clip.seconds) || clip.seconds <= 0) fail(`${clip.id}: invalid kind/duration`);
+    if (!clipKinds.includes(clip.kind) || !Number.isFinite(clip.seconds) || clip.seconds <= 0) fail(`${clip.id}: invalid kind/duration`);
     if (!['human-reviewed', 'published-annotation'].includes(clip.provenance?.type)
       || typeof clip.provenance.reference !== 'string' || !clip.provenance.reference.trim()) fail(`${clip.id}: missing verified label provenance`);
     if (!clip.truth || typeof clip.truth !== 'object' || Array.isArray(clip.truth)
@@ -98,7 +100,7 @@ export function scoreClips(manifest, predictions, { split = 'test', minSupport =
   const buckets = {
     'under-2s': c => c.seconds < 2, '2-to-10s': c => c.seconds >= 2 && c.seconds <= 10,
     'over-10s': c => c.seconds > 10,
-    ...Object.fromEntries(['one-shot', 'loop', 'mix'].map(k => [k, c => c.kind === k])),
+    ...Object.fromEntries(clipKinds.map(k => [k, c => c.kind === k])),
   };
   return { version: 1, manifestSha256: manifestDigest(manifest), split, clips: clips.length, status,
     complete: status.complete === clips.length, minSupport, labels: table(clips),

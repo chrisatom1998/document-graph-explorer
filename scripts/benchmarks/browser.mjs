@@ -90,11 +90,17 @@ export function settlementStart(previous, stableSince, signature, eligible, now)
   return stableSince === null || signature !== previous ? now : stableSince;
 }
 
+// The empty workspace is lazy-loaded. Wait for any supported opener instead of
+// sampling the DOM and waiting for a button from a different layout.
+export function importButton(page) {
+  return page.getByRole('button', { name: /^(?:Add files$|Add your sounds\b|Import(?:$| Clips\b))/ }).first();
+}
+
 export async function importBatch(page, paths, files, timeoutMs) {
   const picker = page.locator('body > input[type="file"][multiple]');
   if (!await picker.count()) {
     page.once('filechooser', () => {});
-    await page.getByRole('button', { name: 'Add files', exact: true }).click({ timeout: 30_000 });
+    await importButton(page).click({ timeout: 30_000 });
   }
   await page.evaluate(() => {
     const stats = globalThis.__dgeBenchmark;
@@ -137,7 +143,10 @@ export async function importBatch(page, paths, files, timeoutMs) {
 export async function exportGraph(page, output) {
   const menu = page.getByRole('button', { name: 'Data options' });
   if (await menu.count()) await menu.click();
-  else await page.getByRole('navigation', { name: 'Views' }).getByRole('button', { name: 'Export', exact: true }).evaluate(b => b.click());
+  else {
+    const views = page.getByRole('navigation', { name: 'Views' }).or(page.getByRole('group', { name: 'Views' }));
+    await views.getByRole('button', { name: 'Export', exact: true }).evaluate(b => b.click());
+  }
   const pending = page.waitForEvent('download', { timeout: 30_000 });
   pending.catch(() => {});
   await page.getByRole('button', { name: /Export graph JSON/ }).evaluate(b => b.click());
