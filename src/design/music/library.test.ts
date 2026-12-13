@@ -24,6 +24,10 @@ describe('music design library helpers', () => {
     // A name key the audio does not agree with is dropped: the clip shows no key rather than the name's.
     expect(clipFacts(clip('demo/pad-loop-Am-100.wav', 2.4)).key).toBeFalsy();
   });
+  it('does not show a temporary zero duration as the length of a clip', () => {
+    expect(clipFacts(clip('still-loading.wav', 0)).seconds).toBeNull();
+    expect(clipFacts(clip('short-hit.wav', .12)).seconds).toBe(.12);
+  });
   it('lists every tag category, key and tempo first, without duplicates', () => {
     const tags = clipTags(pad);
     expect(tags.slice(0, 3)).toEqual([
@@ -38,6 +42,19 @@ describe('music design library helpers', () => {
     const near = neighborsOf(bass.id, docs, index, edges);
     expect(near.map(n => n.node.id)).toEqual([shaker.id, pad.id]);
     expect(near[0].reasons).toEqual(['Similar tempo', 'Similar name']);
+  });
+  it('requires the chosen kind and minimum strength on the same link to the focused sound', () => {
+    const edges = [
+      edge(bass.id, shaker.id, 'tempo', .9),
+      edge(shaker.id, kick.id, 'key', .9),
+      edge(shaker.id, bass.id, 'key', .3),
+      edge(pad.id, bass.id, 'key', .7),
+      edge(bass.id, pad.id, 'tempo', 1),
+    ];
+    const near = neighborsOf(bass.id, docs, index, edges, { edgeKinds: ['key'], minEdgeWeight: .6 });
+    expect(near).toEqual([{ node: pad, strength: .7, reasons: ['Compatible key'] }]);
+    expect(neighborsOf(bass.id, docs, index, edges, { edgeKinds: null, minEdgeWeight: .95 }))
+      .toEqual([{ node: pad, strength: 1, reasons: ['Similar tempo'] }]);
   });
   it('builds shelves around the focus clip', () => {
     const near = neighborsOf(bass.id, docs, index, [edge(bass.id, shaker.id, 'tempo', 0.6)]);

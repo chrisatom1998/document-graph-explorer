@@ -152,7 +152,7 @@ test('demo corpus ingests end-to-end and nodes open the reader panel', async ({ 
   await closeDetails(page);
 
   const chooserPromise = page.waitForEvent('filechooser');
-  await page.locator('.rs-sidebar').getByRole('button', { name: /^Import(?: (?:Clips|Files),|$)/ }).click();
+  await page.getByRole('button', { name: 'Add files', exact: true }).click();
   await (await chooserPromise).setFiles('e2e/fixtures/persistence.txt');
   await expect(corpusCount(page)).toContainText('101 files');
   await waitForGraphReady(page, 150_000);

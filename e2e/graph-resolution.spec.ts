@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { closeDetails, details, fitAll, openFiles, startIn3D, toolMenu } from './resonance';
+import { closeDetails, details, fitAll, openFiles, openTab, startIn3D, toolMenu } from './resonance';
 
 const graph = JSON.stringify({
   version: 1, generator: 'knowledge-nebula', createdAt: '2026-10-02T00:00:00.000Z', includeEmbeddings: false,
@@ -28,6 +28,7 @@ async function loadGraph(page: Page, firstVisit = true) {
     element.dispatchEvent(new Event('change', { bubbles: true }));
   }, graph);
   await expect(page.getByRole('button', { name: 'Search documents' })).toBeEnabled({ timeout: 120_000 });
+  await openTab(page, 'Graph');
 }
 
 async function pixelRatio(page: Page) {
@@ -66,12 +67,14 @@ test.describe('retina graph clarity', () => {
     await page.screenshot({ path: testInfo.outputPath('graph-3d-high.png') });
 
     await page.getByRole('button', { name: 'Switch to 2D view', exact: true }).click();
+    await page.getByRole('button', { name: 'Show full graph' }).click();
     await expect(page.getByRole('application', { name: /Interactive 2D/ })).toBeVisible();
     await expect.poll(() => pixelRatio(page)).toBeCloseTo(3, 2);
     await finishFrames(page);
     await page.screenshot({ path: testInfo.outputPath('graph-2d-high.png') });
     await openFiles(page);
     await page.getByRole('option', { name: /Analog synth 01/ }).click();
+    await page.getByRole('button', { name: 'Full details', exact: true }).click();
     await expect(details(page)).toContainText('Analog synth 01');
     await closeDetails(page);
     await fitAll(page);
@@ -116,6 +119,7 @@ test.describe('touchscreen graph clarity', () => {
     await loadGraph(page);
     await expect.poll(() => pixelRatio(page)).toBeGreaterThanOrEqual(1.99);
     await page.getByRole('button', { name: 'Switch to 2D view', exact: true }).click();
+    await page.getByRole('button', { name: 'Show full graph' }).click();
     await expect(page.getByRole('application', { name: /Interactive 2D/ })).toBeVisible();
     await expect.poll(() => pixelRatio(page)).toBeGreaterThanOrEqual(1.99);
     await finishFrames(page);

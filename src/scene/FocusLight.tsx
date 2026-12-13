@@ -1,11 +1,13 @@
 /** Local illumination that makes the active node affect the scene around it. */
 
-import { useMemo, useRef } from 'react';
+import { useContext, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useGraphStore } from '../store/graphStore';
 import { useUiStore } from '../store/uiStore';
 import { clusterColor } from './palette';
+import { studioClusterColor } from './studioPalette';
+import { ObservatoryContext } from '../design/designMode';
 import { positionBuffer, slotOfId } from './positionBuffer';
 import { VISUAL_DENSITY_SOFTEN_FULL, VISUAL_DENSITY_SOFTEN_START } from '../config';
 
@@ -13,6 +15,7 @@ const targetPosition = new THREE.Vector3();
 const white = new THREE.Color('white');
 
 export default function FocusLight() {
+  const groupColor = useContext(ObservatoryContext) ? studioClusterColor : clusterColor;
   const nodes = useGraphStore((state) => state.nodes);
   const lightRef = useRef<THREE.PointLight>(null);
   const lastColorFocusIdRef = useRef<string | null>(null);
@@ -39,7 +42,7 @@ export default function FocusLight() {
     ) {
       lastColorFocusIdRef.current = focusId;
       lastClusterMapRef.current = clusterById;
-      light.color.copy(clusterColor(clusterById.get(focusId) ?? -1)).lerp(white, 0.2);
+      light.color.copy(groupColor(clusterById.get(focusId) ?? -1)).lerp(white, 0.2);
     }
     const slot = focusId ? slotOfId.get(focusId) : undefined;
     const hasTarget = !flat && slot !== undefined && slot < positionBuffer.count;

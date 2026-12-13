@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DocNode } from '../../model/types';
 import { useGraphStore } from '../../store/graphStore';
 import { useUiStore } from '../../store/uiStore';
+import { EDGE_KIND_HEX, EDGE_KIND_LABEL } from '../../scene/palette';
+import { STUDIO_LINK_TINTS } from '../../scene/studioLinks';
 
 vi.mock('./ResonanceFilters', () => ({ default: () => <aside>Filters</aside> }));
 vi.mock('./ConnectedClips', () => ({ default: () => <aside>Connected documents</aside> }));
@@ -39,10 +41,23 @@ describe('ResonanceShell progressive usability', () => {
     useGraphStore.getState().reset();
     useGraphStore.getState().addNodes([documentNode]);
     useGraphStore.setState({ phase: 'embedding', graphUsable: true });
-    useUiStore.setState({ searchOpen: false, pathMode: false });
+    useUiStore.setState({ searchOpen: false, pathMode: false, helpOpen: false });
   });
 
   afterEach(cleanup);
+
+  it('keeps help swatches in sync with the 3D and 2D palettes', async () => {
+    useUiStore.setState({ dims: 3, helpOpen: true });
+    render(<ResonanceShell><div>Graph</div></ResonanceShell>);
+    const help = await screen.findByRole('dialog', { name: 'Help and graph legend' });
+    const swatch = within(help).getByText(EDGE_KIND_LABEL.reference).previousElementSibling;
+    expect(swatch).toHaveStyle({ backgroundColor: '#' + STUDIO_LINK_TINTS.reference.getHexString() });
+    act(() => useUiStore.getState().setDims(2));
+    expect(swatch).toHaveStyle({ backgroundColor: EDGE_KIND_HEX.reference });
+    fireEvent.click(within(help).getByRole('button', { name: 'Close help' }));
+    expect(useUiStore.getState().helpOpen).toBe(false);
+    act(() => useUiStore.getState().setDims(3));
+  });
 
   it('enables read-only discovery tools while final graph actions stay gated', () => {
     render(<ResonanceShell><div>Graph</div></ResonanceShell>);

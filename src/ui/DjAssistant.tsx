@@ -1,10 +1,11 @@
+import { useCrate } from '../store/useCrate';
 import CrateBuilder from './CrateBuilder';
 import VoiceQuery from './VoiceQuery';
 import UploadInsights from './UploadInsights';
 import { useEffect, useMemo, useRef, useState, type HTMLAttributes } from 'react';
 import { useGraphStore } from '../store/graphStore';
 import { useCorpusStore } from '../store/corpusStore';
-import { useUiStore } from '../store/uiStore';
+import { focusNode } from './focusNode';
 import { EMPTY_SAMPLE_QUERY, parseSampleQuery, searchSamples, type SampleQuery } from '../audio/sampleSearch';
 import { toGraphExport } from '../persistence/graphExport';
 import DjTagCorrection from './DjTagCorrection';
@@ -35,12 +36,12 @@ export default function DjAssistant({ showLauncher = true }: { showLauncher?: bo
   return <>
     {showLauncher && <SampleAssistantLauncher count={audio.length} onOpen={() => { if (!minimized.current) reset(); minimized.current = false; setOpen(true); dialog.current?.showModal(); }} />}
     <dialog ref={dialog} className="dj-dialog" aria-labelledby="dj-title" onCancel={() => setOpen(false)} onClose={() => { if (!minimized.current && !dialog.current?.open) setOpen(false); }} onKeyDown={e => e.stopPropagation()}>
-      {open && <SampleWorkspace launch={launch} headerProps={headerProps} key={corpusId ?? corpusName} onMinimize={() => { minimized.current = true; dialog.current?.close(); }} audio={audio} ready={phase === 'ready'} storageKey={corpusId ? `dge:dj-crate:${corpusId}` : null} onClose={() => { minimized.current = false; dialog.current?.close(); setOpen(false); }} />}
+      {open && <SampleWorkspace launch={launch} headerProps={headerProps} key={corpusId ?? corpusName} onMinimize={() => { minimized.current = true; dialog.current?.close(); }} audio={audio} ready={phase === 'ready'} onClose={() => { minimized.current = false; dialog.current?.close(); setOpen(false); }} />}
     </dialog>
   </>;
 }
 
-function SampleWorkspace({ audio, ready, storageKey, onClose, onMinimize, headerProps, launch }: { launch: { request: number; tab: SampleAssistantTab; selectedIds: string[]; question: string }; audio: DocNode[]; ready: boolean; storageKey: string | null; onClose: () => void; onMinimize: () => void; headerProps: HTMLAttributes<HTMLElement> }) {
+function SampleWorkspace({ audio, ready, onClose, onMinimize, headerProps, launch }: { launch: { request: number; tab: SampleAssistantTab; selectedIds: string[]; question: string }; audio: DocNode[]; ready: boolean; onClose: () => void; onMinimize: () => void; headerProps: HTMLAttributes<HTMLElement> }) {
   const [tab, setTab] = useState<SampleAssistantTab>(launch.tab);
   useEffect(() => setTab(launch.tab), [launch.request, launch.tab]);
   const [toolsOpen, setToolsOpen] = useState(false);
@@ -54,10 +55,7 @@ function SampleWorkspace({ audio, ready, storageKey, onClose, onMinimize, header
   const [editing, setEditing] = useState('');
   const [showCrate, setShowCrate] = useState(false);
   const [limit, setLimit] = useState(20);
-  const [crate, setCrate] = useState<string[]>(() => {
-    try { const saved: unknown = storageKey ? JSON.parse(localStorage.getItem(storageKey) ?? '[]') : []; return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string').slice(0, 10000) : []; }
-    catch { return []; }
-  });
+  const { ids: crate, toggle, save } = useCrate();
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
   const crateNodes = audio.filter(n => crate.includes(n.id));
@@ -85,11 +83,9 @@ function SampleWorkspace({ audio, ready, storageKey, onClose, onMinimize, header
     finally { if (!controller.signal.aborted) setBusy(false); }
   };
   const toggleCrate = (id: string) => {
-    const next = crate.includes(id) ? crate.filter(v => v !== id) : [...crate, id];
-    setCrate(next);
-    if (!storageKey) { setStatus('Crate kept for this session. Export it before closing.'); return; }
-    try { localStorage.setItem(storageKey, JSON.stringify(next)); setStatus('Crate saved on this device.'); }
-    catch { setError('Crate could not be saved on this device. Export it before closing.'); }
+    const result = toggle(id);
+    if (result === 'failed') setError('Crate could not be saved on this device. Export it before closing.');
+    else setStatus(result === 'saved' ? 'Crate saved on this device.' : 'Crate kept for this session. Export it before closing.');
   };
   const exportCrate = () => {
     const ids = new Set(crateNodes.map(n => n.id));
@@ -119,7 +115,7 @@ function SampleWorkspace({ audio, ready, storageKey, onClose, onMinimize, header
         <div>{([['overview', 'Upload overview'], ['copilot', 'Copilot review'], ['packs', 'Find free packs']] as const).map(([value, label]) => <button key={value} aria-pressed={tab === value} onClick={() => { setPlaying(''); setTab(value); setToolsOpen(false); }}>{label}</button>)}</div>
       </details>
     </nav>
-    <div hidden={tab !== 'copilot'}><DjCopilot launch={launch} active={tab === 'copilot'} audio={audio} ready={ready} localApi={localApi} crate={crate} onAddToCrate={toggleCrate} onOpen={id => { onClose(); useUiStore.getState().setSelected(id); }} /></div>
+    <div hidden={tab !== 'copilot'}><DjCopilot launch={launch} active={tab === 'copilot'} audio={audio} ready={ready} localApi={localApi} crate={crate} onAddToCrate={toggleCrate} onOpen={id => { onClose(); focusNode(id); }} /></div>
     {tab === 'copilot' ? null : tab === 'overview' ? <UploadInsights audio={audio} localApi={localApi} onClose={onClose} /> : tab === 'packs' ? <SamplePackFinder /> :
     <div className="dj-workspace dj-library-workspace">
       <section className="dj-controls" aria-label="Search controls" hidden={showCrate}>
@@ -163,9 +159,9 @@ function SampleWorkspace({ audio, ready, storageKey, onClose, onMinimize, header
       </section>
       <section className="dj-controls dj-crate-controls" aria-label="Crate tools" hidden={!showCrate}>
         <CrateBuilder audio={audio} localApi={localApi} ready={ready} reference={reference} onAdd={ids => {
-          const next = [...new Set([...crate, ...ids])]; setCrate(next);
-          try { if (storageKey) localStorage.setItem(storageKey, JSON.stringify(next)); setStatus(storageKey ? 'Proposed sounds added to your saved crate.' : 'Proposed sounds added. Export the crate to keep it.'); }
-          catch { setError('Crate is available in this tab, but saving failed. Export it before closing.'); }
+          const result = save([...new Set([...crate, ...ids])]);
+          if (result === 'failed') setError('Crate is available in this tab, but saving failed. Export it before closing.');
+          else setStatus(result === 'saved' ? 'Proposed sounds added to your saved crate.' : 'Proposed sounds added. Export the crate to keep it.');
         }} />
         <div className="dj-crate"><button disabled={!crateNodes.length} onClick={exportCrate}>Export crate</button><p className="dj-note">Exports include labels and connections, not audio files.</p></div>
       </section>
@@ -177,7 +173,7 @@ function SampleWorkspace({ audio, ready, storageKey, onClose, onMinimize, header
         {rows.slice(0, limit).map(({ node, reasons }) => <article className="dj-card" key={node.id}>
           <div className="dj-card-heading"><h3>{node.title}</h3><span>{node.audio ? `${node.audio.durationSeconds.toFixed(1)}s` : 'Not analyzed'}</span></div>
           {reasons.some(reason => !['Imported audio', 'In your crate'].includes(reason)) && <ul>{reasons.filter(reason => !['Imported audio', 'In your crate'].includes(reason)).slice(0, 2).map(reason => <li key={reason}>{reason}</li>)}</ul>}
-          <div className="dj-actions"><button aria-pressed={playing === node.id} onClick={() => setPlaying(playing === node.id ? '' : node.id)}>{playing === node.id ? 'Close player' : '▶ Audition'}</button><button aria-pressed={crate.includes(node.id)} onClick={() => toggleCrate(node.id)}>{crate.includes(node.id) ? '✓ In crate' : '+ Add to crate'}</button><details className="dj-sound-actions"><summary aria-label={`More actions for ${node.title}`}>More</summary><div><button disabled={!node.audio || !ready} onClick={() => setEditing(editing === node.id ? '' : node.id)}>Correct tags</button><button onClick={() => { onClose(); useUiStore.getState().setSelected(node.id); }}>Open in graph</button></div></details></div>
+          <div className="dj-actions"><button aria-pressed={playing === node.id} onClick={() => setPlaying(playing === node.id ? '' : node.id)}>{playing === node.id ? 'Close player' : '▶ Audition'}</button><button aria-pressed={crate.includes(node.id)} onClick={() => toggleCrate(node.id)}>{crate.includes(node.id) ? '✓ In crate' : '+ Add to crate'}</button><details className="dj-sound-actions"><summary aria-label={`More actions for ${node.title}`}>More</summary><div><button disabled={!node.audio || !ready} onClick={() => setEditing(editing === node.id ? '' : node.id)}>Correct tags</button><button onClick={() => { onClose(); focusNode(node.id); }}>Open in graph</button></div></details></div>
           {playing === node.id && <ClipPlayer key={node.id} node={node} />}
           {editing === node.id && <DjTagCorrection key={node.id} node={node} />}
         </article>)}

@@ -76,11 +76,6 @@ const UploadInsightsAgent = retryableLazy(() => import('./ui/UploadInsights').th
 const DjAssistant = retryableLazy(() => import('./ui/DjAssistant'));
 const MusicBackgroundStatus = retryableLazy(() => import('./ui/MusicBackgroundStatus'));
 const ChatPanel = retryableLazy(() => import('./ui/ChatPanel'));
-const HelpPopover = retryableLazy(() => import('./ui/HelpPopover'));
-
-function hasSavedDims(): boolean {
-  try { return localStorage.getItem('knowledge-nebula-dims') !== null; } catch { return true; }
-}
 
 const RetrievalBenchmarkPanel = import.meta.env.DEV
   ? retryableLazy(() => import('./dev/RetrievalBenchmarkPanel'))
@@ -116,7 +111,6 @@ export default function App() {
   const settingsOpen = useUiStore((s) => s.settingsOpen);
   const insightsOpen = useUiStore((s) => s.insightsOpen);
   const snapshotsOpen = useUiStore((s) => s.snapshotsOpen);
-  const helpOpen = useUiStore((s) => s.helpOpen);
   const pathMode = useUiStore((s) => s.pathMode);
   const chatOpen = useChatStore((s) => s.isOpen);
 
@@ -127,9 +121,6 @@ export default function App() {
     // worker still defaults to 3D. Re-post it here, ahead of every hydration
     // path below, so restored nodes are added to an already-flat simulation
     // (no visible collapse) and a worker respawn replays the right dims.
-    // Resonance is a flat map first: a fresh profile starts in 2D, while a
-    // saved 2D/3D choice is kept.
-    if (!hasSavedDims()) useUiStore.getState().setDims(2);
     if (useUiStore.getState().dims === 2) layoutSetDims(2);
     initPersistence();
     let disposed = false;
@@ -428,16 +419,6 @@ export default function App() {
           onDismiss={() => useChatStore.getState().setIsOpen(false)}
         >
           <Suspense fallback={null}><ChatPanel /></Suspense>
-        </SectionErrorBoundary>
-      )}
-      {helpOpen && (
-        <SectionErrorBoundary
-          label="Help"
-          variant="overlay"
-          resetKey={helpOpen}
-          onDismiss={() => useUiStore.getState().setHelpOpen(false)}
-        >
-          <Suspense fallback={null}><HelpPopover /></Suspense>
         </SectionErrorBoundary>
       )}
       <ToastHost />

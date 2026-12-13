@@ -37,24 +37,26 @@ const context = await browser.newContext({ viewport: { width: 900, height: 600 }
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
-await page.addInitScript(() => localStorage.setItem('knowledge-nebula-settings', JSON.stringify({ musicAnalysisMode: 'full' })));
+await page.addInitScript(() => {
+  localStorage.setItem('knowledge-nebula-settings', JSON.stringify({ musicAnalysisMode: 'full' }));
+  // Studio starts in Library, where the map's dimension switch is hidden.
+  localStorage.setItem('knowledge-nebula-dims', '2');
+});
 await page.goto(`http://127.0.0.1:${PORT}/`);
 
 async function exportGraph() {
-  // Older layout: a "Data options" toolbar menu. Resonance uses a Views navigation landmark;
-  // Night Session uses a Views group. Either Export tab reveals "Export graph JSON".
+  // The sound studio puts Export in the header. Classic and document views
+  // give the same button a different parent. Older builds used Data options.
   const dataOptions = page.getByRole('button', { name: 'Data options' });
   if (await dataOptions.count()) await dataOptions.click();
   else {
-    const navigation = page.getByRole('navigation', { name: 'Views' });
-    const views = (await navigation.count()) ? navigation : page.getByRole('group', { name: 'Views' });
-    await views.getByRole('button', { name: 'Export', exact: true }).evaluate(b => b.click());
+    await page.getByRole('button', { name: 'Export', exact: true }).evaluate(b => b.click(), undefined, { timeout: 30_000 });
   }
   const download = page.waitForEvent('download', { timeout: 60_000 });
   // If the click below fails, this promise still rejects later; keep that from crashing the whole run.
   download.catch(() => {});
   // A DOM click: floating cards (e.g. the "What we found" digest) can cover the button.
-  await page.getByRole('button', { name: /Export graph JSON/ }).evaluate(b => b.click());
+  await page.getByRole('button', { name: /Export graph JSON/ }).evaluate(b => b.click(), undefined, { timeout: 30_000 });
   const file = join(outDir, 'graph-export.json');
   await (await download).saveAs(file);
   return JSON.parse(readFileSync(file, 'utf8'));
@@ -78,15 +80,17 @@ for (let start = 0; start < ids.length; start += Number(batchArg)) {
     await opener.first().click({ timeout: 180_000 });
   }
   await picker.setInputFiles(batch.map(id => join(AUDIO, fileName[id])));
-  // 2D view: same analysis, far less software rendering competing with the models. The switch sits on the sound
-  // map, which appears once the files land; a fresh profile usually starts in 2D already ("Switch to 3D view").
+  // Keep the fallback for older builds that start directly on the map.
   if (start === 0) {
     const to2d = page.getByRole('button', { name: 'Switch to 2D view' });
-    await to2d.or(page.getByRole('button', { name: 'Switch to 3D view' })).first().waitFor({ timeout: 120_000 }).catch(() => {});
+    const library = page.getByRole('button', { name: 'Sound Map', exact: true });
+    await to2d.or(page.getByRole('button', { name: 'Switch to 3D view' })).or(library).first().waitFor({ timeout: 120_000 }).catch(() => {});
     if (await to2d.count()) await to2d.click({ timeout: 10_000 }).catch(() => {});
   }
   let done = 0;
   for (;;) {
+    // Bound the wait even when a busy app cannot export a graph yet.
+    if (Date.now() - t0 > 30 * 60_000) { console.log('\nbatch timed out'); break; }
     await page.waitForTimeout(5000);
     if (!(await page.getByRole('button', { name: 'Search documents' }).isEnabled().catch(() => false))) {
       if (process.env.DEBUG) { console.log('\nsearch disabled'); await page.screenshot({ path: join(outDir, 'debug.png') }); }
@@ -100,7 +104,6 @@ for (let start = 0; start < ids.length; start += Number(batchArg)) {
     process.stdout.write(`\r${start + done}/${ids.length} analysed`);
     if (process.env.DEBUG) console.log('', nodes.length, nodes.map(n => [n.audio?.stage, n.audio?.recognition?.status]));
     if (nodes.length === batch.length && done === batch.length) break;
-    if (Date.now() - t0 > 30 * 60_000) { console.log('\nbatch timed out'); break; }
   }
   timings.push({ clips: batch.length, seconds: (Date.now() - t0) / 1000 });
 }

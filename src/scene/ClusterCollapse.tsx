@@ -23,7 +23,7 @@
  * the main edge buffer.
  */
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import Text from './SceneText';
@@ -31,6 +31,8 @@ import { useGraphStore } from '../store/graphStore';
 import { useUiStore } from '../store/uiStore';
 import { positionBuffer, slotOfId } from './positionBuffer';
 import { clusterColor } from './palette';
+import { studioClusterColor } from './studioPalette';
+import { ObservatoryContext } from '../design/designMode';
 import { syncSceneLabel } from './systemLabel';
 
 const MAX_CLUSTERS = 64;
@@ -52,6 +54,9 @@ interface InterEdge {
 type TroikaLabel = import('./systemLabel').SceneLabel;
 
 export default function ClusterCollapse() {
+  const studio = useContext(ObservatoryContext);
+  const flat = useUiStore(s => s.dims === 2);
+  const groupColor = studio && !flat ? studioClusterColor : clusterColor;
   const clusterCollapsed = useUiStore((s) => s.clusterCollapsed);
   const nodes = useGraphStore((s) => s.nodes);
   const edges = useGraphStore((s) => s.edges);
@@ -198,12 +203,12 @@ export default function ClusterCollapse() {
     for (const mesh of [meshRef.current, haloRef.current]) {
       if (!mesh || !mesh.instanceColor) continue;
       for (let i = 0; i < clusterIds.length && i < MAX_CLUSTERS; i++) {
-        tmpColor.copy(clusterColor(clusterIds[i]));
+        tmpColor.copy(groupColor(clusterIds[i]));
         mesh.setColorAt(i, tmpColor);
       }
       mesh.instanceColor.needsUpdate = true;
     }
-  }, [clusterCollapsed, clusterIds]);
+  }, [clusterCollapsed, clusterIds, groupColor]);
 
   // Per-frame: recompute centroids, update instance matrices, and drive the
   // label pool + inter-cluster edge positions imperatively (see header note

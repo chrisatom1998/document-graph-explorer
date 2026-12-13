@@ -25,7 +25,7 @@
  *   edges) and never mounted in the 2D star chart (NebulaCanvas).
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useContext, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
@@ -33,9 +33,12 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGraphStore } from '../store/graphStore';
 import { useUiStore } from '../store/uiStore';
+import { ObservatoryContext } from '../design/designMode';
 import { positionBuffer, slotOfId } from './positionBuffer';
 import { clusterColor } from './palette';
-import { computeEmphasis } from './emphasis';
+import { studioClusterColor } from './studioPalette';
+import { drawRibbonBody } from './studioLinks';
+import { computeEmphasis, edgeMatchesFilter } from './emphasis';
 import { edgeControlPoint, evalEdgePoint } from './edgeCurve';
 import { aggregateBridges } from './bridgeAggregation';
 
@@ -87,10 +90,22 @@ const fatMaterial = new LineMaterial({
   fog: true,
 });
 
+// Keep the cluster overview one step behind the individual Studio links.
+const studioBridge = new THREE.Color('#797bfa');
+const studioFatMaterial = fatMaterial.clone();
+studioFatMaterial.linewidth = 1.8;
+studioFatMaterial.opacity = 0.11;
+const studioHairMaterial = hairMaterial.clone();
+studioHairMaterial.opacity = 0.20;
+
 export default function ClusterBridges() {
+  const observatory = useContext(ObservatoryContext);
+  const studio = useUiStore((s) => observatory && s.dims === 3);
   const nodes = useGraphStore((s) => s.nodes);
   const edges = useGraphStore((s) => s.edges);
   const collapsed = useUiStore((s) => s.clusterCollapsed);
+  const edgeKinds = useUiStore((s) => studio ? s.filter.edgeKinds : null);
+  const minEdgeWeight = useUiStore((s) => studio ? s.filter.minEdgeWeight : 0);
   // Ribbons ride the top of the quality ladder only, mirroring Edges. The
   // dims check is defensive — NebulaCanvas doesn't mount us in 2D.
   const fat = useUiStore((s) => s.dims === 3 && s.qualityTier < 2);
@@ -98,11 +113,18 @@ export default function ClusterBridges() {
   // LineMaterial converts linewidth px -> clip units via the viewport size
   // (CSS size, not drawing-buffer size — width must survive dpr changes).
   const size = useThree((s) => s.size);
+  const ribbon = studio ? studioFatMaterial : fatMaterial;
   useEffect(() => {
-    fatMaterial.resolution.set(size.width, size.height);
-  }, [size]);
+    ribbon.resolution.set(size.width, size.height);
+  }, [size, ribbon]);
 
-  const bridges = useMemo(() => aggregateBridges(nodes, edges), [nodes, edges]);
+  const bridges = useMemo(() => {
+    const filter = { edgeKinds, minEdgeWeight };
+    const visible = edgeKinds?.length || minEdgeWeight > 0
+      ? edges.filter((edge) => edgeMatchesFilter(edge, filter))
+      : edges;
+    return aggregateBridges(nodes, visible);
+  }, [nodes, edges, edgeKinds, minEdgeWeight]);
   const clusterOfNode = useMemo(() => {
     const m = new Map<string, number>();
     for (const n of nodes) m.set(n.id, n.cluster);
@@ -130,6 +152,7 @@ export default function ClusterBridges() {
   const fatGeom = useMemo(() => {
     if (!fat || bridges.length === 0) return null;
     const g = new LineSegmentsGeometry();
+    if (studio) drawRibbonBody(g);
     g.setPositions(attrs.positions.array as Float32Array);
     g.setColors(attrs.colors.array as Float32Array);
     (g.attributes.instanceStart as THREE.InterleavedBufferAttribute).data.setUsage(
@@ -139,15 +162,15 @@ export default function ClusterBridges() {
       THREE.DynamicDrawUsage,
     );
     return g;
-  }, [attrs, fat, bridges.length]);
+  }, [attrs, fat, bridges.length, studio]);
 
   const fatLine = useMemo(() => {
     if (!fatGeom) return null;
-    const obj = new LineSegments2(fatGeom, fatMaterial);
+    const obj = new LineSegments2(fatGeom, ribbon);
     obj.frustumCulled = false; // endpoints move every tick; culling volume would lag
     obj.raycast = NO_RAYCAST;
     return obj;
-  }, [fatGeom]);
+  }, [fatGeom, ribbon]);
 
   useEffect(() => {
     if (!fatGeom) return;
@@ -165,7 +188,7 @@ export default function ClusterBridges() {
       geom.dispose();
       geom.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity);
     }
-  }, [attrs]);
+  }, [attrs, studio]);
 
   useEffect(() => {
     return useUiStore.subscribe((s, prev) => {
@@ -208,8 +231,15 @@ export default function ClusterBridges() {
             ? FOCUS_CLUSTER_KEEP
             : DIM_FACTOR;
       }
-      srcColor.copy(clusterColor(bridge.a)).multiplyScalar(brightness);
-      dstColor.copy(clusterColor(bridge.b)).multiplyScalar(brightness);
+      if (studio) {
+        srcColor.copy(studioBridge).lerp(studioClusterColor(bridge.a), 0.26);
+        dstColor.copy(studioBridge).lerp(studioClusterColor(bridge.b), 0.26);
+      } else {
+        srcColor.copy(clusterColor(bridge.a));
+        dstColor.copy(clusterColor(bridge.b));
+      }
+      srcColor.multiplyScalar(brightness);
+      dstColor.multiplyScalar(brightness);
       const base = i * vertsPerBridge * 3;
       // Uniform along the arc (no mid-taper): trunks read as solid conduits,
       // the gradient alone marks which end is which.
@@ -323,7 +353,7 @@ export default function ClusterBridges() {
         <primitive object={attrs.positions} attach="attributes-position" />
         <primitive object={attrs.colors} attach="attributes-color" />
       </bufferGeometry>
-      <primitive object={hairMaterial} attach="material" />
+      <primitive object={studio ? studioHairMaterial : hairMaterial} attach="material" />
     </lineSegments>
   );
 }

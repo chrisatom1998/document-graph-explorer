@@ -32,9 +32,9 @@ import {
   FLAT_EDGE_FAINT,
   FLAT_PANEL,
   FLAT_SELECTION,
-  hexFor,
   VOID,
 } from '../scene/palette';
+import { useClusterHex } from '../scene/useGraphPalette';
 import {
   arrowVertices,
   boxCorners,
@@ -63,6 +63,7 @@ interface MapTransform {
 }
 
 export default function Minimap() {
+  const hexFor = useClusterHex();
   const visible = useGraphStore((s) => s.nodes.length >= MINIMAP_MIN_NODES);
   // Slide out of the way of the right-docked SidePanel while a node is open.
   const shifted = useUiStore((s) => s.selectedId !== null);
@@ -466,7 +467,7 @@ export default function Minimap() {
       document.removeEventListener('visibilitychange', onVisibilityChange);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [visible]);
+  }, [visible, hexFor]);
 
   const handleClick = (ev: ReactMouseEvent<HTMLCanvasElement>): void => {
     const f = fit.current;

@@ -3,6 +3,8 @@ import { keyName } from '../../audio/musicTypes';
 import { resolveTempoKey } from '../../audio/resolvedTempoKey';
 import { clipShape } from '../../audio/clipShape';
 import { hexFor } from '../../scene/palette';
+import { edgeMatchesFilter } from '../../scene/emphasis';
+import type { GraphFilter } from '../../store/uiStore';
 import { nodeSoundTagsWithOrigin } from '../../audio/soundFilterTags';
 import { soundLabelText } from '../../audio/djTags';
 import { styleTags } from '../../audio/styleTags';
@@ -34,7 +36,8 @@ export function clipFacts(node: DocNode): ClipFacts {
   return {
     bpm: bpm === null ? null : Math.round(bpm),
     key,
-    seconds: node.audio?.durationSeconds ?? null,
+    // Analysis can publish a zero-length placeholder before decoding finishes.
+    seconds: node.audio && node.audio.durationSeconds > 0 ? node.audio.durationSeconds : null,
     shape: shape === 'loop' ? 'Loop' : shape === 'one-shot' ? 'One-shot' : null,
     kind: audio ? 'Sample' : node.fileType.toUpperCase(),
     ...(audio && bpm !== null && resolved?.hints.tempo ? { bpmFromName: true } : {}),
@@ -62,11 +65,16 @@ const REASON: Partial<Record<Edge['kind'], string>> = {
 };
 
 /** Neighbours of `id`, strongest shared connection first, with a short reason per edge. */
-export function neighborsOf(id: string, nodes: DocNode[], nodeIndex: Record<string, number>, edges: Edge[]): Neighbor[] {
+export function neighborsOf(
+  id: string, nodes: DocNode[], nodeIndex: Record<string, number>, edges: Edge[],
+  filter?: Pick<GraphFilter, 'edgeKinds' | 'minEdgeWeight'>,
+): Neighbor[] {
   const byId = new Map<string, Neighbor>();
   for (const edge of edges) {
     const other = edge.source === id ? edge.target : edge.target === id ? edge.source : null;
-    if (!other) continue;
+    // A neighbor can be visible through an unrelated edge. Only matching
+    // links to this exact node should contribute rank or evidence.
+    if (!other || (filter && !edgeMatchesFilter(edge, filter))) continue;
     const node = nodes[nodeIndex[other]];
     if (!node || node.kind !== 'document') continue;
     const entry = byId.get(other) ?? { node, strength: 0, reasons: [] };

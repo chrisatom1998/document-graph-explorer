@@ -9,17 +9,20 @@ import { rememberCenterOrigin } from '../../scene/ingestGesture';
 interface PlayerState {
   currentId: string | null;
   playing: boolean;
+  repeat: boolean;
+  volume: number;
+  duration: number | null;
   /** 0..1 through the current clip. */
   progress: number;
   /** Bumped to ask the audio element to (re)start, pause or seek. */
   command: { kind: 'play' | 'pause' | 'seek'; at?: number; nonce: number } | null;
 }
 
-export const usePlayerStore = create<PlayerState>(() => ({ currentId: null, playing: false, progress: 0, command: null }));
+export const usePlayerStore = create<PlayerState>(() => ({ currentId: null, playing: false, progress: 0, duration: null, command: null, repeat: false, volume: 1 }));
 
 /** Stop and forget the current clip, e.g. when it is no longer in the open workspace. */
 export function resetPlayer(): void {
-  usePlayerStore.setState({ currentId: null, playing: false, progress: 0, command: null });
+  usePlayerStore.setState({ currentId: null, playing: false, progress: 0, duration: null, command: null });
 }
 
 let nonce = 0;
@@ -43,14 +46,22 @@ export function activateClip(id: string): void {
   selectClip(id);
 }
 
+function startClip(id: string, at = 0): void {
+  // Publish the new source and its requested position together. Otherwise a
+  // listener can briefly apply the previous clip's command to this one.
+  usePlayerStore.setState({
+    currentId: id, playing: false, progress: at, duration: null,
+    command: { kind: 'play', at, nonce: ++nonce },
+  });
+}
+
 export function playClip(id: string): void {
   const { currentId, playing } = usePlayerStore.getState();
   if (currentId === id) {
     send(playing ? 'pause' : 'play');
     return;
   }
-  usePlayerStore.setState({ currentId: id, progress: 0 });
-  send('play');
+  startClip(id);
 }
 
 export function togglePlayback(): void {
@@ -62,7 +73,12 @@ export function togglePlayback(): void {
   if (fallback) playClip(fallback);
 }
 
-export function seekTo(fraction: number): void { send('seek', Math.min(1, Math.max(0, fraction))); }
+/** A new waveform starts at the chosen point. The current one keeps its pause state. */
+export function seekTo(id: string, fraction: number): void {
+  const at = Math.min(1, Math.max(0, fraction));
+  if (usePlayerStore.getState().currentId !== id) return startClip(id, at);
+  usePlayerStore.setState({ progress: at, command: { kind: 'seek', at, nonce: ++nonce } });
+}
 
 export function audioClips() {
   return useGraphStore.getState().nodes.filter(n => n.kind === 'document' && n.fileType === 'audio');
@@ -73,10 +89,12 @@ export function skip(step: 1 | -1): void {
   const clips = audioClips();
   if (!clips.length) return;
   const from = usePlayerStore.getState().currentId ?? useUiStore.getState().selectedId;
-  const index = clips.findIndex(c => c.id === from);
+  // With no selection, the footer already displays the first sample.
+  const index = Math.max(0, clips.findIndex(c => c.id === from));
   const next = clips[(index + step + clips.length) % clips.length];
   selectClip(next.id);
-  playClip(next.id);
+  if (next.id === usePlayerStore.getState().currentId) send('play', 0);
+  else startClip(next.id);
 }
 
 let demoBusy = false;
