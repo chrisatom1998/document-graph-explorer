@@ -6,10 +6,10 @@ import wave
 from pathlib import Path
 from unittest.mock import patch
 
-from astra import (AGENT_SHA256, HITS, LABELS, MODEL, REPO, REVISION, TRANSFER, check_lock, checked_answer, collect,
+from astra import (AGENT_SHA256, ENDINGS, HITS, LABELS, MIXED, MODEL, REPO, REVISION, TRANSFER, check_lock, checked_answer, collect,
                    digest, listening_audio, prepare, request_body, run_api, verified_batches)
 from compare_astra import (MERGES, annotation_identity, browser_subset, count, duration, evaluate, keep_short_local, local_labels,
-                           read_decisions, truth, verdict, verify_local)
+                           read_decisions, targets, truth, verdict, verify_local)
 
 
 def annotations():
@@ -18,6 +18,14 @@ def annotations():
 
 
 class TestBlind(unittest.TestCase):
+    def test_ending_controls_use_the_same_prompt_and_only_annotated_pairs(self):
+        self.assertEqual(ENDINGS.prompt, MIXED.prompt)
+        keys = {'source:' + tag: tag for tag in ('strings', 'voice', 'guitar')}
+        item = dict(labels={'cat:voice': 'absent', 'cat:guitar': 'present'})
+        self.assertEqual(targets(item, keys, sparse=True), {'source:voice': 0, 'source:guitar': 1})
+        with self.assertRaises(ValueError):
+            targets(dict(labels={'cat:voice': 'unknown'}), keys, sparse=True)
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

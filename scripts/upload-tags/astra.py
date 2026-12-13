@@ -99,6 +99,7 @@ HIT_PROMPT = PROMPT.replace(' | '.join(LABELS), ' | '.join(HIT_LABELS)).replace(
   A synthesized imitation of an instrument can have both tags. A sung vowel or choir counts as voice.
 - Hi-hat includes closed and open hats. Clap includes sampled handclaps. Kick means a bass drum.""")
 HIT_SETS = {'drum-hit': r'drums:drum-hit-[0-9a-f]{64}', 'test-hit': r'nsynth:test-hit-[a-z0-9_-]+'}
+ENDING_SETS = {'test-end': r'control:field-end-[0-9]+', 'test-insert': r'control:field-insert-[0-9]+'}
 
 
 @dataclass(frozen=True)
@@ -115,6 +116,7 @@ MIXED = ListeningTest('astra', LABELS, PROMPT, 44100, 30, PUBLIC_LOCK_SHA256)
 TRANSFER = ListeningTest('astra-transfer', LABELS, PROMPT, 44100, 30, '8be2f7a162b53ac55c22212e1e683a733bb717c6beb43002bb06672f64985f08')
 DEVELOPMENT = ListeningTest('astra-tune', LABELS, PROMPT, 44100, 30, '4c941e80f1e185c528f411b5eb5a4f635437dd7d1979385fe95f1dff9c2828d5')
 HITS = ListeningTest('astra-hits', HIT_LABELS, HIT_PROMPT, 16000, 2.25, '888b76d50ef279ed628c475510b6e1148f2d2b28ae674296781016e6b1ebab1a')
+ENDINGS = ListeningTest('astra-extra', LABELS, PROMPT, 44100, 30, '3bb98e72091abb66cc6a7a9010ed4ff7527e8bc5d0fa5a3a64c255f54bbb3c61')
 
 
 def playback(wav, task):
@@ -184,9 +186,10 @@ def listening_audio(work, uid, task):
 
 
 def manifest(work, task=MIXED):
-    if task is HITS:
+    if task in (HITS, ENDINGS):
         ids = []
-        for name, pattern in HIT_SETS.items():
+        sets = HIT_SETS if task is HITS else ENDING_SETS
+        for name, pattern in sets.items():
             data = json.loads((work / name / (name + '.json')).read_text())
             included = [row['id'] for row in data['items']]
             if not included or not all(re.fullmatch(pattern, uid) for uid in included):
@@ -194,7 +197,7 @@ def manifest(work, task=MIXED):
             ids.extend(included)
         if len(set(ids)) != len(ids):
             raise ValueError('Duplicate clip')
-        return sorted(ids, key=lambda uid: digest(('astra-hits-v1|' + uid).encode()))
+        return sorted(ids, key=lambda uid: digest((task.folder + '-v1|' + uid).encode()))
     name = 'tune' if task is DEVELOPMENT else 'transfer' if task is TRANSFER else 'eval'
     data = json.loads((work / name / (name + '.json')).read_text())
     if data['source'] != 'https://huggingface.co/datasets/' + REPO or data['revision'] != REVISION:
@@ -365,8 +368,10 @@ if __name__ == '__main__':
     group.add_argument('--one-shots', action='store_true', help='Separate instrument and drum probe')
     group.add_argument('--transfer', action='store_true', help='Separate unused-uploader comparison')
     group.add_argument('--development', action='store_true', help='Select replacements only on development clips')
+    group.add_argument('--endings', action='store_true', help='Separate late-event controls')
     args = parser.parse_args()
-    task = HITS if args.one_shots else TRANSFER if args.transfer else DEVELOPMENT if args.development else MIXED
+    task = next((t for flag, t in [(args.one_shots, HITS), (args.transfer, TRANSFER),
+                                   (args.development, DEVELOPMENT), (args.endings, ENDINGS)] if flag), MIXED)
     if args.action == 'prepare':
         prepare(args.work, task)
     elif args.action == 'run-api':

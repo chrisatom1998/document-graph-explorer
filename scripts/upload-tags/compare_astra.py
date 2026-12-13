@@ -11,7 +11,7 @@ import json
 import os
 from pathlib import Path
 
-from astra import (HITS, HIT_SETS, LABELS, MIXED, MODEL, TRANSFER, answer_bytes, check_lock, collect, digest,
+from astra import (ENDINGS, ENDING_SETS, HITS, HIT_SETS, LABELS, MIXED, MODEL, TRANSFER, answer_bytes, check_lock, collect, digest,
                    require_public, unique_fields)
 from compare import COUNTS, PARTS, bootstrap, compare, compare_counts, metrics
 from report import load, write_csv
@@ -46,9 +46,9 @@ def targets(item, keys, sparse):
     for key, label in keys.items():
         if 'cat:' + label in item['labels']:
             value = item['labels']['cat:' + label]
-            if value not in (0, 1):
-                raise ValueError('Invalid one-shot annotation')
-            result[key] = int(value)
+            if value not in (0, 1, 'absent', 'present'):
+                raise ValueError('Invalid control annotation')
+            result[key] = int(value in (1, 'present'))
     return result
 
 
@@ -186,12 +186,13 @@ def verdict(parts, intervals):
 def evaluate(work, output, runs, source, dataset='eval', selection=None):
     if not runs or len(set(runs)) != len(runs):
         raise ValueError('Provide distinct local runs')
-    if dataset not in ('eval', 'transfer', *HIT_SETS):
+    if dataset not in ('eval', 'transfer', *HIT_SETS, *ENDING_SETS):
         raise ValueError('Unknown listening test')
-    task = MIXED if dataset == 'eval' else TRANSFER if dataset == 'transfer' else HITS
+    task = {'eval': MIXED, 'transfer': TRANSFER}.get(dataset, HITS if dataset in HIT_SETS else ENDINGS)
+    sparse = task in (HITS, ENDINGS)
     if selection is not None:
         from astra_selection import POLICY, load_selection
-        if 'release' not in runs or source != 'agents' or task is HITS:
+        if 'release' not in runs or source != 'agents' or sparse:
             raise ValueError('Use the verified release and paired 44-label recordings for selection')
         selected = load_selection(selection)
     lock = check_lock(work, task)
@@ -199,7 +200,7 @@ def evaluate(work, output, runs, source, dataset='eval', selection=None):
     answers = collect(work, lock, source, task)
     manifest = json.loads((work / dataset / (dataset + '.json')).read_text())
     items = manifest['items']
-    labels = manifest['tags'] if task is HITS else LABELS
+    labels = manifest['tags'] if sparse else LABELS
     if not set(labels).issubset(task.labels):
         raise ValueError('Missing tag in prompt')
     predictions = {i['id']: answers[i['id']] for i in items}
@@ -223,12 +224,12 @@ def evaluate(work, output, runs, source, dataset='eval', selection=None):
         keys = {k: k.split(':', 1)[1] for k in base['current']}
         if len(keys) != len(labels) or set(keys.values()) != set(labels):
             raise ValueError('Different label set')
-        if annotation_identity(items, keys, sparse=task is HITS) != base['annotationIdentity']:
+        if annotation_identity(items, keys, sparse=sparse) != base['annotationIdentity']:
             raise ValueError('Different reference annotations')
         displayed = read_decisions((work / dataset / (run + '-labels.json')).read_bytes())
         local = local_labels(displayed, keys)
-        verify_local(count(items, seconds, local, keys, sparse=task is HITS), base)
-        other = count(items, seconds, predictions, keys, sparse=task is HITS)
+        verify_local(count(items, seconds, local, keys, sparse=sparse), base)
+        other = count(items, seconds, predictions, keys, sparse=sparse)
         scores, rows = compare_counts(base, other)
         table.extend(dict(local=run, **row) for row in rows)
         intervals = bootstrap(base, other)
@@ -237,7 +238,7 @@ def evaluate(work, output, runs, source, dataset='eval', selection=None):
             localModels=base['models'], localPolicy=base['policyFiles'], localScope=base['scope'],
             input=base['inputIdentity'], annotations=base['annotationIdentity'],
             parts=scores, pairedBootstrap=intervals, verdict=result)
-        if task is not HITS:
+        if not sparse:
             option = count(items, seconds, keep_short_local(local, predictions, seconds), keys)
             summary['comparisons'][run]['keepUnder10Local'] = dict(
                 astraClips=sum(duration(s) == 'medium' for s in seconds.values()),
@@ -275,6 +276,8 @@ if __name__ == '__main__':
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--one-shots', action='store_true', help='Report instrument and drum probes separately')
     group.add_argument('--transfer', action='store_true', help='Report unused uploaders separately')
+    group.add_argument('--endings', action='store_true', help='Report late-event controls separately')
     args = parser.parse_args()
-    for dataset in HIT_SETS if args.one_shots else ['transfer' if args.transfer else 'eval']:
+    sets = HIT_SETS if args.one_shots else ENDING_SETS if args.endings else ['transfer' if args.transfer else 'eval']
+    for dataset in sets:
         evaluate(args.work, args.output, args.runs, args.source, dataset, args.selection)
