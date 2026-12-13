@@ -18,8 +18,10 @@ export function localShownTags(audio: MusicAnalysis, node: Pick<DocNode, 'path' 
   return [...new Set([...scored, ...filenameSoundFallback(audio, node, scored)].map(s => s.label))];
 }
 
-/** Send the first 30 s of one file to Astra (through this site's server) and return its tags, plus how many files are left today. */
-export async function runAstraForNode(node: Pick<DocNode, 'id' | 'path' | 'title'> & { audio?: MusicAnalysis }, signal?: AbortSignal, together?: number): Promise<{ result: AstraResult; remaining?: number; limit?: number }> {
+export interface AstraClip { tags: string[]; candidates: string[]; wav: string }
+
+/** Read the first 30 s of one file and work out which tags to ask about. Nothing leaves the device here. */
+export async function prepareAstraClip(node: Pick<DocNode, 'id' | 'path' | 'title'> & { audio?: MusicAnalysis }, signal?: AbortSignal): Promise<AstraClip> {
   if (!node.audio) throw Error('This file has not been analysed yet.');
   const tags = localShownTags(node.audio, node);
   const original = await getOriginal(node.id);
@@ -29,7 +31,16 @@ export async function runAstraForNode(node: Pick<DocNode, 'id' | 'path' | 'title
   let wav: string;
   try { wav = astraClip(await decoder.read(0, ASTRA_SECONDS, ASTRA_SAMPLE_RATE)); } finally { decoder.close(); }
   signal?.throwIfAborted();
-  const candidates = ASTRA_CANDIDATES.filter(label => !tags.includes(label));
-  const { checked, extras, model, remaining, limit } = await checkTagsWithAstra({ wavBase64: wav, tags, candidates, signal, together });
+  return { tags, candidates: ASTRA_CANDIDATES.filter(label => !tags.includes(label)), wav };
+}
+
+/** Send a prepared clip to Astra (through this site's server) and return its tags, plus how many files are left today. */
+export async function sendAstraClip(clip: AstraClip, signal?: AbortSignal, group?: { size: number; id: string }): Promise<{ result: AstraResult; remaining?: number; limit?: number }> {
+  const { checked, extras, model, remaining, limit } = await checkTagsWithAstra({ wavBase64: clip.wav, tags: clip.tags, candidates: clip.candidates, signal, group });
   return { result: { checked, extras, at: Date.now(), model }, remaining, limit };
+}
+
+/** Send the first 30 s of one file to Astra and return its tags, plus how many files are left today. */
+export async function runAstraForNode(node: Pick<DocNode, 'id' | 'path' | 'title'> & { audio?: MusicAnalysis }, signal?: AbortSignal): Promise<{ result: AstraResult; remaining?: number; limit?: number }> {
+  return sendAstraClip(await prepareAstraClip(node, signal), signal);
 }
