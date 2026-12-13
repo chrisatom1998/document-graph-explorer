@@ -34,3 +34,7 @@ Reapply the fixed selection rule after the [one-shot correction](release.md#corr
 Short sounds behaved differently on the two FSD50K evaluation cohorts. After choosing the release, use all remaining eligible short FSD50K development validation clips under the exclusions in [short_check.py](short_check.py). This depleted pool has few musical examples. It excludes all known matching clips, creators and titles from these comparisons. Also report the subgroup whose uploaders are absent from the entire FSD50K training and evaluation metadata. The subgroup belongs to the same test.
 
 Use the fixed 172-label prompt and report scores on known decisions for the expanded 61 labels and on the original 44. The latter is a subset of the same responses. Include all local decisions and empty answers. No new fitting, threshold or deployment decisions use these results. Earlier classifiers have seen this split in validation.
+
+## Full browser comparison
+
+Use the locked 36-file mixed and 80-file enriched drum and siren panels. Keep the import and original scorecards unchanged. Rescore these same production decisions against all 61 available FSD50K reference labels. Require the original 44-label counts to match the completed browser imports and the opt-in replay. Use the same individual listening answers and frozen development choices as the larger comparisons. The two panels sample recordings already included in those comparisons. Report them separately as checks of the full browser path. Do not use either panel for fitting or selection.
