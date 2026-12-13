@@ -6,7 +6,7 @@ import wave
 from pathlib import Path
 from unittest.mock import patch
 
-from astra import (LABELS, MODEL, REPO, REVISION, check_lock, checked_answer, collect, prepare, request_body)
+from astra import (LABELS, MODEL, REPO, REVISION, check_lock, checked_answer, collect, prepare, request_body, run_api)
 from compare_astra import MERGES, count, duration, local_labels, truth, verify_local
 
 
@@ -58,6 +58,13 @@ class TestBlind(unittest.TestCase):
         for answer in ['{}', '{"A":[],"B":[]}', '{"A":[],"A":[]}', '{"A":["unknown"]}', '{"A":["snare","snare"]}']:
             with self.subTest(answer=answer), self.assertRaises(ValueError):
                 checked_answer(answer, ['A'])
+
+    def test_no_upload_of_arbitrary_corpus_or_name(self):
+        with self.assertRaisesRegex(ValueError, 'Anonymous batch'):
+            request_body({'leaky-title.wav': b'raw'})
+        with patch('astra.urlopen') as client, self.assertRaisesRegex(ValueError, 'pinned public'):
+            run_api(self.work, self.lock)
+        client.assert_not_called()
 
     def test_same_tag_counts_and_aliases(self):
         self.item['labels'].update({'cat:vocal breath': 'present', 'cat:vocal gasp': 'present', 'cat:cymbal': 1})

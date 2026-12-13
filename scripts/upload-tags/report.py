@@ -71,7 +71,17 @@ def compile_runs(work, out, sets, runs, full_only=False):
             base = reports[0]
             for r in reports[1:]:
                 compare(base, r)
-            key = (base['inputIdentity'], base['annotationIdentity'], base['clips'], base['durations'])
+            # The with-names digest includes titles. compare() checks that exact
+            # digest between revisions. Across modes also check annotation support
+            # by label, duration and uploader, independent of any title.
+            labels = {k: [(v[p]['positives'], v[p]['negatives']) for p in PARTS]
+                      for k, v in base['current'].items()}
+            groups = [(g['tp'] + g['fn'], g['negatives']) for g in base['groupCounts']]
+            key = (base['inputIdentity'], base['clips'], base['durations'], labels, groups)
+            if mode == 'full':
+                audio_annotations = base['annotationIdentity']
+            elif mode != 'with-names' and base['annotationIdentity'] != audio_annotations:
+                raise ValueError(f'Different audio-only annotations across modes for {dataset}')
             if inputs is not None and key != inputs:
                 raise ValueError(f'Different recordings or labels across modes for {dataset}')
             inputs = key

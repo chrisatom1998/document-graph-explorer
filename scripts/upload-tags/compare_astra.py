@@ -6,11 +6,13 @@ the recorded benchmark. This checks the challenger and local scorer really
 use the same targets. Export aggregates only.
 """
 import argparse
+import hashlib
 import json
+import os
 from pathlib import Path
 
-from astra import LABELS, MODEL, check_lock, collect, digest
-from compare import COUNTS, PARTS, bootstrap, compare_counts, metrics
+from astra import LABELS, MODEL, PUBLIC_LOCK_SHA256, check_lock, collect, digest, require_public
+from compare import COUNTS, PARTS, bootstrap, compare, compare_counts, metrics
 from report import load, write_csv
 
 # FSD50K annotations include multiple names for some display labels.
@@ -80,6 +82,21 @@ def verify_local(counts, recorded):
         raise ValueError('Local decisions do not reproduce the benchmark')
 
 
+def input_identity(work, items):
+    """Match eval-tag-input.ts for the file-based replay.sh protocol, including paths."""
+    ids = [item['id'] for item in items]
+    options = dict(interpretation=dict(rowSeconds=0, fromFiles=True, ids=ids), withFast=True, tail=True)
+    h = hashlib.sha256(b'eval-tag-cache-v2')
+    h.update(json.dumps(options, separators=(',', ':')).encode())
+    for uid in ids:
+        path = work / 'audio' / (uid.split(':')[1] + '.wav')
+        h.update(os.path.abspath(path).encode())
+        with path.open('rb') as f:
+            while block := f.read(1024 * 1024):
+                h.update(block)
+    return h.hexdigest()
+
+
 def browser_subset(work, items, seconds, predictions, keys):
     """Pair the same answers with the smaller production-browser spot check."""
     path = work / 'browser-set/manifest.json'
@@ -103,15 +120,24 @@ def browser_subset(work, items, seconds, predictions, keys):
 
 def evaluate(work, output, runs, source):
     lock = check_lock(work)
+    require_public(lock)
     predictions = collect(work, lock, source)
     items = json.loads((work / 'eval/eval.json').read_text())['items']
+    actual = input_identity(work, items)
     seconds = {v['uid']: v['seconds'] for v in lock['clips'].values()}
-    summary = dict(model=MODEL, source=source, promptSha256=lock['prompt'], clips=len(items),
+    summary = dict(model=MODEL, source=source, promptSha256=lock['prompt'], lockSha256=PUBLIC_LOCK_SHA256, clips=len(items),
                    sessions=len(lock['parts']), batchSize=lock['batchSize'],
                    answersSha256=digest(json.dumps(predictions, sort_keys=True).encode()), comparisons={})
     table = []
+    first = None
     for run in runs:
         base = load(work, 'eval', run, 'full')
+        if base['inputIdentity'] != actual:
+            raise ValueError('Local replay used different input files')
+        if first:
+            compare(first, base)
+        else:
+            first = base
         keys = {k: k.split(':', 1)[1] for k in base['current']}
         if len(keys) != len(LABELS) or set(keys.values()) != set(LABELS):
             raise ValueError('Different label set')

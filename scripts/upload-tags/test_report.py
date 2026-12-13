@@ -59,6 +59,20 @@ class ReportTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'across modes'):
             self.tables()
 
+    def test_titles_are_bound_within_mode(self):
+        for run in self.runs:
+            self.alter(run + '-with-names', annotationIdentity='same labels and titles')
+        self.tables()
+        self.alter('phase5-with-names', annotationIdentity='changed titles')
+        with self.assertRaisesRegex(ValueError, 'annotationIdentity'):
+            self.tables()
+
+    def test_audio_only_modes_require_identical_annotations(self):
+        for run in self.runs:
+            self.alter(run + '-fast', annotationIdentity='different labels')
+        with self.assertRaisesRegex(ValueError, 'across modes'):
+            self.tables()
+
     def test_rejects_wrong_bucket(self):
         self.alter('phase4', durations={part: 10 if part == 'songs' else 0 for part in PARTS[1:]})
         with self.assertRaisesRegex(ValueError, 'Invalid counts'):

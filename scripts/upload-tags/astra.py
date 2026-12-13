@@ -19,6 +19,9 @@ from pathlib import Path
 from fsd import REPO, REVISION
 
 MODEL = 'gpt-6.3-astra'
+# Fixed by preparation, before any listener answers. Binds each public FSD
+# ID to its anonymous WAV hash, prompt, model, order and session boundaries.
+PUBLIC_LOCK_SHA256 = '80f3a9bbbfbe4f52489a6857bc37475d2bb5c9229974a6b84bdff4a18c59b90c'
 LABELS = (
     'accordion', 'guitar', 'animal sound', 'bass guitar', 'bell', 'bird ambience', 'breath', 'clap',
     'cowbell', 'crash cymbal', 'crowd ambience', 'cymbal', 'drums', 'environmental sound', 'finger snap',
@@ -121,9 +124,15 @@ def check_lock(work):
     if lock['model'] != MODEL or lock['prompt'] != digest(PROMPT.encode()) or lock['batchSize'] != BATCH_SIZE:
         raise ValueError('Incorrect model, prompt or batch size')
     codes = [code for part in lock['parts'] for code in part]
-    if codes != list(lock['clips']) or [lock['clips'][c]['uid'] for c in codes] != manifest(work):
+    if (codes != [f'A{i+1:04d}' for i in range(len(codes))] or codes != list(lock['clips'])
+            or [lock['clips'][c]['uid'] for c in codes] != manifest(work)):
         raise ValueError('Incorrect clip order or missing clips')
     return lock
+
+
+def require_public(lock):
+    if digest((json.dumps(lock, indent=2) + '\n').encode()) != PUBLIC_LOCK_SHA256:
+        raise ValueError('This is not the pinned public listening test')
 
 
 def verified_batches(work, lock):
@@ -164,6 +173,8 @@ def checked_answer(text, codes):
 
 
 def request_body(audio):
+    if not 1 <= len(audio) <= BATCH_SIZE or any(not re.fullmatch('A[0-9]{4}', code) for code in audio):
+        raise ValueError('Anonymous batch codes required')
     content = [{'type': 'input_text', 'text': PROMPT}]
     properties = {}
     for code, wav in audio.items():
@@ -178,7 +189,12 @@ def request_body(audio):
 def run_api(work, lock):
     # Only this explicit subcommand sends recordings. Never include the manifest,
     # clip IDs, titles, filesystem paths, labels or local-model decisions.
+    require_public(lock)
     api_key = os.environ['OPENAI_API_KEY']
+    # Reject any change anywhere in the set before the first transmission.
+    # Verify again while reading each batch into the request.
+    for _ in verified_batches(work, lock):
+        pass
     for folder, n, audio in verified_batches(work, lock):
         output = folder / f'api-{n}.json'
         if output.exists():
