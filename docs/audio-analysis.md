@@ -246,10 +246,15 @@ your account. The estimates use published token prices and actual charges vary.
 
 | Method | What GPT-6.3 Astra receives through OpenRouter | Where the result appears |
 | --- | --- | --- |
-| Primary | The complete eligible clip, at most 30 seconds, as mono 44.1 kHz WAV with a fixed prompt and code. File identity, local estimates and title hints stay on this device. | Astra can replace local estimates in its measured vocabulary. A match also supported by a reliable local estimate can be **Likely**. Astra alone gives **Possible**. |
+| Direct listening | The complete eligible clip, at most 30 seconds, as mono 44.1 kHz WAV with a fixed prompt and code. File identity, local estimates and title hints stay on this device. | The inspector, sound filters and sample search use the selected Astra labels. A match also supported by a reliable local estimate can be **Likely**. Astra alone gives **Possible**. |
 | Assisted review | The first 30 seconds or the whole shorter clip as mono 16 kHz WAV, plus local tag names. Those names can include hints derived from a title or folder. | The inspector shows review results. Local tags remain in filters and exports. |
 
-Primary mode keeps longer recordings local. **Keep clips under 10 seconds local** also excludes
+Direct listening replaces the **drums** and **siren** estimates by default after opt-in. The pair
+scored better together on both public tests. Most of the gain came from drums. Siren had more
+false alarms. **Use Astra for all 44 sound labels** favors finding more sounds at the cost of
+more extra tags. Both choices use the same answer. You can switch without another request.
+
+Direct listening keeps longer recordings local. **Keep clips under 10 seconds local** also excludes
 short samples. Changing the method or widening the allowed duration while enabled pauses Astra
 until you opt back in. Earlier opt-ins to assisted review keep that method.
 

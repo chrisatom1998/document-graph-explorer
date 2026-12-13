@@ -68,22 +68,31 @@ export function astraResultFor(results: Record<string, AstraResult>, id: string,
   return result?.audioFingerprint && result.audioFingerprint !== audio?.recognition?.audioFingerprint ? undefined : result;
 }
 
-type SavedAstraState = Pick<AstraState, 'consent' | 'mode' | 'localShort' | 'results'>;
+type SavedAstraState = Pick<AstraState, 'consent' | 'mode' | 'localShort' | 'allLabels' | 'results'>;
+
+// A display preference only. Reuse the same paid answer, and keep selector
+// identity stable between renders until either the answer or preference changes.
+export type ActiveAstraResult = AstraResult & { allLabels?: true };
+const completeViews = new WeakMap<AstraResult, ActiveAstraResult>();
 
 /** A saved answer only overrides local tags for its own mode and audio. */
-export function activeAstraResult(state: SavedAstraState, id: string, audio: MusicAnalysis): AstraResult | undefined {
+export function activeAstraResult(state: SavedAstraState, id: string, audio: MusicAnalysis): ActiveAstraResult | undefined {
   if (state.consent !== 'on' || audio.stage === 'preview' ||
       !isAstraEligible(audio.durationSeconds, state.mode, state.localShort)) return undefined;
   const slot = astraSlot(state.results, state.mode, id, audio);
   const result = slot && astraResultFor(state.results, slot, audio);
   if (!result) return undefined;
-  if (Object.hasOwn(result, 'primary')) return state.mode === 'primary' && validAstraPrimary(result.primary) ? result : undefined;
-  return state.mode === 'review' ? result : undefined;
+  if (!Object.hasOwn(result, 'primary')) return state.mode === 'review' ? result : undefined;
+  if (state.mode !== 'primary' || !validAstraPrimary(result.primary)) return undefined;
+  if (!state.allLabels) return result;
+  let view = completeViews.get(result);
+  if (!view) { view = { ...result, allLabels: true }; completeViews.set(result, view); }
+  return view;
 }
 
 /** Reserve a slot for every cached file in this library, even if its method or audio changed.
  * Dropping a stale slot would put that file back on the paid queue. */
-export function astraPending(nodes: readonly DocNode[], { mode, localShort, results }: Omit<SavedAstraState, 'consent'>,
+export function astraPending(nodes: readonly DocNode[], { mode, localShort, results }: Pick<SavedAstraState, 'mode' | 'localShort' | 'results'>,
   failed?: ReadonlySet<string>) {
   const reserved = new Set<string>();
   const queued = new Set<string>();
@@ -116,11 +125,13 @@ interface AstraState {
   consent: AstraConsent;
   mode: AstraMode;
   localShort: boolean;
+  allLabels: boolean;
   results: Record<string, AstraResult>;
   storageIssue: boolean;
   setConsent: (consent: AstraConsent) => void;
   setMode: (mode: AstraMode) => void;
   setLocalShort: (localShort: boolean) => void;
+  setAllLabels: (allLabels: boolean) => void;
   saveResult: (id: string, result: AstraResult) => void;
   clearResults: () => void;
 }
@@ -157,8 +168,8 @@ export function loadAstraState(raw: string | null): SavedAstraState {
         } else results[id] = { ...meta, checked: cleanScores(r.checked), extras: cleanScores(r.extras) };
       }
     }
-    return { consent, mode, localShort: parsed.localShort === true, results: bounded(results, mode) };
-  } catch { return { consent: 'unset', mode: 'primary', localShort: false, results: {} }; }
+    return { consent, mode, localShort: parsed.localShort === true, allLabels: parsed.allLabels === true, results: bounded(results, mode) };
+  } catch { return { consent: 'unset', mode: 'primary', localShort: false, allLabels: false, results: {} }; }
 }
 
 function storedAstra() {
@@ -186,13 +197,14 @@ export function refreshAstraStorage() {
   useAstraTags.setState({
     consent: state.consent === 'on' && revoked ? 'off' : state.consent,
     localShort: state.localShort || (saved.mode === 'primary' && saved.localShort),
+    allLabels: saved.allLabels,
     results: saved.results,
   });
 }
 
-function persist({ consent, mode, localShort, results }: SavedAstraState): boolean {
+function persist({ consent, mode, localShort, allLabels, results }: SavedAstraState): boolean {
   try {
-    const next = { consent, mode, localShort, results };
+    const next = { consent, mode, localShort, allLabels, results };
     const raw = JSON.stringify(next);
     localStorage.setItem(STORAGE_KEY, raw);
     lastStored = raw;
@@ -239,6 +251,11 @@ export const useAstraTags = create<AstraState>((set, get) => ({
     const expandsScope = !localShort && state.mode === 'primary' && state.consent === 'on';
     set(preferences(state, { localShort, ...(expandsScope ? { consent: 'off' } : {}) }));
   },
+  setAllLabels: (allLabels) => {
+    refreshAstraStorage();
+    // Never change the permission from another tab for a display-only edit.
+    set(persist({ ...saved, allLabels }) ? { allLabels, storageIssue: false } : storageFailure);
+  },
   saveResult: (id, result) => {
     refreshAstraStorage();
     if (get().results[id] === result) return;
@@ -270,7 +287,7 @@ function syncPrimaryAstra(state: AstraState, previous?: AstraState) {
   const active = state.consent === 'on' && state.mode === 'primary';
   const wasActive = previous?.consent === 'on' && previous.mode === 'primary';
   if (active === wasActive && (!active ||
-      (state.results === previous?.results && state.localShort === previous.localShort))) return;
+      (state.results === previous?.results && state.localShort === previous.localShort && state.allLabels === previous.allLabels))) return;
   publishPrimaryAstra(active ? (id, audio) => activeAstraResult(state, id, audio) : undefined);
   useUiStore.getState().setFilter({});
 }

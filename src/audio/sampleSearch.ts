@@ -7,6 +7,7 @@ import { measuredTempo } from './resolvedTempoKey';
 import { energyFromScore, genreFromScores, genreFamily, genreText } from './genreEnergy';
 import { confirmedInstrumentList, reliableInstruments, sourceReviewAllows } from './instrumentEvidence';
 import { primaryAstraFor } from './activeAstra';
+import { DEFAULT_ASTRA_LABELS } from './primarySounds';
 import { ASTRA_PRIMARY_LABELS } from '../ai/astraPrimary';
 import { nodeSoundTagsWithOrigin, soundFilterKey } from './soundFilterTags';
 import { soundTagFixState } from './soundTagFixes';
@@ -32,7 +33,8 @@ function canonical(s: string): string {
   return soundFilterKey(names.get(v) ?? v);
 }
 export { canonical as sampleLabelKey };
-const primaryLabels = new Set(ASTRA_PRIMARY_LABELS.map(canonical));
+const primaryLabels = new Set(DEFAULT_ASTRA_LABELS.map(canonical));
+const allAstraLabels = new Set(ASTRA_PRIMARY_LABELS.map(canonical));
 const categoryLabels = new Set(DJ_CATALOG.map(c => canonical(c.label)));
 const durationGated = TAGGER_POLICY.tags.filter(tag => tag.minSeconds !== undefined);
 const sourceLabels = new Set([...INSTRUMENT_LABELS, ...DJ_CATALOG.filter(c => c.group === 'source').map(c => c.label)].map(canonical));
@@ -56,8 +58,8 @@ type Evidence = { label: string; source: 'confirmed' | 'estimated' | 'suggested'
 export function sampleSoundDecisions(node: DocNode) {
   const a = node.audio;
   if (!a) return;
-  const primary = primaryAstraFor(node.id, a) ? primaryLabels : undefined;
-  const affected = new Set(primary);
+  const primary = primaryAstraFor(node.id, a);
+  const affected = new Set(primary && (primary.allLabels ? allAstraLabels : primaryLabels));
   for (const { tag } of taggerDecisions(a.tagger, a.durationSeconds) ?? []) {
     for (const label of tag.decides) affected.add(canonical(label));
     for (const alias of tag.alsoDecides ?? []) affected.add(canonical(alias.label));
@@ -145,8 +147,8 @@ export function searchSamples(nodes: DocNode[], query: SampleQuery, referenceId?
       // despite inconclusive audio, it remains searchable only as a hint.
       if (overrides?.has(term)) {
         const hint = !query.confirmedOnly && overrides.shown
-          .find(t => t.confidence === 'filename' && canonical(t.label) === wanted);
-        return hint ? `Filename hint: ${hint.label}` : undefined;
+          .find(t => t.fromName && canonical(t.label) === wanted);
+        return hint ? `${hint.confidence === 'folder' ? 'Folder' : 'Filename'} hint: ${hint.label}` : undefined;
       }
       const isCategory = categoryLabels.has(wanted);
       const isSource = sourceLabels.has(wanted);

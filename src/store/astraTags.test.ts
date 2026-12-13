@@ -21,7 +21,7 @@ it.each(['turning Astra off', 'saving a new answer'])('drops persistent consent 
   if (action === 'turning Astra off') useAstraTags.getState().setConsent('off');
   else useAstraTags.getState().saveResult('second', { ...saved, audioFingerprint: 'second' });
   expect(setItem).toHaveBeenCalledTimes(2);
-  expect(loadAstraState(disk)).toEqual({ ...previous, consent: 'off', mode: 'primary', localShort: false });
+  expect(loadAstraState(disk)).toEqual({ ...previous, consent: 'off', mode: 'primary', localShort: false, allLabels: false });
   expect(useAstraTags.getState().consent).toBe('off');
   if (action === 'saving a new answer') expect(useAstraTags.getState().results.second).toBeDefined();
 });
@@ -91,7 +91,7 @@ it.each([
   disk = JSON.stringify({ ...next, results: { other: saved } });
   useAstraTags.getState().saveResult('first', saved);
   expect(useAstraTags.getState()).toMatchObject({ consent: expected, mode: 'primary', localShort: next.localShort });
-  expect(loadAstraState(disk)).toEqual({ ...next, results: { other: saved, first: saved } });
+  expect(loadAstraState(disk)).toEqual({ ...next, allLabels: false, results: { other: saved, first: saved } });
 });
 
 it('keeps corrupt primary answers off both displays and reserves their cache slots after reloading', () => {

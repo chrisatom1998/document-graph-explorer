@@ -22,7 +22,7 @@ const answer = (...primary: string[]): AstraResult => ({
   at: 1, model: 'astra', audioFingerprint: 'hash', primary, checked: {}, extras: {},
 });
 const activate = (result: AstraResult) => useAstraTags.setState({
-  mode: 'primary', localShort: false, consent: 'on', results: { sound: result },
+  mode: 'primary', localShort: false, allLabels: true, consent: 'on', results: { sound: result },
 });
 beforeEach(() => {
   let disk: string | null = null;
@@ -31,7 +31,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
-  useAstraTags.setState({ consent: 'unset', mode: 'primary', localShort: false, results: {} });
+  useAstraTags.setState({ consent: 'unset', mode: 'primary', localShort: false, allLabels: false, results: {} });
   useGraphStore.getState().reset();
   useUiStore.setState({ filter: { ...DEFAULT_FILTER } });
 });
@@ -48,7 +48,7 @@ it('refreshes cached display tags and parts for one node without patching the lo
   expect(nodeStemRoles(node)).toEqual(['melody']);
   const first = answer('drums');
   activate(first);
-  expect(primaryAstraFor(node.id, node.audio!)).toBe(first);
+  expect(primaryAstraFor(node.id, node.audio!)).toEqual({ ...first, allLabels: true });
   expect(useUiStore.getState().filter).not.toBe(filter);
   const tags = nodeSoundTagsWithOrigin(node);
   expect(tags).toEqual([{ label: 'drums', confidence: 'possible', fromName: false }]);
@@ -67,6 +67,27 @@ it('refreshes cached display tags and parts for one node without patching the lo
   expect(useUiStore.getState().filter).toEqual(filter);
   expect(useGraphStore.getState()).toBe(graph);
   expect(node).toEqual(before);
+});
+
+it('switches only the displayed and searchable labels when using the complete cached answer', () => {
+  const node = clip();
+  const store = useAstraTags.getState();
+  store.setConsent('on');
+  const result = answer('drums', 'voice');
+  store.saveResult(node.id, result);
+  expect(primaryAstraFor(node.id, node.audio!)).toBe(result);
+  expect(nodeSoundTags(node)).toEqual(['drums', 'piano']);
+  const find = (term: string) => searchSamples([node], { ...EMPTY_SAMPLE_QUERY, terms: [term] });
+  expect(find('voice')).toHaveLength(0);
+  expect(find('piano')).toHaveLength(1);
+  store.setAllLabels(true);
+  expect(nodeSoundTags(node)).toEqual(['drums', 'voice']);
+  expect(find('voice')).toHaveLength(1);
+  expect(find('piano')).toHaveLength(0);
+  store.setAllLabels(false);
+  expect(nodeSoundTags(node)).toEqual(['drums', 'piano']);
+  expect(useAstraTags.getState().results[node.id]).toBe(result);
+  expect(useAstraTags.getState().consent).toBe('on');
 });
 
 it('only publishes eligible matching primary answers and leaves review activity outside the filter store', () => {

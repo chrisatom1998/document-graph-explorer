@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AIRGAP } from '../airgap';
 import type { DocNode } from '../model/types';
 import { isAstraEligible } from '../audio/astraEligibility';
+import { DEFAULT_ASTRA_LABELS } from '../audio/primarySounds';
 import { useGraphStore } from '../store/graphStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { ASTRA_STORAGE_WARNING, activeAstraResult, astraPending, astraSlot, MAX_ASTRA_RESULTS, useAstraTags } from '../store/astraTags';
@@ -9,6 +10,7 @@ import { ASTRA_SECONDS, estimateAstraCost, formatCost } from '../ai/astraTagChec
 import { runAstraForNode } from '../ai/astraTagRun';
 
 const LIMIT = MAX_ASTRA_RESULTS.toLocaleString('en-US');
+const SELECTED = DEFAULT_ASTRA_LABELS.join(' and ');
 export const ASTRA_NOTE = `When enabled, Astra automatically tags eligible files already in your library and future uploads, up to ${LIMIT} active files. OpenRouter bills your key. Actual charges depend on token usage and provider pricing.`;
 
 /** One disclosure and one opt-in for both the clip inspector and Settings. */
@@ -16,7 +18,7 @@ export function AstraSettings({ compact = false }: { compact?: boolean }) {
   const hasKey = useSettingsStore(s => !!s.openRouterKey.trim());
   const offline = useSettingsStore(s => s.offlineMode);
   const nodes = useGraphStore(s => s.nodes);
-  const { consent, mode, localShort, results, storageIssue, setConsent, setMode, setLocalShort } = useAstraTags();
+  const { consent, mode, localShort, allLabels, results, storageIssue, setConsent, setMode, setLocalShort, setAllLabels } = useAstraTags();
   const on = consent === 'on';
   const primary = mode === 'primary';
   const note = useId();
@@ -36,18 +38,27 @@ export function AstraSettings({ compact = false }: { compact?: boolean }) {
       Astra tagging method
       <select className="settings-input" value={mode} aria-describedby={note}
         onChange={e => setMode(e.target.value === 'review' ? 'review' : 'primary')}>
-        <option value="primary">Primary · audio only</option>
+        <option value="primary">Direct listening · audio only</option>
         <option value="review">Assisted review · audio and tags</option>
       </select>
     </label>
-    {primary && <label className="settings-check">
-      <input type="checkbox" checked={localShort} onChange={e => setLocalShort(e.target.checked)} />
-      Keep clips under 10 seconds local
-    </label>}
+    {primary && <>
+      <label className="settings-check">
+        <input type="checkbox" checked={allLabels} onChange={e => setAllLabels(e.target.checked)} />
+        Use Astra for all 44 sound labels
+      </label>
+      <label className="settings-check">
+        <input type="checkbox" checked={localShort} onChange={e => setLocalShort(e.target.checked)} />
+        Keep clips under 10 seconds local
+      </label>
+    </>}
     <div id={note} className="settings-help">
       <p>{primary
-        ? 'OpenRouter sends OpenAI only the audio for clips up to 30 seconds. Astra replaces local guesses for 44 sound labels. File names, paths and local tags stay on this device. Budget about 10¢ per file at the output limit.'
+        ? `OpenRouter sends OpenAI only the audio for clips up to 30 seconds. File names, paths and local tags stay on this device. Budget about 10¢ per file at the output limit.`
         : 'OpenRouter sends OpenAI the first 30 seconds of each file and local tag names, including hints from file and folder names. File names and paths stay on this device. Estimate about 2¢ per file.'}</p>
+      {primary && <p>{allLabels
+        ? 'Astra replaces local estimates for all 44 labels. This found more sounds in tests and added more false tags.'
+        : `Astra replaces local estimates for ${SELECTED} only. Other labels stay local.`} Switching label choices reuses the same answer at no extra cost.</p>}
       <p>{on ? 'Astra tagging is on. ' : 'Local tagging is free and stays on this device. '}{ASTRA_NOTE}</p>
       {estimate && <p aria-live="polite"><strong>{estimate}</strong></p>}
       {storageIssue && <p>{ASTRA_STORAGE_WARNING}</p>}
@@ -71,10 +82,10 @@ export function AstraSettings({ compact = false }: { compact?: boolean }) {
 export default function AstraTagCheck({ node }: { node: DocNode }) {
   const apiKey = useSettingsStore(s => s.openRouterKey);
   const offline = useSettingsStore(s => s.offlineMode);
-  const { consent, mode, localShort, results, saveResult } = useAstraTags();
+  const { consent, mode, localShort, allLabels, results, saveResult } = useAstraTags();
   const slot = astraSlot(results, mode, node.id, node.audio);
   const cached = slot !== undefined;
-  const active = node.audio && activeAstraResult({ consent, mode, localShort, results }, node.id, node.audio);
+  const active = node.audio && activeAstraResult({ consent, mode, localShort, allLabels, results }, node.id, node.audio);
   const eligible = node.fileType === 'audio' && !!node.audio && node.audio.stage !== 'preview' &&
     isAstraEligible(node.audio.durationSeconds, mode, localShort);
   const ready = useGraphStore(s => s.phase === 'ready');

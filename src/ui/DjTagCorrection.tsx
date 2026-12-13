@@ -35,7 +35,8 @@ function mergedTags(tags: ConfirmedDjTags): ConfirmedDjTags {
   }
   return out;
 }
-function automaticTags(node: DocNode, primary?: string[]): ConfirmedDjTags {
+function automaticTags(node: DocNode, answer?: ReturnType<typeof activeAstraResult>): ConfirmedDjTags {
+  const primary = answer?.primary;
   const audio=node.audio;
   if(!audio)return {source:[],production:[],character:[]};
   const nonSource=resolvedNonSourceLabels(audio);
@@ -47,14 +48,14 @@ function automaticTags(node: DocNode, primary?: string[]): ConfirmedDjTags {
   // DJ fields and earlier explicit listener decisions, including empty lists.
   const fixed = soundTagFixState(audio.soundTagFixes);
   const allowed = soundFixPermission(audio);
-  const shown = new Set(displayedSounds(audio, undefined, audio.recognition?.mode, primary).scored
+  const shown = new Set(displayedSounds(audio, undefined, audio.recognition?.mode, primary, answer?.allLabels).scored
     .map(s => soundReviewKey(s.dimension, s.label)));
   for (const group of Object.keys(tags) as DjGroup[]) {
     const dimension = group === 'production' ? 'effect' : group;
     const choices = new Set(tags[group]);
     for (const label of DJ_PICKER_LABELS[group]) {
       const key = soundReviewKey(dimension, label);
-      if (!allowed({ dimension, label }) || !(fixed.has(key) || (primary && inPrimaryScope(dimension, label)))) continue;
+      if (!allowed({ dimension, label }) || !(fixed.has(key) || (primary && inPrimaryScope(dimension, label, answer?.allLabels)))) continue;
       if (shown.has(key)) choices.add(label);
       else choices.delete(label);
     }
@@ -67,7 +68,7 @@ export default function DjTagCorrection({node}:{node:DocNode}) {
 }
 function DjTagEditor({node}:{node:DocNode}) {
   const phase=useGraphStore(s=>s.phase);
-  const primary = useAstraTags(s => node.audio && activeAstraResult(s, node.id, node.audio)?.primary);
+  const primary = useAstraTags(s => node.audio && s.mode === 'primary' ? activeAstraResult(s, node.id, node.audio) : undefined);
   // An answer may arrive after mount. Refresh the initial selection only
   // while the listener has no unsaved changes of their own.
   const initial = useMemo(() => automaticTags(node, primary), [node, primary]);

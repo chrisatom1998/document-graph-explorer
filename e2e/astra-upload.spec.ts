@@ -16,7 +16,7 @@ test('Astra uses anonymous audio after consent and reuses a checked upload', asy
     requests.push(request.postData() ?? '');
     await route.fulfill({ json: {
       status: 'completed', model: 'openai/gpt-6.3-astra',
-      output: [{ type: 'message', content: [{ type: 'output_text', text: '{"A0001":["whisper"]}' }] }],
+      output: [{ type: 'message', content: [{ type: 'output_text', text: '{"A0001":["siren","whisper"]}' }] }],
     } });
   });
   await page.addInitScript(() => localStorage.setItem('knowledge-nebula-settings', JSON.stringify({
@@ -39,9 +39,15 @@ test('Astra uses anonymous audio after consent and reuses a checked upload', asy
   await expect(settings.getByRole('combobox')).toHaveValue('primary');
   await settings.getByLabel('Keep clips under 10 seconds local').uncheck();
   await expect(settings).toContainText('44 sound labels');
+  const all = settings.getByLabel('Use Astra for all 44 sound labels');
+  await expect(all).not.toBeChecked();
   expect(requests).toEqual([]);
   await settings.getByRole('button', { name: 'Use Astra for tags' }).click();
   const chip = sounds.locator('.sound-tag').filter({ hasText: 'whisper' }).filter({ hasText: 'Astra' });
+  const siren = sounds.locator('.sound-tag').filter({ hasText: 'siren' }).filter({ hasText: 'Astra' });
+  await expect(siren).toHaveCount(1, { timeout: 120_000 });
+  await expect(chip).toHaveCount(0);
+  await all.check();
   await expect(chip).toHaveCount(1, { timeout: 120_000 });
   await expect(chip).toContainText('possible');
   expect(requests).toHaveLength(1);
@@ -55,6 +61,8 @@ test('Astra uses anonymous audio after consent and reuses a checked upload', asy
   expect(body.input[0].content[0].text).not.toContain('iowa-flute');
   await page.reload();
   await openTrack();
+  await expect(all).toBeChecked();
+  await expect(siren).toHaveCount(1);
   await expect(chip).toHaveCount(1);
   await settings.getByRole('button', { name: 'Turn Astra off' }).click();
   await expect(chip).toHaveCount(0);

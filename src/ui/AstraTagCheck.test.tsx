@@ -37,10 +37,16 @@ it.each(['settings', 'clip'])('discloses scope and cost before opt-in in %s and 
   render(surface === 'settings' ? <AstraSettings /> : <AstraTagCheck node={clip}/>);
   expect(method()).toHaveValue('primary');
   expect(short()).not.toBeChecked();
+  const full = screen.getByRole('checkbox', { name: 'Use Astra for all 44 sound labels' });
+  expect(full).not.toBeChecked();
+  expect(enable()).toHaveAccessibleDescription(/drums and siren only/);
   expect(enable()).toHaveAccessibleDescription(/OpenRouter sends OpenAI only the audio.*10¢ per file.*Local tagging is free.*future uploads.*5,000.*2 files are ready now/);
   fireEvent.click(short());
   expect(enable()).toHaveAccessibleDescription(/1 file is ready now/);
   fireEvent.click(enable());
+  fireEvent.click(full);
+  expect(useAstraTags.getState().allLabels).toBe(true);
+  expect(loadAstraState(localStorage.getItem('dge:astra-tags:v1')).allLabels).toBe(true);
   expect(useAstraTags.getState()).toMatchObject({ consent: 'on', mode: 'primary', localShort: true });
   expect(screen.queryByRole('button', { name: /Ask Astra now/ })).toBeNull();
   fireEvent.change(method(), { target: { value: 'review' } });

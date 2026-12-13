@@ -160,7 +160,9 @@ it for that file. The library, sound filters and Rekordbox export reflect the fi
 
 **Optional Astra tagging.** Local tagging works without a key. To use GPT-6.3 Astra, enter an
 OpenRouter key in **Settings → AI connections**, then review the method, eligible files and cost
-in **Settings → Music analysis**. Turning Astra on automatically sends eligible files already in
+in **Settings → Music analysis**. Direct listening uses Astra for **drums and siren** by default.
+You can apply all 44 estimates from the same answer for higher recall and more false alarms.
+Turning Astra on automatically sends eligible files already in
 your library and future additions. OpenRouter bills your key. You can turn it off to restore local
 estimates. Your own corrections take priority. See [what is sent](docs/audio-analysis.md#optional-astra-tagging)
 and the [accuracy comparison](docs/evaluations/upload-accuracy-2026-12-13/).

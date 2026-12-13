@@ -13,6 +13,12 @@ const clip = (id: string, overrides: Partial<NonNullable<DocNode['audio']>> = {}
 const tags = { source: ['voice'], production: ['vocal chops'], character: [] };
 describe('retrieval of the displayed local tagging decisions', () => {
   const tagger = (scores: Record<string, number>) => ({ revision: TAGGER_REVISION, windows: 1, scores });
+  it('keeps a displayed folder hint searchable without revealing the path or promoting it', () => {
+    const n = clip('item.wav', { durationSeconds: 1, analyzedSeconds: 1, tagger: tagger({ 'cat:kick': .41 }) });
+    n.path = 'private/kick/item.wav';
+    expect(searchSamples([n], { ...empty, terms: ['kick'] })[0].reasons).toEqual(['Folder hint: kick']);
+    expect(searchSamples([n], { ...empty, terms: ['kick'], confirmedOnly: true })).toEqual([]);
+  });
   const profile = (label: string) => ({
     version: 1 as const, models: [], character: [], roles: [], disagreement: false,
     djTags: [{ group: 'source' as const, label, score: .9, model: 'Trained head' as const }],
