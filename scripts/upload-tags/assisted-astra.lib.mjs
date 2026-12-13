@@ -1,4 +1,4 @@
-// Offline diagnostic of the app's optional checker on two public, blinded
+// Offline diagnostic of the app's optional checker on public, blinded
 // browser benchmarks. No API client, remote inference or user-library input.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -18,6 +18,7 @@ import { TAGGER_POLICY } from '../../src/audio/tagger';
 const COHORTS = {
   '438a89b34de85f68b7bb0d3e665c589cebe34c0dbb39a09692b84eb1aa45e701': ['mixed', 36],
   '9824ff339699403f4e3aa9ac191c12e80d08e13694e04a99d14bb8ab22ccfb96': ['controls', 54],
+  '4241d4ece27ef63b14c87242966290b3c09ccb1807684e85b115c4ded807d428': ['focused', 80],
 };
 const read = (dir, file) => readFileSync(join(dir, file));
 const json = (dir, file) => JSON.parse(read(dir, file));
@@ -82,7 +83,7 @@ export function benchmark(setDir, runDir) {
   const manifestSha256 = manifestDigest(manifest);
   const [cohort, size] = COHORTS[manifestSha256] ?? [];
   assert.ok(cohort && manifest.clips.length === size && manifest.clips.every(c => c.split === 'test'),
-    'Only the two frozen public browser cohorts are eligible');
+    'Only frozen public browser cohorts are eligible');
   assert.equal(read(setDir, 'manifest.sha256').toString().trim(), manifestSha256);
   assert.equal(manifestDigest(json(runDir, 'manifest.json')), manifestSha256);
   const run = json(runDir, 'run.json'), scores = json(runDir, 'scorecard.json');

@@ -83,7 +83,9 @@ export function replay(manifest, graph, answers, scorecard) {
     assert.equal(audio?.recognition?.audioFingerprint, clip.sha256, 'Different browser recording');
     return { clip, audio, labels };
   });
-  function run(localShort) {
+  const scope = new Set(manifest.labels.filter(key => inPrimaryScope(...key.split(':'))));
+  const localKeys = new Map();
+  function run(localShort, allLabels = false) {
     const coverage = { clips: inputs.length, astra: 0, emptyAnswers: 0, localOnly: 0 };
     const estimates = inputs.map(({ clip, audio, labels }) => {
       const use = localShort !== undefined && isAstraEligible(audio.durationSeconds, 'primary', localShort);
@@ -93,7 +95,16 @@ export function replay(manifest, graph, answers, scorecard) {
       } else coverage.localOnly++;
       // Skip filename hints in every arm. The app handles aliases and
       // reliable evidence, including the case where Astra heard nothing.
-      const { scored } = displayedSounds(audio, undefined, 'full', use ? labels : undefined);
+      const { scored } = displayedSounds(audio, undefined, 'full', use ? labels : undefined, allLabels);
+      const keys = displayKeys(scored, manifest.labels).filter(key => manifest.labels.includes(key));
+      if (localShort === undefined) localKeys.set(clip.id, keys);
+      else {
+        const expected = manifest.labels.filter(key => {
+          if (!use || (!allLabels && !scope.has(key))) return localKeys.get(clip.id).includes(key);
+          return labels.includes(key.split(':')[1]);
+        });
+        assert.deepEqual(keys.sort(), expected.sort(), 'Display differs from the measured label selection');
+      }
       return { id: clip.id, scored };
     });
     const result = { coverage };
@@ -104,15 +115,25 @@ export function replay(manifest, graph, answers, scorecard) {
         assert.equal(hash(stableJSON(scores)), hash(stableJSON(scorecard[tier])), 'Different local ' + tier + ' scorecard');
       }
       result[name] = byDuration(scores);
+      if (tier === 'all') {
+        result.selectedLabels = {};
+        for (const [key, row] of Object.entries(scores.labels)) {
+          if (inPrimaryScope(...key.split(':'))) {
+            const { tp, fp, fn, tn, precision, recall, f1 } = row;
+            result.selectedLabels[key] = { tp, fp, fn, tn, precision, recall, f1 };
+          }
+        }
+      }
     }
     return result;
   }
-  return { local: run(), primary: run(false), keepUnder10Local: run(true) };
+  return { local: run(), primary: run(false), allLabels: run(false, true),
+    selectedKeepUnder10Local: run(true), keepUnder10Local: run(true, true) };
 }
 
 export function score(setDir, runDir, answerFile, singleFile) {
   const { manifest, origin } = benchmark(setDir, runDir);
-  assert.equal(origin.cohort, 'mixed', 'Expected the 36-file mixed browser set');
+  assert.ok(['mixed', 'focused'].includes(origin.cohort), 'Expected an FSD50K browser set');
   assert.equal(ASTRA_MODEL, 'openai/gpt-6.3-astra');
   assert.equal(hash(ASTRA_PRIMARY_PROMPT), PROMPT, 'The direct listening prompt changed');
   assert.deepEqual(manifest.labels.map(key => key.split(':')[1]).sort(), [...ASTRA_PRIMARY_LABELS].sort());
@@ -130,6 +151,7 @@ export function score(setDir, runDir, answerFile, singleFile) {
   const comparisons = replay(manifest, graph, answers, card);
   let repeat;
   if (singleFile) {
+    assert.equal(origin.cohort, 'mixed', 'Single-clip answers belong to the 36-file mixed set');
     const bytes = readFileSync(singleFile);
     assert.equal(hash(bytes), SINGLES, 'Expected the sealed one-clip answers');
     const singles = JSON.parse(bytes);
@@ -139,15 +161,17 @@ export function score(setDir, runDir, answerFile, singleFile) {
   const primaryScope = manifest.labels.filter(key => inPrimaryScope(...key.split(':')));
   // When every measured tag and clip is routed to Astra, the app should
   // reproduce the original Python subset counts, including empty answers.
-  if (primaryScope.length === manifest.labels.length && !comparisons.primary.coverage.localOnly) {
+  assert.deepEqual(primaryScope.slice().sort(), ['effect:siren', 'source:drums']);
+  if (origin.cohort === 'mixed' && !comparisons.allLabels.coverage.localOnly) {
     const frozen = new URL('../../docs/evaluations/upload-accuracy-2026-12-13/frozen/astra.json', import.meta.url);
     const { browserSubset } = JSON.parse(readFileSync(frozen));
     assert.equal(origin.manifestSha256, browserSubset.manifest);
     for (const key of ['tp', 'fp', 'fn']) {
-      assert.equal(comparisons.primary.all[key], browserSubset[key], 'Different direct browser decisions');
+      assert.equal(comparisons.allLabels.all[key], browserSubset[key], 'Different direct browser decisions');
     }
   }
-  for (const name of ['audio/soundFilterTags.ts', 'audio/astraEligibility.ts', 'audio/primarySounds.ts', 'ai/astraPrimary.ts']) {
+  for (const name of ['audio/soundFilterTags.ts', 'audio/astraEligibility.ts', 'audio/astraPolicy.json',
+    'audio/primarySounds.ts', 'ai/astraPrimary.ts']) {
     origin.sourceSha256[name] = hash(readFileSync(new URL('../../src/' + name, import.meta.url)));
   }
   return { diagnostic: 'Blind audio answers replayed on full browser evidence. No live provider requests.',

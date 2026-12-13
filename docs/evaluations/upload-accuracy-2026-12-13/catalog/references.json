@@ -1,0 +1,1828 @@
+{
+  "referencesSha256": "b178fda07c6af3bf1e22c0cba3ebbf69f7db484eb2a6d27ba1d79b2ab1b02d1e",
+  "pickerKeysSha256": "27c146e996fbfdc5d154d630be3358062fad9d1d09cdb5bd4a7a33a084a9b1b0",
+  "itemsFileSha256": "93aac29d1683298baa7b7ece04a49af2e61f1f74ff5f8f6c2b24e2749d9e3622",
+  "sources": {
+    "fsd": "FSD50K official classes. Historical evaluation exposure. The phone ring head trained on eval.",
+    "notes": "NSynth full four-second notes. Quality bits come from the source. No inferred effects.",
+    "hits": "NSynth cropped notes. No quality scores on crops. Synth hit uses the short-clip proxy.",
+    "valid-solo": "TinySOL fold 2. Isolated note crops. Validation only.",
+    "test-solo": "URMP isolated note crops. Local research only. Several notes per track.",
+    "valid-drums": "CC0 hardware and handclap banks. Validation only. Correlated presets.",
+    "drum-hit": "yojul drum pack. Weak reference for the main hit. One group. Ambiguous clap/snare omitted.",
+    "bass-hit": "IDMT bass. Local noncommercial evaluation only. CC BY-NC-ND. Four instruments.",
+    "music-clips": "MUSDB18 research only. Two labels from stem energy and removal. Three mixes per song."
+  },
+  "nsynth": {
+    "validNotes": 12678,
+    "testNotes": 4096,
+    "sharedNotes": 0,
+    "sharedInstruments": 53,
+    "sharedInstrumentIds": 53,
+    "sharedInstrumentPitchPairs": 2565,
+    "note": "NSynth valid and test have distinct notes but share instruments. Crops and full notes overlap.",
+    "selectedTrainingNotes": 1470,
+    "selectedTrainingInstruments": 685,
+    "sharedWithSelectedTraining": 0
+  },
+  "datasets": {
+    "tune": {
+      "clips": 1704,
+      "groups": 1065,
+      "localOnly": 1,
+      "supported": 59,
+      "knownPairs": 103261,
+      "byLabel": {
+        "effect:ambience": {
+          "positive": 276,
+          "negative": 1428
+        },
+        "effect:applause": {
+          "positive": 36,
+          "negative": 1631
+        },
+        "effect:bird ambience": {
+          "positive": 32,
+          "negative": 1672
+        },
+        "effect:cat meow": {
+          "positive": 3,
+          "negative": 1700
+        },
+        "effect:chimes": {
+          "positive": 8,
+          "negative": 1696
+        },
+        "effect:clap": {
+          "positive": 49,
+          "negative": 1655
+        },
+        "effect:clock": {
+          "positive": 8,
+          "negative": 1689
+        },
+        "effect:cowbell": {
+          "positive": 10,
+          "negative": 1694
+        },
+        "effect:crash cymbal": {
+          "positive": 26,
+          "negative": 1678
+        },
+        "effect:crowd ambience": {
+          "positive": 55,
+          "negative": 1649
+        },
+        "effect:cymbal": {
+          "positive": 68,
+          "negative": 1636
+        },
+        "effect:door": {
+          "positive": 14,
+          "negative": 1690
+        },
+        "effect:explosion": {
+          "positive": 37,
+          "negative": 1647
+        },
+        "effect:female vocal": {
+          "positive": 0,
+          "negative": 1704
+        },
+        "effect:finger snap": {
+          "positive": 19,
+          "negative": 1685
+        },
+        "effect:footsteps": {
+          "positive": 15,
+          "negative": 1679
+        },
+        "effect:gunshot": {
+          "positive": 20,
+          "negative": 1684
+        },
+        "effect:hi-hat": {
+          "positive": 43,
+          "negative": 1661
+        },
+        "effect:kick": {
+          "positive": 30,
+          "negative": 1674
+        },
+        "effect:knock": {
+          "positive": 5,
+          "negative": 1699
+        },
+        "effect:machine ambience": {
+          "positive": 55,
+          "negative": 1649
+        },
+        "effect:male vocal": {
+          "positive": 0,
+          "negative": 1704
+        },
+        "effect:phone ring": {
+          "positive": 6,
+          "negative": 1697
+        },
+        "effect:rain ambience": {
+          "positive": 55,
+          "negative": 1649
+        },
+        "effect:shaker": {
+          "positive": 2,
+          "negative": 1109
+        },
+        "effect:siren": {
+          "positive": 10,
+          "negative": 1694
+        },
+        "effect:snare": {
+          "positive": 52,
+          "negative": 1652
+        },
+        "effect:spoken phrase": {
+          "positive": 55,
+          "negative": 1649
+        },
+        "effect:tambourine": {
+          "positive": 16,
+          "negative": 1688
+        },
+        "effect:thunder": {
+          "positive": 43,
+          "negative": 1661
+        },
+        "effect:train": {
+          "positive": 24,
+          "negative": 1666
+        },
+        "effect:typing": {
+          "positive": 16,
+          "negative": 1688
+        },
+        "effect:vinyl scratch": {
+          "positive": 19,
+          "negative": 1685
+        },
+        "effect:vocal laugh": {
+          "positive": 32,
+          "negative": 1672
+        },
+        "effect:vocal scream": {
+          "positive": 33,
+          "negative": 1671
+        },
+        "effect:vocal shout": {
+          "positive": 55,
+          "negative": 1649
+        },
+        "effect:water ambience": {
+          "positive": 55,
+          "negative": 1649
+        },
+        "effect:whisper": {
+          "positive": 22,
+          "negative": 1682
+        },
+        "effect:whoosh": {
+          "positive": 31,
+          "negative": 1673
+        },
+        "effect:wind ambience": {
+          "positive": 39,
+          "negative": 1665
+        },
+        "source:accordion": {
+          "positive": 6,
+          "negative": 1698
+        },
+        "source:animal sound": {
+          "positive": 55,
+          "negative": 1649
+        },
+        "source:bass guitar": {
+          "positive": 32,
+          "negative": 1672
+        },
+        "source:bell": {
+          "positive": 55,
+          "negative": 1649
+        },
+        "source:breath": {
+          "positive": 22,
+          "negative": 1682
+        },
+        "source:drums": {
+          "positive": 174,
+          "negative": 1530
+        },
+        "source:environmental sound": {
+          "positive": 134,
+          "negative": 1570
+        },
+        "source:foley": {
+          "positive": 55,
+          "negative": 1649
+        },
+        "source:glockenspiel": {
+          "positive": 6,
+          "negative": 1698
+        },
+        "source:gong": {
+          "positive": 27,
+          "negative": 1677
+        },
+        "source:guitar": {
+          "positive": 107,
+          "negative": 1597
+        },
+        "source:harmonica": {
+          "positive": 10,
+          "negative": 1694
+        },
+        "source:harp": {
+          "positive": 21,
+          "negative": 1683
+        },
+        "source:mallet instrument": {
+          "positive": 22,
+          "negative": 1682
+        },
+        "source:organ": {
+          "positive": 39,
+          "negative": 1665
+        },
+        "source:percussion": {
+          "positive": 240,
+          "negative": 1464
+        },
+        "source:piano": {
+          "positive": 55,
+          "negative": 1649
+        },
+        "source:strings": {
+          "positive": 50,
+          "negative": 1654
+        },
+        "source:tabla": {
+          "positive": 4,
+          "negative": 1700
+        },
+        "source:trumpet": {
+          "positive": 15,
+          "negative": 1689
+        },
+        "source:voice": {
+          "positive": 150,
+          "negative": 1554
+        }
+      }
+    },
+    "eval": {
+      "clips": 1402,
+      "groups": 744,
+      "localOnly": 0,
+      "supported": 60,
+      "knownPairs": 84913,
+      "byLabel": {
+        "effect:ambience": {
+          "positive": 230,
+          "negative": 1172
+        },
+        "effect:applause": {
+          "positive": 33,
+          "negative": 1354
+        },
+        "effect:bird ambience": {
+          "positive": 45,
+          "negative": 1357
+        },
+        "effect:cat meow": {
+          "positive": 0,
+          "negative": 1402
+        },
+        "effect:chimes": {
+          "positive": 6,
+          "negative": 1396
+        },
+        "effect:clap": {
+          "positive": 45,
+          "negative": 1357
+        },
+        "effect:clock": {
+          "positive": 9,
+          "negative": 1382
+        },
+        "effect:cowbell": {
+          "positive": 22,
+          "negative": 1380
+        },
+        "effect:crash cymbal": {
+          "positive": 19,
+          "negative": 1383
+        },
+        "effect:crowd ambience": {
+          "positive": 45,
+          "negative": 1357
+        },
+        "effect:cymbal": {
+          "positive": 62,
+          "negative": 1340
+        },
+        "effect:door": {
+          "positive": 16,
+          "negative": 1386
+        },
+        "effect:explosion": {
+          "positive": 25,
+          "negative": 1364
+        },
+        "effect:female vocal": {
+          "positive": 7,
+          "negative": 1388
+        },
+        "effect:finger snap": {
+          "positive": 29,
+          "negative": 1373
+        },
+        "effect:footsteps": {
+          "positive": 17,
+          "negative": 1374
+        },
+        "effect:gunshot": {
+          "positive": 14,
+          "negative": 1388
+        },
+        "effect:hi-hat": {
+          "positive": 44,
+          "negative": 1358
+        },
+        "effect:kick": {
+          "positive": 45,
+          "negative": 1357
+        },
+        "effect:knock": {
+          "positive": 2,
+          "negative": 1400
+        },
+        "effect:machine ambience": {
+          "positive": 45,
+          "negative": 1357
+        },
+        "effect:male vocal": {
+          "positive": 5,
+          "negative": 1388
+        },
+        "effect:phone ring": {
+          "positive": 15,
+          "negative": 1372
+        },
+        "effect:rain ambience": {
+          "positive": 45,
+          "negative": 1357
+        },
+        "effect:shaker": {
+          "positive": 4,
+          "negative": 878
+        },
+        "effect:siren": {
+          "positive": 20,
+          "negative": 1382
+        },
+        "effect:snare": {
+          "positive": 45,
+          "negative": 1357
+        },
+        "effect:spoken phrase": {
+          "positive": 68,
+          "negative": 1334
+        },
+        "effect:tambourine": {
+          "positive": 15,
+          "negative": 1387
+        },
+        "effect:thunder": {
+          "positive": 19,
+          "negative": 1381
+        },
+        "effect:train": {
+          "positive": 13,
+          "negative": 1383
+        },
+        "effect:typing": {
+          "positive": 18,
+          "negative": 1384
+        },
+        "effect:vinyl scratch": {
+          "positive": 30,
+          "negative": 1372
+        },
+        "effect:vocal laugh": {
+          "positive": 45,
+          "negative": 1357
+        },
+        "effect:vocal scream": {
+          "positive": 43,
+          "negative": 1359
+        },
+        "effect:vocal shout": {
+          "positive": 72,
+          "negative": 1330
+        },
+        "effect:water ambience": {
+          "positive": 45,
+          "negative": 1357
+        },
+        "effect:whisper": {
+          "positive": 43,
+          "negative": 1359
+        },
+        "effect:whoosh": {
+          "positive": 26,
+          "negative": 1376
+        },
+        "effect:wind ambience": {
+          "positive": 45,
+          "negative": 1357
+        },
+        "source:accordion": {
+          "positive": 20,
+          "negative": 1382
+        },
+        "source:animal sound": {
+          "positive": 60,
+          "negative": 1342
+        },
+        "source:bass guitar": {
+          "positive": 42,
+          "negative": 1360
+        },
+        "source:bell": {
+          "positive": 45,
+          "negative": 1357
+        },
+        "source:breath": {
+          "positive": 45,
+          "negative": 1357
+        },
+        "source:drums": {
+          "positive": 100,
+          "negative": 1302
+        },
+        "source:environmental sound": {
+          "positive": 102,
+          "negative": 1300
+        },
+        "source:foley": {
+          "positive": 45,
+          "negative": 1357
+        },
+        "source:glockenspiel": {
+          "positive": 33,
+          "negative": 1369
+        },
+        "source:gong": {
+          "positive": 38,
+          "negative": 1364
+        },
+        "source:guitar": {
+          "positive": 130,
+          "negative": 1272
+        },
+        "source:harmonica": {
+          "positive": 34,
+          "negative": 1368
+        },
+        "source:harp": {
+          "positive": 26,
+          "negative": 1376
+        },
+        "source:mallet instrument": {
+          "positive": 45,
+          "negative": 1357
+        },
+        "source:organ": {
+          "positive": 19,
+          "negative": 1383
+        },
+        "source:percussion": {
+          "positive": 193,
+          "negative": 1209
+        },
+        "source:piano": {
+          "positive": 25,
+          "negative": 1377
+        },
+        "source:strings": {
+          "positive": 34,
+          "negative": 1368
+        },
+        "source:tabla": {
+          "positive": 6,
+          "negative": 1396
+        },
+        "source:trumpet": {
+          "positive": 23,
+          "negative": 1379
+        },
+        "source:voice": {
+          "positive": 192,
+          "negative": 1210
+        }
+      }
+    },
+    "transfer": {
+      "clips": 1193,
+      "groups": 660,
+      "localOnly": 0,
+      "supported": 39,
+      "knownPairs": 72590,
+      "byLabel": {
+        "effect:ambience": {
+          "positive": 235,
+          "negative": 958
+        },
+        "effect:applause": {
+          "positive": 11,
+          "negative": 1175
+        },
+        "effect:bird ambience": {
+          "positive": 54,
+          "negative": 1139
+        },
+        "effect:cat meow": {
+          "positive": 26,
+          "negative": 1146
+        },
+        "effect:chimes": {
+          "positive": 24,
+          "negative": 1169
+        },
+        "effect:clap": {
+          "positive": 13,
+          "negative": 1180
+        },
+        "effect:clock": {
+          "positive": 11,
+          "negative": 1179
+        },
+        "effect:cowbell": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "effect:crash cymbal": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "effect:crowd ambience": {
+          "positive": 31,
+          "negative": 1162
+        },
+        "effect:cymbal": {
+          "positive": 1,
+          "negative": 1192
+        },
+        "effect:door": {
+          "positive": 71,
+          "negative": 1122
+        },
+        "effect:explosion": {
+          "positive": 7,
+          "negative": 1176
+        },
+        "effect:female vocal": {
+          "positive": 7,
+          "negative": 1169
+        },
+        "effect:finger snap": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "effect:footsteps": {
+          "positive": 26,
+          "negative": 1154
+        },
+        "effect:gunshot": {
+          "positive": 10,
+          "negative": 1183
+        },
+        "effect:hi-hat": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "effect:kick": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "effect:knock": {
+          "positive": 31,
+          "negative": 1162
+        },
+        "effect:machine ambience": {
+          "positive": 99,
+          "negative": 1094
+        },
+        "effect:male vocal": {
+          "positive": 10,
+          "negative": 1169
+        },
+        "effect:phone ring": {
+          "positive": 5,
+          "negative": 1178
+        },
+        "effect:rain ambience": {
+          "positive": 23,
+          "negative": 1170
+        },
+        "effect:shaker": {
+          "positive": 4,
+          "negative": 1124
+        },
+        "effect:siren": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "effect:snare": {
+          "positive": 1,
+          "negative": 1192
+        },
+        "effect:spoken phrase": {
+          "positive": 146,
+          "negative": 1047
+        },
+        "effect:tambourine": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "effect:thunder": {
+          "positive": 14,
+          "negative": 1179
+        },
+        "effect:train": {
+          "positive": 6,
+          "negative": 1164
+        },
+        "effect:typing": {
+          "positive": 36,
+          "negative": 1157
+        },
+        "effect:vinyl scratch": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "effect:vocal laugh": {
+          "positive": 22,
+          "negative": 1171
+        },
+        "effect:vocal scream": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "effect:vocal shout": {
+          "positive": 31,
+          "negative": 1162
+        },
+        "effect:water ambience": {
+          "positive": 35,
+          "negative": 1158
+        },
+        "effect:whisper": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "effect:whoosh": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "effect:wind ambience": {
+          "positive": 7,
+          "negative": 1186
+        },
+        "source:accordion": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "source:animal sound": {
+          "positive": 178,
+          "negative": 1015
+        },
+        "source:bass guitar": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "source:bell": {
+          "positive": 75,
+          "negative": 1118
+        },
+        "source:breath": {
+          "positive": 31,
+          "negative": 1162
+        },
+        "source:drums": {
+          "positive": 7,
+          "negative": 1186
+        },
+        "source:environmental sound": {
+          "positive": 59,
+          "negative": 1134
+        },
+        "source:foley": {
+          "positive": 300,
+          "negative": 893
+        },
+        "source:glockenspiel": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "source:gong": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "source:guitar": {
+          "positive": 18,
+          "negative": 1175
+        },
+        "source:harmonica": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "source:harp": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "source:mallet instrument": {
+          "positive": 8,
+          "negative": 1185
+        },
+        "source:organ": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "source:percussion": {
+          "positive": 19,
+          "negative": 1174
+        },
+        "source:piano": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "source:strings": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "source:tabla": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "source:trumpet": {
+          "positive": 0,
+          "negative": 1193
+        },
+        "source:voice": {
+          "positive": 229,
+          "negative": 964
+        }
+      }
+    },
+    "valid-hit": {
+      "clips": 512,
+      "groups": 53,
+      "localOnly": 0,
+      "supported": 13,
+      "knownPairs": 11296,
+      "byLabel": {
+        "effect:bird ambience": {
+          "positive": 0,
+          "negative": 512
+        },
+        "effect:crowd ambience": {
+          "positive": 0,
+          "negative": 512
+        },
+        "effect:kick": {
+          "positive": 0,
+          "negative": 512
+        },
+        "effect:rain ambience": {
+          "positive": 0,
+          "negative": 512
+        },
+        "effect:snare": {
+          "positive": 0,
+          "negative": 512
+        },
+        "effect:spoken phrase": {
+          "positive": 0,
+          "negative": 512
+        },
+        "effect:synth bass": {
+          "positive": 32,
+          "negative": 480
+        },
+        "effect:synth hit": {
+          "positive": 64,
+          "negative": 256
+        },
+        "effect:wind ambience": {
+          "positive": 0,
+          "negative": 512
+        },
+        "source:bass guitar": {
+          "positive": 32,
+          "negative": 480
+        },
+        "source:drums": {
+          "positive": 0,
+          "negative": 512
+        },
+        "source:electric piano": {
+          "positive": 32,
+          "negative": 480
+        },
+        "source:flute": {
+          "positive": 64,
+          "negative": 448
+        },
+        "source:foley": {
+          "positive": 0,
+          "negative": 512
+        },
+        "source:guitar": {
+          "positive": 64,
+          "negative": 448
+        },
+        "source:horn": {
+          "positive": 32,
+          "negative": 224
+        },
+        "source:mallet instrument": {
+          "positive": 32,
+          "negative": 480
+        },
+        "source:organ": {
+          "positive": 32,
+          "negative": 480
+        },
+        "source:percussion": {
+          "positive": 0,
+          "negative": 480
+        },
+        "source:piano": {
+          "positive": 32,
+          "negative": 480
+        },
+        "source:strings": {
+          "positive": 32,
+          "negative": 480
+        },
+        "source:synthesizer": {
+          "positive": 128,
+          "negative": 384
+        },
+        "source:voice": {
+          "positive": 64,
+          "negative": 448
+        }
+      }
+    },
+    "test-hit": {
+      "clips": 502,
+      "groups": 53,
+      "localOnly": 0,
+      "supported": 13,
+      "knownPairs": 11066,
+      "byLabel": {
+        "effect:bird ambience": {
+          "positive": 0,
+          "negative": 502
+        },
+        "effect:crowd ambience": {
+          "positive": 0,
+          "negative": 502
+        },
+        "effect:kick": {
+          "positive": 0,
+          "negative": 502
+        },
+        "effect:rain ambience": {
+          "positive": 0,
+          "negative": 502
+        },
+        "effect:snare": {
+          "positive": 0,
+          "negative": 502
+        },
+        "effect:spoken phrase": {
+          "positive": 0,
+          "negative": 502
+        },
+        "effect:synth bass": {
+          "positive": 32,
+          "negative": 470
+        },
+        "effect:synth hit": {
+          "positive": 64,
+          "negative": 246
+        },
+        "effect:wind ambience": {
+          "positive": 0,
+          "negative": 502
+        },
+        "source:bass guitar": {
+          "positive": 32,
+          "negative": 470
+        },
+        "source:drums": {
+          "positive": 0,
+          "negative": 502
+        },
+        "source:electric piano": {
+          "positive": 32,
+          "negative": 470
+        },
+        "source:flute": {
+          "positive": 64,
+          "negative": 438
+        },
+        "source:foley": {
+          "positive": 0,
+          "negative": 502
+        },
+        "source:guitar": {
+          "positive": 64,
+          "negative": 438
+        },
+        "source:horn": {
+          "positive": 32,
+          "negative": 214
+        },
+        "source:mallet instrument": {
+          "positive": 32,
+          "negative": 470
+        },
+        "source:organ": {
+          "positive": 32,
+          "negative": 470
+        },
+        "source:percussion": {
+          "positive": 0,
+          "negative": 470
+        },
+        "source:piano": {
+          "positive": 32,
+          "negative": 470
+        },
+        "source:strings": {
+          "positive": 32,
+          "negative": 470
+        },
+        "source:synthesizer": {
+          "positive": 128,
+          "negative": 374
+        },
+        "source:voice": {
+          "positive": 54,
+          "negative": 448
+        }
+      }
+    },
+    "valid-note": {
+      "clips": 384,
+      "groups": 53,
+      "localOnly": 0,
+      "supported": 17,
+      "knownPairs": 10152,
+      "byLabel": {
+        "character:bright": {
+          "positive": 66,
+          "negative": 318
+        },
+        "character:dark": {
+          "positive": 55,
+          "negative": 329
+        },
+        "character:distorted": {
+          "positive": 95,
+          "negative": 289
+        },
+        "character:percussive": {
+          "positive": 28,
+          "negative": 356
+        },
+        "character:reverberant": {
+          "positive": 126,
+          "negative": 258
+        },
+        "effect:bird ambience": {
+          "positive": 0,
+          "negative": 384
+        },
+        "effect:crowd ambience": {
+          "positive": 0,
+          "negative": 384
+        },
+        "effect:kick": {
+          "positive": 0,
+          "negative": 384
+        },
+        "effect:rain ambience": {
+          "positive": 0,
+          "negative": 384
+        },
+        "effect:snare": {
+          "positive": 0,
+          "negative": 384
+        },
+        "effect:spoken phrase": {
+          "positive": 0,
+          "negative": 384
+        },
+        "effect:synth bass": {
+          "positive": 24,
+          "negative": 360
+        },
+        "effect:wind ambience": {
+          "positive": 0,
+          "negative": 384
+        },
+        "source:bass guitar": {
+          "positive": 24,
+          "negative": 360
+        },
+        "source:drums": {
+          "positive": 0,
+          "negative": 384
+        },
+        "source:electric piano": {
+          "positive": 24,
+          "negative": 360
+        },
+        "source:flute": {
+          "positive": 48,
+          "negative": 336
+        },
+        "source:foley": {
+          "positive": 0,
+          "negative": 384
+        },
+        "source:guitar": {
+          "positive": 48,
+          "negative": 336
+        },
+        "source:horn": {
+          "positive": 24,
+          "negative": 168
+        },
+        "source:mallet instrument": {
+          "positive": 24,
+          "negative": 360
+        },
+        "source:organ": {
+          "positive": 24,
+          "negative": 360
+        },
+        "source:percussion": {
+          "positive": 0,
+          "negative": 360
+        },
+        "source:piano": {
+          "positive": 24,
+          "negative": 360
+        },
+        "source:strings": {
+          "positive": 24,
+          "negative": 360
+        },
+        "source:synthesizer": {
+          "positive": 96,
+          "negative": 288
+        },
+        "source:voice": {
+          "positive": 48,
+          "negative": 336
+        }
+      }
+    },
+    "test-note": {
+      "clips": 382,
+      "groups": 52,
+      "localOnly": 0,
+      "supported": 17,
+      "knownPairs": 10098,
+      "byLabel": {
+        "character:bright": {
+          "positive": 59,
+          "negative": 323
+        },
+        "character:dark": {
+          "positive": 55,
+          "negative": 327
+        },
+        "character:distorted": {
+          "positive": 94,
+          "negative": 288
+        },
+        "character:percussive": {
+          "positive": 23,
+          "negative": 359
+        },
+        "character:reverberant": {
+          "positive": 122,
+          "negative": 260
+        },
+        "effect:bird ambience": {
+          "positive": 0,
+          "negative": 382
+        },
+        "effect:crowd ambience": {
+          "positive": 0,
+          "negative": 382
+        },
+        "effect:kick": {
+          "positive": 0,
+          "negative": 382
+        },
+        "effect:rain ambience": {
+          "positive": 0,
+          "negative": 382
+        },
+        "effect:snare": {
+          "positive": 0,
+          "negative": 382
+        },
+        "effect:spoken phrase": {
+          "positive": 0,
+          "negative": 382
+        },
+        "effect:synth bass": {
+          "positive": 24,
+          "negative": 358
+        },
+        "effect:wind ambience": {
+          "positive": 0,
+          "negative": 382
+        },
+        "source:bass guitar": {
+          "positive": 24,
+          "negative": 358
+        },
+        "source:drums": {
+          "positive": 0,
+          "negative": 382
+        },
+        "source:electric piano": {
+          "positive": 24,
+          "negative": 358
+        },
+        "source:flute": {
+          "positive": 48,
+          "negative": 334
+        },
+        "source:foley": {
+          "positive": 0,
+          "negative": 382
+        },
+        "source:guitar": {
+          "positive": 48,
+          "negative": 334
+        },
+        "source:horn": {
+          "positive": 24,
+          "negative": 166
+        },
+        "source:mallet instrument": {
+          "positive": 24,
+          "negative": 358
+        },
+        "source:organ": {
+          "positive": 24,
+          "negative": 358
+        },
+        "source:percussion": {
+          "positive": 0,
+          "negative": 358
+        },
+        "source:piano": {
+          "positive": 24,
+          "negative": 358
+        },
+        "source:strings": {
+          "positive": 24,
+          "negative": 358
+        },
+        "source:synthesizer": {
+          "positive": 96,
+          "negative": 286
+        },
+        "source:voice": {
+          "positive": 46,
+          "negative": 336
+        }
+      }
+    },
+    "valid-solo": {
+      "clips": 252,
+      "groups": 14,
+      "localOnly": 0,
+      "supported": 12,
+      "knownPairs": 5292,
+      "byLabel": {
+        "effect:bird ambience": {
+          "positive": 0,
+          "negative": 252
+        },
+        "effect:snare": {
+          "positive": 0,
+          "negative": 252
+        },
+        "effect:spoken phrase": {
+          "positive": 0,
+          "negative": 252
+        },
+        "effect:synth bass": {
+          "positive": 0,
+          "negative": 252
+        },
+        "effect:wind ambience": {
+          "positive": 0,
+          "negative": 252
+        },
+        "source:accordion": {
+          "positive": 18,
+          "negative": 234
+        },
+        "source:bassoon": {
+          "positive": 18,
+          "negative": 234
+        },
+        "source:cello": {
+          "positive": 18,
+          "negative": 234
+        },
+        "source:clarinet": {
+          "positive": 18,
+          "negative": 234
+        },
+        "source:double bass": {
+          "positive": 18,
+          "negative": 234
+        },
+        "source:drums": {
+          "positive": 0,
+          "negative": 252
+        },
+        "source:flute": {
+          "positive": 18,
+          "negative": 234
+        },
+        "source:foley": {
+          "positive": 0,
+          "negative": 252
+        },
+        "source:horn": {
+          "positive": 54,
+          "negative": 198
+        },
+        "source:oboe": {
+          "positive": 18,
+          "negative": 234
+        },
+        "source:percussion": {
+          "positive": 0,
+          "negative": 252
+        },
+        "source:saxophone": {
+          "positive": 18,
+          "negative": 234
+        },
+        "source:strings": {
+          "positive": 72,
+          "negative": 180
+        },
+        "source:synthesizer": {
+          "positive": 0,
+          "negative": 252
+        },
+        "source:trumpet": {
+          "positive": 18,
+          "negative": 234
+        },
+        "source:violin / fiddle": {
+          "positive": 18,
+          "negative": 234
+        }
+      }
+    },
+    "test-solo": {
+      "clips": 312,
+      "groups": 21,
+      "localOnly": 312,
+      "supported": 11,
+      "knownPairs": 6552,
+      "byLabel": {
+        "effect:bird ambience": {
+          "positive": 0,
+          "negative": 312
+        },
+        "effect:snare": {
+          "positive": 0,
+          "negative": 312
+        },
+        "effect:spoken phrase": {
+          "positive": 0,
+          "negative": 312
+        },
+        "effect:synth bass": {
+          "positive": 0,
+          "negative": 312
+        },
+        "effect:wind ambience": {
+          "positive": 0,
+          "negative": 312
+        },
+        "source:accordion": {
+          "positive": 0,
+          "negative": 312
+        },
+        "source:bassoon": {
+          "positive": 24,
+          "negative": 288
+        },
+        "source:cello": {
+          "positive": 24,
+          "negative": 288
+        },
+        "source:clarinet": {
+          "positive": 24,
+          "negative": 288
+        },
+        "source:double bass": {
+          "positive": 24,
+          "negative": 288
+        },
+        "source:drums": {
+          "positive": 0,
+          "negative": 312
+        },
+        "source:flute": {
+          "positive": 24,
+          "negative": 288
+        },
+        "source:foley": {
+          "positive": 0,
+          "negative": 312
+        },
+        "source:horn": {
+          "positive": 72,
+          "negative": 240
+        },
+        "source:oboe": {
+          "positive": 24,
+          "negative": 288
+        },
+        "source:percussion": {
+          "positive": 0,
+          "negative": 312
+        },
+        "source:saxophone": {
+          "positive": 24,
+          "negative": 288
+        },
+        "source:strings": {
+          "positive": 96,
+          "negative": 216
+        },
+        "source:synthesizer": {
+          "positive": 0,
+          "negative": 312
+        },
+        "source:trumpet": {
+          "positive": 24,
+          "negative": 288
+        },
+        "source:violin / fiddle": {
+          "positive": 24,
+          "negative": 288
+        }
+      }
+    },
+    "valid-drums": {
+      "clips": 90,
+      "groups": 5,
+      "localOnly": 0,
+      "supported": 4,
+      "knownPairs": 318,
+      "byLabel": {
+        "effect:clap": {
+          "positive": 18,
+          "negative": 48
+        },
+        "effect:hi-hat": {
+          "positive": 24,
+          "negative": 66
+        },
+        "effect:kick": {
+          "positive": 24,
+          "negative": 66
+        },
+        "effect:snare": {
+          "positive": 24,
+          "negative": 48
+        }
+      }
+    },
+    "drum-hit": {
+      "clips": 250,
+      "groups": 1,
+      "localOnly": 0,
+      "supported": 4,
+      "knownPairs": 900,
+      "byLabel": {
+        "effect:clap": {
+          "positive": 50,
+          "negative": 150
+        },
+        "effect:hi-hat": {
+          "positive": 100,
+          "negative": 150
+        },
+        "effect:kick": {
+          "positive": 50,
+          "negative": 200
+        },
+        "effect:snare": {
+          "positive": 50,
+          "negative": 150
+        }
+      }
+    },
+    "bass-hit": {
+      "clips": 262,
+      "groups": 4,
+      "localOnly": 262,
+      "supported": 1,
+      "knownPairs": 1834,
+      "byLabel": {
+        "effect:synth bass": {
+          "positive": 0,
+          "negative": 262
+        },
+        "source:bass guitar": {
+          "positive": 262,
+          "negative": 0
+        },
+        "source:double bass": {
+          "positive": 0,
+          "negative": 262
+        },
+        "source:electric piano": {
+          "positive": 0,
+          "negative": 262
+        },
+        "source:guitar": {
+          "positive": 0,
+          "negative": 262
+        },
+        "source:piano": {
+          "positive": 0,
+          "negative": 262
+        },
+        "source:synthesizer": {
+          "positive": 0,
+          "negative": 262
+        }
+      }
+    },
+    "music-clips": {
+      "clips": 90,
+      "groups": 27,
+      "localOnly": 0,
+      "supported": 2,
+      "knownPairs": 172,
+      "byLabel": {
+        "source:drums": {
+          "positive": 56,
+          "negative": 30
+        },
+        "source:voice": {
+          "positive": 46,
+          "negative": 40
+        }
+      }
+    }
+  },
+  "dev": [
+    "character:bright",
+    "character:dark",
+    "character:distorted",
+    "character:percussive",
+    "character:reverberant",
+    "effect:ambience",
+    "effect:applause",
+    "effect:bird ambience",
+    "effect:cat meow",
+    "effect:chimes",
+    "effect:clap",
+    "effect:clock",
+    "effect:cowbell",
+    "effect:crash cymbal",
+    "effect:crowd ambience",
+    "effect:cymbal",
+    "effect:door",
+    "effect:explosion",
+    "effect:finger snap",
+    "effect:footsteps",
+    "effect:gunshot",
+    "effect:hi-hat",
+    "effect:kick",
+    "effect:knock",
+    "effect:machine ambience",
+    "effect:phone ring",
+    "effect:rain ambience",
+    "effect:shaker",
+    "effect:siren",
+    "effect:snare",
+    "effect:spoken phrase",
+    "effect:synth bass",
+    "effect:synth hit",
+    "effect:tambourine",
+    "effect:thunder",
+    "effect:train",
+    "effect:typing",
+    "effect:vinyl scratch",
+    "effect:vocal laugh",
+    "effect:vocal scream",
+    "effect:vocal shout",
+    "effect:water ambience",
+    "effect:whisper",
+    "effect:whoosh",
+    "effect:wind ambience",
+    "source:accordion",
+    "source:animal sound",
+    "source:bass guitar",
+    "source:bassoon",
+    "source:bell",
+    "source:breath",
+    "source:cello",
+    "source:clarinet",
+    "source:double bass",
+    "source:drums",
+    "source:electric piano",
+    "source:environmental sound",
+    "source:flute",
+    "source:foley",
+    "source:glockenspiel",
+    "source:gong",
+    "source:guitar",
+    "source:harmonica",
+    "source:harp",
+    "source:horn",
+    "source:mallet instrument",
+    "source:oboe",
+    "source:organ",
+    "source:percussion",
+    "source:piano",
+    "source:saxophone",
+    "source:strings",
+    "source:synthesizer",
+    "source:tabla",
+    "source:trumpet",
+    "source:violin / fiddle",
+    "source:voice"
+  ],
+  "devEligible": [
+    "character:bright",
+    "character:dark",
+    "character:distorted",
+    "character:percussive",
+    "character:reverberant",
+    "effect:ambience",
+    "effect:applause",
+    "effect:bird ambience",
+    "effect:cat meow",
+    "effect:chimes",
+    "effect:clap",
+    "effect:clock",
+    "effect:cowbell",
+    "effect:crash cymbal",
+    "effect:crowd ambience",
+    "effect:cymbal",
+    "effect:door",
+    "effect:explosion",
+    "effect:finger snap",
+    "effect:footsteps",
+    "effect:gunshot",
+    "effect:hi-hat",
+    "effect:kick",
+    "effect:knock",
+    "effect:machine ambience",
+    "effect:phone ring",
+    "effect:rain ambience",
+    "effect:shaker",
+    "effect:siren",
+    "effect:snare",
+    "effect:spoken phrase",
+    "effect:synth bass",
+    "effect:synth hit",
+    "effect:tambourine",
+    "effect:thunder",
+    "effect:train",
+    "effect:typing",
+    "effect:vinyl scratch",
+    "effect:vocal laugh",
+    "effect:vocal scream",
+    "effect:vocal shout",
+    "effect:water ambience",
+    "effect:whisper",
+    "effect:whoosh",
+    "effect:wind ambience",
+    "source:accordion",
+    "source:animal sound",
+    "source:bass guitar",
+    "source:bassoon",
+    "source:bell",
+    "source:breath",
+    "source:cello",
+    "source:clarinet",
+    "source:double bass",
+    "source:drums",
+    "source:electric piano",
+    "source:environmental sound",
+    "source:flute",
+    "source:foley",
+    "source:glockenspiel",
+    "source:gong",
+    "source:guitar",
+    "source:harmonica",
+    "source:harp",
+    "source:horn",
+    "source:mallet instrument",
+    "source:oboe",
+    "source:organ",
+    "source:percussion",
+    "source:piano",
+    "source:saxophone",
+    "source:strings",
+    "source:synthesizer",
+    "source:tabla",
+    "source:trumpet",
+    "source:violin / fiddle",
+    "source:voice"
+  ],
+  "test": [
+    "character:bright",
+    "character:dark",
+    "character:distorted",
+    "character:percussive",
+    "character:reverberant",
+    "effect:ambience",
+    "effect:applause",
+    "effect:bird ambience",
+    "effect:cat meow",
+    "effect:chimes",
+    "effect:clap",
+    "effect:clock",
+    "effect:cowbell",
+    "effect:crash cymbal",
+    "effect:crowd ambience",
+    "effect:cymbal",
+    "effect:door",
+    "effect:explosion",
+    "effect:female vocal",
+    "effect:finger snap",
+    "effect:footsteps",
+    "effect:gunshot",
+    "effect:hi-hat",
+    "effect:kick",
+    "effect:knock",
+    "effect:machine ambience",
+    "effect:male vocal",
+    "effect:phone ring",
+    "effect:rain ambience",
+    "effect:shaker",
+    "effect:siren",
+    "effect:snare",
+    "effect:spoken phrase",
+    "effect:synth bass",
+    "effect:synth hit",
+    "effect:tambourine",
+    "effect:thunder",
+    "effect:train",
+    "effect:typing",
+    "effect:vinyl scratch",
+    "effect:vocal laugh",
+    "effect:vocal scream",
+    "effect:vocal shout",
+    "effect:water ambience",
+    "effect:whisper",
+    "effect:whoosh",
+    "effect:wind ambience",
+    "source:accordion",
+    "source:animal sound",
+    "source:bass guitar",
+    "source:bassoon",
+    "source:bell",
+    "source:breath",
+    "source:cello",
+    "source:clarinet",
+    "source:double bass",
+    "source:drums",
+    "source:electric piano",
+    "source:environmental sound",
+    "source:flute",
+    "source:foley",
+    "source:glockenspiel",
+    "source:gong",
+    "source:guitar",
+    "source:harmonica",
+    "source:harp",
+    "source:horn",
+    "source:mallet instrument",
+    "source:oboe",
+    "source:organ",
+    "source:percussion",
+    "source:piano",
+    "source:saxophone",
+    "source:strings",
+    "source:synthesizer",
+    "source:tabla",
+    "source:trumpet",
+    "source:violin / fiddle",
+    "source:voice"
+  ],
+  "testEligible": [
+    "character:bright",
+    "character:dark",
+    "character:distorted",
+    "character:percussive",
+    "character:reverberant",
+    "effect:ambience",
+    "effect:applause",
+    "effect:bird ambience",
+    "effect:cat meow",
+    "effect:chimes",
+    "effect:clap",
+    "effect:clock",
+    "effect:cowbell",
+    "effect:crash cymbal",
+    "effect:crowd ambience",
+    "effect:cymbal",
+    "effect:door",
+    "effect:explosion",
+    "effect:female vocal",
+    "effect:finger snap",
+    "effect:footsteps",
+    "effect:gunshot",
+    "effect:hi-hat",
+    "effect:kick",
+    "effect:knock",
+    "effect:machine ambience",
+    "effect:male vocal",
+    "effect:phone ring",
+    "effect:rain ambience",
+    "effect:shaker",
+    "effect:siren",
+    "effect:snare",
+    "effect:spoken phrase",
+    "effect:synth bass",
+    "effect:synth hit",
+    "effect:tambourine",
+    "effect:thunder",
+    "effect:train",
+    "effect:typing",
+    "effect:vinyl scratch",
+    "effect:vocal laugh",
+    "effect:vocal scream",
+    "effect:vocal shout",
+    "effect:water ambience",
+    "effect:whisper",
+    "effect:whoosh",
+    "effect:wind ambience",
+    "source:accordion",
+    "source:animal sound",
+    "source:bass guitar",
+    "source:bell",
+    "source:breath",
+    "source:drums",
+    "source:electric piano",
+    "source:environmental sound",
+    "source:flute",
+    "source:foley",
+    "source:glockenspiel",
+    "source:gong",
+    "source:guitar",
+    "source:harmonica",
+    "source:harp",
+    "source:horn",
+    "source:mallet instrument",
+    "source:organ",
+    "source:percussion",
+    "source:piano",
+    "source:strings",
+    "source:synthesizer",
+    "source:tabla",
+    "source:trumpet",
+    "source:voice"
+  ]
+}
