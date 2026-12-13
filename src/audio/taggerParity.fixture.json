@@ -84,7 +84,6 @@
     "cat:clarinet": 0.023593,
     "cat:horn": 0.000144,
     "cat:harp": 0.000305,
-    "cat:spoken phrase": 3.7e-05,
     "cat:strings": 0.000203,
     "cat:snare": 2.6e-05
    }
@@ -171,7 +170,6 @@
     "cat:clarinet": 0.010299,
     "cat:horn": 0.001014,
     "cat:harp": 6.3e-05,
-    "cat:spoken phrase": 8.7e-05,
     "cat:strings": 0.000394,
     "cat:snare": 2.7e-05
    }
@@ -259,7 +257,6 @@
     "cat:clarinet": 0.010299,
     "cat:horn": 0.001014,
     "cat:harp": 6.4e-05,
-    "cat:spoken phrase": 0.00017,
     "cat:strings": 0.000394,
     "cat:snare": 9.6e-05
    }
@@ -348,7 +345,6 @@
     "cat:clarinet": 0.005547,
     "cat:horn": 0.001046,
     "cat:harp": 0.000313,
-    "cat:spoken phrase": 0.000393,
     "cat:strings": 0.001128,
     "cat:snare": 0.000149
    }

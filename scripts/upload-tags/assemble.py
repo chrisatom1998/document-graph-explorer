@@ -27,11 +27,13 @@ def candidates(folder, base, encoder):
     return json.loads(path.read_text())
 
 
-def select(model, pool, labels, *, keep_songs=False):
+def select(model, pool, labels, *, keep_songs=False, maybe=()):
     current = {h['label']: h for h in model['heads']}
     if len(current) != len(model['heads']) or len(set(labels)) != len(labels):
         raise ValueError('Duplicate classifier name')
     remaining = set(labels)
+    if len(set(maybe)) != len(maybe) or not set(maybe) <= remaining:
+        raise ValueError('Expected distinct maybe names among the selected classifiers')
     for head in pool:
         label = head['label']
         if label not in labels:
@@ -42,10 +44,13 @@ def select(model, pool, labels, *, keep_songs=False):
         previous = current.get(label)
         if previous and previous['group'] != head['group']:
             raise ValueError(f'Changed group for {label}')
+        if label in maybe:
+            head = {**head, 'maybe': True}
         current[label] = {**head, 'longTrack': previous} if keep_songs else head
     if remaining:
         raise ValueError(f'Missing trained classifiers for {sorted(remaining)}')
-    return {**model, 'heads': list(current.values()), 'revision': model['revision'] + '+upload-heads-2026-12-13'}
+    revision = '+upload-release-2026-12-13' if maybe else '+upload-heads-2026-12-13'
+    return {**model, 'heads': list(current.values()), 'revision': model['revision'] + revision}
 
 
 def add_foley(learned, pool):
@@ -77,7 +82,7 @@ def assemble(work, base, output, selection):
                 for h in candidates(work / name, LEARNED, encoder)]
         if 'synthesizer' in selection['learned']:
             pool.extend(candidates(work / 'train-phrases', LEARNED, encoder))
-        learned = select(learned, pool, selection['learned'], keep_songs=True)
+        learned = select(learned, pool, selection['learned'], keep_songs=True, maybe=selection.get('maybe', ()))
         if selection['short']:
             short = select(short, candidates(work / 'train-notes', SHORT, encoder), selection['short'])
         if selection.get('centroids'):

@@ -117,3 +117,73 @@ OPENBLAS_NUM_THREADS=1 python scripts/upload-tags/short_instruments.py "$W" --ba
 [NSynth](https://magenta.tensorflow.org/datasets/nsynth) by Google Inc. (2017), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), supplied 1,470 training notes from 685 instruments. The loader checks a pinned 768 MiB prefix of the training archive, excludes reserved instrument families and gives each note one duration of 0.75, 1.5 or 2.25 seconds with a 10 ms fade at the cut. The bounded selection and the small number of distinct bass guitars limit generalization. Keep the attribution in `train-notes/items.json` with the clips.
 
 Use only the training split for fitting. Among 937 short FSD50K training clips the negative filter excludes music and ambiguous sources except for isolated percussion. The voice filter also excludes vocal sounds. The classifier uses the existing feature normalization. Its class-balanced logistic fits use C values 0.003, 0.03, 0.3 and 1. The cutoff search checks 512 validation notes from separate instruments, along with the short FSD validation clips. Each candidate needs at least 75% note precision, 30% recall, eight correct detections and coverage of two instruments when available. It must preserve true positives in aggregate and stay within 1% false alarms on known non-target FSD examples. The screen also checks the merged bass-hit alias. The resulting `train-notes/short-clip.json` is a candidate for display replay.
+
+## Sustained synthesizer
+
+Use the NSynth training prefix and one-shot embeddings above, plus the FSD50K training vectors. Prepare the [duration controls](README.md#duration-and-instrument-controls) for the validation split and complete the CPU replays for `tune`, `valid-note`, `valid-phrase`, `valid-loop` and `valid-tail`. Then run the following from the repository root.
+
+```sh
+python scripts/upload-tags/phrase_training.py prepare "$W"
+THREADS=1 node scripts/embed-clap.mjs "$W/train-phrases/manifest.json" "$W/train-phrases/embeddings.jsonl"
+OPENBLAS_NUM_THREADS=1 python scripts/upload-tags/phrase_training.py fit "$W" --base "$W/base-learned.json"
+```
+
+The generator rendered 914 ten-second phrases from 628 NSynth instruments. Each instrument contributed one solo. The 143 paired examples each used the same six seconds of backing for two different endings, one with a synthesizer and one without. Notes last one or two seconds with a 10 ms fade. The [source mapping](../audio-model/labelmap.py) counts synthetic sounds and synth leads as synthesizers. Electronic organs provide difficult negatives. The generated manifest records the source hashes and CC BY 4.0 attribution for NSynth, Google Inc. (2017).
+
+The selected fit used 3,994 vectors including the phrases, 1,470 note crops and 1,610 likely negatives from FSD50K dev train. Of these, 617 were positive. The 685 training instruments were disjoint from the 53 validation instruments. The script checks source identities and rejects identical training and validation vectors.
+
+Fifteen logistic fits varied regularization, note augmentation, positive family weights and the weight of field recordings. The screen required 60% precision, 50% recall and hits on at least two instruments for both the classifier alone and agreement with the tagger on notes and loops. It also required a standalone false-positive rate of at most 1% in each FSD50K control group. The best eligible mean F1 was 82.3% with C = 1, a 0.64 cutoff, extra weight for rare positive families and field recordings weighted at 0.25 before normalization. Changing the old cutoff alone failed the screen.
+
+The table reports **development** results from `train-phrases/results.json`. Each cell gives correct detections / false alarms. Agreement requires the tagger to reach 0.5495, with an extra row for the 0.75 loop rule. These comparisons isolate the two scores before the app applies display and coverage rules.
+
+| Validation clips | Positives / clips | Old head | New head | Old with agreement | New with agreement |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4 s notes | 96 / 384 | 77 / 75 | 78 / 28 | 72 / 9 | 72 / 7 |
+| 35 s loops | 48 / 192 | 41 / 34 | 44 / 13 | 41 / 11 | 43 / 9 |
+| Same loops at 0.75 | 48 / 192 | 41 / 34 | 44 / 13 | 39 / 6 | 41 / 5 |
+| 10–25 s phrase prefixes | 48 / 192 | 41 / 34 | 44 / 13 | 41 / 11 | 43 / 9 |
+| Changed instrument at the end | 48 / 192 | 48 / 143 | 48 / 138 | 44 / 98 | 44 / 98 |
+| FSD50K, over 2.25 s to under 10 s | 0 / 437 | 0 / 5 | 0 / 0 | 0 / 2 | 0 / 0 |
+| FSD50K, 10–30 s | 0 / 438 | 0 / 9 | 0 / 2 | 0 / 5 | 0 / 2 |
+
+The FSD50K rows use proxy negatives. Their annotations cannot establish synthesizer recall. The phrase prefixes reuse loop audio. They and the changing-instrument endings were diagnostic only. Endings remain difficult, especially when the backing is an electronic organ. The selected classifier applies above 2.25 seconds through 60 seconds. The earlier classifier remains active on one-shots and songs.
+
+## Foley experiment
+
+The frozen experiment also tried a bank of foley examples. To reproduce it, use the existing FSD50K features and CPU `tune` cache.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python scripts/upload-tags/foley_training.py "$W" --base "$W/base-learned.json"
+```
+
+The fitter grouped 268 foley positives into 83 centers with at least three recordings each, then quantized the centers to signed bytes. Each window needed a mean cosine similarity of at least 0.70 to its two closest centers. The agreement rule also required a tagger score of at least 0.15 on clips up to 30 seconds. The script rejects near-duplicate training positives and validation windows at cosine similarity of 0.995 or higher.
+
+On 1,704 dev validation clips from 1,065 uploaders with 55 foley positives, the tagger alone at 0.60 had 22 correct detections and 24 false alarms. The centers alone had 30 correct detections and 14 false alarms. Agreement gave 29 correct detections and nine false alarms, or 76.3% precision, 52.7% recall and 62.4% F1. Just seven one-shots were positive, with five detected. These are development scores from `train-foley/results.json`. The frozen classifier failed the later release check. The release omits the bank and keeps the tentative foley rule, including support from a reliable door, knock or footsteps detection.
+
+## Assemble the release
+
+[selection.json](selection.json) selects 15 learned classifiers and three one-shot classifiers. The `maybe` list changes the standalone tier for voice, bell and animal sound while preserving the original song coefficients and tiers. Kick, clap and hi-hat retain their original classifiers. The [decision map](../../docs/tag-decision-map.md) lists the independent tagger rules.
+
+Use the same checkout and completed training outputs to build a staging directory without modifying the app. The assembler checks the original files, the encoder identity and the hashes of the selected candidate files.
+
+```sh
+mkdir -p "$W/original-sound-model"
+for file in learned.json short-clip.json manifest.json; do
+  git show "0470ead:public/sound-model/$file" > "$W/original-sound-model/$file"
+done
+python scripts/upload-tags/assemble.py "$W" "$W/original-sound-model" "$W/stageRelease"
+for file in learned.json short-clip.json manifest.json; do
+  cmp "$W/stageRelease/$file" "public/sound-model/$file"
+done
+for file in calibratedLabels.json sampleOnlyCalibration.json; do
+  cmp "$W/stageRelease/$file" "src/audio/$file"
+done
+```
+
+To reproduce the earlier stages, retain the foley experiment outputs and use the corresponding selection. The tagger policy is a separate file in each revision. Use that revision's app code and policy for replay.
+
+```sh
+python scripts/upload-tags/assemble.py "$W" "$W/original-sound-model" "$W/stage4" --phase4
+git show d4ffaa9:scripts/upload-tags/selection.json > "$W/frozen-selection.json"
+python scripts/upload-tags/assemble.py "$W" "$W/original-sound-model" "$W/stage5" --selection "$W/frozen-selection.json"
+```

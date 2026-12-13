@@ -119,6 +119,26 @@ const serialize = (m: Record<string, string>) => `{\n${Object.entries(m).map(([k
 
 describe('every tag reaches the display when its own detectors fire', () => {
   const actual = matrix();
+  it('retains the original kit classifiers and keeps the previous source tiers on songs', () => {
+    const find = (label: string, seconds?: number) => learnedHeadsForDuration(learned, seconds).find(h => h.label === label);
+    for (const [label, shot, prior] of [['kick', .7824, .951], ['clap', .8712, .943], ['hi-hat', .867, undefined]] as const) {
+      expect(shortClip.heads.find(h => h.label === label)?.threshold).toBe(shot);
+      for (const duration of [undefined, 2.25, 2.26, 30, 60, 180]) {
+        const head = find(label, duration);
+        expect(head?.threshold).toBe(prior);
+        expect(head?.oneShot).toBeUndefined();
+        expect(head?.longTrack).toBeUndefined();
+      }
+    }
+    for (const label of ['voice', 'bell', 'animal sound']) {
+      expect(find(label, 4)?.maybe).toBe(true);
+      expect(find(label, 180)?.maybe).toBeUndefined();
+    }
+    expect(find('animal sound', 180)).toBeUndefined();
+    expect(find('voice', 180)?.threshold).toBe(.5);
+    expect(find('bell', 180)?.threshold).toBe(.962);
+    expect(learned.neighbours?.heads.some(h => h.label === 'foley')).toBe(false);
+  });
   it('matches the pinned routing matrix (tagRouting.expected.json)', () => {
     if (process.env.UPDATE_TAG_ROUTING) writeFileSync(EXPECTED_PATH, serialize(actual));
     const expected = JSON.parse(readFileSync(EXPECTED_PATH, 'utf8')) as Record<string, string>;

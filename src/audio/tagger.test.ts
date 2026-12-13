@@ -335,39 +335,32 @@ describe('trained tagger display', () => {
     expect(sources(track(1, { 'cat:strings': tag.threshold }))).toEqual(['strings']);
     expect(sources(track(3, { 'cat:strings': 0 }, [head]))).toEqual(['strings']);
   });
-  it('requires a matching classifier for foley while preserving independent corrections', () => {
-    const predicted = [{group: 'source' as const, label: 'foley', score: .8, model: 'Trained head' as const}];
+  it('shows foley as tentative with a strong score or independent evidence and keeps corrections', () => {
+    const knock = { group: 'production' as const, label: 'knock', score: .94, model: 'Trained head' as const };
     for (const seconds of [1, 4, 10, 30]) {
-      expect(sources(track(seconds, { 'cat:foley': .99 }))).not.toContain('foley');
-      expect(sources(track(seconds, { 'cat:foley': .149 }, predicted))).not.toContain('foley');
-      expect(sources(track(seconds, { 'cat:foley': .15 }, predicted))).toContain('foley');
+      const weak = { 'cat:foley': .15 };
+      expect(sources(track(seconds, { 'cat:foley': .599 }))).not.toContain('foley');
+      expect(sources(track(seconds, { 'cat:foley': .149 }, [knock]))).not.toContain('foley');
+      for (const clip of [track(seconds, { 'cat:foley': .6 }), track(seconds, weak, [knock])]) {
+        expect(confidentSoundSummary(clip).find(s => s.label === 'foley')).toMatchObject({
+          maybe: true, scores: [{ model: TAGGER_MAYBE_SCORE }],
+        });
+      }
+      expect(sources(track(seconds, weak, [{ ...knock, label: 'snare' }]))).not.toContain('foley');
+      expect(sources(track(seconds, weak, [{ ...knock, model: 'Music CLAP' }]))).not.toContain('foley');
+      expect(sources(track(seconds, weak, [{ ...knock, score: .43 }]))).not.toContain('foley');
+      expect(sources({ ...track(seconds, weak), confirmedDjTags: { source: [], production: ['knock'], character: [] } })).not.toContain('foley');
       expect(sources({ ...track(seconds, { 'cat:foley': 0 }), confirmedInstruments: ['foley'] })).toContain('foley');
     }
   });
-  it('accepts only reliable support when a family rule allows a related label as corroboration', () => {
-    const policy = TAGGER_POLICY.tags.find(t => t.output === 'cat:foley')!;
-    const previous = policy.corroboration;
-    const previousTrust = policy.trust;
-    const minScore = policy.threshold / 2;
-    delete policy.trust;
-    policy.corroboration = { minScore, by: ['effect:knock'] };
-    try {
-      const knock = { group: 'production' as const, label: 'knock', score: .94, model: 'Trained head' as const };
-      const weak = { 'cat:foley': minScore };
-      expect(sources(track(4, weak))).toEqual([]);
-      expect(sources(track(4, weak, [knock]))).toEqual(['foley']);
-      expect(sources(track(4, { 'cat:foley': minScore - 1e-4 }, [knock]))).toEqual([]);
-      expect(sources(track(4, { 'cat:foley': policy.threshold }))).toEqual(['foley']);
-      expect(sources(track(4, weak, [{ ...knock, label: 'snare' }]))).toEqual(['drums']);
-      expect(sources(track(4, weak, [{ ...knock, model: 'Music CLAP' }]))).toEqual([]);
-      expect(sources(track(4, weak, [{ ...knock, score: .43 }]))).toEqual([]);
-      expect(sources({ ...track(4, weak), confirmedDjTags: { source: [], production: ['knock'], character: [] } })).toEqual([]);
-      expect(sources({ ...track(4, weak), confirmedInstruments: ['foley'] })).toEqual(['foley']);
-    } finally {
-      if (previousTrust) policy.trust = previousTrust;
-      else delete policy.trust;
-      if (previous) policy.corroboration = previous;
-      else delete policy.corroboration;
+  it('keeps spoken phrases with the native detector even when an old tagger result disagrees', () => {
+    const head = [{ group: 'production' as const, label: 'spoken phrase', score: .99, model: 'Trained head' as const }];
+    for (const seconds of [1, 4, 10, 30, 180]) {
+      const phrase = (clip: MusicAnalysis) => confidentSoundSummary(clip).find(s => s.label === 'spoken phrase');
+      expect(phrase(track(seconds, { 'cat:spoken phrase': 1 }))).toBeUndefined();
+      expect(phrase(track(seconds, { 'cat:spoken phrase': 0 }, head))).toMatchObject({
+        dimension: 'effect', scores: [{ model: 'Trained head score' }],
+      });
     }
   });
   it('decides its sound-type and effect tags at any length, and leaves other tags alone', () => {
@@ -446,7 +439,27 @@ describe('trained tagger display', () => {
     const shown = confidentSoundSummary(track(4, Object.fromEntries(outputs.map(o => [o, threshold(o)])), heads))
       .filter(s => ['cymbals', 'wind ambience', 'vocal shout'].includes(s.label));
     expect(shown.map(s => s.label).sort()).toEqual(['cymbals', 'vocal shout', 'wind ambience']);
-    for (const s of shown) expect(s.scores, s.label).toMatchObject([{ model: TAGGER_SCORE }]);
+    for (const s of shown) expect(s.scores, s.label).toMatchObject([{ model: s.label === 'wind ambience' ? TAGGER_MAYBE_SCORE : TAGGER_SCORE }]);
+    expect(confidentSoundSummary(byTagger).find(s => s.label === 'wind ambience')?.maybe).toBe(true);
+  });
+  it.each([
+    ['kick', .6, .53], ['clap', .25, .5], ['hi-hat', .2, .15],
+  ] as const)('applies separate one-shot and longer %s cutoffs without a second detector', (label, shot, longer) => {
+    const output = 'cat:' + label;
+    const head = [{ group: 'production' as const, label, score: .99, model: 'Trained head' as const }];
+    const shown = (clip: MusicAnalysis) => confidentSoundSummary(clip).find(s => s.label === label);
+    for (const [seconds, cutoff] of [[2.25, shot], [2.26, longer], [10, longer]] as const) {
+      expect(shown(track(seconds, { [output]: cutoff }))).toMatchObject({ scores: [{ model: TAGGER_SCORE }] });
+      expect(shown(track(seconds, { [output]: cutoff - .001 }, head))).toBeUndefined();
+    }
+    for (const seconds of [0, NaN]) {
+      expect(taggerDecisions(track(1, { [output]: longer }).tagger, seconds)).toMatchObject([{ shown: true }]);
+      expect(taggerDecisions(track(1, { [output]: longer - .001 }).tagger, seconds)).toMatchObject([{ shown: false }]);
+    }
+    for (const seconds of [31, 60, 180]) {
+      expect(shown(track(seconds, { [output]: 1 }))).toBeUndefined();
+      expect(shown(track(seconds, { [output]: 0 }, head))).toMatchObject({ scores: [{ model: 'Trained head score' }] });
+    }
   });
   it('requires both detectors for one-shot organ, with the native cutoff for longer clips', () => {
     const heads = [{ group: 'source' as const, label: 'organ', score: .91, model: 'Trained head' as const }];
@@ -534,12 +547,16 @@ describe('trained tagger display', () => {
     expect(sources(track(4, { 'cat:whistle': .85 }))).toEqual([]);
     expect(sources(track(4, { 'cat:whistle': .9 }))).toEqual(['whistle']);
   });
-  it('decides voice over its CLAP head on clips', () => {
-    const heads = [{ group: 'source' as const, label: 'voice', score: .9, model: 'Trained head' as const }];
-    expect(sources(track(4, { 'cat:voice': .01 }, heads))).toEqual([]);
-    const shown = confidentSoundSummary(track(4, { 'cat:voice': threshold('cat:voice') }, heads)).filter(s => s.dimension === 'source');
-    expect(shown.map(s => s.label)).toEqual(['voice']);
-    expect(shown[0].scores).toMatchObject([{ model: TAGGER_SCORE }]);
+  it.each(['voice', 'bell', 'animal sound'])('keeps a standalone %s estimate tentative until the tagger agrees', label => {
+    const heads = [{ group: 'source' as const, label, score: .9, model: 'Trained head (maybe)' as const }];
+    const output = 'cat:' + label;
+    const estimate = (scores: Record<string, number>) => confidentSoundSummary(track(4, scores, heads)).find(s => s.label === label);
+    expect(estimate({})).toMatchObject({ maybe: true, scores: [{ model: 'Trained head score (maybe)' }] });
+    expect(estimate({ [output]: .01 })).toBeUndefined();
+    if (label === 'voice') expect(estimate({ [output]: .22 })).toBeUndefined();
+    const shown = estimate({ [output]: threshold(output) });
+    expect(shown?.scores).toMatchObject([{ model: TAGGER_SCORE }]);
+    expect(shown?.maybe).toBeUndefined();
   });
   it('never overrides what the listener confirmed or rejected', () => {
     const a = track(30, { 'cat:drums': .01, piano: .99 });
@@ -618,7 +635,7 @@ describe('trained tagger long-recording rules', () => {
         'cat:acid synth', 'cat:animal sound', 'cat:choir', 'cat:clap', 'cat:conga', 'cat:crash cymbal', 'cat:cymbal',
         'cat:finger snap', 'cat:flute', 'cat:foley', 'cat:glitch effect', 'cat:gong', 'cat:guitar', 'cat:harp', 'cat:hi-hat',
         'cat:kick', 'cat:laser', 'cat:mallet instrument', 'cat:marimba', 'cat:percussion', 'cat:record stop', 'cat:reese bass',
-        'cat:reverberant', 'cat:riser', 'cat:siren', 'cat:spoken phrase', 'cat:staccato', 'cat:static noise', 'cat:synth lead',
+        'cat:reverberant', 'cat:riser', 'cat:siren', 'cat:staccato', 'cat:static noise', 'cat:synth lead',
         'cat:thunder', 'cat:turntable', 'cat:vibraphone', 'cat:violin / fiddle', 'cat:vocal chant', 'cat:vocal laugh',
         'cat:vocal phrase', 'cat:vocal scream', 'cat:vocoder vocal', 'cat:water ambience', 'cat:whisper',
       ], 30),

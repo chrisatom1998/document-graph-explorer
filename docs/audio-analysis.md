@@ -206,6 +206,15 @@ samples. For lengths over 30 but under 40 seconds it hears the first 30 seconds.
 hears the middle 30 seconds. Other detectors can hear additional passages in a full scan. A quick
 scan can miss them. The [decision map](tag-decision-map.md) gives the rules for each label.
 
+Kick, clap and hi-hat use their original CLAP classifiers. The tagger uses separate cutoffs for
+one-shots and can identify a hit without a second detector. Spoken phrases use the existing CLAP
+detector. Wind and foley estimates from the tagger carry **Maybe** status. A reliable door, knock
+or footsteps detection can support a weaker foley score on a sample.
+
+On samples up to 60 seconds, the new voice, bell and animal sound classifiers also carry **Maybe**
+status when they supply the only evidence. A separate qualifying tagger result can still give a
+normal estimate. Songs retain their original classifiers and confidence tiers.
+
 New uploads use the current analysis. To rerun older files, choose **Settings → Data → Update older
 tracks**, or **Reanalyze** for one recording. The app preserves your corrections when it refreshes
 the model scores.

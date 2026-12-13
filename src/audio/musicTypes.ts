@@ -98,7 +98,8 @@ export const TEMPO_ANALYSIS_REVISION = 5;
 // NSynth-valid notes; docs/evaluations/ui-sounds-2026-11-10).
 // 165/166: extra stored tail outputs and one-shot classifiers for uploaded samples.
 // 167/168: refitted sample and one-shot classifiers, with original song heads.
-export const INSTRUMENT_ANALYSIS_REVISION = installedFusionIdentity() ? 168 : 167;
+// 169/170 restore original kick, hi-hat and clap classifiers and apply revised confidence tiers.
+export const INSTRUMENT_ANALYSIS_REVISION = installedFusionIdentity() ? 170 : 169;
 export interface InstrumentEstimate {
   label: string;
   score: number;

@@ -438,17 +438,24 @@
    "output": "cat:foley",
    "label": "foley",
    "dimension": "source",
-   "threshold": 0.15,
+   "threshold": 0.6,
    "decides": [
     "foley"
    ],
-   "tested": true,
+   "tested": false,
    "long": {
     "rule": "detectors",
     "afterSeconds": 30
    },
    "tail": true,
-   "trust": "both"
+   "corroboration": {
+    "minScore": 0.15,
+    "by": [
+     "effect:door",
+     "effect:knock",
+     "effect:footsteps"
+    ]
+   }
   },
   {
    "output": "cat:turntable",
@@ -575,7 +582,7 @@
    "output": "cat:hi-hat",
    "label": "hi-hat",
    "dimension": "effect",
-   "threshold": 0.05,
+   "threshold": 0.15,
    "decides": [
     "hi-hat"
    ],
@@ -584,8 +591,7 @@
     "rule": "detectors",
     "afterSeconds": 30
    },
-   "oneShotThreshold": 0.01,
-   "trust": "both"
+   "oneShotThreshold": 0.2
   },
   {
    "output": "cat:siren",
@@ -716,7 +722,7 @@
    "output": "cat:kick",
    "label": "kick",
    "dimension": "effect",
-   "threshold": 0.5,
+   "threshold": 0.53,
    "decides": [
     "kick"
    ],
@@ -725,14 +731,13 @@
     "rule": "detectors",
     "afterSeconds": 30
    },
-   "oneShotThreshold": 0.1,
-   "trust": "both"
+   "oneShotThreshold": 0.6
   },
   {
    "output": "cat:clap",
    "label": "clap",
    "dimension": "effect",
-   "threshold": 0.075,
+   "threshold": 0.5,
    "decides": [
     "clap"
    ],
@@ -742,8 +747,7 @@
     "afterSeconds": 30
    },
    "tail": true,
-   "oneShotThreshold": 0.1,
-   "trust": "both"
+   "oneShotThreshold": 0.25
   },
   {
    "output": "cat:organ",
@@ -976,7 +980,7 @@
    "decides": [
     "wind ambience"
    ],
-   "tested": true,
+   "tested": false,
    "long": {
     "rule": "repeat",
     "afterSeconds": 30,
@@ -1162,21 +1166,6 @@
    ],
    "tested": true,
    "trust": "either",
-   "tail": true,
-   "long": {
-    "rule": "detectors",
-    "afterSeconds": 30
-   }
-  },
-  {
-   "output": "cat:spoken phrase",
-   "label": "spoken phrase",
-   "dimension": "effect",
-   "threshold": 0.25,
-   "decides": [
-    "spoken phrase"
-   ],
-   "tested": true,
    "tail": true,
    "long": {
     "rule": "detectors",

@@ -111,10 +111,10 @@ it('keeps the calibrated-label list in sync with the shipped detectors',async()=
 const clapOnly=(label:string,group:'source'|'production'|'character',score:number,durationSeconds=8):MusicAnalysis=>({...audio(),durationSeconds,analyzedSeconds:durationSeconds,instruments:[],soundProfile:{version:1,character:[],roles:[],models:[],disagreement:false,djTags:[{group,label,score,model:'Music CLAP'}]}});
 it('blocks raw prompts only for the durations covered by each new sample classifier', async () => {
  const {SAMPLE_ONLY_CALIBRATION} = await import('./confidentSoundSummary');
- expect([...SAMPLE_ONLY_CALIBRATION.keys()].sort()).toEqual(['animal sound','foley','vocal scream','wind ambience']);
+ expect([...SAMPLE_ONLY_CALIBRATION.keys()].sort()).toEqual(['animal sound','vocal scream','wind ambience']);
  for(const [label,limit] of SAMPLE_ONLY_CALIBRATION) {
-  const group = label==='foley' || label==='animal sound' ? 'source' : 'production';
-  expect(limit).toBe(label==='foley'?30:60);
+  const group = label==='animal sound' ? 'source' : 'production';
+  expect(limit).toBe(60);
   expect(confidentSoundSummary(clapOnly(label,group,.9,limit)),label).toEqual([]);
   expect(confidentSoundSummary(clapOnly(label,group,.9,limit+.01)),label)
     .toContainEqual(expect.objectContaining({label,uncalibrated:true,tier:'possible'}));

@@ -10,28 +10,27 @@ Run `npx vite-node scripts/tag-decision-map.ts` after changing the model files o
 - **Raw prompts** can add an unverified suggestion only for longer clips without a calibrated detector or block. Fixed signal-processing rules describe timbre separately.
 - **Display** keeps listener confirmations and merges equivalent names. A tested estimate needs at least 0.5 on a one-shot and 0.4 on a longer clip. “Reliable sounds only” keeps confirmations and likely estimates backed by tested detectors with known coverage. It excludes filename and folder hints, maybe, possible and unverified estimates.
 
-This table lists the catalog detectors and policy inputs. The display also uses full-mix evidence, including Jamendo and fusion, and separate event windows for vinyl scratch. The tagger has 123 additional catalog outputs outside its policy, including rimshot, ride cymbal. Those outputs do not add tags.
+This table lists the catalog detectors and policy inputs. The display also uses full-mix evidence, including Jamendo and fusion, and separate event windows for vinyl scratch. The tagger has 124 additional catalog outputs outside its policy, including rimshot, ride cymbal. Those outputs do not add tags.
 
 ## Counts (172 pickable tags = 216 catalog labels minus 44 merged names, 34 of the 172 are picker-hidden)
 
 | Detector combination | Tags |
 |---|---|
-| CLAP head | 42 |
-| tagger + CLAP head | 25 |
+| CLAP head | 43 |
+| tagger + CLAP head | 22 |
+| tagger + CLAP head (maybe) | 22 |
 | raw CLAP prompt only | 20 |
-| tagger + CLAP head (maybe) | 20 |
-| tagger | 13 |
-| tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | 13 |
+| tagger | 14 |
 | CLAP head (maybe) | 12 |
+| tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | 12 |
 | DSP rule (timbreDescriptions), no model | 9 |
 | CLAP head + one-shot head (clips ≤ 2.25 s) | 4 |
 | nothing (blocked prompt) | 4 |
 | tagger + one-shot head (clips ≤ 2.25 s) | 4 |
 | hidden until tested (never shown) | 2 |
+| tagger + CLAP head (maybe) + one-shot head (clips ≤ 2.25 s) | 2 |
 | CLAP neighbours | 1 |
 | one-shot head (clips ≤ 2.25 s) | 1 |
-| tagger + CLAP head (maybe) + one-shot head (clips ≤ 2.25 s) | 1 |
-| tagger + CLAP neighbours | 1 |
 
 ## Which detector decides
 
@@ -48,7 +47,7 @@ The table shows detector eligibility and cutoffs before listener corrections. �
 
 | Tag | Detectors | Tagger | CLAP head | One-shot head | Raw prompt | Notes |
 |---|---|---|---|---|---|---|
-| **voice** | tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | `cat:voice` cutoff 0.6, one-shot 0.4, tail, new ending ≥ 0.35, or 0.22 with source:voice / effect:whisper / effect:spoken phrase / effect:vocal scream / effect:vocal shout, long rule repeat >30s through 60s @0.15 | 0.740 (votes 2) one-shot too, above 60s 0.500 (votes 2) | 0.750 | 1 prompts, never shown (tested detector exists) |  |
+| **voice** | tagger + CLAP head (maybe) + one-shot head (clips ≤ 2.25 s) | `cat:voice` cutoff 0.6, one-shot 0.4, tail, new ending ≥ 0.35, or 0.22 with source:voice / effect:whisper / effect:spoken phrase / effect:vocal scream / effect:vocal shout, long rule repeat >30s through 60s @0.15 | 0.740 maybe (votes 2) one-shot too, above 60s 0.500 (votes 2) | 0.750 | 1 prompts, never shown (tested detector exists) |  |
 | **breath** | tagger + CLAP head | `cat:vocal breath` cutoff 0.2375 (maybe), tail, require both through 30s (via merged vocal breath) | 0.983<br>0.880 maybe one-shot too, above 60s 0.992 maybe (via merged vocal breath)<br>0.979 (via merged vocal gasp) | — | 3 prompts, never shown (tested detector exists) | also shows vocal breath, vocal gasp |
 | **synthesizer** | tagger + CLAP head | `synthesizer` cutoff 0.5495, min 10s, tail, require both through 30s, long rule agree >30s through 60s @0.75 | 0.640, one-shot 0.660, above 60s 0.660 | — | 1 prompts, never shown (tested detector exists) |  |
 | **guitar** | tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | `cat:guitar` cutoff 0.02, one-shot 0.1, tail, trust both, long rule detectors >30s | 0.740 one-shot too through 60s<br>0.931 (via merged acoustic guitar)<br>0.933 (via merged electric guitar) | 0.660 | 3 prompts, never shown (tested detector exists) | also shows acoustic guitar, electric guitar |
@@ -65,10 +64,10 @@ The table shows detector eligibility and cutoffs before listener corrections. �
 | **flute** | tagger + CLAP head (maybe) + one-shot head (clips ≤ 2.25 s) | `cat:flute` cutoff 0.54, one-shot 0.4, new ending ≥ 0.15, or 0.3 with source:flute, long rule detectors >30s | 0.955 maybe | 0.840 | 1 prompts, never shown (tested detector exists) |  |
 | **clarinet** | tagger + CLAP head (maybe) | `cat:clarinet` cutoff 0.05 (maybe), one-shots only, trust both | 0.990 maybe one-shot too | — | 1 prompts, never shown (tested detector exists) | hidden from picker list (searchable) |
 | **organ** | tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | `cat:organ` cutoff 0.3, one-shot 0.4, tail, require both through 2.25s, long rule repeat >30s through 60s @0.78 | 0.920 (votes 2) | 0.630 | 2 prompts, never shown (tested detector exists) | also shows organ synth |
-| **bell** | tagger + CLAP head | `cat:bell` cutoff 0.1, one-shot 0.2, trust both, long rule detectors | 0.830 one-shot too, above 60s 0.962 | — | 2 prompts, never shown (tested detector exists) | also shows bell synth |
+| **bell** | tagger + CLAP head (maybe) | `cat:bell` cutoff 0.1, one-shot 0.2, trust both, long rule detectors | 0.830 maybe one-shot too, above 60s 0.962 | — | 2 prompts, never shown (tested detector exists) | also shows bell synth |
 | **mallet instrument** | tagger + CLAP head | `cat:mallet instrument` cutoff 0.02, one-shot 0.15, tail, trust both, long rule detectors >30s | 0.936 one-shot too<br>0.500 maybe (via merged xylophone)<br>0.981 (via merged tuned percussion) | — | 3 prompts, never shown (tested detector exists) | also shows xylophone, tuned percussion |
 | **percussion** | tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | `cat:percussion` cutoff 0.4, one-shot 0.55, tail, or 0.12 with effect:snare / effect:kick / effect:hi-hat / effect:crash cymbal / effect:cymbal, long rule detectors >30s | 0.972 (via merged hand percussion)<br>0.910 (via merged djembe)<br>0.989 maybe (via merged triangle)<br>0.716 (via merged percussion hit) | 0.688 (via merged percussion hit) | 6 prompts, shown as faded "possible" at similarity ≥ 0.5 on clips > 2.25 s | also shows hand percussion, djembe, cajon, triangle, percussion hit |
-| **foley** | tagger + CLAP neighbours | `cat:foley` cutoff 0.15, tail, trust both, long rule detectors >30s | — | — | 2 prompts, shown as faded "possible" at similarity ≥ 0.5 on clips > 30 s | top 2 centers by cosine ≥ 0.7, includes one-shots, through 30s, also shows foley hit |
+| **foley** | tagger | `cat:foley` cutoff 0.6 (maybe), tail, or 0.15 with effect:door / effect:knock / effect:footsteps, long rule detectors >30s | — | — | 2 prompts, shown as faded "possible" at similarity ≥ 0.5 on clips > 2.25 s | also shows foley hit |
 | **environmental sound** | tagger | `cat:environmental sound` cutoff 0.4, tail, long rule repeat >30s through 60s @0.25 | — | — | 1 prompts, shown as faded "possible" at similarity ≥ 0.5 on clips > 2.25 s | hidden from picker list (searchable) |
 | **harp** | tagger + CLAP head | `cat:harp` cutoff 0.5, tail, trust either, long rule detectors >30s | 0.846 | — | 1 prompts, never shown (tested detector exists) |  |
 | **brass** (stored as `horn`) | tagger + CLAP head (maybe) | `cat:horn` cutoff 0.08 (maybe), one-shots only, trust either | 0.953 maybe<br>0.500 maybe (via merged trombone) | — | 3 prompts, never shown (tested detector exists) | also shows trombone, tuba |
@@ -91,7 +90,7 @@ The table shows detector eligibility and cutoffs before listener corrections. �
 | **gong** | tagger + CLAP head | `cat:gong` cutoff 0.175, tail, trust sole, long rule detectors >30s | 0.923 (votes 2) | — | 1 prompts, never shown (tested detector exists) |  |
 | **jaw harp** | CLAP head | — | 0.904 | — | 1 prompts, never shown (tested detector exists) | hidden from picker list (searchable) |
 | **whistle** | tagger + CLAP head | `cat:whistle` cutoff 0.9, long rule detectors | 0.849 | — | 1 prompts, never shown (tested detector exists) |  |
-| **animal sound** | tagger + CLAP head | `cat:animal sound` cutoff 0.15, tail, trust both, long rule detectors >30s | 0.980 one-shot too through 60s | — | 1 prompts, shown as faded "possible" at similarity ≥ 0.5 on clips > 60 s |  |
+| **animal sound** | tagger + CLAP head (maybe) | `cat:animal sound` cutoff 0.15, tail, trust both, long rule detectors >30s | 0.980 maybe one-shot too through 60s | — | 1 prompts, shown as faded "possible" at similarity ≥ 0.5 on clips > 60 s |  |
 | **waterphone** | raw CLAP prompt only | — | — | — | 1 prompts, shown as faded "possible" at similarity ≥ 0.5 on clips > 2.25 s | hidden from picker list (searchable) |
 | **singing bowl** | CLAP head | — | 0.988 | — | 1 prompts, never shown (tested detector exists) | hidden from picker list (searchable) |
 
@@ -102,7 +101,7 @@ The table shows detector eligibility and cutoffs before listener corrections. �
 | **vocal chops** | CLAP head | — | 0.904 | — | 1 prompts, never shown (tested detector exists) |  |
 | **chops** | CLAP head (maybe) | — | 0.919 maybe | — | 1 prompts, never shown (tested detector exists) |  |
 | **vocal phrase** | tagger + CLAP head (maybe) | `cat:vocal phrase` cutoff 0.1, long rule detectors >30s | 0.979 maybe | — | 1 prompts, never shown (tested detector exists) |  |
-| **spoken phrase** | tagger + CLAP head | `cat:spoken phrase` cutoff 0.25, tail, long rule detectors >30s | 0.947 one-shot too | — | 1 prompts, never shown (tested detector exists) |  |
+| **spoken phrase** | CLAP head | — | 0.947 one-shot too | — | 1 prompts, never shown (tested detector exists) |  |
 | **whisper** | tagger + CLAP head | `cat:whisper` cutoff 0.2, tail, trust either, long rule detectors >30s | 0.580 one-shot too, above 60s 0.824 | — | 1 prompts, never shown (tested detector exists) |  |
 | **vocal shout** | tagger + CLAP head | `cat:vocal shout` cutoff 0.9, one-shot 0.85, tail, trust either, long rule repeat >30s through 60s @0.35 | 0.830 one-shot too, above 60s 0.986 | — | 1 prompts, never shown (tested detector exists) |  |
 | **vocal chant** | tagger + CLAP head | `cat:vocal chant` cutoff 0.7705, long rule detectors >30s | 0.670 | — | 1 prompts, never shown (tested detector exists) |  |
@@ -136,9 +135,9 @@ The table shows detector eligibility and cutoffs before listener corrections. �
 | **bass growl** | CLAP head (maybe) | — | 0.939 maybe | — | 1 prompts, never shown (tested detector exists) |  |
 | **808 bass** | CLAP head | — | 0.547 one-shot too | — | 1 prompts, never shown (tested detector exists) |  |
 | **foghorn bass** | CLAP head (maybe) | — | 0.992 maybe | — | 1 prompts, never shown (tested detector exists) | hidden from picker list (searchable) |
-| **kick** | tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | `cat:kick` cutoff 0.5, one-shot 0.1, trust both, long rule detectors >30s | 0.830 one-shot too, above 60s 0.951 | 0.782 | 1 prompts, never shown (tested detector exists) |  |
+| **kick** | tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | `cat:kick` cutoff 0.53, one-shot 0.6, long rule detectors >30s | 0.951 | 0.782 | 1 prompts, never shown (tested detector exists) |  |
 | **snare** | tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | `cat:snare` cutoff 0.05, one-shots only, or 0.03 with effect:snare | 0.856 | 0.579 | 1 prompts, never shown (tested detector exists) |  |
-| **clap** | tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | `cat:clap` cutoff 0.075, one-shot 0.1, tail, trust both, long rule detectors >30s | 0.870 one-shot too, above 60s 0.943 | 0.871 | 1 prompts, never shown (tested detector exists) |  |
+| **clap** | tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | `cat:clap` cutoff 0.5, one-shot 0.25, tail, long rule detectors >30s | 0.943 | 0.871 | 1 prompts, never shown (tested detector exists) |  |
 | **ride cymbal** | CLAP head | — | 0.894 | — | 1 prompts, never shown (tested detector exists) |  |
 | **crash cymbal** | tagger + CLAP head | `cat:crash cymbal` cutoff 0.15, tail, long rule detectors >30s | 0.838 | — | 1 prompts, never shown (tested detector exists) |  |
 | **rimshot** | CLAP head | — | 0.819 one-shot too | — | 1 prompts, never shown (tested detector exists) |  |
@@ -172,7 +171,7 @@ The table shows detector eligibility and cutoffs before listener corrections. �
 | **static noise** | tagger | `cat:static noise` cutoff 0.1409, long rule detectors >30s | — | — | 2 prompts, shown as faded "possible" at similarity ≥ 0.5 on clips > 2.25 s | also shows noise |
 | **crowd ambience** | tagger + CLAP head | `cat:crowd ambience` cutoff 0.45, tail, trust either, long rule repeat >30s through 60s @0.1 | 0.780, one-shot 0.985, above 60s 0.985 | — | 1 prompts, never shown (tested detector exists) |  |
 | **rain ambience** | tagger + CLAP head | `cat:rain ambience` cutoff 0.4504, tail, trust sole, require both through 30s | 0.950 (votes 2), above 60s 0.926 (votes 2) | — | 1 prompts, never shown (tested detector exists) |  |
-| **wind ambience** | tagger + CLAP head (maybe) | `cat:wind ambience` cutoff 0.35, tail, trust either, long rule repeat >30s through 60s @0.25 | 0.930 maybe through 60s | — | 1 prompts, shown as faded "possible" at similarity ≥ 0.5 on clips > 60 s | hidden from picker list (searchable) |
+| **wind ambience** | tagger + CLAP head (maybe) | `cat:wind ambience` cutoff 0.35 (maybe), tail, trust either, long rule repeat >30s through 60s @0.25 | 0.930 maybe through 60s | — | 1 prompts, shown as faded "possible" at similarity ≥ 0.5 on clips > 60 s | hidden from picker list (searchable) |
 | **water ambience** | tagger + CLAP head (maybe) | `cat:water ambience` cutoff 0.1, tail, trust both, long rule detectors >30s | 0.800 maybe (votes 2), above 60s 0.935 maybe (votes 2) | — | 1 prompts, never shown (tested detector exists) |  |
 | **bird ambience** | tagger + CLAP head (maybe) | `cat:bird ambience` cutoff 0.1277 (maybe) | 0.980 maybe | — | 1 prompts, never shown (tested detector exists) |  |
 | **machine ambience** | tagger | `cat:machine ambience` cutoff 0.4, tail, long rule repeat >30s through 60s @0.35 | — | — | 1 prompts, shown as faded "possible" at similarity ≥ 0.5 on clips > 2.25 s |  |
@@ -191,7 +190,7 @@ The table shows detector eligibility and cutoffs before listener corrections. �
 | **explosion** | CLAP head (maybe) | — | 0.720 maybe one-shot too | — | 1 prompts, never shown (tested detector exists) |  |
 | **door** | CLAP head | — | 0.800 one-shot too | — | 1 prompts, never shown (tested detector exists) |  |
 | **vocal shush** | raw CLAP prompt only | — | — | — | 1 prompts, shown as faded "possible" at similarity ≥ 0.5 on clips > 2.25 s |  |
-| **hi-hat** | tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | `cat:hi-hat` cutoff 0.05, one-shot 0.01, trust both, long rule detectors >30s | 0.570 one-shot too through 60s<br>0.978 maybe (via merged closed hi-hat)<br>0.896 (via merged open hi-hat) | 0.867 | 3 prompts, never shown (tested detector exists) | also shows closed hi-hat, open hi-hat |
+| **hi-hat** | tagger + CLAP head + one-shot head (clips ≤ 2.25 s) | `cat:hi-hat` cutoff 0.15, one-shot 0.2, long rule detectors >30s | 0.978 maybe (via merged closed hi-hat)<br>0.896 (via merged open hi-hat) | 0.867 | 3 prompts, never shown (tested detector exists) | also shows closed hi-hat, open hi-hat |
 | **cymbal** | tagger + one-shot head (clips ≤ 2.25 s) | `cat:cymbal` cutoff 0.3, one-shot 0.09, long rule detectors >30s | — | 0.980 | 1 prompts, never shown (tested detector exists) |  |
 | **synth hit** | one-shot head (clips ≤ 2.25 s) | — | — | 0.722 | 2 prompts, never shown (tested detector exists) | also shows synth stab |
 | **filter sweep** | CLAP head (maybe) | — | 0.875 maybe<br>0.762 maybe (via merged noise sweep) | — | 2 prompts, never shown (tested detector exists) | also shows noise sweep |

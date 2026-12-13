@@ -4,10 +4,7 @@
     "drums",
     "guitar",
     "animal sound",
-    "clap",
     "bell",
-    "hi-hat",
-    "kick",
     "crowd ambience",
     "wind ambience",
     "vocal shout",
@@ -24,7 +21,9 @@
     "strings",
     "organ"
   ],
-  "centroids": [
-    "foley"
+  "maybe": [
+    "voice",
+    "bell",
+    "animal sound"
   ]
 }

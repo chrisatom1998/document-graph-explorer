@@ -40,6 +40,18 @@ class AssemblyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 select(model, pool, selection, keep_songs=True)
 
+    def test_maybe_override_keeps_original_song_tier_and_frozen_candidate(self):
+        original = dict(group='source', label='voice', threshold=.5)
+        model = dict(revision='original', heads=[original])
+        sample = dict(original, threshold=.74)
+        result = select(model, [sample], ['voice'], keep_songs=True, maybe=['voice'])
+        self.assertEqual(result['heads'], [dict(sample, maybe=True, longTrack=original)])
+        self.assertNotIn('maybe', original)
+        self.assertNotIn('maybe', sample)
+        for invalid in (['unknown'], ['voice', 'voice']):
+            with self.assertRaises(ValueError):
+                select(model, [sample], ['voice'], keep_songs=True, maybe=invalid)
+
     def test_pinned_base_encoder_and_candidate_bytes(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
