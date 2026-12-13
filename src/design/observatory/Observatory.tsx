@@ -55,15 +55,18 @@ function Legend() {
 }
 
 export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onSwitch: () => void }) {
-  const { docs, audio, selected, focus, neighbors, edges, phase, ready } = useLibrary();
+  const filter = useUiStore(s => s.filter);
+  const { docs, audio, selected, focus, neighbors, edges, phase, ready } = useLibrary(filter);
   const hasAudio = audio.length > 0;
   const usable = useGraphStore(s => s.graphUsable) || ready;
-  const [view, setView] = useState<'Graph' | 'Library' | 'Export' | 'Discover'>(hasAudio ? 'Library' : 'Graph');
+  // Mixed imports can commit their README before the first sample. Follow
+  // the available files until the user chooses a view, and only show Discover with audio.
+  const [choice, setView] = useState<'Graph' | 'Library' | 'Export' | 'Discover' | null>(null);
+  const view = !hasAudio && choice === 'Discover' ? 'Graph' : choice ?? (hasAudio ? 'Library' : 'Graph');
   const dims = useUiStore(s => s.dims);
-  const filter = useUiStore(s => s.filter);
   const corpus = useCorpusStore(s => s.activeCorpusId ?? s.activeName);
   const local = useSettingsStore(s => s.offlineMode || (s.chatProvider === 'local' && !s.enrichEnabled));
-  const picking = useUiStore(s => s.pathMode || !!s.comparePick || !!s.highlightOwner);
+  const picking = useUiStore(s => s.pathMode || !!s.comparePick || !!s.pendingFocus || !!s.searchResults);
   const visible = useMemo(() => {
     const ids = nodesMatchingFilter(docs, edges, filter);
     return ids ? docs.filter(n => ids.has(n.id)) : docs;
@@ -89,8 +92,11 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
       setDetails(Boolean(arrived));
       if (arrived || (state.selectedId && !hasAudio)) setView('Graph');
     }
-    if ((state.comparePick && !prev.comparePick) || (state.pathMode && !prev.pathMode) ||
-        (state.highlightOwner && state.highlightOwner !== prev.highlightOwner)) setView('Graph');
+    // An explicit jump can target an already selected clip or a second
+    // result set from the same assistant. Ordinary library clicks stay put.
+    if ((state.pendingFocus && state.pendingFocus !== prev.pendingFocus) ||
+        (state.searchResults && state.searchResults !== prev.searchResults) ||
+        (state.comparePick && !prev.comparePick) || (state.pathMode && !prev.pathMode)) setView('Graph');
   }), [hasAudio]);
 
   const canFocus = hasAudio && view === 'Graph' && (dims === 2 || preview) && !picking && !details && (!selected || selected.fileType === 'audio');
@@ -131,9 +137,9 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
         </div>
       </header>
       <main aria-label="Graph" className="ob-stage">
-        <div className={`ob-canvas${studio || cards ? ' st-behind' : ''}`}>
+        <div className={`ob-canvas${studio || cards ? ' st-behind' : ''}`} inert={studio || cards}>
           {graph}
-          {view === 'Graph' && <Suspense fallback={null}><Minimap /></Suspense>}
+          {view === 'Graph' && !cards && <Suspense fallback={null}><Minimap /></Suspense>}
         </div>
         {hasAudio && view === 'Library' && <Library key={corpus} {...studioProps} />}
         {hasAudio && view === 'Discover' && <Discover {...studioProps} />}

@@ -36,6 +36,14 @@ export default function SoundMap({ audio, focus, related, openDetails }: {
   const shown = matches.slice(0, positions.length);
   const reset = () => { setOffset({ x: 0, y: 0 }); setScale(1); };
 
+  // The narrow layout hides the pan controls and uses native scrolling.
+  useEffect(() => {
+    const narrow = window.matchMedia('(max-width: 760px)');
+    const onChange = () => { if (narrow.matches) setPan(false); };
+    narrow.addEventListener('change', onChange);
+    return () => narrow.removeEventListener('change', onChange);
+  }, []);
+
   // Draw only real graph edges, using the same percentage coordinates as the controls.
   useEffect(() => {
     const el = canvas.current;
@@ -90,7 +98,7 @@ export default function SoundMap({ audio, focus, related, openDetails }: {
     </div>
     <div className="st-plane" data-pan={pan}
       onPointerDown={e => { if (pan) e.currentTarget.setPointerCapture(e.pointerId); }}
-      onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) setOffset(p => ({ x: p.x + e.movementX, y: p.y + e.movementY })); }}>
+      onPointerMove={e => { if (pan && e.currentTarget.hasPointerCapture(e.pointerId)) setOffset(p => ({ x: p.x + e.movementX, y: p.y + e.movementY })); }}>
       <div className="st-layout" style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})` }}>
         <canvas ref={canvas} aria-hidden="true" />
         <MapCard node={focus} main open={() => openDetails(focus)} />

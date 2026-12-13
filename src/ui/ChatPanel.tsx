@@ -50,7 +50,7 @@ function SourceChips({ sources, onSourceClick }: { sources: ChatSource[]; onSour
       {sources.length > 0 && <button type="button" className="copilot-show-matches" onClick={() => {
         const ui = useUiStore.getState();
         ui.setSelected(null);
-        ui.setSearchResults(sources.map(source => source.docId));
+        ui.setSearchResults(sources.map(source => source.docId), 'showMe');
         ui.sendCamera('fitAll');
       }}>{audioSources.length ? 'Show samples in graph' : 'Show results in graph'}</button>}
       {sources.map((source) => {

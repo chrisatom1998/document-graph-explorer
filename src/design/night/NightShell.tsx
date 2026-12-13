@@ -91,6 +91,8 @@ export default function NightShell({ graph, onSwitch }: { graph: ReactNode; onSw
   const status = ready ? `${docCount} nodes · ${edgeCount} links` : refining ? 'Refining connections…' : docCount ? 'Building your graph…' : '';
 
   useEffect(() => useUiStore.subscribe((state, prev) => {
+    if ((state.pendingFocus && state.pendingFocus !== prev.pendingFocus) ||
+        (state.searchResults && state.searchResults !== prev.searchResults)) setView('graph');
     const committedFocus = !!prev.pendingFocus && !state.pendingFocus && state.selectedId === prev.pendingFocus.id;
     if (committedFocus) setDetailsOpen(true);
     else if (state.selectedId !== prev.selectedId) setDetailsOpen(false);

@@ -97,7 +97,7 @@
 .st-row .mx-scrub { width: 100%; height: 30px; }
 .st-heart { color: var(--mx-muted); }
 .st-heart[aria-pressed=true] { color: #bb8aff; }
-.st-main .st-more, .st-empty { display: block; margin: 16px auto; text-align: center; color: #c6acec; }
+.st-main .st-more, .st-discover .st-more, .st-empty { display: block; margin: 16px auto; text-align: center; color: #c6acec; }
 .st-library .st-info { padding: 14px 16px; border-left: 1px solid var(--rs-line); background: #0a0c14; }
 .st-info-title { padding-right: 108px; margin-bottom: 12px; min-height: 25px; }
 .st-info-title h2 { margin-right: auto; }

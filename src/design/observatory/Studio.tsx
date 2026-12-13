@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { IconArrowRight, IconClock, IconCopy, IconDots, IconFolder, IconHeart, IconHeartFilled, IconLayersIntersect, IconSearch, IconX } from '@tabler/icons-react';
 import type { DocNode } from '../../model/types';
 import { useCorpusStore } from '../../store/corpusStore';
@@ -9,7 +9,7 @@ import { focusNode } from '../../ui/focusNode';
 import { clockTime } from '../../ui/clockTime';
 import { PlayButton, Scrubber } from '../music/parts';
 import { usePlayerStore, activateClip } from '../music/player';
-import { artIndex, describe, matchSound } from './sound';
+import { artIndex, describe, soundMatcher } from './sound';
 import { CrateButton } from './Inspector';
 import pack from './pack.webp';
 
@@ -61,13 +61,32 @@ export function Library({ docs, focus, related, openDetails }: Props) {
   const [showInfo, setShowInfo] = useState(false);
   const current = usePlayerStore(s => s.currentId);
   const measured = usePlayerStore(s => s.currentId === focus.id ? s.duration : null);
-  const matches = useMemo(() => docs.map(node => ({ node, ...describe(node) })), [docs]);
+  const list = useRef<HTMLDivElement>(null);
+  const matches = useMemo(() => docs.map(describe), [docs]);
+  const matchesQuery = soundMatcher(query);
   const rows = matches.filter(m =>
     (shelf !== 'Favorites' || favorites.includes(m.node.id)) &&
     (shelf !== 'Your crate' || ids.includes(m.node.id)) &&
     (!instrument || m.instrument === instrument) && (!tempo || m.tempo === tempo) &&
-    (!pitch || m.key === pitch) && matchSound(m.text, query));
+    (!pitch || m.key === pitch) && matchesQuery(m));
   if (shelf === 'Recent') rows.sort((a, b) => (b.node.lastModified ?? 0) - (a.node.lastModified ?? 0));
+  const shown = rows.slice(0, limit);
+  const tabStop = Math.max(0, shown.findIndex(m => m.node.id === focus.id));
+  function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    // Enter and Space use the button's normal click action. Arrowing past
+    // a document in a mixed collection must not jump into its reader.
+    const targets: Record<string, number> = {
+      ArrowUp: index - 1, ArrowDown: index + 1, PageUp: index - 10, PageDown: index + 10,
+      Home: 0, End: shown.length - 1, ArrowLeft: index, ArrowRight: index,
+    };
+    if (!Object.hasOwn(targets, event.key)) return;
+    event.stopPropagation();
+    event.preventDefault();
+    const next = Math.max(0, Math.min(shown.length - 1, targets[event.key]));
+    list.current?.querySelectorAll<HTMLElement>('[role="option"]')[next]?.focus();
+    const node = shown[next].node;
+    if (next !== index && node.fileType === 'audio') choose(node);
+  }
   const info = describe(focus);
   const duration = measured ?? info.seconds;
   const select = (node: DocNode) => { choose(node); setShowInfo(window.matchMedia('(max-width: 990px)').matches); };
@@ -97,12 +116,13 @@ export function Library({ docs, focus, related, openDetails }: Props) {
         <Facet name="Key" items={matches.map(m => m.key ?? '')} value={pitch} set={setPitch} />
       </div>
       <div className="st-columns"><span>#</span><span>Title</span><span>BPM</span><span>Key</span></div>
-      <div role="listbox" aria-label="Graph nodes" className="st-list">
-        {rows.slice(0, limit).map(({ node, detail, bpm, key }, i) =>
+      <div role="listbox" aria-label="Graph nodes" className="st-list" ref={list}>
+        {shown.map(({ node, detail, bpm, key }, i) =>
           <div className="st-row" key={node.id} data-active={focus.id === node.id}>
             <small>{i + 1}</small><Art node={node} />
             <PlayButton node={node} onPlay={() => choose(node)} />
-            <button role="option" aria-selected={focus.id === node.id} className="st-name" onClick={() => select(node)} onDoubleClick={() => openDetails(node)}>
+            <button role="option" aria-selected={focus.id === node.id} tabIndex={i === tabStop ? 0 : -1}
+              onKeyDown={e => navigate(e, i)} className="st-name" onClick={() => select(node)} onDoubleClick={() => openDetails(node)}>
               <strong title={node.title}>{node.title}</strong><small>{detail}</small>
             </button>
             {node.fileType === 'audio' ? <Scrubber node={node} color={current === node.id ? '#54edc7' : '#b8bac9'} /> : <span />}
@@ -138,13 +158,22 @@ export function Library({ docs, focus, related, openDetails }: Props) {
 export function Discover({ docs, focus, related, openDetails }: Props) {
   const [query, setQuery] = useState('');
   const [submitted, setSubmitted] = useState('');
+  const [limit, setLimit] = useState(24);
+  const [packLimit, setPackLimit] = useState(50);
   const name = useCorpusStore(s => s.activeName);
-  const sound = docs.filter(n => n.fileType === 'audio');
-  const matches = submitted ? sound.filter(n => matchSound(describe(n).text, submitted)) :
-    [...new Set([...related, ...sound.filter(n => n.id !== focus.id)])];
+  const sound = useMemo(() => docs.filter(n => n.fileType === 'audio'), [docs]);
+  const results = useMemo(() => {
+    if (!submitted) return null;
+    const matchesQuery = soundMatcher(submitted);
+    return sound.filter(n => matchesQuery(describe(n)));
+  }, [sound, submitted]);
+  const matches = results ?? (related.length >= 4 ? related :
+    [...sound.filter(n => n.id !== focus.id && !related.includes(n)), ...related]);
+  const picks = matches.slice(0, 4);
+  const more = results ? results.slice(4, limit) : related.filter(n => !picks.includes(n)).slice(0, 6);
   const info = describe(focus);
   const suggestions = [...new Set([info.instrument, info.bpm && info.tempo, info.shape, info.key, 'Bass', 'Drums', 'Loop'].filter((t): t is string => !!t))].slice(0, 4);
-  const run = (term: string) => { setQuery(term); setSubmitted(term.trim()); };
+  const run = (term: string) => { setQuery(term); setSubmitted(term.trim()); setLimit(24); };
   function row(n: DocNode, wave: boolean) {
     const facts = describe(n);
     return <div className="st-mini" data-active={!wave && focus.id === n.id} key={n.id}>
@@ -158,7 +187,8 @@ export function Discover({ docs, focus, related, openDetails }: Props) {
   return <div className="st-discover">
     <aside>
       <div className="st-heading"><img src={pack} alt="" /><div><h2>{name}</h2><small>Sample pack</small><small>{sound.length} samples</small></div></div>
-      {sound.slice(0, 50).map(n => row(n, false))}
+      {sound.slice(0, packLimit).map(n => row(n, false))}
+      {sound.length > packLimit && <button className="st-more" onClick={() => setPackLimit(n => n + 50)}>Show more samples</button>}
     </aside>
     <section>
       <div className="st-hero">
@@ -172,12 +202,15 @@ export function Discover({ docs, focus, related, openDetails }: Props) {
       <h2>{submitted ? 'Search results' : related.length >= 4 ? 'Made for this mix' : 'From your library'}</h2>
       {submitted && <button className="st-clear" onClick={() => run('')}>Clear search</button>}
       {matches.length === 0 && <p>No matching sounds. Try another key, tempo or tag.</p>}
-      <div className="st-picks">{matches.slice(0, 4).map((n, i) => <article key={n.id}>
-        <button onClick={() => choose(n)}><span className={`st-art st-art-${i}`} /><strong title={n.title}>{n.title}</strong></button>
+      <div className="st-picks">{picks.map(n => <article key={n.id}>
+        <button onClick={() => choose(n)}><Art node={n} /><strong title={n.title}>{n.title}</strong></button>
         <PlayButton node={n} onPlay={() => choose(n)} />
       </article>)}</div>
-      {(!submitted || matches.length > 4) && <h2>{submitted ? 'More matches' : `Similar to ${focus.title}`}</h2>}
-      {(submitted ? matches.slice(4, 24) : related.slice(0, 6)).map(n => row(n, true))}
+      {more.length > 0 && <h2>{submitted ? 'More matches' : `Similar to ${focus.title}`}</h2>}
+      {more.map(n => row(n, true))}
+      {submitted && matches.length > limit && <button className="st-more" onClick={() => setLimit(n => n + 20)}>
+        Show more matches ({matches.length - limit} left)
+      </button>}
       {!submitted && !related.length && <small>No connections yet for this sound.</small>}
     </section>
   </div>;

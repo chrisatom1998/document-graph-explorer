@@ -5,7 +5,7 @@ import UploadInsights from './UploadInsights';
 import { useEffect, useMemo, useRef, useState, type HTMLAttributes } from 'react';
 import { useGraphStore } from '../store/graphStore';
 import { useCorpusStore } from '../store/corpusStore';
-import { useUiStore } from '../store/uiStore';
+import { focusNode } from './focusNode';
 import { EMPTY_SAMPLE_QUERY, parseSampleQuery, searchSamples, type SampleQuery } from '../audio/sampleSearch';
 import { toGraphExport } from '../persistence/graphExport';
 import DjTagCorrection from './DjTagCorrection';
@@ -115,7 +115,7 @@ function SampleWorkspace({ audio, ready, onClose, onMinimize, headerProps, launc
         <div>{([['overview', 'Upload overview'], ['copilot', 'Copilot review'], ['packs', 'Find free packs']] as const).map(([value, label]) => <button key={value} aria-pressed={tab === value} onClick={() => { setPlaying(''); setTab(value); setToolsOpen(false); }}>{label}</button>)}</div>
       </details>
     </nav>
-    <div hidden={tab !== 'copilot'}><DjCopilot launch={launch} active={tab === 'copilot'} audio={audio} ready={ready} localApi={localApi} crate={crate} onAddToCrate={toggleCrate} onOpen={id => { onClose(); useUiStore.getState().setSelected(id); }} /></div>
+    <div hidden={tab !== 'copilot'}><DjCopilot launch={launch} active={tab === 'copilot'} audio={audio} ready={ready} localApi={localApi} crate={crate} onAddToCrate={toggleCrate} onOpen={id => { onClose(); focusNode(id); }} /></div>
     {tab === 'copilot' ? null : tab === 'overview' ? <UploadInsights audio={audio} localApi={localApi} onClose={onClose} /> : tab === 'packs' ? <SamplePackFinder /> :
     <div className="dj-workspace dj-library-workspace">
       <section className="dj-controls" aria-label="Search controls" hidden={showCrate}>
@@ -173,7 +173,7 @@ function SampleWorkspace({ audio, ready, onClose, onMinimize, headerProps, launc
         {rows.slice(0, limit).map(({ node, reasons }) => <article className="dj-card" key={node.id}>
           <div className="dj-card-heading"><h3>{node.title}</h3><span>{node.audio ? `${node.audio.durationSeconds.toFixed(1)}s` : 'Not analyzed'}</span></div>
           {reasons.some(reason => !['Imported audio', 'In your crate'].includes(reason)) && <ul>{reasons.filter(reason => !['Imported audio', 'In your crate'].includes(reason)).slice(0, 2).map(reason => <li key={reason}>{reason}</li>)}</ul>}
-          <div className="dj-actions"><button aria-pressed={playing === node.id} onClick={() => setPlaying(playing === node.id ? '' : node.id)}>{playing === node.id ? 'Close player' : '▶ Audition'}</button><button aria-pressed={crate.includes(node.id)} onClick={() => toggleCrate(node.id)}>{crate.includes(node.id) ? '✓ In crate' : '+ Add to crate'}</button><details className="dj-sound-actions"><summary aria-label={`More actions for ${node.title}`}>More</summary><div><button disabled={!node.audio || !ready} onClick={() => setEditing(editing === node.id ? '' : node.id)}>Correct tags</button><button onClick={() => { onClose(); useUiStore.getState().setSelected(node.id); }}>Open in graph</button></div></details></div>
+          <div className="dj-actions"><button aria-pressed={playing === node.id} onClick={() => setPlaying(playing === node.id ? '' : node.id)}>{playing === node.id ? 'Close player' : '▶ Audition'}</button><button aria-pressed={crate.includes(node.id)} onClick={() => toggleCrate(node.id)}>{crate.includes(node.id) ? '✓ In crate' : '+ Add to crate'}</button><details className="dj-sound-actions"><summary aria-label={`More actions for ${node.title}`}>More</summary><div><button disabled={!node.audio || !ready} onClick={() => setEditing(editing === node.id ? '' : node.id)}>Correct tags</button><button onClick={() => { onClose(); focusNode(node.id); }}>Open in graph</button></div></details></div>
           {playing === node.id && <ClipPlayer key={node.id} node={node} />}
           {editing === node.id && <DjTagCorrection key={node.id} node={node} />}
         </article>)}

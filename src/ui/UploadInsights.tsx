@@ -62,7 +62,7 @@ export default function UploadInsights({ audio, localApi, onClose }: { audio: Do
   const rows = useMemo(() => audio.map(node => ({ node, ...uploadInsight(node) })).sort((a, b) => b.priority - a.priority), [audio]);
   const groups = new Map<string, string[]>();
   for (const row of rows) for (const group of row.groups) groups.set(group, [...(groups.get(group) ?? []), row.node.id]);
-  const show = (ids: string[]) => { const ui = useUiStore.getState(); ui.setSelected(null); ui.setSearchResults(ids); ui.sendCamera('fitAll'); onClose(); };
+  const show = (ids: string[]) => { const ui = useUiStore.getState(); ui.setSelected(null); ui.setSearchResults(ids, 'showMe'); ui.sendCamera('fitAll'); onClose(); };
   return <section className="dj-results" aria-label="Upload overview">
     <h2>Your upload at a glance</h2><p>Summaries update from the available analysis. Review uncertain sounds first; group suggestions use labels and tempo.</p>
     <label><input type="checkbox" checked={state.enabled} disabled={!localApi} onChange={e => setAutomaticSummaries(e.target.checked)} /> Add automatic Astra summaries</label>

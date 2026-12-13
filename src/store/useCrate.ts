@@ -1,10 +1,21 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import { useCorpusStore } from './corpusStore';
+import { onRuntimeStoresCleared } from './runtimeStores';
 
 // The graph inspector and the assistant (including a minimized assistant) share
 // one list. Keep the session copy usable when browser storage is unavailable.
 const session = new Map<string, string[]>();
 const listeners = new Set<() => void>();
+
+// Different imported graphs can share both the name "Imported graph" and
+// clip IDs. Only local collections have stable IDs across a graph reset.
+onRuntimeStoresCleared(() => {
+  for (const key of session.keys()) {
+    if (key.startsWith('session:')) session.delete(key);
+  }
+  for (const notify of listeners) notify();
+});
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => { listeners.delete(listener); };

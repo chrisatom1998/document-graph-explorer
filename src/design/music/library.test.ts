@@ -39,6 +39,19 @@ describe('music design library helpers', () => {
     expect(near.map(n => n.node.id)).toEqual([shaker.id, pad.id]);
     expect(near[0].reasons).toEqual(['Similar tempo', 'Similar name']);
   });
+  it('requires the chosen kind and minimum strength on the same link to the focused sound', () => {
+    const edges = [
+      edge(bass.id, shaker.id, 'tempo', .9),
+      edge(shaker.id, kick.id, 'key', .9),
+      edge(shaker.id, bass.id, 'key', .3),
+      edge(pad.id, bass.id, 'key', .7),
+      edge(bass.id, pad.id, 'tempo', 1),
+    ];
+    const near = neighborsOf(bass.id, docs, index, edges, { edgeKinds: ['key'], minEdgeWeight: .6 });
+    expect(near).toEqual([{ node: pad, strength: .7, reasons: ['Compatible key'] }]);
+    expect(neighborsOf(bass.id, docs, index, edges, { edgeKinds: null, minEdgeWeight: .95 }))
+      .toEqual([{ node: pad, strength: 1, reasons: ['Similar tempo'] }]);
+  });
   it('builds shelves around the focus clip', () => {
     const near = neighborsOf(bass.id, docs, index, [edge(bass.id, shaker.id, 'tempo', 0.6)]);
     const shelves = shelvesFor(bass, docs, near);
