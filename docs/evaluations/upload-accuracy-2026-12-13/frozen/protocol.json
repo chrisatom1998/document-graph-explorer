@@ -1,0 +1,378 @@
+{
+  "versions": {
+    "before": {
+      "models": {
+        "clap": "021dd4fb962b4ed20cc3a6730b09e0ccf9f9c49931047032118a3b64828513a6",
+        "tagger": "fc39eb42266c520514acbe4745e6aebe1d2b0dac1ab56f007e0d6e5b1411028a"
+      },
+      "policyFiles": {
+        "learned": "d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11",
+        "shortClip": "403ecf67e2daedbc461c05ffc9e41c5e343b931c1db3f4fbac0f9415ec5aa351",
+        "policy": "a9283b2a58cee3e539a67ba1f8b3fc738eeb94930efbba8bdb8ff72a21ec2ad1"
+      },
+      "learnedRevision": "trained-heads-2026-10-04-r6c+maybe-2026-10-05+amari-r24+dj-effects-2026-10-06+oneshot+dj-effects-2026-10-09+tag-heads-2026-10-09+promoted-50+round16-clean-2026-10-10+runtime-eligible+clean-retrain-2026-10-11+app-path-revert-4+oneshot-5-2026-10-29+rimshot-2026-10-31+promoted-50-2026-10-31+vocal-gender-2026-11-01+acapella-2026-11-02+rwc-bassoon-2026-10-30+supersaw-2026-10-31+drop-texture-2026-11-03+refblend-bitcrushed-2026-10-31+sfx-gunshot-footsteps-2026-11-06+sfx-clock-chimes-2026-11-06+sfx-batch3-2026-11-06+oneshot-2026-11-07+vote+sfx-fresh-retry-2026-11-06+sfx-door-2026-11-10+808-bass-2026-12-01",
+      "shortClipRevision": "short-clip-2026-10-05-clapRepeat-no-synth+synth-hit-nsynth-2026-10-05+bass-hit-crops-2026-10-05+licensed-pilot-r2-bass-guitar-2026-10-10",
+      "taggerRevision": "all-tags-2026-11-11+ep-bright+tail+cymbal+shout-r31+synthbass-r31+laugh-r32+drums-2026-11-13+thunder-r33",
+      "clapBackend": "cpu",
+      "scope": "CLAP + tagger replay. Excludes AST, Jamendo, fusion, full-mix heads, event windows and fast drop selection."
+    },
+    "phase4": {
+      "models": {
+        "clap": "021dd4fb962b4ed20cc3a6730b09e0ccf9f9c49931047032118a3b64828513a6",
+        "tagger": "fc39eb42266c520514acbe4745e6aebe1d2b0dac1ab56f007e0d6e5b1411028a"
+      },
+      "policyFiles": {
+        "learned": "81cdc973aa524d37d5de873d90e23c2e6c1b18126ff9cec2402f151acf8f234f",
+        "shortClip": "403ecf67e2daedbc461c05ffc9e41c5e343b931c1db3f4fbac0f9415ec5aa351",
+        "policy": "dd2eec78e6a7827fbb82bb83db580385f55bf645154c3aa543a7522e2f9a1029"
+      },
+      "learnedRevision": "trained-heads-2026-10-04-r6c+maybe-2026-10-05+amari-r24+dj-effects-2026-10-06+oneshot+dj-effects-2026-10-09+tag-heads-2026-10-09+promoted-50+round16-clean-2026-10-10+runtime-eligible+clean-retrain-2026-10-11+app-path-revert-4+oneshot-5-2026-10-29+rimshot-2026-10-31+promoted-50-2026-10-31+vocal-gender-2026-11-01+acapella-2026-11-02+rwc-bassoon-2026-10-30+supersaw-2026-10-31+drop-texture-2026-11-03+refblend-bitcrushed-2026-10-31+sfx-gunshot-footsteps-2026-11-06+sfx-clock-chimes-2026-11-06+sfx-batch3-2026-11-06+oneshot-2026-11-07+vote+sfx-fresh-retry-2026-11-06+sfx-door-2026-11-10+808-bass-2026-12-01+upload-one-shots-2026-12-13",
+      "shortClipRevision": "short-clip-2026-10-05-clapRepeat-no-synth+synth-hit-nsynth-2026-10-05+bass-hit-crops-2026-10-05+licensed-pilot-r2-bass-guitar-2026-10-10",
+      "taggerRevision": "all-tags-2026-11-11+ep-bright+tail+cymbal+shout-r31+synthbass-r31+laugh-r32+drums-2026-11-13+thunder-r33",
+      "clapBackend": "cpu",
+      "scope": "CLAP + tagger replay. Excludes AST, Jamendo, fusion, full-mix heads, event windows and fast drop selection."
+    },
+    "phase5": {
+      "models": {
+        "clap": "021dd4fb962b4ed20cc3a6730b09e0ccf9f9c49931047032118a3b64828513a6",
+        "tagger": "fc39eb42266c520514acbe4745e6aebe1d2b0dac1ab56f007e0d6e5b1411028a"
+      },
+      "policyFiles": {
+        "learned": "17e21eeb2fa94300dc858028ca88ff74427b5cd875eaf4460abe7b36fb2cf7d8",
+        "shortClip": "a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9",
+        "policy": "2f7f7c6237c497f86f407bd9e4c5eb09a4cc751daaf756a1d07a3cfaa78400e6"
+      },
+      "learnedRevision": "trained-heads-2026-10-04-r6c+maybe-2026-10-05+amari-r24+dj-effects-2026-10-06+oneshot+dj-effects-2026-10-09+tag-heads-2026-10-09+promoted-50+round16-clean-2026-10-10+runtime-eligible+clean-retrain-2026-10-11+app-path-revert-4+oneshot-5-2026-10-29+rimshot-2026-10-31+promoted-50-2026-10-31+vocal-gender-2026-11-01+acapella-2026-11-02+rwc-bassoon-2026-10-30+supersaw-2026-10-31+drop-texture-2026-11-03+refblend-bitcrushed-2026-10-31+sfx-gunshot-footsteps-2026-11-06+sfx-clock-chimes-2026-11-06+sfx-batch3-2026-11-06+oneshot-2026-11-07+vote+sfx-fresh-retry-2026-11-06+sfx-door-2026-11-10+808-bass-2026-12-01+upload-one-shots-2026-12-13+upload-heads-2026-12-13",
+      "shortClipRevision": "short-clip-2026-10-05-clapRepeat-no-synth+synth-hit-nsynth-2026-10-05+bass-hit-crops-2026-10-05+licensed-pilot-r2-bass-guitar-2026-10-10+upload-heads-2026-12-13",
+      "taggerRevision": "all-tags-2026-11-11+ep-bright+tail+cymbal+shout-r31+synthbass-r31+laugh-r32+drums-2026-11-13+thunder-r33",
+      "clapBackend": "cpu",
+      "scope": "CLAP + tagger replay. Excludes AST, Jamendo, fusion, full-mix heads, event windows and fast drop selection."
+    }
+  },
+  "comparisons": [
+    {
+      "dataset": "eval",
+      "mode": "full",
+      "clips": 1402,
+      "groups": 744,
+      "input": "ab9a29038377f9226b64ca9f0fe87ec24c848994f9de1509bdee67c529e10339",
+      "annotations": "c87f41c8a58c434ab01fae531481d0ecee3af7e9b8f047e007ae8730c6b3e26d",
+      "intervals": {
+        "phase4": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.05481896791404753,
+              0.088568725015151
+            ],
+            "recall": [
+              -0.022346475108140584,
+              0.006561507068940455
+            ],
+            "f1": [
+              0.008578389536324388,
+              0.03462450395139284
+            ],
+            "falseAlarmRate": [
+              -0.00340977265669866,
+              -0.0022161920590888133
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.09560088856456166,
+              0.13942145265350095
+            ],
+            "recall": [
+              -0.015875585985689666,
+              0.018394319505246587
+            ],
+            "f1": [
+              0.028420104493472424,
+              0.05923181810473996
+            ],
+            "falseAlarmRate": [
+              -0.005057163138374285,
+              -0.003406615449365514
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.02977024263558566,
+              0.061895638993019954
+            ],
+            "recall": [
+              -0.004080014112105105,
+              0.023038128561688832
+            ],
+            "f1": [
+              0.010475498682735406,
+              0.03392366124072526
+            ],
+            "falseAlarmRate": [
+              -0.0019710602010405615,
+              -0.0008664707429163744
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "eval",
+      "mode": "fast",
+      "clips": 1402,
+      "groups": 744,
+      "input": "ab9a29038377f9226b64ca9f0fe87ec24c848994f9de1509bdee67c529e10339",
+      "annotations": "c87f41c8a58c434ab01fae531481d0ecee3af7e9b8f047e007ae8730c6b3e26d",
+      "intervals": {
+        "phase4": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.05464356720649484,
+              0.08827211132240811
+            ],
+            "recall": [
+              -0.019957249580206362,
+              0.008525910747222672
+            ],
+            "f1": [
+              0.0096828437499951,
+              0.0346335676436728
+            ],
+            "falseAlarmRate": [
+              -0.003240710729712196,
+              -0.0020648765991956876
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.09356978691539136,
+              0.13847958188329929
+            ],
+            "recall": [
+              -0.02267057027511605,
+              0.010943289680726841
+            ],
+            "f1": [
+              0.02042475569863188,
+              0.05307123695557932
+            ],
+            "falseAlarmRate": [
+              -0.004909564879971411,
+              -0.0032798079202793636
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.02946765792501077,
+              0.062116501209467864
+            ],
+            "recall": [
+              -0.012893884177964846,
+              0.013204455934240926
+            ],
+            "f1": [
+              0.0036305334249016304,
+              0.026705215644425576
+            ],
+            "falseAlarmRate": [
+              -0.0019843337617565424,
+              -0.0008974486075403228
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "eval",
+      "mode": "reliable-only",
+      "clips": 1402,
+      "groups": 744,
+      "input": "ab9a29038377f9226b64ca9f0fe87ec24c848994f9de1509bdee67c529e10339",
+      "annotations": "c87f41c8a58c434ab01fae531481d0ecee3af7e9b8f047e007ae8730c6b3e26d",
+      "intervals": {
+        "phase4": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.06414780835043644,
+              0.10143069082862634
+            ],
+            "recall": [
+              -0.034344211822660085,
+              -0.0022706372657548602
+            ],
+            "f1": [
+              0.0020409379258735484,
+              0.029561802091652944
+            ],
+            "falseAlarmRate": [
+              -0.003741659294694285,
+              -0.002505922453962095
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0931018648518723,
+              0.13677217725968352
+            ],
+            "recall": [
+              -0.016102810204380712,
+              0.018394533147044496
+            ],
+            "f1": [
+              0.024669074503120496,
+              0.05670824741721616
+            ],
+            "falseAlarmRate": [
+              -0.004760749288750595,
+              -0.003158986998313582
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.014827716431571308,
+              0.05037146474230822
+            ],
+            "recall": [
+              0.00611587467905898,
+              0.03358943775689955
+            ],
+            "f1": [
+              0.01312543082538117,
+              0.03651584650951686
+            ],
+            "falseAlarmRate": [
+              -0.001412488568436109,
+              -0.00030203580703336513
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "eval",
+      "mode": "with-names",
+      "clips": 1402,
+      "groups": 744,
+      "input": "ab9a29038377f9226b64ca9f0fe87ec24c848994f9de1509bdee67c529e10339",
+      "annotations": "44dc33e343200db9c0a644d31beafc39a4398487f31fbf919ae0aeff5218b229",
+      "intervals": {
+        "phase4": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.05395775842949824,
+              0.08661083677560949
+            ],
+            "recall": [
+              -0.020669663192453232,
+              0.0055770721280723225
+            ],
+            "f1": [
+              0.010899972176769343,
+              0.03465961081687011
+            ],
+            "falseAlarmRate": [
+              -0.0034482916177401095,
+              -0.002236648796883128
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.09236476197605421,
+              0.13340747893636026
+            ],
+            "recall": [
+              -0.022250267103183004,
+              0.009050786369593727
+            ],
+            "f1": [
+              0.024320137733445157,
+              0.053563705445857084
+            ],
+            "falseAlarmRate": [
+              -0.0051067954677218,
+              -0.0034682245433769023
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.02746843438227569,
+              0.058508167362494395
+            ],
+            "recall": [
+              -0.010594597826330054,
+              0.013450524566088862
+            ],
+            "f1": [
+              0.005937254708124498,
+              0.02721312064443255
+            ],
+            "falseAlarmRate": [
+              -0.002011163143769933,
+              -0.0009055032713980831
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

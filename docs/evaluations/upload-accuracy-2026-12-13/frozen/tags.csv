@@ -1,0 +1,2113 @@
+dataset,mode,part,clips,run,tag,tp,fp,fn,positives,negatives,precision,recall,falseAlarmRate,f1
+eval,full,all,1402,before,source:accordion,18,5,2,20,1382,0.7826087,0.9,0.0036179,0.8372093
+eval,full,all,1402,before,source:guitar,104,28,26,130,1272,0.7878788,0.8,0.0220126,0.7938931
+eval,full,all,1402,before,source:animal sound,29,18,31,60,1342,0.6170213,0.4833333,0.0134128,0.5420561
+eval,full,all,1402,before,source:bass guitar,22,7,20,42,1360,0.7586207,0.5238095,0.0051471,0.6197183
+eval,full,all,1402,before,source:bell,23,27,22,45,1357,0.46,0.5111111,0.0198968,0.4842105
+eval,full,all,1402,before,effect:bird ambience,24,4,21,45,1357,0.8571429,0.5333333,0.0029477,0.6575342
+eval,full,all,1402,before,source:breath,18,16,27,45,1357,0.5294118,0.4,0.0117907,0.4556962
+eval,full,all,1402,before,effect:clap,12,3,33,45,1357,0.8,0.2666667,0.0022108,0.4
+eval,full,all,1402,before,effect:cowbell,17,1,5,22,1380,0.9444444,0.7727273,0.0007246,0.85
+eval,full,all,1402,before,effect:crash cymbal,11,4,8,19,1383,0.7333333,0.5789474,0.0028923,0.6470588
+eval,full,all,1402,before,effect:crowd ambience,32,4,13,45,1357,0.8888889,0.7111111,0.0029477,0.7901235
+eval,full,all,1402,before,effect:cymbal,32,23,30,62,1340,0.5818182,0.516129,0.0171642,0.5470085
+eval,full,all,1402,before,source:drums,46,10,54,100,1302,0.8214286,0.46,0.0076805,0.5897436
+eval,full,all,1402,before,source:environmental sound,63,14,39,102,1300,0.8181818,0.6176471,0.0107692,0.7039106
+eval,full,all,1402,before,effect:finger snap,21,3,8,29,1373,0.875,0.7241379,0.002185,0.7924528
+eval,full,all,1402,before,source:foley,23,95,22,45,1357,0.1949153,0.5111111,0.0700074,0.2822086
+eval,full,all,1402,before,source:glockenspiel,15,1,18,33,1369,0.9375,0.4545455,0.0007305,0.6122449
+eval,full,all,1402,before,source:gong,27,2,11,38,1364,0.9310345,0.7105263,0.0014663,0.8059701
+eval,full,all,1402,before,source:harmonica,32,9,2,34,1368,0.7804878,0.9411765,0.0065789,0.8533333
+eval,full,all,1402,before,source:harp,15,7,11,26,1376,0.6818182,0.5769231,0.0050872,0.625
+eval,full,all,1402,before,effect:hi-hat,18,6,26,44,1358,0.75,0.4090909,0.0044183,0.5294118
+eval,full,all,1402,before,effect:kick,31,11,14,45,1357,0.7380952,0.6888889,0.0081061,0.7126437
+eval,full,all,1402,before,effect:machine ambience,22,19,23,45,1357,0.5365854,0.4888889,0.0140015,0.5116279
+eval,full,all,1402,before,source:mallet instrument,36,14,9,45,1357,0.72,0.8,0.0103169,0.7578947
+eval,full,all,1402,before,source:organ,10,1,9,19,1383,0.9090909,0.5263158,0.0007231,0.6666667
+eval,full,all,1402,before,source:percussion,124,27,69,193,1209,0.8211921,0.642487,0.0223325,0.7209302
+eval,full,all,1402,before,source:piano,16,13,9,25,1377,0.5517241,0.64,0.0094408,0.5925926
+eval,full,all,1402,before,effect:rain ambience,33,13,12,45,1357,0.7173913,0.7333333,0.00958,0.7252747
+eval,full,all,1402,before,effect:siren,13,2,7,20,1382,0.8666667,0.65,0.0014472,0.7428571
+eval,full,all,1402,before,effect:snare,16,6,29,45,1357,0.7272727,0.3555556,0.0044215,0.4776119
+eval,full,all,1402,before,effect:spoken phrase,23,8,45,68,1334,0.7419355,0.3382353,0.005997,0.4646465
+eval,full,all,1402,before,source:strings,22,2,12,34,1368,0.9166667,0.6470588,0.001462,0.7586207
+eval,full,all,1402,before,source:tabla,6,0,0,6,1396,1.0,1.0,0.0,1.0
+eval,full,all,1402,before,effect:tambourine,5,1,10,15,1387,0.8333333,0.3333333,0.000721,0.4761905
+eval,full,all,1402,before,source:trumpet,19,0,4,23,1379,1.0,0.826087,0.0,0.9047619
+eval,full,all,1402,before,effect:vinyl scratch,26,6,4,30,1372,0.8125,0.8666667,0.0043732,0.8387097
+eval,full,all,1402,before,effect:vocal laugh,29,6,16,45,1357,0.8285714,0.6444444,0.0044215,0.725
+eval,full,all,1402,before,effect:vocal scream,27,0,16,43,1359,1.0,0.627907,0.0,0.7714286
+eval,full,all,1402,before,effect:vocal shout,45,2,27,72,1330,0.9574468,0.625,0.0015038,0.7563025
+eval,full,all,1402,before,source:voice,81,8,111,192,1210,0.9101124,0.421875,0.0066116,0.5765125
+eval,full,all,1402,before,effect:water ambience,27,42,18,45,1357,0.3913043,0.6,0.0309506,0.4736842
+eval,full,all,1402,before,effect:whisper,22,1,21,43,1359,0.9565217,0.5116279,0.0007358,0.6666667
+eval,full,all,1402,before,effect:whoosh,15,3,11,26,1376,0.8333333,0.5769231,0.0021802,0.6818182
+eval,full,all,1402,before,effect:wind ambience,17,37,28,45,1357,0.3148148,0.3777778,0.027266,0.3434343
+eval,full,oneShots,72,before,source:accordion,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,before,source:guitar,2,1,3,5,67,0.6666667,0.4,0.0149254,0.5
+eval,full,oneShots,72,before,source:animal sound,0,1,1,1,71,0.0,0.0,0.0140845,0.0
+eval,full,oneShots,72,before,source:bass guitar,1,0,4,5,67,1.0,0.2,0.0,0.3333333
+eval,full,oneShots,72,before,source:bell,0,1,0,0,72,0.0,,0.0138889,0.0
+eval,full,oneShots,72,before,effect:bird ambience,0,0,1,1,71,,0.0,0.0,0.0
+eval,full,oneShots,72,before,source:breath,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,before,effect:clap,2,0,0,2,70,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,before,effect:cowbell,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,before,effect:crash cymbal,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,before,effect:crowd ambience,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,before,effect:cymbal,4,1,2,6,66,0.8,0.6666667,0.0151515,0.7272727
+eval,full,oneShots,72,before,source:drums,4,0,10,14,58,1.0,0.2857143,0.0,0.4444444
+eval,full,oneShots,72,before,source:environmental sound,3,0,1,4,68,1.0,0.75,0.0,0.8571429
+eval,full,oneShots,72,before,effect:finger snap,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,before,source:foley,1,8,0,1,71,0.1111111,1.0,0.1126761,0.2
+eval,full,oneShots,72,before,source:glockenspiel,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,before,source:gong,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,before,source:harmonica,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,before,source:harp,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,before,effect:hi-hat,4,0,2,6,66,1.0,0.6666667,0.0,0.8
+eval,full,oneShots,72,before,effect:kick,4,4,1,5,67,0.5,0.8,0.0597015,0.6153846
+eval,full,oneShots,72,before,effect:machine ambience,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,before,source:mallet instrument,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,before,source:organ,0,0,2,2,70,,0.0,0.0,0.0
+eval,full,oneShots,72,before,source:percussion,13,2,1,14,58,0.8666667,0.9285714,0.0344828,0.8965517
+eval,full,oneShots,72,before,source:piano,3,0,0,3,69,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,before,effect:rain ambience,2,1,1,3,69,0.6666667,0.6666667,0.0144928,0.6666667
+eval,full,oneShots,72,before,effect:siren,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,before,effect:snare,4,0,1,5,67,1.0,0.8,0.0,0.8888889
+eval,full,oneShots,72,before,effect:spoken phrase,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,before,source:strings,2,0,1,3,69,1.0,0.6666667,0.0,0.8
+eval,full,oneShots,72,before,source:tabla,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,before,effect:tambourine,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,before,source:trumpet,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,before,effect:vinyl scratch,2,0,3,5,67,1.0,0.4,0.0,0.5714286
+eval,full,oneShots,72,before,effect:vocal laugh,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,before,effect:vocal scream,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,before,effect:vocal shout,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,before,source:voice,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,full,oneShots,72,before,effect:water ambience,0,3,0,0,72,0.0,,0.0416667,0.0
+eval,full,oneShots,72,before,effect:whisper,0,1,1,1,71,0.0,0.0,0.0140845,0.0
+eval,full,oneShots,72,before,effect:whoosh,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,before,effect:wind ambience,1,1,2,3,69,0.5,0.3333333,0.0144928,0.4
+eval,full,shortSamples,710,before,source:accordion,7,1,0,7,703,0.875,1.0,0.0014225,0.9333333
+eval,full,shortSamples,710,before,source:guitar,78,8,18,96,614,0.9069767,0.8125,0.0130293,0.8571429
+eval,full,shortSamples,710,before,source:animal sound,12,14,0,12,698,0.4615385,1.0,0.0200573,0.6315789
+eval,full,shortSamples,710,before,source:bass guitar,16,0,11,27,683,1.0,0.5925926,0.0,0.744186
+eval,full,shortSamples,710,before,source:bell,3,13,12,15,695,0.1875,0.2,0.018705,0.1935484
+eval,full,shortSamples,710,before,effect:bird ambience,5,0,6,11,699,1.0,0.4545455,0.0,0.625
+eval,full,shortSamples,710,before,source:breath,5,4,13,18,692,0.5555556,0.2777778,0.0057803,0.3703704
+eval,full,shortSamples,710,before,effect:clap,8,3,15,23,687,0.7272727,0.3478261,0.0043668,0.4705882
+eval,full,shortSamples,710,before,effect:cowbell,8,0,2,10,700,1.0,0.8,0.0,0.8888889
+eval,full,shortSamples,710,before,effect:crash cymbal,11,2,5,16,694,0.8461538,0.6875,0.0028818,0.7586207
+eval,full,shortSamples,710,before,effect:crowd ambience,18,3,5,23,687,0.8571429,0.7826087,0.0043668,0.8181818
+eval,full,shortSamples,710,before,effect:cymbal,16,7,23,39,671,0.6956522,0.4102564,0.0104322,0.516129
+eval,full,shortSamples,710,before,source:drums,29,6,25,54,656,0.8285714,0.537037,0.0091463,0.6516854
+eval,full,shortSamples,710,before,source:environmental sound,11,4,12,23,687,0.7333333,0.4782609,0.0058224,0.5789474
+eval,full,shortSamples,710,before,effect:finger snap,11,0,7,18,692,1.0,0.6111111,0.0,0.7586207
+eval,full,shortSamples,710,before,source:foley,9,53,5,14,696,0.1451613,0.6428571,0.0761494,0.2368421
+eval,full,shortSamples,710,before,source:glockenspiel,10,0,13,23,687,1.0,0.4347826,0.0,0.6060606
+eval,full,shortSamples,710,before,source:gong,7,0,5,12,698,1.0,0.5833333,0.0,0.7368421
+eval,full,shortSamples,710,before,source:harmonica,21,5,0,21,689,0.8076923,1.0,0.0072569,0.893617
+eval,full,shortSamples,710,before,source:harp,7,6,5,12,698,0.5384615,0.5833333,0.008596,0.56
+eval,full,shortSamples,710,before,effect:hi-hat,9,2,16,25,685,0.8181818,0.36,0.0029197,0.5
+eval,full,shortSamples,710,before,effect:kick,22,5,5,27,683,0.8148148,0.8148148,0.0073206,0.8148148
+eval,full,shortSamples,710,before,effect:machine ambience,5,5,5,10,700,0.5,0.5,0.0071429,0.5
+eval,full,shortSamples,710,before,source:mallet instrument,23,4,3,26,684,0.8518519,0.8846154,0.005848,0.8679245
+eval,full,shortSamples,710,before,source:organ,4,1,4,8,702,0.8,0.5,0.0014245,0.6153846
+eval,full,shortSamples,710,before,source:percussion,73,6,23,96,614,0.9240506,0.7604167,0.009772,0.8342857
+eval,full,shortSamples,710,before,source:piano,9,2,2,11,699,0.8181818,0.8181818,0.0028612,0.8181818
+eval,full,shortSamples,710,before,effect:rain ambience,5,0,3,8,702,1.0,0.625,0.0,0.7692308
+eval,full,shortSamples,710,before,effect:siren,3,2,1,4,706,0.6,0.75,0.0028329,0.6666667
+eval,full,shortSamples,710,before,effect:snare,7,3,20,27,683,0.7,0.2592593,0.0043924,0.3783784
+eval,full,shortSamples,710,before,effect:spoken phrase,12,5,12,24,686,0.7058824,0.5,0.0072886,0.5853659
+eval,full,shortSamples,710,before,source:strings,8,2,5,13,697,0.8,0.6153846,0.0028694,0.6956522
+eval,full,shortSamples,710,before,source:tabla,3,0,0,3,707,1.0,1.0,0.0,1.0
+eval,full,shortSamples,710,before,effect:tambourine,3,0,3,6,704,1.0,0.5,0.0,0.6666667
+eval,full,shortSamples,710,before,source:trumpet,15,0,2,17,693,1.0,0.8823529,0.0,0.9375
+eval,full,shortSamples,710,before,effect:vinyl scratch,18,3,1,19,691,0.8571429,0.9473684,0.0043415,0.9
+eval,full,shortSamples,710,before,effect:vocal laugh,13,0,13,26,684,1.0,0.5,0.0,0.6666667
+eval,full,shortSamples,710,before,effect:vocal scream,24,0,9,33,677,1.0,0.7272727,0.0,0.8421053
+eval,full,shortSamples,710,before,effect:vocal shout,30,1,17,47,663,0.9677419,0.6382979,0.0015083,0.7692308
+eval,full,shortSamples,710,before,source:voice,47,2,54,101,609,0.9591837,0.4653465,0.0032841,0.6266667
+eval,full,shortSamples,710,before,effect:water ambience,5,12,6,11,699,0.2941176,0.4545455,0.0171674,0.3571429
+eval,full,shortSamples,710,before,effect:whisper,11,0,13,24,686,1.0,0.4583333,0.0,0.6285714
+eval,full,shortSamples,710,before,effect:whoosh,14,2,10,24,686,0.875,0.5833333,0.0029155,0.7
+eval,full,shortSamples,710,before,effect:wind ambience,6,10,8,14,696,0.375,0.4285714,0.0143678,0.4
+eval,full,medium,620,before,source:accordion,11,4,2,13,607,0.7333333,0.8461538,0.0065898,0.7857143
+eval,full,medium,620,before,source:guitar,24,19,5,29,591,0.5581395,0.8275862,0.0321489,0.6666667
+eval,full,medium,620,before,source:animal sound,17,3,30,47,573,0.85,0.3617021,0.0052356,0.5074627
+eval,full,medium,620,before,source:bass guitar,5,7,5,10,610,0.4166667,0.5,0.0114754,0.4545455
+eval,full,medium,620,before,source:bell,20,13,10,30,590,0.6060606,0.6666667,0.0220339,0.6349206
+eval,full,medium,620,before,effect:bird ambience,19,4,14,33,587,0.826087,0.5757576,0.0068143,0.6785714
+eval,full,medium,620,before,source:breath,12,12,14,26,594,0.5,0.4615385,0.020202,0.48
+eval,full,medium,620,before,effect:clap,2,0,18,20,600,1.0,0.1,0.0,0.1818182
+eval,full,medium,620,before,effect:cowbell,9,1,3,12,608,0.9,0.75,0.0016447,0.8181818
+eval,full,medium,620,before,effect:crash cymbal,0,2,3,3,617,0.0,0.0,0.0032415,0.0
+eval,full,medium,620,before,effect:crowd ambience,14,1,8,22,598,0.9333333,0.6363636,0.0016722,0.7567568
+eval,full,medium,620,before,effect:cymbal,12,15,5,17,603,0.4444444,0.7058824,0.0248756,0.5454545
+eval,full,medium,620,before,source:drums,13,4,19,32,588,0.7647059,0.40625,0.0068027,0.5306122
+eval,full,medium,620,before,source:environmental sound,49,10,26,75,545,0.8305085,0.6533333,0.0183486,0.7313433
+eval,full,medium,620,before,effect:finger snap,10,3,1,11,609,0.7692308,0.9090909,0.0049261,0.8333333
+eval,full,medium,620,before,source:foley,13,34,17,30,590,0.2765957,0.4333333,0.0576271,0.3376623
+eval,full,medium,620,before,source:glockenspiel,5,1,5,10,610,0.8333333,0.5,0.0016393,0.625
+eval,full,medium,620,before,source:gong,20,2,6,26,594,0.9090909,0.7692308,0.003367,0.8333333
+eval,full,medium,620,before,source:harmonica,10,4,2,12,608,0.7142857,0.8333333,0.0065789,0.7692308
+eval,full,medium,620,before,source:harp,8,1,6,14,606,0.8888889,0.5714286,0.0016502,0.6956522
+eval,full,medium,620,before,effect:hi-hat,5,4,8,13,607,0.5555556,0.3846154,0.0065898,0.4545455
+eval,full,medium,620,before,effect:kick,5,2,8,13,607,0.7142857,0.3846154,0.0032949,0.5
+eval,full,medium,620,before,effect:machine ambience,16,14,18,34,586,0.5333333,0.4705882,0.0238908,0.5
+eval,full,medium,620,before,source:mallet instrument,13,10,6,19,601,0.5652174,0.6842105,0.0166389,0.6190476
+eval,full,medium,620,before,source:organ,6,0,3,9,611,1.0,0.6666667,0.0,0.8
+eval,full,medium,620,before,source:percussion,38,19,45,83,537,0.6666667,0.4578313,0.0353818,0.5428571
+eval,full,medium,620,before,source:piano,4,11,7,11,609,0.2666667,0.3636364,0.0180624,0.3076923
+eval,full,medium,620,before,effect:rain ambience,26,12,8,34,586,0.6842105,0.7647059,0.0204778,0.7222222
+eval,full,medium,620,before,effect:siren,9,0,6,15,605,1.0,0.6,0.0,0.75
+eval,full,medium,620,before,effect:snare,5,3,8,13,607,0.625,0.3846154,0.0049423,0.4761905
+eval,full,medium,620,before,effect:spoken phrase,10,3,33,43,577,0.7692308,0.2325581,0.0051993,0.3571429
+eval,full,medium,620,before,source:strings,12,0,6,18,602,1.0,0.6666667,0.0,0.8
+eval,full,medium,620,before,source:tabla,3,0,0,3,617,1.0,1.0,0.0,1.0
+eval,full,medium,620,before,effect:tambourine,2,1,7,9,611,0.6666667,0.2222222,0.0016367,0.3333333
+eval,full,medium,620,before,source:trumpet,3,0,2,5,615,1.0,0.6,0.0,0.75
+eval,full,medium,620,before,effect:vinyl scratch,6,3,0,6,614,0.6666667,1.0,0.004886,0.8
+eval,full,medium,620,before,effect:vocal laugh,16,6,3,19,601,0.7272727,0.8421053,0.0099834,0.7804878
+eval,full,medium,620,before,effect:vocal scream,3,0,7,10,610,1.0,0.3,0.0,0.4615385
+eval,full,medium,620,before,effect:vocal shout,15,1,10,25,595,0.9375,0.6,0.0016807,0.7317073
+eval,full,medium,620,before,source:voice,33,5,57,90,530,0.8684211,0.3666667,0.009434,0.515625
+eval,full,medium,620,before,effect:water ambience,22,27,12,34,586,0.4489796,0.6470588,0.0460751,0.5301205
+eval,full,medium,620,before,effect:whisper,11,0,7,18,602,1.0,0.6111111,0.0,0.7586207
+eval,full,medium,620,before,effect:whoosh,1,1,1,2,618,0.5,0.5,0.0016181,0.5
+eval,full,medium,620,before,effect:wind ambience,10,26,18,28,592,0.2777778,0.3571429,0.0439189,0.3125
+eval,full,all,1402,phase4,source:accordion,18,5,2,20,1382,0.7826087,0.9,0.0036179,0.8372093
+eval,full,all,1402,phase4,source:guitar,104,28,26,130,1272,0.7878788,0.8,0.0220126,0.7938931
+eval,full,all,1402,phase4,source:animal sound,34,12,26,60,1342,0.7391304,0.5666667,0.0089419,0.6415094
+eval,full,all,1402,phase4,source:bass guitar,22,10,20,42,1360,0.6875,0.5238095,0.0073529,0.5945946
+eval,full,all,1402,phase4,source:bell,23,27,22,45,1357,0.46,0.5111111,0.0198968,0.4842105
+eval,full,all,1402,phase4,effect:bird ambience,24,4,21,45,1357,0.8571429,0.5333333,0.0029477,0.6575342
+eval,full,all,1402,phase4,source:breath,13,5,32,45,1357,0.7222222,0.2888889,0.0036846,0.4126984
+eval,full,all,1402,phase4,effect:clap,16,12,29,45,1357,0.5714286,0.3555556,0.008843,0.4383562
+eval,full,all,1402,phase4,effect:cowbell,17,1,5,22,1380,0.9444444,0.7727273,0.0007246,0.85
+eval,full,all,1402,phase4,effect:crash cymbal,12,4,7,19,1383,0.75,0.6315789,0.0028923,0.6857143
+eval,full,all,1402,phase4,effect:crowd ambience,39,10,6,45,1357,0.7959184,0.8666667,0.0073692,0.8297872
+eval,full,all,1402,phase4,effect:cymbal,28,8,34,62,1340,0.7777778,0.4516129,0.0059701,0.5714286
+eval,full,all,1402,phase4,source:drums,58,11,42,100,1302,0.8405797,0.58,0.0084485,0.6863905
+eval,full,all,1402,phase4,source:environmental sound,68,19,34,102,1300,0.7816092,0.6666667,0.0146154,0.7195767
+eval,full,all,1402,phase4,effect:finger snap,22,7,7,29,1373,0.7586207,0.7586207,0.0050983,0.7586207
+eval,full,all,1402,phase4,source:foley,18,21,27,45,1357,0.4615385,0.4,0.0154753,0.4285714
+eval,full,all,1402,phase4,source:glockenspiel,15,1,18,33,1369,0.9375,0.4545455,0.0007305,0.6122449
+eval,full,all,1402,phase4,source:gong,27,6,11,38,1364,0.8181818,0.7105263,0.0043988,0.7605634
+eval,full,all,1402,phase4,source:harmonica,32,9,2,34,1368,0.7804878,0.9411765,0.0065789,0.8533333
+eval,full,all,1402,phase4,source:harp,19,9,7,26,1376,0.6785714,0.7307692,0.0065407,0.7037037
+eval,full,all,1402,phase4,effect:hi-hat,8,2,36,44,1358,0.8,0.1818182,0.0014728,0.2962963
+eval,full,all,1402,phase4,effect:kick,19,8,26,45,1357,0.7037037,0.4222222,0.0058954,0.5277778
+eval,full,all,1402,phase4,effect:machine ambience,19,4,26,45,1357,0.826087,0.4222222,0.0029477,0.5588235
+eval,full,all,1402,phase4,source:mallet instrument,35,7,10,45,1357,0.8333333,0.7777778,0.0051584,0.8045977
+eval,full,all,1402,phase4,source:organ,12,8,7,19,1383,0.6,0.6315789,0.0057845,0.6153846
+eval,full,all,1402,phase4,source:percussion,122,10,71,193,1209,0.9242424,0.6321244,0.0082713,0.7507692
+eval,full,all,1402,phase4,source:piano,16,13,9,25,1377,0.5517241,0.64,0.0094408,0.5925926
+eval,full,all,1402,phase4,effect:rain ambience,33,14,12,45,1357,0.7021277,0.7333333,0.0103169,0.7173913
+eval,full,all,1402,phase4,effect:siren,13,2,7,20,1382,0.8666667,0.65,0.0014472,0.7428571
+eval,full,all,1402,phase4,effect:snare,14,6,31,45,1357,0.7,0.3111111,0.0044215,0.4307692
+eval,full,all,1402,phase4,effect:spoken phrase,10,5,58,68,1334,0.6666667,0.1470588,0.0037481,0.2409639
+eval,full,all,1402,phase4,source:strings,21,2,13,34,1368,0.9130435,0.6176471,0.001462,0.7368421
+eval,full,all,1402,phase4,source:tabla,6,0,0,6,1396,1.0,1.0,0.0,1.0
+eval,full,all,1402,phase4,effect:tambourine,9,1,6,15,1387,0.9,0.6,0.000721,0.72
+eval,full,all,1402,phase4,source:trumpet,19,0,4,23,1379,1.0,0.826087,0.0,0.9047619
+eval,full,all,1402,phase4,effect:vinyl scratch,26,6,4,30,1372,0.8125,0.8666667,0.0043732,0.8387097
+eval,full,all,1402,phase4,effect:vocal laugh,27,5,18,45,1357,0.84375,0.6,0.0036846,0.7012987
+eval,full,all,1402,phase4,effect:vocal scream,27,0,16,43,1359,1.0,0.627907,0.0,0.7714286
+eval,full,all,1402,phase4,effect:vocal shout,52,4,20,72,1330,0.9285714,0.7222222,0.0030075,0.8125
+eval,full,all,1402,phase4,source:voice,93,8,99,192,1210,0.9207921,0.484375,0.0066116,0.6348123
+eval,full,all,1402,phase4,effect:water ambience,14,7,31,45,1357,0.6666667,0.3111111,0.0051584,0.4242424
+eval,full,all,1402,phase4,effect:whisper,19,1,24,43,1359,0.95,0.4418605,0.0007358,0.6031746
+eval,full,all,1402,phase4,effect:whoosh,15,3,11,26,1376,0.8333333,0.5769231,0.0021802,0.6818182
+eval,full,all,1402,phase4,effect:wind ambience,11,17,34,45,1357,0.3928571,0.2444444,0.0125276,0.3013699
+eval,full,oneShots,72,phase4,source:accordion,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase4,source:guitar,2,1,3,5,67,0.6666667,0.4,0.0149254,0.5
+eval,full,oneShots,72,phase4,source:animal sound,0,0,1,1,71,,0.0,0.0,0.0
+eval,full,oneShots,72,phase4,source:bass guitar,1,0,4,5,67,1.0,0.2,0.0,0.3333333
+eval,full,oneShots,72,phase4,source:bell,0,1,0,0,72,0.0,,0.0138889,0.0
+eval,full,oneShots,72,phase4,effect:bird ambience,0,0,1,1,71,,0.0,0.0,0.0
+eval,full,oneShots,72,phase4,source:breath,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,phase4,effect:clap,2,0,0,2,70,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,phase4,effect:cowbell,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase4,effect:crash cymbal,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase4,effect:crowd ambience,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase4,effect:cymbal,4,1,2,6,66,0.8,0.6666667,0.0151515,0.7272727
+eval,full,oneShots,72,phase4,source:drums,12,0,2,14,58,1.0,0.8571429,0.0,0.9230769
+eval,full,oneShots,72,phase4,source:environmental sound,3,0,1,4,68,1.0,0.75,0.0,0.8571429
+eval,full,oneShots,72,phase4,effect:finger snap,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase4,source:foley,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,full,oneShots,72,phase4,source:glockenspiel,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase4,source:gong,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase4,source:harmonica,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,phase4,source:harp,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase4,effect:hi-hat,5,0,1,6,66,1.0,0.8333333,0.0,0.9090909
+eval,full,oneShots,72,phase4,effect:kick,5,4,0,5,67,0.5555556,1.0,0.0597015,0.7142857
+eval,full,oneShots,72,phase4,effect:machine ambience,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,phase4,source:mallet instrument,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase4,source:organ,0,0,2,2,70,,0.0,0.0,0.0
+eval,full,oneShots,72,phase4,source:percussion,13,1,1,14,58,0.9285714,0.9285714,0.0172414,0.9285714
+eval,full,oneShots,72,phase4,source:piano,3,0,0,3,69,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,phase4,effect:rain ambience,2,1,1,3,69,0.6666667,0.6666667,0.0144928,0.6666667
+eval,full,oneShots,72,phase4,effect:siren,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,phase4,effect:snare,2,0,3,5,67,1.0,0.4,0.0,0.5714286
+eval,full,oneShots,72,phase4,effect:spoken phrase,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,phase4,source:strings,1,0,2,3,69,1.0,0.3333333,0.0,0.5
+eval,full,oneShots,72,phase4,source:tabla,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase4,effect:tambourine,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase4,source:trumpet,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,phase4,effect:vinyl scratch,2,0,3,5,67,1.0,0.4,0.0,0.5714286
+eval,full,oneShots,72,phase4,effect:vocal laugh,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase4,effect:vocal scream,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase4,effect:vocal shout,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase4,source:voice,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,full,oneShots,72,phase4,effect:water ambience,0,1,0,0,72,0.0,,0.0138889,0.0
+eval,full,oneShots,72,phase4,effect:whisper,0,1,1,1,71,0.0,0.0,0.0140845,0.0
+eval,full,oneShots,72,phase4,effect:whoosh,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase4,effect:wind ambience,0,0,3,3,69,,0.0,0.0,0.0
+eval,full,shortSamples,710,phase4,source:accordion,7,1,0,7,703,0.875,1.0,0.0014225,0.9333333
+eval,full,shortSamples,710,phase4,source:guitar,78,8,18,96,614,0.9069767,0.8125,0.0130293,0.8571429
+eval,full,shortSamples,710,phase4,source:animal sound,12,7,0,12,698,0.6315789,1.0,0.0100287,0.7741935
+eval,full,shortSamples,710,phase4,source:bass guitar,16,0,11,27,683,1.0,0.5925926,0.0,0.744186
+eval,full,shortSamples,710,phase4,source:bell,3,13,12,15,695,0.1875,0.2,0.018705,0.1935484
+eval,full,shortSamples,710,phase4,effect:bird ambience,5,0,6,11,699,1.0,0.4545455,0.0,0.625
+eval,full,shortSamples,710,phase4,source:breath,5,4,13,18,692,0.5555556,0.2777778,0.0057803,0.3703704
+eval,full,shortSamples,710,phase4,effect:clap,10,8,13,23,687,0.5555556,0.4347826,0.0116448,0.4878049
+eval,full,shortSamples,710,phase4,effect:cowbell,8,0,2,10,700,1.0,0.8,0.0,0.8888889
+eval,full,shortSamples,710,phase4,effect:crash cymbal,12,2,4,16,694,0.8571429,0.75,0.0028818,0.8
+eval,full,shortSamples,710,phase4,effect:crowd ambience,21,4,2,23,687,0.84,0.9130435,0.0058224,0.875
+eval,full,shortSamples,710,phase4,effect:cymbal,14,2,25,39,671,0.875,0.3589744,0.0029806,0.5090909
+eval,full,shortSamples,710,phase4,source:drums,32,6,22,54,656,0.8421053,0.5925926,0.0091463,0.6956522
+eval,full,shortSamples,710,phase4,source:environmental sound,11,4,12,23,687,0.7333333,0.4782609,0.0058224,0.5789474
+eval,full,shortSamples,710,phase4,effect:finger snap,12,2,6,18,692,0.8571429,0.6666667,0.0028902,0.75
+eval,full,shortSamples,710,phase4,source:foley,7,12,7,14,696,0.3684211,0.5,0.0172414,0.4242424
+eval,full,shortSamples,710,phase4,source:glockenspiel,10,0,13,23,687,1.0,0.4347826,0.0,0.6060606
+eval,full,shortSamples,710,phase4,source:gong,7,2,5,12,698,0.7777778,0.5833333,0.0028653,0.6666667
+eval,full,shortSamples,710,phase4,source:harmonica,21,5,0,21,689,0.8076923,1.0,0.0072569,0.893617
+eval,full,shortSamples,710,phase4,source:harp,8,6,4,12,698,0.5714286,0.6666667,0.008596,0.6153846
+eval,full,shortSamples,710,phase4,effect:hi-hat,2,2,23,25,685,0.5,0.08,0.0029197,0.137931
+eval,full,shortSamples,710,phase4,effect:kick,12,3,15,27,683,0.8,0.4444444,0.0043924,0.5714286
+eval,full,shortSamples,710,phase4,effect:machine ambience,5,1,5,10,700,0.8333333,0.5,0.0014286,0.625
+eval,full,shortSamples,710,phase4,source:mallet instrument,23,1,3,26,684,0.9583333,0.8846154,0.001462,0.92
+eval,full,shortSamples,710,phase4,source:organ,4,4,4,8,702,0.5,0.5,0.005698,0.5
+eval,full,shortSamples,710,phase4,source:percussion,64,2,32,96,614,0.969697,0.6666667,0.0032573,0.7901235
+eval,full,shortSamples,710,phase4,source:piano,9,2,2,11,699,0.8181818,0.8181818,0.0028612,0.8181818
+eval,full,shortSamples,710,phase4,effect:rain ambience,5,0,3,8,702,1.0,0.625,0.0,0.7692308
+eval,full,shortSamples,710,phase4,effect:siren,3,2,1,4,706,0.6,0.75,0.0028329,0.6666667
+eval,full,shortSamples,710,phase4,effect:snare,7,3,20,27,683,0.7,0.2592593,0.0043924,0.3783784
+eval,full,shortSamples,710,phase4,effect:spoken phrase,4,4,20,24,686,0.5,0.1666667,0.0058309,0.25
+eval,full,shortSamples,710,phase4,source:strings,8,2,5,13,697,0.8,0.6153846,0.0028694,0.6956522
+eval,full,shortSamples,710,phase4,source:tabla,3,0,0,3,707,1.0,1.0,0.0,1.0
+eval,full,shortSamples,710,phase4,effect:tambourine,3,0,3,6,704,1.0,0.5,0.0,0.6666667
+eval,full,shortSamples,710,phase4,source:trumpet,15,0,2,17,693,1.0,0.8823529,0.0,0.9375
+eval,full,shortSamples,710,phase4,effect:vinyl scratch,18,3,1,19,691,0.8571429,0.9473684,0.0043415,0.9
+eval,full,shortSamples,710,phase4,effect:vocal laugh,15,4,11,26,684,0.7894737,0.5769231,0.005848,0.6666667
+eval,full,shortSamples,710,phase4,effect:vocal scream,24,0,9,33,677,1.0,0.7272727,0.0,0.8421053
+eval,full,shortSamples,710,phase4,effect:vocal shout,35,1,12,47,663,0.9722222,0.7446809,0.0015083,0.8433735
+eval,full,shortSamples,710,phase4,source:voice,57,2,44,101,609,0.9661017,0.5643564,0.0032841,0.7125
+eval,full,shortSamples,710,phase4,effect:water ambience,3,3,8,11,699,0.5,0.2727273,0.0042918,0.3529412
+eval,full,shortSamples,710,phase4,effect:whisper,10,0,14,24,686,1.0,0.4166667,0.0,0.5882353
+eval,full,shortSamples,710,phase4,effect:whoosh,14,2,10,24,686,0.875,0.5833333,0.0029155,0.7
+eval,full,shortSamples,710,phase4,effect:wind ambience,2,7,12,14,696,0.2222222,0.1428571,0.0100575,0.173913
+eval,full,medium,620,phase4,source:accordion,11,4,2,13,607,0.7333333,0.8461538,0.0065898,0.7857143
+eval,full,medium,620,phase4,source:guitar,24,19,5,29,591,0.5581395,0.8275862,0.0321489,0.6666667
+eval,full,medium,620,phase4,source:animal sound,22,5,25,47,573,0.8148148,0.4680851,0.008726,0.5945946
+eval,full,medium,620,phase4,source:bass guitar,5,10,5,10,610,0.3333333,0.5,0.0163934,0.4
+eval,full,medium,620,phase4,source:bell,20,13,10,30,590,0.6060606,0.6666667,0.0220339,0.6349206
+eval,full,medium,620,phase4,effect:bird ambience,19,4,14,33,587,0.826087,0.5757576,0.0068143,0.6785714
+eval,full,medium,620,phase4,source:breath,7,1,19,26,594,0.875,0.2692308,0.0016835,0.4117647
+eval,full,medium,620,phase4,effect:clap,4,4,16,20,600,0.5,0.2,0.0066667,0.2857143
+eval,full,medium,620,phase4,effect:cowbell,9,1,3,12,608,0.9,0.75,0.0016447,0.8181818
+eval,full,medium,620,phase4,effect:crash cymbal,0,2,3,3,617,0.0,0.0,0.0032415,0.0
+eval,full,medium,620,phase4,effect:crowd ambience,18,6,4,22,598,0.75,0.8181818,0.0100334,0.7826087
+eval,full,medium,620,phase4,effect:cymbal,10,5,7,17,603,0.6666667,0.5882353,0.0082919,0.625
+eval,full,medium,620,phase4,source:drums,14,5,18,32,588,0.7368421,0.4375,0.0085034,0.5490196
+eval,full,medium,620,phase4,source:environmental sound,54,15,21,75,545,0.7826087,0.72,0.0275229,0.75
+eval,full,medium,620,phase4,effect:finger snap,10,5,1,11,609,0.6666667,0.9090909,0.0082102,0.7692308
+eval,full,medium,620,phase4,source:foley,10,8,20,30,590,0.5555556,0.3333333,0.0135593,0.4166667
+eval,full,medium,620,phase4,source:glockenspiel,5,1,5,10,610,0.8333333,0.5,0.0016393,0.625
+eval,full,medium,620,phase4,source:gong,20,4,6,26,594,0.8333333,0.7692308,0.006734,0.8
+eval,full,medium,620,phase4,source:harmonica,10,4,2,12,608,0.7142857,0.8333333,0.0065789,0.7692308
+eval,full,medium,620,phase4,source:harp,11,3,3,14,606,0.7857143,0.7857143,0.0049505,0.7857143
+eval,full,medium,620,phase4,effect:hi-hat,1,0,12,13,607,1.0,0.0769231,0.0,0.1428571
+eval,full,medium,620,phase4,effect:kick,2,1,11,13,607,0.6666667,0.1538462,0.0016474,0.25
+eval,full,medium,620,phase4,effect:machine ambience,13,3,21,34,586,0.8125,0.3823529,0.0051195,0.52
+eval,full,medium,620,phase4,source:mallet instrument,12,6,7,19,601,0.6666667,0.6315789,0.0099834,0.6486486
+eval,full,medium,620,phase4,source:organ,8,4,1,9,611,0.6666667,0.8888889,0.0065466,0.7619048
+eval,full,medium,620,phase4,source:percussion,45,7,38,83,537,0.8653846,0.5421687,0.0130354,0.6666667
+eval,full,medium,620,phase4,source:piano,4,11,7,11,609,0.2666667,0.3636364,0.0180624,0.3076923
+eval,full,medium,620,phase4,effect:rain ambience,26,13,8,34,586,0.6666667,0.7647059,0.0221843,0.7123288
+eval,full,medium,620,phase4,effect:siren,9,0,6,15,605,1.0,0.6,0.0,0.75
+eval,full,medium,620,phase4,effect:snare,5,3,8,13,607,0.625,0.3846154,0.0049423,0.4761905
+eval,full,medium,620,phase4,effect:spoken phrase,5,1,38,43,577,0.8333333,0.1162791,0.0017331,0.2040816
+eval,full,medium,620,phase4,source:strings,12,0,6,18,602,1.0,0.6666667,0.0,0.8
+eval,full,medium,620,phase4,source:tabla,3,0,0,3,617,1.0,1.0,0.0,1.0
+eval,full,medium,620,phase4,effect:tambourine,6,1,3,9,611,0.8571429,0.6666667,0.0016367,0.75
+eval,full,medium,620,phase4,source:trumpet,3,0,2,5,615,1.0,0.6,0.0,0.75
+eval,full,medium,620,phase4,effect:vinyl scratch,6,3,0,6,614,0.6666667,1.0,0.004886,0.8
+eval,full,medium,620,phase4,effect:vocal laugh,12,1,7,19,601,0.9230769,0.6315789,0.0016639,0.75
+eval,full,medium,620,phase4,effect:vocal scream,3,0,7,10,610,1.0,0.3,0.0,0.4615385
+eval,full,medium,620,phase4,effect:vocal shout,17,3,8,25,595,0.85,0.68,0.005042,0.7555556
+eval,full,medium,620,phase4,source:voice,35,5,55,90,530,0.875,0.3888889,0.009434,0.5384615
+eval,full,medium,620,phase4,effect:water ambience,11,3,23,34,586,0.7857143,0.3235294,0.0051195,0.4583333
+eval,full,medium,620,phase4,effect:whisper,9,0,9,18,602,1.0,0.5,0.0,0.6666667
+eval,full,medium,620,phase4,effect:whoosh,1,1,1,2,618,0.5,0.5,0.0016181,0.5
+eval,full,medium,620,phase4,effect:wind ambience,9,10,19,28,592,0.4736842,0.3214286,0.0168919,0.3829787
+eval,full,all,1402,phase5,source:accordion,18,5,2,20,1382,0.7826087,0.9,0.0036179,0.8372093
+eval,full,all,1402,phase5,source:guitar,101,4,29,130,1272,0.9619048,0.7769231,0.0031447,0.8595745
+eval,full,all,1402,phase5,source:animal sound,25,1,35,60,1342,0.9615385,0.4166667,0.0007452,0.5813953
+eval,full,all,1402,phase5,source:bass guitar,22,10,20,42,1360,0.6875,0.5238095,0.0073529,0.5945946
+eval,full,all,1402,phase5,source:bell,20,3,25,45,1357,0.8695652,0.4444444,0.0022108,0.5882353
+eval,full,all,1402,phase5,effect:bird ambience,24,4,21,45,1357,0.8571429,0.5333333,0.0029477,0.6575342
+eval,full,all,1402,phase5,source:breath,13,3,32,45,1357,0.8125,0.2888889,0.0022108,0.4262295
+eval,full,all,1402,phase5,effect:clap,10,6,35,45,1357,0.625,0.2222222,0.0044215,0.3278689
+eval,full,all,1402,phase5,effect:cowbell,17,1,5,22,1380,0.9444444,0.7727273,0.0007246,0.85
+eval,full,all,1402,phase5,effect:crash cymbal,12,4,7,19,1383,0.75,0.6315789,0.0028923,0.6857143
+eval,full,all,1402,phase5,effect:crowd ambience,43,16,2,45,1357,0.7288136,0.9555556,0.0117907,0.8269231
+eval,full,all,1402,phase5,effect:cymbal,28,8,34,62,1340,0.7777778,0.4516129,0.0059701,0.5714286
+eval,full,all,1402,phase5,source:drums,60,11,40,100,1302,0.8450704,0.6,0.0084485,0.7017544
+eval,full,all,1402,phase5,source:environmental sound,68,19,34,102,1300,0.7816092,0.6666667,0.0146154,0.7195767
+eval,full,all,1402,phase5,effect:finger snap,22,7,7,29,1373,0.7586207,0.7586207,0.0050983,0.7586207
+eval,full,all,1402,phase5,source:foley,11,9,34,45,1357,0.55,0.2444444,0.0066323,0.3384615
+eval,full,all,1402,phase5,source:glockenspiel,15,1,18,33,1369,0.9375,0.4545455,0.0007305,0.6122449
+eval,full,all,1402,phase5,source:gong,27,6,11,38,1364,0.8181818,0.7105263,0.0043988,0.7605634
+eval,full,all,1402,phase5,source:harmonica,32,9,2,34,1368,0.7804878,0.9411765,0.0065789,0.8533333
+eval,full,all,1402,phase5,source:harp,19,9,7,26,1376,0.6785714,0.7307692,0.0065407,0.7037037
+eval,full,all,1402,phase5,effect:hi-hat,7,0,37,44,1358,1.0,0.1590909,0.0,0.2745098
+eval,full,all,1402,phase5,effect:kick,11,1,34,45,1357,0.9166667,0.2444444,0.0007369,0.3859649
+eval,full,all,1402,phase5,effect:machine ambience,19,4,26,45,1357,0.826087,0.4222222,0.0029477,0.5588235
+eval,full,all,1402,phase5,source:mallet instrument,35,7,10,45,1357,0.8333333,0.7777778,0.0051584,0.8045977
+eval,full,all,1402,phase5,source:organ,13,8,6,19,1383,0.6190476,0.6842105,0.0057845,0.65
+eval,full,all,1402,phase5,source:percussion,124,10,69,193,1209,0.9253731,0.642487,0.0082713,0.7584098
+eval,full,all,1402,phase5,source:piano,16,13,9,25,1377,0.5517241,0.64,0.0094408,0.5925926
+eval,full,all,1402,phase5,effect:rain ambience,28,1,17,45,1357,0.9655172,0.6222222,0.0007369,0.7567568
+eval,full,all,1402,phase5,effect:siren,13,2,7,20,1382,0.8666667,0.65,0.0014472,0.7428571
+eval,full,all,1402,phase5,effect:snare,14,6,31,45,1357,0.7,0.3111111,0.0044215,0.4307692
+eval,full,all,1402,phase5,effect:spoken phrase,10,5,58,68,1334,0.6666667,0.1470588,0.0037481,0.2409639
+eval,full,all,1402,phase5,source:strings,21,2,13,34,1368,0.9130435,0.6176471,0.001462,0.7368421
+eval,full,all,1402,phase5,source:tabla,6,0,0,6,1396,1.0,1.0,0.0,1.0
+eval,full,all,1402,phase5,effect:tambourine,9,1,6,15,1387,0.9,0.6,0.000721,0.72
+eval,full,all,1402,phase5,source:trumpet,19,0,4,23,1379,1.0,0.826087,0.0,0.9047619
+eval,full,all,1402,phase5,effect:vinyl scratch,26,6,4,30,1372,0.8125,0.8666667,0.0043732,0.8387097
+eval,full,all,1402,phase5,effect:vocal laugh,25,3,20,45,1357,0.8928571,0.5555556,0.0022108,0.6849315
+eval,full,all,1402,phase5,effect:vocal scream,30,1,13,43,1359,0.9677419,0.6976744,0.0007358,0.8108108
+eval,full,all,1402,phase5,effect:vocal shout,59,4,13,72,1330,0.9365079,0.8194444,0.0030075,0.8740741
+eval,full,all,1402,phase5,source:voice,116,19,76,192,1210,0.8592593,0.6041667,0.0157025,0.7094801
+eval,full,all,1402,phase5,effect:water ambience,23,15,22,45,1357,0.6052632,0.5111111,0.0110538,0.5542169
+eval,full,all,1402,phase5,effect:whisper,29,1,14,43,1359,0.9666667,0.6744186,0.0007358,0.7945205
+eval,full,all,1402,phase5,effect:whoosh,15,3,11,26,1376,0.8333333,0.5769231,0.0021802,0.6818182
+eval,full,all,1402,phase5,effect:wind ambience,13,11,32,45,1357,0.5416667,0.2888889,0.0081061,0.3768116
+eval,full,oneShots,72,phase5,source:accordion,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase5,source:guitar,3,0,2,5,67,1.0,0.6,0.0,0.75
+eval,full,oneShots,72,phase5,source:animal sound,0,0,1,1,71,,0.0,0.0,0.0
+eval,full,oneShots,72,phase5,source:bass guitar,1,0,4,5,67,1.0,0.2,0.0,0.3333333
+eval,full,oneShots,72,phase5,source:bell,0,1,0,0,72,0.0,,0.0138889,0.0
+eval,full,oneShots,72,phase5,effect:bird ambience,0,0,1,1,71,,0.0,0.0,0.0
+eval,full,oneShots,72,phase5,source:breath,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,phase5,effect:clap,2,0,0,2,70,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,phase5,effect:cowbell,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase5,effect:crash cymbal,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase5,effect:crowd ambience,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase5,effect:cymbal,4,1,2,6,66,0.8,0.6666667,0.0151515,0.7272727
+eval,full,oneShots,72,phase5,source:drums,12,0,2,14,58,1.0,0.8571429,0.0,0.9230769
+eval,full,oneShots,72,phase5,source:environmental sound,3,0,1,4,68,1.0,0.75,0.0,0.8571429
+eval,full,oneShots,72,phase5,effect:finger snap,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase5,source:foley,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,phase5,source:glockenspiel,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase5,source:gong,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase5,source:harmonica,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,phase5,source:harp,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase5,effect:hi-hat,5,0,1,6,66,1.0,0.8333333,0.0,0.9090909
+eval,full,oneShots,72,phase5,effect:kick,4,0,1,5,67,1.0,0.8,0.0,0.8888889
+eval,full,oneShots,72,phase5,effect:machine ambience,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,phase5,source:mallet instrument,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase5,source:organ,1,0,1,2,70,1.0,0.5,0.0,0.6666667
+eval,full,oneShots,72,phase5,source:percussion,13,1,1,14,58,0.9285714,0.9285714,0.0172414,0.9285714
+eval,full,oneShots,72,phase5,source:piano,3,0,0,3,69,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,phase5,effect:rain ambience,0,0,3,3,69,,0.0,0.0,0.0
+eval,full,oneShots,72,phase5,effect:siren,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,phase5,effect:snare,2,0,3,5,67,1.0,0.4,0.0,0.5714286
+eval,full,oneShots,72,phase5,effect:spoken phrase,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,phase5,source:strings,1,0,2,3,69,1.0,0.3333333,0.0,0.5
+eval,full,oneShots,72,phase5,source:tabla,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase5,effect:tambourine,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase5,source:trumpet,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,full,oneShots,72,phase5,effect:vinyl scratch,2,0,3,5,67,1.0,0.4,0.0,0.5714286
+eval,full,oneShots,72,phase5,effect:vocal laugh,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase5,effect:vocal scream,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase5,effect:vocal shout,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase5,source:voice,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,full,oneShots,72,phase5,effect:water ambience,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase5,effect:whisper,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,full,oneShots,72,phase5,effect:whoosh,0,0,0,0,72,,,0.0,
+eval,full,oneShots,72,phase5,effect:wind ambience,0,0,3,3,69,,0.0,0.0,0.0
+eval,full,shortSamples,710,phase5,source:accordion,7,1,0,7,703,0.875,1.0,0.0014225,0.9333333
+eval,full,shortSamples,710,phase5,source:guitar,83,3,13,96,614,0.9651163,0.8645833,0.004886,0.9120879
+eval,full,shortSamples,710,phase5,source:animal sound,9,0,3,12,698,1.0,0.75,0.0,0.8571429
+eval,full,shortSamples,710,phase5,source:bass guitar,16,0,11,27,683,1.0,0.5925926,0.0,0.744186
+eval,full,shortSamples,710,phase5,source:bell,4,1,11,15,695,0.8,0.2666667,0.0014388,0.4
+eval,full,shortSamples,710,phase5,effect:bird ambience,5,0,6,11,699,1.0,0.4545455,0.0,0.625
+eval,full,shortSamples,710,phase5,source:breath,5,2,13,18,692,0.7142857,0.2777778,0.0028902,0.4
+eval,full,shortSamples,710,phase5,effect:clap,6,6,17,23,687,0.5,0.2608696,0.0087336,0.3428571
+eval,full,shortSamples,710,phase5,effect:cowbell,8,0,2,10,700,1.0,0.8,0.0,0.8888889
+eval,full,shortSamples,710,phase5,effect:crash cymbal,12,2,4,16,694,0.8571429,0.75,0.0028818,0.8
+eval,full,shortSamples,710,phase5,effect:crowd ambience,22,6,1,23,687,0.7857143,0.9565217,0.0087336,0.8627451
+eval,full,shortSamples,710,phase5,effect:cymbal,14,2,25,39,671,0.875,0.3589744,0.0029806,0.5090909
+eval,full,shortSamples,710,phase5,source:drums,34,5,20,54,656,0.8717949,0.6296296,0.007622,0.7311828
+eval,full,shortSamples,710,phase5,source:environmental sound,11,4,12,23,687,0.7333333,0.4782609,0.0058224,0.5789474
+eval,full,shortSamples,710,phase5,effect:finger snap,12,2,6,18,692,0.8571429,0.6666667,0.0028902,0.75
+eval,full,shortSamples,710,phase5,source:foley,4,6,10,14,696,0.4,0.2857143,0.0086207,0.3333333
+eval,full,shortSamples,710,phase5,source:glockenspiel,10,0,13,23,687,1.0,0.4347826,0.0,0.6060606
+eval,full,shortSamples,710,phase5,source:gong,7,2,5,12,698,0.7777778,0.5833333,0.0028653,0.6666667
+eval,full,shortSamples,710,phase5,source:harmonica,21,5,0,21,689,0.8076923,1.0,0.0072569,0.893617
+eval,full,shortSamples,710,phase5,source:harp,8,6,4,12,698,0.5714286,0.6666667,0.008596,0.6153846
+eval,full,shortSamples,710,phase5,effect:hi-hat,1,0,24,25,685,1.0,0.04,0.0,0.0769231
+eval,full,shortSamples,710,phase5,effect:kick,7,1,20,27,683,0.875,0.2592593,0.0014641,0.4
+eval,full,shortSamples,710,phase5,effect:machine ambience,5,1,5,10,700,0.8333333,0.5,0.0014286,0.625
+eval,full,shortSamples,710,phase5,source:mallet instrument,23,1,3,26,684,0.9583333,0.8846154,0.001462,0.92
+eval,full,shortSamples,710,phase5,source:organ,4,4,4,8,702,0.5,0.5,0.005698,0.5
+eval,full,shortSamples,710,phase5,source:percussion,66,2,30,96,614,0.9705882,0.6875,0.0032573,0.804878
+eval,full,shortSamples,710,phase5,source:piano,9,2,2,11,699,0.8181818,0.8181818,0.0028612,0.8181818
+eval,full,shortSamples,710,phase5,effect:rain ambience,4,0,4,8,702,1.0,0.5,0.0,0.6666667
+eval,full,shortSamples,710,phase5,effect:siren,3,2,1,4,706,0.6,0.75,0.0028329,0.6666667
+eval,full,shortSamples,710,phase5,effect:snare,7,3,20,27,683,0.7,0.2592593,0.0043924,0.3783784
+eval,full,shortSamples,710,phase5,effect:spoken phrase,4,4,20,24,686,0.5,0.1666667,0.0058309,0.25
+eval,full,shortSamples,710,phase5,source:strings,8,2,5,13,697,0.8,0.6153846,0.0028694,0.6956522
+eval,full,shortSamples,710,phase5,source:tabla,3,0,0,3,707,1.0,1.0,0.0,1.0
+eval,full,shortSamples,710,phase5,effect:tambourine,3,0,3,6,704,1.0,0.5,0.0,0.6666667
+eval,full,shortSamples,710,phase5,source:trumpet,15,0,2,17,693,1.0,0.8823529,0.0,0.9375
+eval,full,shortSamples,710,phase5,effect:vinyl scratch,18,3,1,19,691,0.8571429,0.9473684,0.0043415,0.9
+eval,full,shortSamples,710,phase5,effect:vocal laugh,15,0,11,26,684,1.0,0.5769231,0.0,0.7317073
+eval,full,shortSamples,710,phase5,effect:vocal scream,27,0,6,33,677,1.0,0.8181818,0.0,0.9
+eval,full,shortSamples,710,phase5,effect:vocal shout,40,0,7,47,663,1.0,0.8510638,0.0,0.9195402
+eval,full,shortSamples,710,phase5,source:voice,68,7,33,101,609,0.9066667,0.6732673,0.0114943,0.7727273
+eval,full,shortSamples,710,phase5,effect:water ambience,4,1,7,11,699,0.8,0.3636364,0.0014306,0.5
+eval,full,shortSamples,710,phase5,effect:whisper,16,0,8,24,686,1.0,0.6666667,0.0,0.8
+eval,full,shortSamples,710,phase5,effect:whoosh,14,2,10,24,686,0.875,0.5833333,0.0029155,0.7
+eval,full,shortSamples,710,phase5,effect:wind ambience,4,5,10,14,696,0.4444444,0.2857143,0.0071839,0.3478261
+eval,full,medium,620,phase5,source:accordion,11,4,2,13,607,0.7333333,0.8461538,0.0065898,0.7857143
+eval,full,medium,620,phase5,source:guitar,15,1,14,29,591,0.9375,0.5172414,0.001692,0.6666667
+eval,full,medium,620,phase5,source:animal sound,16,1,31,47,573,0.9411765,0.3404255,0.0017452,0.5
+eval,full,medium,620,phase5,source:bass guitar,5,10,5,10,610,0.3333333,0.5,0.0163934,0.4
+eval,full,medium,620,phase5,source:bell,16,1,14,30,590,0.9411765,0.5333333,0.0016949,0.6808511
+eval,full,medium,620,phase5,effect:bird ambience,19,4,14,33,587,0.826087,0.5757576,0.0068143,0.6785714
+eval,full,medium,620,phase5,source:breath,7,1,19,26,594,0.875,0.2692308,0.0016835,0.4117647
+eval,full,medium,620,phase5,effect:clap,2,0,18,20,600,1.0,0.1,0.0,0.1818182
+eval,full,medium,620,phase5,effect:cowbell,9,1,3,12,608,0.9,0.75,0.0016447,0.8181818
+eval,full,medium,620,phase5,effect:crash cymbal,0,2,3,3,617,0.0,0.0,0.0032415,0.0
+eval,full,medium,620,phase5,effect:crowd ambience,21,10,1,22,598,0.6774194,0.9545455,0.0167224,0.7924528
+eval,full,medium,620,phase5,effect:cymbal,10,5,7,17,603,0.6666667,0.5882353,0.0082919,0.625
+eval,full,medium,620,phase5,source:drums,14,6,18,32,588,0.7,0.4375,0.0102041,0.5384615
+eval,full,medium,620,phase5,source:environmental sound,54,15,21,75,545,0.7826087,0.72,0.0275229,0.75
+eval,full,medium,620,phase5,effect:finger snap,10,5,1,11,609,0.6666667,0.9090909,0.0082102,0.7692308
+eval,full,medium,620,phase5,source:foley,6,3,24,30,590,0.6666667,0.2,0.0050847,0.3076923
+eval,full,medium,620,phase5,source:glockenspiel,5,1,5,10,610,0.8333333,0.5,0.0016393,0.625
+eval,full,medium,620,phase5,source:gong,20,4,6,26,594,0.8333333,0.7692308,0.006734,0.8
+eval,full,medium,620,phase5,source:harmonica,10,4,2,12,608,0.7142857,0.8333333,0.0065789,0.7692308
+eval,full,medium,620,phase5,source:harp,11,3,3,14,606,0.7857143,0.7857143,0.0049505,0.7857143
+eval,full,medium,620,phase5,effect:hi-hat,1,0,12,13,607,1.0,0.0769231,0.0,0.1428571
+eval,full,medium,620,phase5,effect:kick,0,0,13,13,607,,0.0,0.0,0.0
+eval,full,medium,620,phase5,effect:machine ambience,13,3,21,34,586,0.8125,0.3823529,0.0051195,0.52
+eval,full,medium,620,phase5,source:mallet instrument,12,6,7,19,601,0.6666667,0.6315789,0.0099834,0.6486486
+eval,full,medium,620,phase5,source:organ,8,4,1,9,611,0.6666667,0.8888889,0.0065466,0.7619048
+eval,full,medium,620,phase5,source:percussion,45,7,38,83,537,0.8653846,0.5421687,0.0130354,0.6666667
+eval,full,medium,620,phase5,source:piano,4,11,7,11,609,0.2666667,0.3636364,0.0180624,0.3076923
+eval,full,medium,620,phase5,effect:rain ambience,24,1,10,34,586,0.96,0.7058824,0.0017065,0.8135593
+eval,full,medium,620,phase5,effect:siren,9,0,6,15,605,1.0,0.6,0.0,0.75
+eval,full,medium,620,phase5,effect:snare,5,3,8,13,607,0.625,0.3846154,0.0049423,0.4761905
+eval,full,medium,620,phase5,effect:spoken phrase,5,1,38,43,577,0.8333333,0.1162791,0.0017331,0.2040816
+eval,full,medium,620,phase5,source:strings,12,0,6,18,602,1.0,0.6666667,0.0,0.8
+eval,full,medium,620,phase5,source:tabla,3,0,0,3,617,1.0,1.0,0.0,1.0
+eval,full,medium,620,phase5,effect:tambourine,6,1,3,9,611,0.8571429,0.6666667,0.0016367,0.75
+eval,full,medium,620,phase5,source:trumpet,3,0,2,5,615,1.0,0.6,0.0,0.75
+eval,full,medium,620,phase5,effect:vinyl scratch,6,3,0,6,614,0.6666667,1.0,0.004886,0.8
+eval,full,medium,620,phase5,effect:vocal laugh,10,3,9,19,601,0.7692308,0.5263158,0.0049917,0.625
+eval,full,medium,620,phase5,effect:vocal scream,3,1,7,10,610,0.75,0.3,0.0016393,0.4285714
+eval,full,medium,620,phase5,effect:vocal shout,19,4,6,25,595,0.826087,0.76,0.0067227,0.7916667
+eval,full,medium,620,phase5,source:voice,47,11,43,90,530,0.8103448,0.5222222,0.0207547,0.6351351
+eval,full,medium,620,phase5,effect:water ambience,19,14,15,34,586,0.5757576,0.5588235,0.0238908,0.5671642
+eval,full,medium,620,phase5,effect:whisper,12,0,6,18,602,1.0,0.6666667,0.0,0.8
+eval,full,medium,620,phase5,effect:whoosh,1,1,1,2,618,0.5,0.5,0.0016181,0.5
+eval,full,medium,620,phase5,effect:wind ambience,9,6,19,28,592,0.6,0.3214286,0.0101351,0.4186047
+eval,fast,all,1402,before,source:accordion,17,4,3,20,1382,0.8095238,0.85,0.0028944,0.8292683
+eval,fast,all,1402,before,source:guitar,104,28,26,130,1272,0.7878788,0.8,0.0220126,0.7938931
+eval,fast,all,1402,before,source:animal sound,29,17,31,60,1342,0.6304348,0.4833333,0.0126677,0.5471698
+eval,fast,all,1402,before,source:bass guitar,22,7,20,42,1360,0.7586207,0.5238095,0.0051471,0.6197183
+eval,fast,all,1402,before,source:bell,21,25,24,45,1357,0.4565217,0.4666667,0.018423,0.4615385
+eval,fast,all,1402,before,effect:bird ambience,21,3,24,45,1357,0.875,0.4666667,0.0022108,0.6086957
+eval,fast,all,1402,before,source:breath,17,14,28,45,1357,0.5483871,0.3777778,0.0103169,0.4473684
+eval,fast,all,1402,before,effect:clap,12,3,33,45,1357,0.8,0.2666667,0.0022108,0.4
+eval,fast,all,1402,before,effect:cowbell,15,1,7,22,1380,0.9375,0.6818182,0.0007246,0.7894737
+eval,fast,all,1402,before,effect:crash cymbal,11,4,8,19,1383,0.7333333,0.5789474,0.0028923,0.6470588
+eval,fast,all,1402,before,effect:crowd ambience,31,4,14,45,1357,0.8857143,0.6888889,0.0029477,0.775
+eval,fast,all,1402,before,effect:cymbal,32,23,30,62,1340,0.5818182,0.516129,0.0171642,0.5470085
+eval,fast,all,1402,before,source:drums,45,10,55,100,1302,0.8181818,0.45,0.0076805,0.5806452
+eval,fast,all,1402,before,source:environmental sound,63,14,39,102,1300,0.8181818,0.6176471,0.0107692,0.7039106
+eval,fast,all,1402,before,effect:finger snap,20,3,9,29,1373,0.8695652,0.6896552,0.002185,0.7692308
+eval,fast,all,1402,before,source:foley,23,93,22,45,1357,0.1982759,0.5111111,0.0685335,0.2857143
+eval,fast,all,1402,before,source:glockenspiel,15,1,18,33,1369,0.9375,0.4545455,0.0007305,0.6122449
+eval,fast,all,1402,before,source:gong,27,2,11,38,1364,0.9310345,0.7105263,0.0014663,0.8059701
+eval,fast,all,1402,before,source:harmonica,31,9,3,34,1368,0.775,0.9117647,0.0065789,0.8378378
+eval,fast,all,1402,before,source:harp,14,7,12,26,1376,0.6666667,0.5384615,0.0050872,0.5957447
+eval,fast,all,1402,before,effect:hi-hat,18,6,26,44,1358,0.75,0.4090909,0.0044183,0.5294118
+eval,fast,all,1402,before,effect:kick,31,11,14,45,1357,0.7380952,0.6888889,0.0081061,0.7126437
+eval,fast,all,1402,before,effect:machine ambience,22,19,23,45,1357,0.5365854,0.4888889,0.0140015,0.5116279
+eval,fast,all,1402,before,source:mallet instrument,33,9,12,45,1357,0.7857143,0.7333333,0.0066323,0.7586207
+eval,fast,all,1402,before,source:organ,10,1,9,19,1383,0.9090909,0.5263158,0.0007231,0.6666667
+eval,fast,all,1402,before,source:percussion,123,24,70,193,1209,0.8367347,0.6373057,0.0198511,0.7235294
+eval,fast,all,1402,before,source:piano,15,7,10,25,1377,0.6818182,0.6,0.0050835,0.6382979
+eval,fast,all,1402,before,effect:rain ambience,33,13,12,45,1357,0.7173913,0.7333333,0.00958,0.7252747
+eval,fast,all,1402,before,effect:siren,13,2,7,20,1382,0.8666667,0.65,0.0014472,0.7428571
+eval,fast,all,1402,before,effect:snare,15,5,30,45,1357,0.75,0.3333333,0.0036846,0.4615385
+eval,fast,all,1402,before,effect:spoken phrase,24,9,44,68,1334,0.7272727,0.3529412,0.0067466,0.4752475
+eval,fast,all,1402,before,source:strings,22,3,12,34,1368,0.88,0.6470588,0.002193,0.7457627
+eval,fast,all,1402,before,source:tabla,6,0,0,6,1396,1.0,1.0,0.0,1.0
+eval,fast,all,1402,before,effect:tambourine,5,1,10,15,1387,0.8333333,0.3333333,0.000721,0.4761905
+eval,fast,all,1402,before,source:trumpet,19,0,4,23,1379,1.0,0.826087,0.0,0.9047619
+eval,fast,all,1402,before,effect:vinyl scratch,26,5,4,30,1372,0.8387097,0.8666667,0.0036443,0.852459
+eval,fast,all,1402,before,effect:vocal laugh,26,3,19,45,1357,0.8965517,0.5777778,0.0022108,0.7027027
+eval,fast,all,1402,before,effect:vocal scream,27,0,16,43,1359,1.0,0.627907,0.0,0.7714286
+eval,fast,all,1402,before,effect:vocal shout,45,2,27,72,1330,0.9574468,0.625,0.0015038,0.7563025
+eval,fast,all,1402,before,source:voice,81,8,111,192,1210,0.9101124,0.421875,0.0066116,0.5765125
+eval,fast,all,1402,before,effect:water ambience,27,42,18,45,1357,0.3913043,0.6,0.0309506,0.4736842
+eval,fast,all,1402,before,effect:whisper,22,1,21,43,1359,0.9565217,0.5116279,0.0007358,0.6666667
+eval,fast,all,1402,before,effect:whoosh,14,2,12,26,1376,0.875,0.5384615,0.0014535,0.6666667
+eval,fast,all,1402,before,effect:wind ambience,17,37,28,45,1357,0.3148148,0.3777778,0.027266,0.3434343
+eval,fast,oneShots,72,before,source:accordion,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,before,source:guitar,2,1,3,5,67,0.6666667,0.4,0.0149254,0.5
+eval,fast,oneShots,72,before,source:animal sound,0,1,1,1,71,0.0,0.0,0.0140845,0.0
+eval,fast,oneShots,72,before,source:bass guitar,1,0,4,5,67,1.0,0.2,0.0,0.3333333
+eval,fast,oneShots,72,before,source:bell,0,1,0,0,72,0.0,,0.0138889,0.0
+eval,fast,oneShots,72,before,effect:bird ambience,0,0,1,1,71,,0.0,0.0,0.0
+eval,fast,oneShots,72,before,source:breath,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,before,effect:clap,2,0,0,2,70,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,before,effect:cowbell,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,before,effect:crash cymbal,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,before,effect:crowd ambience,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,before,effect:cymbal,4,1,2,6,66,0.8,0.6666667,0.0151515,0.7272727
+eval,fast,oneShots,72,before,source:drums,4,0,10,14,58,1.0,0.2857143,0.0,0.4444444
+eval,fast,oneShots,72,before,source:environmental sound,3,0,1,4,68,1.0,0.75,0.0,0.8571429
+eval,fast,oneShots,72,before,effect:finger snap,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,before,source:foley,1,8,0,1,71,0.1111111,1.0,0.1126761,0.2
+eval,fast,oneShots,72,before,source:glockenspiel,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,before,source:gong,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,before,source:harmonica,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,before,source:harp,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,before,effect:hi-hat,4,0,2,6,66,1.0,0.6666667,0.0,0.8
+eval,fast,oneShots,72,before,effect:kick,4,4,1,5,67,0.5,0.8,0.0597015,0.6153846
+eval,fast,oneShots,72,before,effect:machine ambience,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,before,source:mallet instrument,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,before,source:organ,0,0,2,2,70,,0.0,0.0,0.0
+eval,fast,oneShots,72,before,source:percussion,13,2,1,14,58,0.8666667,0.9285714,0.0344828,0.8965517
+eval,fast,oneShots,72,before,source:piano,3,0,0,3,69,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,before,effect:rain ambience,2,1,1,3,69,0.6666667,0.6666667,0.0144928,0.6666667
+eval,fast,oneShots,72,before,effect:siren,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,before,effect:snare,4,0,1,5,67,1.0,0.8,0.0,0.8888889
+eval,fast,oneShots,72,before,effect:spoken phrase,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,before,source:strings,2,0,1,3,69,1.0,0.6666667,0.0,0.8
+eval,fast,oneShots,72,before,source:tabla,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,before,effect:tambourine,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,before,source:trumpet,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,before,effect:vinyl scratch,2,0,3,5,67,1.0,0.4,0.0,0.5714286
+eval,fast,oneShots,72,before,effect:vocal laugh,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,before,effect:vocal scream,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,before,effect:vocal shout,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,before,source:voice,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,fast,oneShots,72,before,effect:water ambience,0,3,0,0,72,0.0,,0.0416667,0.0
+eval,fast,oneShots,72,before,effect:whisper,0,1,1,1,71,0.0,0.0,0.0140845,0.0
+eval,fast,oneShots,72,before,effect:whoosh,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,before,effect:wind ambience,1,1,2,3,69,0.5,0.3333333,0.0144928,0.4
+eval,fast,shortSamples,710,before,source:accordion,7,1,0,7,703,0.875,1.0,0.0014225,0.9333333
+eval,fast,shortSamples,710,before,source:guitar,78,8,18,96,614,0.9069767,0.8125,0.0130293,0.8571429
+eval,fast,shortSamples,710,before,source:animal sound,12,14,0,12,698,0.4615385,1.0,0.0200573,0.6315789
+eval,fast,shortSamples,710,before,source:bass guitar,16,0,11,27,683,1.0,0.5925926,0.0,0.744186
+eval,fast,shortSamples,710,before,source:bell,3,13,12,15,695,0.1875,0.2,0.018705,0.1935484
+eval,fast,shortSamples,710,before,effect:bird ambience,5,0,6,11,699,1.0,0.4545455,0.0,0.625
+eval,fast,shortSamples,710,before,source:breath,5,4,13,18,692,0.5555556,0.2777778,0.0057803,0.3703704
+eval,fast,shortSamples,710,before,effect:clap,8,3,15,23,687,0.7272727,0.3478261,0.0043668,0.4705882
+eval,fast,shortSamples,710,before,effect:cowbell,8,0,2,10,700,1.0,0.8,0.0,0.8888889
+eval,fast,shortSamples,710,before,effect:crash cymbal,11,2,5,16,694,0.8461538,0.6875,0.0028818,0.7586207
+eval,fast,shortSamples,710,before,effect:crowd ambience,18,3,5,23,687,0.8571429,0.7826087,0.0043668,0.8181818
+eval,fast,shortSamples,710,before,effect:cymbal,16,7,23,39,671,0.6956522,0.4102564,0.0104322,0.516129
+eval,fast,shortSamples,710,before,source:drums,29,6,25,54,656,0.8285714,0.537037,0.0091463,0.6516854
+eval,fast,shortSamples,710,before,source:environmental sound,11,4,12,23,687,0.7333333,0.4782609,0.0058224,0.5789474
+eval,fast,shortSamples,710,before,effect:finger snap,11,0,7,18,692,1.0,0.6111111,0.0,0.7586207
+eval,fast,shortSamples,710,before,source:foley,9,53,5,14,696,0.1451613,0.6428571,0.0761494,0.2368421
+eval,fast,shortSamples,710,before,source:glockenspiel,10,0,13,23,687,1.0,0.4347826,0.0,0.6060606
+eval,fast,shortSamples,710,before,source:gong,7,0,5,12,698,1.0,0.5833333,0.0,0.7368421
+eval,fast,shortSamples,710,before,source:harmonica,21,5,0,21,689,0.8076923,1.0,0.0072569,0.893617
+eval,fast,shortSamples,710,before,source:harp,7,6,5,12,698,0.5384615,0.5833333,0.008596,0.56
+eval,fast,shortSamples,710,before,effect:hi-hat,9,2,16,25,685,0.8181818,0.36,0.0029197,0.5
+eval,fast,shortSamples,710,before,effect:kick,22,5,5,27,683,0.8148148,0.8148148,0.0073206,0.8148148
+eval,fast,shortSamples,710,before,effect:machine ambience,5,5,5,10,700,0.5,0.5,0.0071429,0.5
+eval,fast,shortSamples,710,before,source:mallet instrument,23,4,3,26,684,0.8518519,0.8846154,0.005848,0.8679245
+eval,fast,shortSamples,710,before,source:organ,4,1,4,8,702,0.8,0.5,0.0014245,0.6153846
+eval,fast,shortSamples,710,before,source:percussion,73,6,23,96,614,0.9240506,0.7604167,0.009772,0.8342857
+eval,fast,shortSamples,710,before,source:piano,9,2,2,11,699,0.8181818,0.8181818,0.0028612,0.8181818
+eval,fast,shortSamples,710,before,effect:rain ambience,5,0,3,8,702,1.0,0.625,0.0,0.7692308
+eval,fast,shortSamples,710,before,effect:siren,3,2,1,4,706,0.6,0.75,0.0028329,0.6666667
+eval,fast,shortSamples,710,before,effect:snare,7,3,20,27,683,0.7,0.2592593,0.0043924,0.3783784
+eval,fast,shortSamples,710,before,effect:spoken phrase,12,5,12,24,686,0.7058824,0.5,0.0072886,0.5853659
+eval,fast,shortSamples,710,before,source:strings,8,2,5,13,697,0.8,0.6153846,0.0028694,0.6956522
+eval,fast,shortSamples,710,before,source:tabla,3,0,0,3,707,1.0,1.0,0.0,1.0
+eval,fast,shortSamples,710,before,effect:tambourine,3,0,3,6,704,1.0,0.5,0.0,0.6666667
+eval,fast,shortSamples,710,before,source:trumpet,15,0,2,17,693,1.0,0.8823529,0.0,0.9375
+eval,fast,shortSamples,710,before,effect:vinyl scratch,18,3,1,19,691,0.8571429,0.9473684,0.0043415,0.9
+eval,fast,shortSamples,710,before,effect:vocal laugh,13,0,13,26,684,1.0,0.5,0.0,0.6666667
+eval,fast,shortSamples,710,before,effect:vocal scream,24,0,9,33,677,1.0,0.7272727,0.0,0.8421053
+eval,fast,shortSamples,710,before,effect:vocal shout,30,1,17,47,663,0.9677419,0.6382979,0.0015083,0.7692308
+eval,fast,shortSamples,710,before,source:voice,47,2,54,101,609,0.9591837,0.4653465,0.0032841,0.6266667
+eval,fast,shortSamples,710,before,effect:water ambience,5,12,6,11,699,0.2941176,0.4545455,0.0171674,0.3571429
+eval,fast,shortSamples,710,before,effect:whisper,11,0,13,24,686,1.0,0.4583333,0.0,0.6285714
+eval,fast,shortSamples,710,before,effect:whoosh,14,2,10,24,686,0.875,0.5833333,0.0029155,0.7
+eval,fast,shortSamples,710,before,effect:wind ambience,6,10,8,14,696,0.375,0.4285714,0.0143678,0.4
+eval,fast,medium,620,before,source:accordion,10,3,3,13,607,0.7692308,0.7692308,0.0049423,0.7692308
+eval,fast,medium,620,before,source:guitar,24,19,5,29,591,0.5581395,0.8275862,0.0321489,0.6666667
+eval,fast,medium,620,before,source:animal sound,17,2,30,47,573,0.8947368,0.3617021,0.0034904,0.5151515
+eval,fast,medium,620,before,source:bass guitar,5,7,5,10,610,0.4166667,0.5,0.0114754,0.4545455
+eval,fast,medium,620,before,source:bell,18,11,12,30,590,0.6206897,0.6,0.0186441,0.6101695
+eval,fast,medium,620,before,effect:bird ambience,16,3,17,33,587,0.8421053,0.4848485,0.0051107,0.6153846
+eval,fast,medium,620,before,source:breath,11,10,15,26,594,0.5238095,0.4230769,0.016835,0.4680851
+eval,fast,medium,620,before,effect:clap,2,0,18,20,600,1.0,0.1,0.0,0.1818182
+eval,fast,medium,620,before,effect:cowbell,7,1,5,12,608,0.875,0.5833333,0.0016447,0.7
+eval,fast,medium,620,before,effect:crash cymbal,0,2,3,3,617,0.0,0.0,0.0032415,0.0
+eval,fast,medium,620,before,effect:crowd ambience,13,1,9,22,598,0.9285714,0.5909091,0.0016722,0.7222222
+eval,fast,medium,620,before,effect:cymbal,12,15,5,17,603,0.4444444,0.7058824,0.0248756,0.5454545
+eval,fast,medium,620,before,source:drums,12,4,20,32,588,0.75,0.375,0.0068027,0.5
+eval,fast,medium,620,before,source:environmental sound,49,10,26,75,545,0.8305085,0.6533333,0.0183486,0.7313433
+eval,fast,medium,620,before,effect:finger snap,9,3,2,11,609,0.75,0.8181818,0.0049261,0.7826087
+eval,fast,medium,620,before,source:foley,13,32,17,30,590,0.2888889,0.4333333,0.0542373,0.3466667
+eval,fast,medium,620,before,source:glockenspiel,5,1,5,10,610,0.8333333,0.5,0.0016393,0.625
+eval,fast,medium,620,before,source:gong,20,2,6,26,594,0.9090909,0.7692308,0.003367,0.8333333
+eval,fast,medium,620,before,source:harmonica,9,4,3,12,608,0.6923077,0.75,0.0065789,0.72
+eval,fast,medium,620,before,source:harp,7,1,7,14,606,0.875,0.5,0.0016502,0.6363636
+eval,fast,medium,620,before,effect:hi-hat,5,4,8,13,607,0.5555556,0.3846154,0.0065898,0.4545455
+eval,fast,medium,620,before,effect:kick,5,2,8,13,607,0.7142857,0.3846154,0.0032949,0.5
+eval,fast,medium,620,before,effect:machine ambience,16,14,18,34,586,0.5333333,0.4705882,0.0238908,0.5
+eval,fast,medium,620,before,source:mallet instrument,10,5,9,19,601,0.6666667,0.5263158,0.0083195,0.5882353
+eval,fast,medium,620,before,source:organ,6,0,3,9,611,1.0,0.6666667,0.0,0.8
+eval,fast,medium,620,before,source:percussion,37,16,46,83,537,0.6981132,0.4457831,0.0297952,0.5441176
+eval,fast,medium,620,before,source:piano,3,5,8,11,609,0.375,0.2727273,0.0082102,0.3157895
+eval,fast,medium,620,before,effect:rain ambience,26,12,8,34,586,0.6842105,0.7647059,0.0204778,0.7222222
+eval,fast,medium,620,before,effect:siren,9,0,6,15,605,1.0,0.6,0.0,0.75
+eval,fast,medium,620,before,effect:snare,4,2,9,13,607,0.6666667,0.3076923,0.0032949,0.4210526
+eval,fast,medium,620,before,effect:spoken phrase,11,4,32,43,577,0.7333333,0.255814,0.0069324,0.3793103
+eval,fast,medium,620,before,source:strings,12,1,6,18,602,0.9230769,0.6666667,0.0016611,0.7741935
+eval,fast,medium,620,before,source:tabla,3,0,0,3,617,1.0,1.0,0.0,1.0
+eval,fast,medium,620,before,effect:tambourine,2,1,7,9,611,0.6666667,0.2222222,0.0016367,0.3333333
+eval,fast,medium,620,before,source:trumpet,3,0,2,5,615,1.0,0.6,0.0,0.75
+eval,fast,medium,620,before,effect:vinyl scratch,6,2,0,6,614,0.75,1.0,0.0032573,0.8571429
+eval,fast,medium,620,before,effect:vocal laugh,13,3,6,19,601,0.8125,0.6842105,0.0049917,0.7428571
+eval,fast,medium,620,before,effect:vocal scream,3,0,7,10,610,1.0,0.3,0.0,0.4615385
+eval,fast,medium,620,before,effect:vocal shout,15,1,10,25,595,0.9375,0.6,0.0016807,0.7317073
+eval,fast,medium,620,before,source:voice,33,5,57,90,530,0.8684211,0.3666667,0.009434,0.515625
+eval,fast,medium,620,before,effect:water ambience,22,27,12,34,586,0.4489796,0.6470588,0.0460751,0.5301205
+eval,fast,medium,620,before,effect:whisper,11,0,7,18,602,1.0,0.6111111,0.0,0.7586207
+eval,fast,medium,620,before,effect:whoosh,0,0,2,2,618,,0.0,0.0,0.0
+eval,fast,medium,620,before,effect:wind ambience,10,26,18,28,592,0.2777778,0.3571429,0.0439189,0.3125
+eval,fast,all,1402,phase4,source:accordion,17,4,3,20,1382,0.8095238,0.85,0.0028944,0.8292683
+eval,fast,all,1402,phase4,source:guitar,104,28,26,130,1272,0.7878788,0.8,0.0220126,0.7938931
+eval,fast,all,1402,phase4,source:animal sound,34,12,26,60,1342,0.7391304,0.5666667,0.0089419,0.6415094
+eval,fast,all,1402,phase4,source:bass guitar,22,10,20,42,1360,0.6875,0.5238095,0.0073529,0.5945946
+eval,fast,all,1402,phase4,source:bell,21,25,24,45,1357,0.4565217,0.4666667,0.018423,0.4615385
+eval,fast,all,1402,phase4,effect:bird ambience,21,3,24,45,1357,0.875,0.4666667,0.0022108,0.6086957
+eval,fast,all,1402,phase4,source:breath,13,5,32,45,1357,0.7222222,0.2888889,0.0036846,0.4126984
+eval,fast,all,1402,phase4,effect:clap,16,12,29,45,1357,0.5714286,0.3555556,0.008843,0.4383562
+eval,fast,all,1402,phase4,effect:cowbell,15,1,7,22,1380,0.9375,0.6818182,0.0007246,0.7894737
+eval,fast,all,1402,phase4,effect:crash cymbal,12,4,7,19,1383,0.75,0.6315789,0.0028923,0.6857143
+eval,fast,all,1402,phase4,effect:crowd ambience,39,10,6,45,1357,0.7959184,0.8666667,0.0073692,0.8297872
+eval,fast,all,1402,phase4,effect:cymbal,28,8,34,62,1340,0.7777778,0.4516129,0.0059701,0.5714286
+eval,fast,all,1402,phase4,source:drums,57,10,43,100,1302,0.8507463,0.57,0.0076805,0.6826347
+eval,fast,all,1402,phase4,source:environmental sound,68,19,34,102,1300,0.7816092,0.6666667,0.0146154,0.7195767
+eval,fast,all,1402,phase4,effect:finger snap,22,7,7,29,1373,0.7586207,0.7586207,0.0050983,0.7586207
+eval,fast,all,1402,phase4,source:foley,17,19,28,45,1357,0.4722222,0.3777778,0.0140015,0.4197531
+eval,fast,all,1402,phase4,source:glockenspiel,15,1,18,33,1369,0.9375,0.4545455,0.0007305,0.6122449
+eval,fast,all,1402,phase4,source:gong,27,6,11,38,1364,0.8181818,0.7105263,0.0043988,0.7605634
+eval,fast,all,1402,phase4,source:harmonica,31,9,3,34,1368,0.775,0.9117647,0.0065789,0.8378378
+eval,fast,all,1402,phase4,source:harp,19,9,7,26,1376,0.6785714,0.7307692,0.0065407,0.7037037
+eval,fast,all,1402,phase4,effect:hi-hat,8,2,36,44,1358,0.8,0.1818182,0.0014728,0.2962963
+eval,fast,all,1402,phase4,effect:kick,19,8,26,45,1357,0.7037037,0.4222222,0.0058954,0.5277778
+eval,fast,all,1402,phase4,effect:machine ambience,19,4,26,45,1357,0.826087,0.4222222,0.0029477,0.5588235
+eval,fast,all,1402,phase4,source:mallet instrument,33,3,12,45,1357,0.9166667,0.7333333,0.0022108,0.8148148
+eval,fast,all,1402,phase4,source:organ,12,8,7,19,1383,0.6,0.6315789,0.0057845,0.6153846
+eval,fast,all,1402,phase4,source:percussion,121,10,72,193,1209,0.9236641,0.626943,0.0082713,0.7469136
+eval,fast,all,1402,phase4,source:piano,15,8,10,25,1377,0.6521739,0.6,0.0058097,0.625
+eval,fast,all,1402,phase4,effect:rain ambience,33,14,12,45,1357,0.7021277,0.7333333,0.0103169,0.7173913
+eval,fast,all,1402,phase4,effect:siren,13,2,7,20,1382,0.8666667,0.65,0.0014472,0.7428571
+eval,fast,all,1402,phase4,effect:snare,13,5,32,45,1357,0.7222222,0.2888889,0.0036846,0.4126984
+eval,fast,all,1402,phase4,effect:spoken phrase,10,5,58,68,1334,0.6666667,0.1470588,0.0037481,0.2409639
+eval,fast,all,1402,phase4,source:strings,21,3,13,34,1368,0.875,0.6176471,0.002193,0.7241379
+eval,fast,all,1402,phase4,source:tabla,6,0,0,6,1396,1.0,1.0,0.0,1.0
+eval,fast,all,1402,phase4,effect:tambourine,9,1,6,15,1387,0.9,0.6,0.000721,0.72
+eval,fast,all,1402,phase4,source:trumpet,19,0,4,23,1379,1.0,0.826087,0.0,0.9047619
+eval,fast,all,1402,phase4,effect:vinyl scratch,26,5,4,30,1372,0.8387097,0.8666667,0.0036443,0.852459
+eval,fast,all,1402,phase4,effect:vocal laugh,27,5,18,45,1357,0.84375,0.6,0.0036846,0.7012987
+eval,fast,all,1402,phase4,effect:vocal scream,27,0,16,43,1359,1.0,0.627907,0.0,0.7714286
+eval,fast,all,1402,phase4,effect:vocal shout,52,4,20,72,1330,0.9285714,0.7222222,0.0030075,0.8125
+eval,fast,all,1402,phase4,source:voice,92,8,100,192,1210,0.92,0.4791667,0.0066116,0.630137
+eval,fast,all,1402,phase4,effect:water ambience,14,7,31,45,1357,0.6666667,0.3111111,0.0051584,0.4242424
+eval,fast,all,1402,phase4,effect:whisper,19,1,24,43,1359,0.95,0.4418605,0.0007358,0.6031746
+eval,fast,all,1402,phase4,effect:whoosh,14,2,12,26,1376,0.875,0.5384615,0.0014535,0.6666667
+eval,fast,all,1402,phase4,effect:wind ambience,11,17,34,45,1357,0.3928571,0.2444444,0.0125276,0.3013699
+eval,fast,oneShots,72,phase4,source:accordion,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase4,source:guitar,2,1,3,5,67,0.6666667,0.4,0.0149254,0.5
+eval,fast,oneShots,72,phase4,source:animal sound,0,0,1,1,71,,0.0,0.0,0.0
+eval,fast,oneShots,72,phase4,source:bass guitar,1,0,4,5,67,1.0,0.2,0.0,0.3333333
+eval,fast,oneShots,72,phase4,source:bell,0,1,0,0,72,0.0,,0.0138889,0.0
+eval,fast,oneShots,72,phase4,effect:bird ambience,0,0,1,1,71,,0.0,0.0,0.0
+eval,fast,oneShots,72,phase4,source:breath,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,phase4,effect:clap,2,0,0,2,70,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,phase4,effect:cowbell,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase4,effect:crash cymbal,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase4,effect:crowd ambience,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase4,effect:cymbal,4,1,2,6,66,0.8,0.6666667,0.0151515,0.7272727
+eval,fast,oneShots,72,phase4,source:drums,12,0,2,14,58,1.0,0.8571429,0.0,0.9230769
+eval,fast,oneShots,72,phase4,source:environmental sound,3,0,1,4,68,1.0,0.75,0.0,0.8571429
+eval,fast,oneShots,72,phase4,effect:finger snap,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase4,source:foley,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,fast,oneShots,72,phase4,source:glockenspiel,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase4,source:gong,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase4,source:harmonica,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,phase4,source:harp,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase4,effect:hi-hat,5,0,1,6,66,1.0,0.8333333,0.0,0.9090909
+eval,fast,oneShots,72,phase4,effect:kick,5,4,0,5,67,0.5555556,1.0,0.0597015,0.7142857
+eval,fast,oneShots,72,phase4,effect:machine ambience,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,phase4,source:mallet instrument,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase4,source:organ,0,0,2,2,70,,0.0,0.0,0.0
+eval,fast,oneShots,72,phase4,source:percussion,13,1,1,14,58,0.9285714,0.9285714,0.0172414,0.9285714
+eval,fast,oneShots,72,phase4,source:piano,3,0,0,3,69,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,phase4,effect:rain ambience,2,1,1,3,69,0.6666667,0.6666667,0.0144928,0.6666667
+eval,fast,oneShots,72,phase4,effect:siren,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,phase4,effect:snare,2,0,3,5,67,1.0,0.4,0.0,0.5714286
+eval,fast,oneShots,72,phase4,effect:spoken phrase,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,phase4,source:strings,1,0,2,3,69,1.0,0.3333333,0.0,0.5
+eval,fast,oneShots,72,phase4,source:tabla,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase4,effect:tambourine,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase4,source:trumpet,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,phase4,effect:vinyl scratch,2,0,3,5,67,1.0,0.4,0.0,0.5714286
+eval,fast,oneShots,72,phase4,effect:vocal laugh,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase4,effect:vocal scream,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase4,effect:vocal shout,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase4,source:voice,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,fast,oneShots,72,phase4,effect:water ambience,0,1,0,0,72,0.0,,0.0138889,0.0
+eval,fast,oneShots,72,phase4,effect:whisper,0,1,1,1,71,0.0,0.0,0.0140845,0.0
+eval,fast,oneShots,72,phase4,effect:whoosh,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase4,effect:wind ambience,0,0,3,3,69,,0.0,0.0,0.0
+eval,fast,shortSamples,710,phase4,source:accordion,7,1,0,7,703,0.875,1.0,0.0014225,0.9333333
+eval,fast,shortSamples,710,phase4,source:guitar,78,8,18,96,614,0.9069767,0.8125,0.0130293,0.8571429
+eval,fast,shortSamples,710,phase4,source:animal sound,12,7,0,12,698,0.6315789,1.0,0.0100287,0.7741935
+eval,fast,shortSamples,710,phase4,source:bass guitar,16,0,11,27,683,1.0,0.5925926,0.0,0.744186
+eval,fast,shortSamples,710,phase4,source:bell,3,13,12,15,695,0.1875,0.2,0.018705,0.1935484
+eval,fast,shortSamples,710,phase4,effect:bird ambience,5,0,6,11,699,1.0,0.4545455,0.0,0.625
+eval,fast,shortSamples,710,phase4,source:breath,5,4,13,18,692,0.5555556,0.2777778,0.0057803,0.3703704
+eval,fast,shortSamples,710,phase4,effect:clap,10,8,13,23,687,0.5555556,0.4347826,0.0116448,0.4878049
+eval,fast,shortSamples,710,phase4,effect:cowbell,8,0,2,10,700,1.0,0.8,0.0,0.8888889
+eval,fast,shortSamples,710,phase4,effect:crash cymbal,12,2,4,16,694,0.8571429,0.75,0.0028818,0.8
+eval,fast,shortSamples,710,phase4,effect:crowd ambience,21,4,2,23,687,0.84,0.9130435,0.0058224,0.875
+eval,fast,shortSamples,710,phase4,effect:cymbal,14,2,25,39,671,0.875,0.3589744,0.0029806,0.5090909
+eval,fast,shortSamples,710,phase4,source:drums,32,6,22,54,656,0.8421053,0.5925926,0.0091463,0.6956522
+eval,fast,shortSamples,710,phase4,source:environmental sound,11,4,12,23,687,0.7333333,0.4782609,0.0058224,0.5789474
+eval,fast,shortSamples,710,phase4,effect:finger snap,12,2,6,18,692,0.8571429,0.6666667,0.0028902,0.75
+eval,fast,shortSamples,710,phase4,source:foley,7,12,7,14,696,0.3684211,0.5,0.0172414,0.4242424
+eval,fast,shortSamples,710,phase4,source:glockenspiel,10,0,13,23,687,1.0,0.4347826,0.0,0.6060606
+eval,fast,shortSamples,710,phase4,source:gong,7,2,5,12,698,0.7777778,0.5833333,0.0028653,0.6666667
+eval,fast,shortSamples,710,phase4,source:harmonica,21,5,0,21,689,0.8076923,1.0,0.0072569,0.893617
+eval,fast,shortSamples,710,phase4,source:harp,8,6,4,12,698,0.5714286,0.6666667,0.008596,0.6153846
+eval,fast,shortSamples,710,phase4,effect:hi-hat,2,2,23,25,685,0.5,0.08,0.0029197,0.137931
+eval,fast,shortSamples,710,phase4,effect:kick,12,3,15,27,683,0.8,0.4444444,0.0043924,0.5714286
+eval,fast,shortSamples,710,phase4,effect:machine ambience,5,1,5,10,700,0.8333333,0.5,0.0014286,0.625
+eval,fast,shortSamples,710,phase4,source:mallet instrument,23,1,3,26,684,0.9583333,0.8846154,0.001462,0.92
+eval,fast,shortSamples,710,phase4,source:organ,4,4,4,8,702,0.5,0.5,0.005698,0.5
+eval,fast,shortSamples,710,phase4,source:percussion,64,2,32,96,614,0.969697,0.6666667,0.0032573,0.7901235
+eval,fast,shortSamples,710,phase4,source:piano,9,2,2,11,699,0.8181818,0.8181818,0.0028612,0.8181818
+eval,fast,shortSamples,710,phase4,effect:rain ambience,5,0,3,8,702,1.0,0.625,0.0,0.7692308
+eval,fast,shortSamples,710,phase4,effect:siren,3,2,1,4,706,0.6,0.75,0.0028329,0.6666667
+eval,fast,shortSamples,710,phase4,effect:snare,7,3,20,27,683,0.7,0.2592593,0.0043924,0.3783784
+eval,fast,shortSamples,710,phase4,effect:spoken phrase,4,4,20,24,686,0.5,0.1666667,0.0058309,0.25
+eval,fast,shortSamples,710,phase4,source:strings,8,2,5,13,697,0.8,0.6153846,0.0028694,0.6956522
+eval,fast,shortSamples,710,phase4,source:tabla,3,0,0,3,707,1.0,1.0,0.0,1.0
+eval,fast,shortSamples,710,phase4,effect:tambourine,3,0,3,6,704,1.0,0.5,0.0,0.6666667
+eval,fast,shortSamples,710,phase4,source:trumpet,15,0,2,17,693,1.0,0.8823529,0.0,0.9375
+eval,fast,shortSamples,710,phase4,effect:vinyl scratch,18,3,1,19,691,0.8571429,0.9473684,0.0043415,0.9
+eval,fast,shortSamples,710,phase4,effect:vocal laugh,15,4,11,26,684,0.7894737,0.5769231,0.005848,0.6666667
+eval,fast,shortSamples,710,phase4,effect:vocal scream,24,0,9,33,677,1.0,0.7272727,0.0,0.8421053
+eval,fast,shortSamples,710,phase4,effect:vocal shout,35,1,12,47,663,0.9722222,0.7446809,0.0015083,0.8433735
+eval,fast,shortSamples,710,phase4,source:voice,57,2,44,101,609,0.9661017,0.5643564,0.0032841,0.7125
+eval,fast,shortSamples,710,phase4,effect:water ambience,3,3,8,11,699,0.5,0.2727273,0.0042918,0.3529412
+eval,fast,shortSamples,710,phase4,effect:whisper,10,0,14,24,686,1.0,0.4166667,0.0,0.5882353
+eval,fast,shortSamples,710,phase4,effect:whoosh,14,2,10,24,686,0.875,0.5833333,0.0029155,0.7
+eval,fast,shortSamples,710,phase4,effect:wind ambience,2,7,12,14,696,0.2222222,0.1428571,0.0100575,0.173913
+eval,fast,medium,620,phase4,source:accordion,10,3,3,13,607,0.7692308,0.7692308,0.0049423,0.7692308
+eval,fast,medium,620,phase4,source:guitar,24,19,5,29,591,0.5581395,0.8275862,0.0321489,0.6666667
+eval,fast,medium,620,phase4,source:animal sound,22,5,25,47,573,0.8148148,0.4680851,0.008726,0.5945946
+eval,fast,medium,620,phase4,source:bass guitar,5,10,5,10,610,0.3333333,0.5,0.0163934,0.4
+eval,fast,medium,620,phase4,source:bell,18,11,12,30,590,0.6206897,0.6,0.0186441,0.6101695
+eval,fast,medium,620,phase4,effect:bird ambience,16,3,17,33,587,0.8421053,0.4848485,0.0051107,0.6153846
+eval,fast,medium,620,phase4,source:breath,7,1,19,26,594,0.875,0.2692308,0.0016835,0.4117647
+eval,fast,medium,620,phase4,effect:clap,4,4,16,20,600,0.5,0.2,0.0066667,0.2857143
+eval,fast,medium,620,phase4,effect:cowbell,7,1,5,12,608,0.875,0.5833333,0.0016447,0.7
+eval,fast,medium,620,phase4,effect:crash cymbal,0,2,3,3,617,0.0,0.0,0.0032415,0.0
+eval,fast,medium,620,phase4,effect:crowd ambience,18,6,4,22,598,0.75,0.8181818,0.0100334,0.7826087
+eval,fast,medium,620,phase4,effect:cymbal,10,5,7,17,603,0.6666667,0.5882353,0.0082919,0.625
+eval,fast,medium,620,phase4,source:drums,13,4,19,32,588,0.7647059,0.40625,0.0068027,0.5306122
+eval,fast,medium,620,phase4,source:environmental sound,54,15,21,75,545,0.7826087,0.72,0.0275229,0.75
+eval,fast,medium,620,phase4,effect:finger snap,10,5,1,11,609,0.6666667,0.9090909,0.0082102,0.7692308
+eval,fast,medium,620,phase4,source:foley,9,6,21,30,590,0.6,0.3,0.0101695,0.4
+eval,fast,medium,620,phase4,source:glockenspiel,5,1,5,10,610,0.8333333,0.5,0.0016393,0.625
+eval,fast,medium,620,phase4,source:gong,20,4,6,26,594,0.8333333,0.7692308,0.006734,0.8
+eval,fast,medium,620,phase4,source:harmonica,9,4,3,12,608,0.6923077,0.75,0.0065789,0.72
+eval,fast,medium,620,phase4,source:harp,11,3,3,14,606,0.7857143,0.7857143,0.0049505,0.7857143
+eval,fast,medium,620,phase4,effect:hi-hat,1,0,12,13,607,1.0,0.0769231,0.0,0.1428571
+eval,fast,medium,620,phase4,effect:kick,2,1,11,13,607,0.6666667,0.1538462,0.0016474,0.25
+eval,fast,medium,620,phase4,effect:machine ambience,13,3,21,34,586,0.8125,0.3823529,0.0051195,0.52
+eval,fast,medium,620,phase4,source:mallet instrument,10,2,9,19,601,0.8333333,0.5263158,0.0033278,0.6451613
+eval,fast,medium,620,phase4,source:organ,8,4,1,9,611,0.6666667,0.8888889,0.0065466,0.7619048
+eval,fast,medium,620,phase4,source:percussion,44,7,39,83,537,0.8627451,0.5301205,0.0130354,0.6567164
+eval,fast,medium,620,phase4,source:piano,3,6,8,11,609,0.3333333,0.2727273,0.0098522,0.3
+eval,fast,medium,620,phase4,effect:rain ambience,26,13,8,34,586,0.6666667,0.7647059,0.0221843,0.7123288
+eval,fast,medium,620,phase4,effect:siren,9,0,6,15,605,1.0,0.6,0.0,0.75
+eval,fast,medium,620,phase4,effect:snare,4,2,9,13,607,0.6666667,0.3076923,0.0032949,0.4210526
+eval,fast,medium,620,phase4,effect:spoken phrase,5,1,38,43,577,0.8333333,0.1162791,0.0017331,0.2040816
+eval,fast,medium,620,phase4,source:strings,12,1,6,18,602,0.9230769,0.6666667,0.0016611,0.7741935
+eval,fast,medium,620,phase4,source:tabla,3,0,0,3,617,1.0,1.0,0.0,1.0
+eval,fast,medium,620,phase4,effect:tambourine,6,1,3,9,611,0.8571429,0.6666667,0.0016367,0.75
+eval,fast,medium,620,phase4,source:trumpet,3,0,2,5,615,1.0,0.6,0.0,0.75
+eval,fast,medium,620,phase4,effect:vinyl scratch,6,2,0,6,614,0.75,1.0,0.0032573,0.8571429
+eval,fast,medium,620,phase4,effect:vocal laugh,12,1,7,19,601,0.9230769,0.6315789,0.0016639,0.75
+eval,fast,medium,620,phase4,effect:vocal scream,3,0,7,10,610,1.0,0.3,0.0,0.4615385
+eval,fast,medium,620,phase4,effect:vocal shout,17,3,8,25,595,0.85,0.68,0.005042,0.7555556
+eval,fast,medium,620,phase4,source:voice,34,5,56,90,530,0.8717949,0.3777778,0.009434,0.5271318
+eval,fast,medium,620,phase4,effect:water ambience,11,3,23,34,586,0.7857143,0.3235294,0.0051195,0.4583333
+eval,fast,medium,620,phase4,effect:whisper,9,0,9,18,602,1.0,0.5,0.0,0.6666667
+eval,fast,medium,620,phase4,effect:whoosh,0,0,2,2,618,,0.0,0.0,0.0
+eval,fast,medium,620,phase4,effect:wind ambience,9,10,19,28,592,0.4736842,0.3214286,0.0168919,0.3829787
+eval,fast,all,1402,phase5,source:accordion,17,4,3,20,1382,0.8095238,0.85,0.0028944,0.8292683
+eval,fast,all,1402,phase5,source:guitar,96,4,34,130,1272,0.96,0.7384615,0.0031447,0.8347826
+eval,fast,all,1402,phase5,source:animal sound,23,0,37,60,1342,1.0,0.3833333,0.0,0.5542169
+eval,fast,all,1402,phase5,source:bass guitar,22,10,20,42,1360,0.6875,0.5238095,0.0073529,0.5945946
+eval,fast,all,1402,phase5,source:bell,19,3,26,45,1357,0.8636364,0.4222222,0.0022108,0.5671642
+eval,fast,all,1402,phase5,effect:bird ambience,21,3,24,45,1357,0.875,0.4666667,0.0022108,0.6086957
+eval,fast,all,1402,phase5,source:breath,13,3,32,45,1357,0.8125,0.2888889,0.0022108,0.4262295
+eval,fast,all,1402,phase5,effect:clap,10,6,35,45,1357,0.625,0.2222222,0.0044215,0.3278689
+eval,fast,all,1402,phase5,effect:cowbell,15,1,7,22,1380,0.9375,0.6818182,0.0007246,0.7894737
+eval,fast,all,1402,phase5,effect:crash cymbal,12,4,7,19,1383,0.75,0.6315789,0.0028923,0.6857143
+eval,fast,all,1402,phase5,effect:crowd ambience,41,16,4,45,1357,0.7192982,0.9111111,0.0117907,0.8039216
+eval,fast,all,1402,phase5,effect:cymbal,28,8,34,62,1340,0.7777778,0.4516129,0.0059701,0.5714286
+eval,fast,all,1402,phase5,source:drums,58,10,42,100,1302,0.8529412,0.58,0.0076805,0.6904762
+eval,fast,all,1402,phase5,source:environmental sound,68,19,34,102,1300,0.7816092,0.6666667,0.0146154,0.7195767
+eval,fast,all,1402,phase5,effect:finger snap,22,7,7,29,1373,0.7586207,0.7586207,0.0050983,0.7586207
+eval,fast,all,1402,phase5,source:foley,6,8,39,45,1357,0.4285714,0.1333333,0.0058954,0.2033898
+eval,fast,all,1402,phase5,source:glockenspiel,15,1,18,33,1369,0.9375,0.4545455,0.0007305,0.6122449
+eval,fast,all,1402,phase5,source:gong,27,6,11,38,1364,0.8181818,0.7105263,0.0043988,0.7605634
+eval,fast,all,1402,phase5,source:harmonica,31,9,3,34,1368,0.775,0.9117647,0.0065789,0.8378378
+eval,fast,all,1402,phase5,source:harp,19,9,7,26,1376,0.6785714,0.7307692,0.0065407,0.7037037
+eval,fast,all,1402,phase5,effect:hi-hat,7,0,37,44,1358,1.0,0.1590909,0.0,0.2745098
+eval,fast,all,1402,phase5,effect:kick,11,1,34,45,1357,0.9166667,0.2444444,0.0007369,0.3859649
+eval,fast,all,1402,phase5,effect:machine ambience,19,4,26,45,1357,0.826087,0.4222222,0.0029477,0.5588235
+eval,fast,all,1402,phase5,source:mallet instrument,33,3,12,45,1357,0.9166667,0.7333333,0.0022108,0.8148148
+eval,fast,all,1402,phase5,source:organ,13,8,6,19,1383,0.6190476,0.6842105,0.0057845,0.65
+eval,fast,all,1402,phase5,source:percussion,123,10,70,193,1209,0.924812,0.6373057,0.0082713,0.7546012
+eval,fast,all,1402,phase5,source:piano,15,8,10,25,1377,0.6521739,0.6,0.0058097,0.625
+eval,fast,all,1402,phase5,effect:rain ambience,27,3,18,45,1357,0.9,0.6,0.0022108,0.72
+eval,fast,all,1402,phase5,effect:siren,13,2,7,20,1382,0.8666667,0.65,0.0014472,0.7428571
+eval,fast,all,1402,phase5,effect:snare,13,5,32,45,1357,0.7222222,0.2888889,0.0036846,0.4126984
+eval,fast,all,1402,phase5,effect:spoken phrase,10,5,58,68,1334,0.6666667,0.1470588,0.0037481,0.2409639
+eval,fast,all,1402,phase5,source:strings,21,3,13,34,1368,0.875,0.6176471,0.002193,0.7241379
+eval,fast,all,1402,phase5,source:tabla,6,0,0,6,1396,1.0,1.0,0.0,1.0
+eval,fast,all,1402,phase5,effect:tambourine,9,1,6,15,1387,0.9,0.6,0.000721,0.72
+eval,fast,all,1402,phase5,source:trumpet,19,0,4,23,1379,1.0,0.826087,0.0,0.9047619
+eval,fast,all,1402,phase5,effect:vinyl scratch,26,5,4,30,1372,0.8387097,0.8666667,0.0036443,0.852459
+eval,fast,all,1402,phase5,effect:vocal laugh,25,2,20,45,1357,0.9259259,0.5555556,0.0014738,0.6944444
+eval,fast,all,1402,phase5,effect:vocal scream,30,0,13,43,1359,1.0,0.6976744,0.0,0.8219178
+eval,fast,all,1402,phase5,effect:vocal shout,56,3,16,72,1330,0.9491525,0.7777778,0.0022556,0.8549618
+eval,fast,all,1402,phase5,source:voice,113,20,79,192,1210,0.8496241,0.5885417,0.0165289,0.6953846
+eval,fast,all,1402,phase5,effect:water ambience,24,16,21,45,1357,0.6,0.5333333,0.0117907,0.5647059
+eval,fast,all,1402,phase5,effect:whisper,29,1,14,43,1359,0.9666667,0.6744186,0.0007358,0.7945205
+eval,fast,all,1402,phase5,effect:whoosh,14,2,12,26,1376,0.875,0.5384615,0.0014535,0.6666667
+eval,fast,all,1402,phase5,effect:wind ambience,11,7,34,45,1357,0.6111111,0.2444444,0.0051584,0.3492063
+eval,fast,oneShots,72,phase5,source:accordion,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase5,source:guitar,3,0,2,5,67,1.0,0.6,0.0,0.75
+eval,fast,oneShots,72,phase5,source:animal sound,0,0,1,1,71,,0.0,0.0,0.0
+eval,fast,oneShots,72,phase5,source:bass guitar,1,0,4,5,67,1.0,0.2,0.0,0.3333333
+eval,fast,oneShots,72,phase5,source:bell,0,1,0,0,72,0.0,,0.0138889,0.0
+eval,fast,oneShots,72,phase5,effect:bird ambience,0,0,1,1,71,,0.0,0.0,0.0
+eval,fast,oneShots,72,phase5,source:breath,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,phase5,effect:clap,2,0,0,2,70,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,phase5,effect:cowbell,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase5,effect:crash cymbal,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase5,effect:crowd ambience,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase5,effect:cymbal,4,1,2,6,66,0.8,0.6666667,0.0151515,0.7272727
+eval,fast,oneShots,72,phase5,source:drums,12,0,2,14,58,1.0,0.8571429,0.0,0.9230769
+eval,fast,oneShots,72,phase5,source:environmental sound,3,0,1,4,68,1.0,0.75,0.0,0.8571429
+eval,fast,oneShots,72,phase5,effect:finger snap,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase5,source:foley,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,phase5,source:glockenspiel,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase5,source:gong,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase5,source:harmonica,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,phase5,source:harp,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase5,effect:hi-hat,5,0,1,6,66,1.0,0.8333333,0.0,0.9090909
+eval,fast,oneShots,72,phase5,effect:kick,4,0,1,5,67,1.0,0.8,0.0,0.8888889
+eval,fast,oneShots,72,phase5,effect:machine ambience,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,phase5,source:mallet instrument,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase5,source:organ,1,0,1,2,70,1.0,0.5,0.0,0.6666667
+eval,fast,oneShots,72,phase5,source:percussion,13,1,1,14,58,0.9285714,0.9285714,0.0172414,0.9285714
+eval,fast,oneShots,72,phase5,source:piano,3,0,0,3,69,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,phase5,effect:rain ambience,0,0,3,3,69,,0.0,0.0,0.0
+eval,fast,oneShots,72,phase5,effect:siren,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,phase5,effect:snare,2,0,3,5,67,1.0,0.4,0.0,0.5714286
+eval,fast,oneShots,72,phase5,effect:spoken phrase,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,phase5,source:strings,1,0,2,3,69,1.0,0.3333333,0.0,0.5
+eval,fast,oneShots,72,phase5,source:tabla,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase5,effect:tambourine,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase5,source:trumpet,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,fast,oneShots,72,phase5,effect:vinyl scratch,2,0,3,5,67,1.0,0.4,0.0,0.5714286
+eval,fast,oneShots,72,phase5,effect:vocal laugh,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase5,effect:vocal scream,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase5,effect:vocal shout,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase5,source:voice,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,fast,oneShots,72,phase5,effect:water ambience,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase5,effect:whisper,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,fast,oneShots,72,phase5,effect:whoosh,0,0,0,0,72,,,0.0,
+eval,fast,oneShots,72,phase5,effect:wind ambience,0,0,3,3,69,,0.0,0.0,0.0
+eval,fast,shortSamples,710,phase5,source:accordion,7,1,0,7,703,0.875,1.0,0.0014225,0.9333333
+eval,fast,shortSamples,710,phase5,source:guitar,83,3,13,96,614,0.9651163,0.8645833,0.004886,0.9120879
+eval,fast,shortSamples,710,phase5,source:animal sound,9,0,3,12,698,1.0,0.75,0.0,0.8571429
+eval,fast,shortSamples,710,phase5,source:bass guitar,16,0,11,27,683,1.0,0.5925926,0.0,0.744186
+eval,fast,shortSamples,710,phase5,source:bell,4,1,11,15,695,0.8,0.2666667,0.0014388,0.4
+eval,fast,shortSamples,710,phase5,effect:bird ambience,5,0,6,11,699,1.0,0.4545455,0.0,0.625
+eval,fast,shortSamples,710,phase5,source:breath,5,2,13,18,692,0.7142857,0.2777778,0.0028902,0.4
+eval,fast,shortSamples,710,phase5,effect:clap,6,6,17,23,687,0.5,0.2608696,0.0087336,0.3428571
+eval,fast,shortSamples,710,phase5,effect:cowbell,8,0,2,10,700,1.0,0.8,0.0,0.8888889
+eval,fast,shortSamples,710,phase5,effect:crash cymbal,12,2,4,16,694,0.8571429,0.75,0.0028818,0.8
+eval,fast,shortSamples,710,phase5,effect:crowd ambience,22,6,1,23,687,0.7857143,0.9565217,0.0087336,0.8627451
+eval,fast,shortSamples,710,phase5,effect:cymbal,14,2,25,39,671,0.875,0.3589744,0.0029806,0.5090909
+eval,fast,shortSamples,710,phase5,source:drums,34,5,20,54,656,0.8717949,0.6296296,0.007622,0.7311828
+eval,fast,shortSamples,710,phase5,source:environmental sound,11,4,12,23,687,0.7333333,0.4782609,0.0058224,0.5789474
+eval,fast,shortSamples,710,phase5,effect:finger snap,12,2,6,18,692,0.8571429,0.6666667,0.0028902,0.75
+eval,fast,shortSamples,710,phase5,source:foley,4,6,10,14,696,0.4,0.2857143,0.0086207,0.3333333
+eval,fast,shortSamples,710,phase5,source:glockenspiel,10,0,13,23,687,1.0,0.4347826,0.0,0.6060606
+eval,fast,shortSamples,710,phase5,source:gong,7,2,5,12,698,0.7777778,0.5833333,0.0028653,0.6666667
+eval,fast,shortSamples,710,phase5,source:harmonica,21,5,0,21,689,0.8076923,1.0,0.0072569,0.893617
+eval,fast,shortSamples,710,phase5,source:harp,8,6,4,12,698,0.5714286,0.6666667,0.008596,0.6153846
+eval,fast,shortSamples,710,phase5,effect:hi-hat,1,0,24,25,685,1.0,0.04,0.0,0.0769231
+eval,fast,shortSamples,710,phase5,effect:kick,7,1,20,27,683,0.875,0.2592593,0.0014641,0.4
+eval,fast,shortSamples,710,phase5,effect:machine ambience,5,1,5,10,700,0.8333333,0.5,0.0014286,0.625
+eval,fast,shortSamples,710,phase5,source:mallet instrument,23,1,3,26,684,0.9583333,0.8846154,0.001462,0.92
+eval,fast,shortSamples,710,phase5,source:organ,4,4,4,8,702,0.5,0.5,0.005698,0.5
+eval,fast,shortSamples,710,phase5,source:percussion,66,2,30,96,614,0.9705882,0.6875,0.0032573,0.804878
+eval,fast,shortSamples,710,phase5,source:piano,9,2,2,11,699,0.8181818,0.8181818,0.0028612,0.8181818
+eval,fast,shortSamples,710,phase5,effect:rain ambience,4,0,4,8,702,1.0,0.5,0.0,0.6666667
+eval,fast,shortSamples,710,phase5,effect:siren,3,2,1,4,706,0.6,0.75,0.0028329,0.6666667
+eval,fast,shortSamples,710,phase5,effect:snare,7,3,20,27,683,0.7,0.2592593,0.0043924,0.3783784
+eval,fast,shortSamples,710,phase5,effect:spoken phrase,4,4,20,24,686,0.5,0.1666667,0.0058309,0.25
+eval,fast,shortSamples,710,phase5,source:strings,8,2,5,13,697,0.8,0.6153846,0.0028694,0.6956522
+eval,fast,shortSamples,710,phase5,source:tabla,3,0,0,3,707,1.0,1.0,0.0,1.0
+eval,fast,shortSamples,710,phase5,effect:tambourine,3,0,3,6,704,1.0,0.5,0.0,0.6666667
+eval,fast,shortSamples,710,phase5,source:trumpet,15,0,2,17,693,1.0,0.8823529,0.0,0.9375
+eval,fast,shortSamples,710,phase5,effect:vinyl scratch,18,3,1,19,691,0.8571429,0.9473684,0.0043415,0.9
+eval,fast,shortSamples,710,phase5,effect:vocal laugh,15,0,11,26,684,1.0,0.5769231,0.0,0.7317073
+eval,fast,shortSamples,710,phase5,effect:vocal scream,27,0,6,33,677,1.0,0.8181818,0.0,0.9
+eval,fast,shortSamples,710,phase5,effect:vocal shout,40,0,7,47,663,1.0,0.8510638,0.0,0.9195402
+eval,fast,shortSamples,710,phase5,source:voice,68,7,33,101,609,0.9066667,0.6732673,0.0114943,0.7727273
+eval,fast,shortSamples,710,phase5,effect:water ambience,4,1,7,11,699,0.8,0.3636364,0.0014306,0.5
+eval,fast,shortSamples,710,phase5,effect:whisper,16,0,8,24,686,1.0,0.6666667,0.0,0.8
+eval,fast,shortSamples,710,phase5,effect:whoosh,14,2,10,24,686,0.875,0.5833333,0.0029155,0.7
+eval,fast,shortSamples,710,phase5,effect:wind ambience,4,5,10,14,696,0.4444444,0.2857143,0.0071839,0.3478261
+eval,fast,medium,620,phase5,source:accordion,10,3,3,13,607,0.7692308,0.7692308,0.0049423,0.7692308
+eval,fast,medium,620,phase5,source:guitar,10,1,19,29,591,0.9090909,0.3448276,0.001692,0.5
+eval,fast,medium,620,phase5,source:animal sound,14,0,33,47,573,1.0,0.2978723,0.0,0.4590164
+eval,fast,medium,620,phase5,source:bass guitar,5,10,5,10,610,0.3333333,0.5,0.0163934,0.4
+eval,fast,medium,620,phase5,source:bell,15,1,15,30,590,0.9375,0.5,0.0016949,0.6521739
+eval,fast,medium,620,phase5,effect:bird ambience,16,3,17,33,587,0.8421053,0.4848485,0.0051107,0.6153846
+eval,fast,medium,620,phase5,source:breath,7,1,19,26,594,0.875,0.2692308,0.0016835,0.4117647
+eval,fast,medium,620,phase5,effect:clap,2,0,18,20,600,1.0,0.1,0.0,0.1818182
+eval,fast,medium,620,phase5,effect:cowbell,7,1,5,12,608,0.875,0.5833333,0.0016447,0.7
+eval,fast,medium,620,phase5,effect:crash cymbal,0,2,3,3,617,0.0,0.0,0.0032415,0.0
+eval,fast,medium,620,phase5,effect:crowd ambience,19,10,3,22,598,0.6551724,0.8636364,0.0167224,0.745098
+eval,fast,medium,620,phase5,effect:cymbal,10,5,7,17,603,0.6666667,0.5882353,0.0082919,0.625
+eval,fast,medium,620,phase5,source:drums,12,5,20,32,588,0.7058824,0.375,0.0085034,0.4897959
+eval,fast,medium,620,phase5,source:environmental sound,54,15,21,75,545,0.7826087,0.72,0.0275229,0.75
+eval,fast,medium,620,phase5,effect:finger snap,10,5,1,11,609,0.6666667,0.9090909,0.0082102,0.7692308
+eval,fast,medium,620,phase5,source:foley,1,2,29,30,590,0.3333333,0.0333333,0.0033898,0.0606061
+eval,fast,medium,620,phase5,source:glockenspiel,5,1,5,10,610,0.8333333,0.5,0.0016393,0.625
+eval,fast,medium,620,phase5,source:gong,20,4,6,26,594,0.8333333,0.7692308,0.006734,0.8
+eval,fast,medium,620,phase5,source:harmonica,9,4,3,12,608,0.6923077,0.75,0.0065789,0.72
+eval,fast,medium,620,phase5,source:harp,11,3,3,14,606,0.7857143,0.7857143,0.0049505,0.7857143
+eval,fast,medium,620,phase5,effect:hi-hat,1,0,12,13,607,1.0,0.0769231,0.0,0.1428571
+eval,fast,medium,620,phase5,effect:kick,0,0,13,13,607,,0.0,0.0,0.0
+eval,fast,medium,620,phase5,effect:machine ambience,13,3,21,34,586,0.8125,0.3823529,0.0051195,0.52
+eval,fast,medium,620,phase5,source:mallet instrument,10,2,9,19,601,0.8333333,0.5263158,0.0033278,0.6451613
+eval,fast,medium,620,phase5,source:organ,8,4,1,9,611,0.6666667,0.8888889,0.0065466,0.7619048
+eval,fast,medium,620,phase5,source:percussion,44,7,39,83,537,0.8627451,0.5301205,0.0130354,0.6567164
+eval,fast,medium,620,phase5,source:piano,3,6,8,11,609,0.3333333,0.2727273,0.0098522,0.3
+eval,fast,medium,620,phase5,effect:rain ambience,23,3,11,34,586,0.8846154,0.6764706,0.0051195,0.7666667
+eval,fast,medium,620,phase5,effect:siren,9,0,6,15,605,1.0,0.6,0.0,0.75
+eval,fast,medium,620,phase5,effect:snare,4,2,9,13,607,0.6666667,0.3076923,0.0032949,0.4210526
+eval,fast,medium,620,phase5,effect:spoken phrase,5,1,38,43,577,0.8333333,0.1162791,0.0017331,0.2040816
+eval,fast,medium,620,phase5,source:strings,12,1,6,18,602,0.9230769,0.6666667,0.0016611,0.7741935
+eval,fast,medium,620,phase5,source:tabla,3,0,0,3,617,1.0,1.0,0.0,1.0
+eval,fast,medium,620,phase5,effect:tambourine,6,1,3,9,611,0.8571429,0.6666667,0.0016367,0.75
+eval,fast,medium,620,phase5,source:trumpet,3,0,2,5,615,1.0,0.6,0.0,0.75
+eval,fast,medium,620,phase5,effect:vinyl scratch,6,2,0,6,614,0.75,1.0,0.0032573,0.8571429
+eval,fast,medium,620,phase5,effect:vocal laugh,10,2,9,19,601,0.8333333,0.5263158,0.0033278,0.6451613
+eval,fast,medium,620,phase5,effect:vocal scream,3,0,7,10,610,1.0,0.3,0.0,0.4615385
+eval,fast,medium,620,phase5,effect:vocal shout,16,3,9,25,595,0.8421053,0.64,0.005042,0.7272727
+eval,fast,medium,620,phase5,source:voice,44,12,46,90,530,0.7857143,0.4888889,0.0226415,0.6027397
+eval,fast,medium,620,phase5,effect:water ambience,20,15,14,34,586,0.5714286,0.5882353,0.0255973,0.5797101
+eval,fast,medium,620,phase5,effect:whisper,12,0,6,18,602,1.0,0.6666667,0.0,0.8
+eval,fast,medium,620,phase5,effect:whoosh,0,0,2,2,618,,0.0,0.0,0.0
+eval,fast,medium,620,phase5,effect:wind ambience,7,2,21,28,592,0.7777778,0.25,0.0033784,0.3783784
+eval,reliable-only,all,1402,before,source:accordion,18,5,2,20,1382,0.7826087,0.9,0.0036179,0.8372093
+eval,reliable-only,all,1402,before,source:guitar,104,28,26,130,1272,0.7878788,0.8,0.0220126,0.7938931
+eval,reliable-only,all,1402,before,source:animal sound,29,16,31,60,1342,0.6444444,0.4833333,0.0119225,0.552381
+eval,reliable-only,all,1402,before,source:bass guitar,22,7,20,42,1360,0.7586207,0.5238095,0.0051471,0.6197183
+eval,reliable-only,all,1402,before,source:bell,23,27,22,45,1357,0.46,0.5111111,0.0198968,0.4842105
+eval,reliable-only,all,1402,before,effect:bird ambience,0,0,45,45,1357,,0.0,0.0,0.0
+eval,reliable-only,all,1402,before,source:breath,3,2,42,45,1357,0.6,0.0666667,0.0014738,0.12
+eval,reliable-only,all,1402,before,effect:clap,12,3,33,45,1357,0.8,0.2666667,0.0022108,0.4
+eval,reliable-only,all,1402,before,effect:cowbell,17,1,5,22,1380,0.9444444,0.7727273,0.0007246,0.85
+eval,reliable-only,all,1402,before,effect:crash cymbal,11,4,8,19,1383,0.7333333,0.5789474,0.0028923,0.6470588
+eval,reliable-only,all,1402,before,effect:crowd ambience,32,4,13,45,1357,0.8888889,0.7111111,0.0029477,0.7901235
+eval,reliable-only,all,1402,before,effect:cymbal,32,23,30,62,1340,0.5818182,0.516129,0.0171642,0.5470085
+eval,reliable-only,all,1402,before,source:drums,46,10,54,100,1302,0.8214286,0.46,0.0076805,0.5897436
+eval,reliable-only,all,1402,before,source:environmental sound,63,14,39,102,1300,0.8181818,0.6176471,0.0107692,0.7039106
+eval,reliable-only,all,1402,before,effect:finger snap,21,3,8,29,1373,0.875,0.7241379,0.002185,0.7924528
+eval,reliable-only,all,1402,before,source:foley,23,93,22,45,1357,0.1982759,0.5111111,0.0685335,0.2857143
+eval,reliable-only,all,1402,before,source:glockenspiel,14,1,19,33,1369,0.9333333,0.4242424,0.0007305,0.5833333
+eval,reliable-only,all,1402,before,source:gong,27,2,11,38,1364,0.9310345,0.7105263,0.0014663,0.8059701
+eval,reliable-only,all,1402,before,source:harmonica,32,9,2,34,1368,0.7804878,0.9411765,0.0065789,0.8533333
+eval,reliable-only,all,1402,before,source:harp,15,7,11,26,1376,0.6818182,0.5769231,0.0050872,0.625
+eval,reliable-only,all,1402,before,effect:hi-hat,18,6,26,44,1358,0.75,0.4090909,0.0044183,0.5294118
+eval,reliable-only,all,1402,before,effect:kick,31,11,14,45,1357,0.7380952,0.6888889,0.0081061,0.7126437
+eval,reliable-only,all,1402,before,effect:machine ambience,22,19,23,45,1357,0.5365854,0.4888889,0.0140015,0.5116279
+eval,reliable-only,all,1402,before,source:mallet instrument,33,8,12,45,1357,0.804878,0.7333333,0.0058954,0.7674419
+eval,reliable-only,all,1402,before,source:organ,10,1,9,19,1383,0.9090909,0.5263158,0.0007231,0.6666667
+eval,reliable-only,all,1402,before,source:percussion,123,26,70,193,1209,0.8255034,0.6373057,0.0215054,0.7192982
+eval,reliable-only,all,1402,before,source:piano,16,13,9,25,1377,0.5517241,0.64,0.0094408,0.5925926
+eval,reliable-only,all,1402,before,effect:rain ambience,33,13,12,45,1357,0.7173913,0.7333333,0.00958,0.7252747
+eval,reliable-only,all,1402,before,effect:siren,13,2,7,20,1382,0.8666667,0.65,0.0014472,0.7428571
+eval,reliable-only,all,1402,before,effect:snare,16,6,29,45,1357,0.7272727,0.3555556,0.0044215,0.4776119
+eval,reliable-only,all,1402,before,effect:spoken phrase,23,8,45,68,1334,0.7419355,0.3382353,0.005997,0.4646465
+eval,reliable-only,all,1402,before,source:strings,20,2,14,34,1368,0.9090909,0.5882353,0.001462,0.7142857
+eval,reliable-only,all,1402,before,source:tabla,6,0,0,6,1396,1.0,1.0,0.0,1.0
+eval,reliable-only,all,1402,before,effect:tambourine,5,1,10,15,1387,0.8333333,0.3333333,0.000721,0.4761905
+eval,reliable-only,all,1402,before,source:trumpet,19,0,4,23,1379,1.0,0.826087,0.0,0.9047619
+eval,reliable-only,all,1402,before,effect:vinyl scratch,26,5,4,30,1372,0.8387097,0.8666667,0.0036443,0.852459
+eval,reliable-only,all,1402,before,effect:vocal laugh,29,6,16,45,1357,0.8285714,0.6444444,0.0044215,0.725
+eval,reliable-only,all,1402,before,effect:vocal scream,27,0,16,43,1359,1.0,0.627907,0.0,0.7714286
+eval,reliable-only,all,1402,before,effect:vocal shout,45,2,27,72,1330,0.9574468,0.625,0.0015038,0.7563025
+eval,reliable-only,all,1402,before,source:voice,81,8,111,192,1210,0.9101124,0.421875,0.0066116,0.5765125
+eval,reliable-only,all,1402,before,effect:water ambience,27,42,18,45,1357,0.3913043,0.6,0.0309506,0.4736842
+eval,reliable-only,all,1402,before,effect:whisper,22,1,21,43,1359,0.9565217,0.5116279,0.0007358,0.6666667
+eval,reliable-only,all,1402,before,effect:whoosh,15,3,11,26,1376,0.8333333,0.5769231,0.0021802,0.6818182
+eval,reliable-only,all,1402,before,effect:wind ambience,17,37,28,45,1357,0.3148148,0.3777778,0.027266,0.3434343
+eval,reliable-only,oneShots,72,before,source:accordion,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,before,source:guitar,2,1,3,5,67,0.6666667,0.4,0.0149254,0.5
+eval,reliable-only,oneShots,72,before,source:animal sound,0,1,1,1,71,0.0,0.0,0.0140845,0.0
+eval,reliable-only,oneShots,72,before,source:bass guitar,1,0,4,5,67,1.0,0.2,0.0,0.3333333
+eval,reliable-only,oneShots,72,before,source:bell,0,1,0,0,72,0.0,,0.0138889,0.0
+eval,reliable-only,oneShots,72,before,effect:bird ambience,0,0,1,1,71,,0.0,0.0,0.0
+eval,reliable-only,oneShots,72,before,source:breath,0,0,1,1,71,,0.0,0.0,0.0
+eval,reliable-only,oneShots,72,before,effect:clap,2,0,0,2,70,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,before,effect:cowbell,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,before,effect:crash cymbal,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,before,effect:crowd ambience,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,before,effect:cymbal,4,1,2,6,66,0.8,0.6666667,0.0151515,0.7272727
+eval,reliable-only,oneShots,72,before,source:drums,4,0,10,14,58,1.0,0.2857143,0.0,0.4444444
+eval,reliable-only,oneShots,72,before,source:environmental sound,3,0,1,4,68,1.0,0.75,0.0,0.8571429
+eval,reliable-only,oneShots,72,before,effect:finger snap,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,before,source:foley,1,8,0,1,71,0.1111111,1.0,0.1126761,0.2
+eval,reliable-only,oneShots,72,before,source:glockenspiel,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,before,source:gong,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,before,source:harmonica,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,before,source:harp,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,before,effect:hi-hat,4,0,2,6,66,1.0,0.6666667,0.0,0.8
+eval,reliable-only,oneShots,72,before,effect:kick,4,4,1,5,67,0.5,0.8,0.0597015,0.6153846
+eval,reliable-only,oneShots,72,before,effect:machine ambience,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,before,source:mallet instrument,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,before,source:organ,0,0,2,2,70,,0.0,0.0,0.0
+eval,reliable-only,oneShots,72,before,source:percussion,13,2,1,14,58,0.8666667,0.9285714,0.0344828,0.8965517
+eval,reliable-only,oneShots,72,before,source:piano,3,0,0,3,69,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,before,effect:rain ambience,2,1,1,3,69,0.6666667,0.6666667,0.0144928,0.6666667
+eval,reliable-only,oneShots,72,before,effect:siren,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,before,effect:snare,4,0,1,5,67,1.0,0.8,0.0,0.8888889
+eval,reliable-only,oneShots,72,before,effect:spoken phrase,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,before,source:strings,2,0,1,3,69,1.0,0.6666667,0.0,0.8
+eval,reliable-only,oneShots,72,before,source:tabla,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,before,effect:tambourine,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,before,source:trumpet,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,before,effect:vinyl scratch,2,0,3,5,67,1.0,0.4,0.0,0.5714286
+eval,reliable-only,oneShots,72,before,effect:vocal laugh,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,before,effect:vocal scream,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,before,effect:vocal shout,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,before,source:voice,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,reliable-only,oneShots,72,before,effect:water ambience,0,3,0,0,72,0.0,,0.0416667,0.0
+eval,reliable-only,oneShots,72,before,effect:whisper,0,1,1,1,71,0.0,0.0,0.0140845,0.0
+eval,reliable-only,oneShots,72,before,effect:whoosh,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,before,effect:wind ambience,1,1,2,3,69,0.5,0.3333333,0.0144928,0.4
+eval,reliable-only,shortSamples,710,before,source:accordion,7,1,0,7,703,0.875,1.0,0.0014225,0.9333333
+eval,reliable-only,shortSamples,710,before,source:guitar,78,8,18,96,614,0.9069767,0.8125,0.0130293,0.8571429
+eval,reliable-only,shortSamples,710,before,source:animal sound,12,14,0,12,698,0.4615385,1.0,0.0200573,0.6315789
+eval,reliable-only,shortSamples,710,before,source:bass guitar,16,0,11,27,683,1.0,0.5925926,0.0,0.744186
+eval,reliable-only,shortSamples,710,before,source:bell,3,13,12,15,695,0.1875,0.2,0.018705,0.1935484
+eval,reliable-only,shortSamples,710,before,effect:bird ambience,0,0,11,11,699,,0.0,0.0,0.0
+eval,reliable-only,shortSamples,710,before,source:breath,0,0,18,18,692,,0.0,0.0,0.0
+eval,reliable-only,shortSamples,710,before,effect:clap,8,3,15,23,687,0.7272727,0.3478261,0.0043668,0.4705882
+eval,reliable-only,shortSamples,710,before,effect:cowbell,8,0,2,10,700,1.0,0.8,0.0,0.8888889
+eval,reliable-only,shortSamples,710,before,effect:crash cymbal,11,2,5,16,694,0.8461538,0.6875,0.0028818,0.7586207
+eval,reliable-only,shortSamples,710,before,effect:crowd ambience,18,3,5,23,687,0.8571429,0.7826087,0.0043668,0.8181818
+eval,reliable-only,shortSamples,710,before,effect:cymbal,16,7,23,39,671,0.6956522,0.4102564,0.0104322,0.516129
+eval,reliable-only,shortSamples,710,before,source:drums,29,6,25,54,656,0.8285714,0.537037,0.0091463,0.6516854
+eval,reliable-only,shortSamples,710,before,source:environmental sound,11,4,12,23,687,0.7333333,0.4782609,0.0058224,0.5789474
+eval,reliable-only,shortSamples,710,before,effect:finger snap,11,0,7,18,692,1.0,0.6111111,0.0,0.7586207
+eval,reliable-only,shortSamples,710,before,source:foley,9,53,5,14,696,0.1451613,0.6428571,0.0761494,0.2368421
+eval,reliable-only,shortSamples,710,before,source:glockenspiel,10,0,13,23,687,1.0,0.4347826,0.0,0.6060606
+eval,reliable-only,shortSamples,710,before,source:gong,7,0,5,12,698,1.0,0.5833333,0.0,0.7368421
+eval,reliable-only,shortSamples,710,before,source:harmonica,21,5,0,21,689,0.8076923,1.0,0.0072569,0.893617
+eval,reliable-only,shortSamples,710,before,source:harp,7,6,5,12,698,0.5384615,0.5833333,0.008596,0.56
+eval,reliable-only,shortSamples,710,before,effect:hi-hat,9,2,16,25,685,0.8181818,0.36,0.0029197,0.5
+eval,reliable-only,shortSamples,710,before,effect:kick,22,5,5,27,683,0.8148148,0.8148148,0.0073206,0.8148148
+eval,reliable-only,shortSamples,710,before,effect:machine ambience,5,5,5,10,700,0.5,0.5,0.0071429,0.5
+eval,reliable-only,shortSamples,710,before,source:mallet instrument,23,3,3,26,684,0.8846154,0.8846154,0.004386,0.8846154
+eval,reliable-only,shortSamples,710,before,source:organ,4,1,4,8,702,0.8,0.5,0.0014245,0.6153846
+eval,reliable-only,shortSamples,710,before,source:percussion,73,6,23,96,614,0.9240506,0.7604167,0.009772,0.8342857
+eval,reliable-only,shortSamples,710,before,source:piano,9,2,2,11,699,0.8181818,0.8181818,0.0028612,0.8181818
+eval,reliable-only,shortSamples,710,before,effect:rain ambience,5,0,3,8,702,1.0,0.625,0.0,0.7692308
+eval,reliable-only,shortSamples,710,before,effect:siren,3,2,1,4,706,0.6,0.75,0.0028329,0.6666667
+eval,reliable-only,shortSamples,710,before,effect:snare,7,3,20,27,683,0.7,0.2592593,0.0043924,0.3783784
+eval,reliable-only,shortSamples,710,before,effect:spoken phrase,12,5,12,24,686,0.7058824,0.5,0.0072886,0.5853659
+eval,reliable-only,shortSamples,710,before,source:strings,8,2,5,13,697,0.8,0.6153846,0.0028694,0.6956522
+eval,reliable-only,shortSamples,710,before,source:tabla,3,0,0,3,707,1.0,1.0,0.0,1.0
+eval,reliable-only,shortSamples,710,before,effect:tambourine,3,0,3,6,704,1.0,0.5,0.0,0.6666667
+eval,reliable-only,shortSamples,710,before,source:trumpet,15,0,2,17,693,1.0,0.8823529,0.0,0.9375
+eval,reliable-only,shortSamples,710,before,effect:vinyl scratch,18,3,1,19,691,0.8571429,0.9473684,0.0043415,0.9
+eval,reliable-only,shortSamples,710,before,effect:vocal laugh,13,0,13,26,684,1.0,0.5,0.0,0.6666667
+eval,reliable-only,shortSamples,710,before,effect:vocal scream,24,0,9,33,677,1.0,0.7272727,0.0,0.8421053
+eval,reliable-only,shortSamples,710,before,effect:vocal shout,30,1,17,47,663,0.9677419,0.6382979,0.0015083,0.7692308
+eval,reliable-only,shortSamples,710,before,source:voice,47,2,54,101,609,0.9591837,0.4653465,0.0032841,0.6266667
+eval,reliable-only,shortSamples,710,before,effect:water ambience,5,12,6,11,699,0.2941176,0.4545455,0.0171674,0.3571429
+eval,reliable-only,shortSamples,710,before,effect:whisper,11,0,13,24,686,1.0,0.4583333,0.0,0.6285714
+eval,reliable-only,shortSamples,710,before,effect:whoosh,14,2,10,24,686,0.875,0.5833333,0.0029155,0.7
+eval,reliable-only,shortSamples,710,before,effect:wind ambience,6,10,8,14,696,0.375,0.4285714,0.0143678,0.4
+eval,reliable-only,medium,620,before,source:accordion,11,4,2,13,607,0.7333333,0.8461538,0.0065898,0.7857143
+eval,reliable-only,medium,620,before,source:guitar,24,19,5,29,591,0.5581395,0.8275862,0.0321489,0.6666667
+eval,reliable-only,medium,620,before,source:animal sound,17,1,30,47,573,0.9444444,0.3617021,0.0017452,0.5230769
+eval,reliable-only,medium,620,before,source:bass guitar,5,7,5,10,610,0.4166667,0.5,0.0114754,0.4545455
+eval,reliable-only,medium,620,before,source:bell,20,13,10,30,590,0.6060606,0.6666667,0.0220339,0.6349206
+eval,reliable-only,medium,620,before,effect:bird ambience,0,0,33,33,587,,0.0,0.0,0.0
+eval,reliable-only,medium,620,before,source:breath,3,2,23,26,594,0.6,0.1153846,0.003367,0.1935484
+eval,reliable-only,medium,620,before,effect:clap,2,0,18,20,600,1.0,0.1,0.0,0.1818182
+eval,reliable-only,medium,620,before,effect:cowbell,9,1,3,12,608,0.9,0.75,0.0016447,0.8181818
+eval,reliable-only,medium,620,before,effect:crash cymbal,0,2,3,3,617,0.0,0.0,0.0032415,0.0
+eval,reliable-only,medium,620,before,effect:crowd ambience,14,1,8,22,598,0.9333333,0.6363636,0.0016722,0.7567568
+eval,reliable-only,medium,620,before,effect:cymbal,12,15,5,17,603,0.4444444,0.7058824,0.0248756,0.5454545
+eval,reliable-only,medium,620,before,source:drums,13,4,19,32,588,0.7647059,0.40625,0.0068027,0.5306122
+eval,reliable-only,medium,620,before,source:environmental sound,49,10,26,75,545,0.8305085,0.6533333,0.0183486,0.7313433
+eval,reliable-only,medium,620,before,effect:finger snap,10,3,1,11,609,0.7692308,0.9090909,0.0049261,0.8333333
+eval,reliable-only,medium,620,before,source:foley,13,32,17,30,590,0.2888889,0.4333333,0.0542373,0.3466667
+eval,reliable-only,medium,620,before,source:glockenspiel,4,1,6,10,610,0.8,0.4,0.0016393,0.5333333
+eval,reliable-only,medium,620,before,source:gong,20,2,6,26,594,0.9090909,0.7692308,0.003367,0.8333333
+eval,reliable-only,medium,620,before,source:harmonica,10,4,2,12,608,0.7142857,0.8333333,0.0065789,0.7692308
+eval,reliable-only,medium,620,before,source:harp,8,1,6,14,606,0.8888889,0.5714286,0.0016502,0.6956522
+eval,reliable-only,medium,620,before,effect:hi-hat,5,4,8,13,607,0.5555556,0.3846154,0.0065898,0.4545455
+eval,reliable-only,medium,620,before,effect:kick,5,2,8,13,607,0.7142857,0.3846154,0.0032949,0.5
+eval,reliable-only,medium,620,before,effect:machine ambience,16,14,18,34,586,0.5333333,0.4705882,0.0238908,0.5
+eval,reliable-only,medium,620,before,source:mallet instrument,10,5,9,19,601,0.6666667,0.5263158,0.0083195,0.5882353
+eval,reliable-only,medium,620,before,source:organ,6,0,3,9,611,1.0,0.6666667,0.0,0.8
+eval,reliable-only,medium,620,before,source:percussion,37,18,46,83,537,0.6727273,0.4457831,0.0335196,0.5362319
+eval,reliable-only,medium,620,before,source:piano,4,11,7,11,609,0.2666667,0.3636364,0.0180624,0.3076923
+eval,reliable-only,medium,620,before,effect:rain ambience,26,12,8,34,586,0.6842105,0.7647059,0.0204778,0.7222222
+eval,reliable-only,medium,620,before,effect:siren,9,0,6,15,605,1.0,0.6,0.0,0.75
+eval,reliable-only,medium,620,before,effect:snare,5,3,8,13,607,0.625,0.3846154,0.0049423,0.4761905
+eval,reliable-only,medium,620,before,effect:spoken phrase,10,3,33,43,577,0.7692308,0.2325581,0.0051993,0.3571429
+eval,reliable-only,medium,620,before,source:strings,10,0,8,18,602,1.0,0.5555556,0.0,0.7142857
+eval,reliable-only,medium,620,before,source:tabla,3,0,0,3,617,1.0,1.0,0.0,1.0
+eval,reliable-only,medium,620,before,effect:tambourine,2,1,7,9,611,0.6666667,0.2222222,0.0016367,0.3333333
+eval,reliable-only,medium,620,before,source:trumpet,3,0,2,5,615,1.0,0.6,0.0,0.75
+eval,reliable-only,medium,620,before,effect:vinyl scratch,6,2,0,6,614,0.75,1.0,0.0032573,0.8571429
+eval,reliable-only,medium,620,before,effect:vocal laugh,16,6,3,19,601,0.7272727,0.8421053,0.0099834,0.7804878
+eval,reliable-only,medium,620,before,effect:vocal scream,3,0,7,10,610,1.0,0.3,0.0,0.4615385
+eval,reliable-only,medium,620,before,effect:vocal shout,15,1,10,25,595,0.9375,0.6,0.0016807,0.7317073
+eval,reliable-only,medium,620,before,source:voice,33,5,57,90,530,0.8684211,0.3666667,0.009434,0.515625
+eval,reliable-only,medium,620,before,effect:water ambience,22,27,12,34,586,0.4489796,0.6470588,0.0460751,0.5301205
+eval,reliable-only,medium,620,before,effect:whisper,11,0,7,18,602,1.0,0.6111111,0.0,0.7586207
+eval,reliable-only,medium,620,before,effect:whoosh,1,1,1,2,618,0.5,0.5,0.0016181,0.5
+eval,reliable-only,medium,620,before,effect:wind ambience,10,26,18,28,592,0.2777778,0.3571429,0.0439189,0.3125
+eval,reliable-only,all,1402,phase4,source:accordion,18,5,2,20,1382,0.7826087,0.9,0.0036179,0.8372093
+eval,reliable-only,all,1402,phase4,source:guitar,104,28,26,130,1272,0.7878788,0.8,0.0220126,0.7938931
+eval,reliable-only,all,1402,phase4,source:animal sound,34,12,26,60,1342,0.7391304,0.5666667,0.0089419,0.6415094
+eval,reliable-only,all,1402,phase4,source:bass guitar,22,10,20,42,1360,0.6875,0.5238095,0.0073529,0.5945946
+eval,reliable-only,all,1402,phase4,source:bell,23,27,22,45,1357,0.46,0.5111111,0.0198968,0.4842105
+eval,reliable-only,all,1402,phase4,effect:bird ambience,0,0,45,45,1357,,0.0,0.0,0.0
+eval,reliable-only,all,1402,phase4,source:breath,0,0,45,45,1357,,0.0,0.0,0.0
+eval,reliable-only,all,1402,phase4,effect:clap,16,12,29,45,1357,0.5714286,0.3555556,0.008843,0.4383562
+eval,reliable-only,all,1402,phase4,effect:cowbell,17,1,5,22,1380,0.9444444,0.7727273,0.0007246,0.85
+eval,reliable-only,all,1402,phase4,effect:crash cymbal,12,4,7,19,1383,0.75,0.6315789,0.0028923,0.6857143
+eval,reliable-only,all,1402,phase4,effect:crowd ambience,39,10,6,45,1357,0.7959184,0.8666667,0.0073692,0.8297872
+eval,reliable-only,all,1402,phase4,effect:cymbal,28,8,34,62,1340,0.7777778,0.4516129,0.0059701,0.5714286
+eval,reliable-only,all,1402,phase4,source:drums,58,11,42,100,1302,0.8405797,0.58,0.0084485,0.6863905
+eval,reliable-only,all,1402,phase4,source:environmental sound,68,19,34,102,1300,0.7816092,0.6666667,0.0146154,0.7195767
+eval,reliable-only,all,1402,phase4,effect:finger snap,22,7,7,29,1373,0.7586207,0.7586207,0.0050983,0.7586207
+eval,reliable-only,all,1402,phase4,source:foley,0,0,45,45,1357,,0.0,0.0,0.0
+eval,reliable-only,all,1402,phase4,source:glockenspiel,14,1,19,33,1369,0.9333333,0.4242424,0.0007305,0.5833333
+eval,reliable-only,all,1402,phase4,source:gong,27,6,11,38,1364,0.8181818,0.7105263,0.0043988,0.7605634
+eval,reliable-only,all,1402,phase4,source:harmonica,32,9,2,34,1368,0.7804878,0.9411765,0.0065789,0.8533333
+eval,reliable-only,all,1402,phase4,source:harp,19,9,7,26,1376,0.6785714,0.7307692,0.0065407,0.7037037
+eval,reliable-only,all,1402,phase4,effect:hi-hat,8,2,36,44,1358,0.8,0.1818182,0.0014728,0.2962963
+eval,reliable-only,all,1402,phase4,effect:kick,19,8,26,45,1357,0.7037037,0.4222222,0.0058954,0.5277778
+eval,reliable-only,all,1402,phase4,effect:machine ambience,19,4,26,45,1357,0.826087,0.4222222,0.0029477,0.5588235
+eval,reliable-only,all,1402,phase4,source:mallet instrument,35,7,10,45,1357,0.8333333,0.7777778,0.0051584,0.8045977
+eval,reliable-only,all,1402,phase4,source:organ,12,8,7,19,1383,0.6,0.6315789,0.0057845,0.6153846
+eval,reliable-only,all,1402,phase4,source:percussion,122,10,71,193,1209,0.9242424,0.6321244,0.0082713,0.7507692
+eval,reliable-only,all,1402,phase4,source:piano,16,13,9,25,1377,0.5517241,0.64,0.0094408,0.5925926
+eval,reliable-only,all,1402,phase4,effect:rain ambience,33,14,12,45,1357,0.7021277,0.7333333,0.0103169,0.7173913
+eval,reliable-only,all,1402,phase4,effect:siren,13,2,7,20,1382,0.8666667,0.65,0.0014472,0.7428571
+eval,reliable-only,all,1402,phase4,effect:snare,14,6,31,45,1357,0.7,0.3111111,0.0044215,0.4307692
+eval,reliable-only,all,1402,phase4,effect:spoken phrase,10,5,58,68,1334,0.6666667,0.1470588,0.0037481,0.2409639
+eval,reliable-only,all,1402,phase4,source:strings,19,2,15,34,1368,0.9047619,0.5588235,0.001462,0.6909091
+eval,reliable-only,all,1402,phase4,source:tabla,6,0,0,6,1396,1.0,1.0,0.0,1.0
+eval,reliable-only,all,1402,phase4,effect:tambourine,9,1,6,15,1387,0.9,0.6,0.000721,0.72
+eval,reliable-only,all,1402,phase4,source:trumpet,19,0,4,23,1379,1.0,0.826087,0.0,0.9047619
+eval,reliable-only,all,1402,phase4,effect:vinyl scratch,26,5,4,30,1372,0.8387097,0.8666667,0.0036443,0.852459
+eval,reliable-only,all,1402,phase4,effect:vocal laugh,27,5,18,45,1357,0.84375,0.6,0.0036846,0.7012987
+eval,reliable-only,all,1402,phase4,effect:vocal scream,27,0,16,43,1359,1.0,0.627907,0.0,0.7714286
+eval,reliable-only,all,1402,phase4,effect:vocal shout,52,4,20,72,1330,0.9285714,0.7222222,0.0030075,0.8125
+eval,reliable-only,all,1402,phase4,source:voice,93,8,99,192,1210,0.9207921,0.484375,0.0066116,0.6348123
+eval,reliable-only,all,1402,phase4,effect:water ambience,14,7,31,45,1357,0.6666667,0.3111111,0.0051584,0.4242424
+eval,reliable-only,all,1402,phase4,effect:whisper,19,1,24,43,1359,0.95,0.4418605,0.0007358,0.6031746
+eval,reliable-only,all,1402,phase4,effect:whoosh,15,3,11,26,1376,0.8333333,0.5769231,0.0021802,0.6818182
+eval,reliable-only,all,1402,phase4,effect:wind ambience,0,0,45,45,1357,,0.0,0.0,0.0
+eval,reliable-only,oneShots,72,phase4,source:accordion,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase4,source:guitar,2,1,3,5,67,0.6666667,0.4,0.0149254,0.5
+eval,reliable-only,oneShots,72,phase4,source:animal sound,0,0,1,1,71,,0.0,0.0,0.0
+eval,reliable-only,oneShots,72,phase4,source:bass guitar,1,0,4,5,67,1.0,0.2,0.0,0.3333333
+eval,reliable-only,oneShots,72,phase4,source:bell,0,1,0,0,72,0.0,,0.0138889,0.0
+eval,reliable-only,oneShots,72,phase4,effect:bird ambience,0,0,1,1,71,,0.0,0.0,0.0
+eval,reliable-only,oneShots,72,phase4,source:breath,0,0,1,1,71,,0.0,0.0,0.0
+eval,reliable-only,oneShots,72,phase4,effect:clap,2,0,0,2,70,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,phase4,effect:cowbell,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase4,effect:crash cymbal,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase4,effect:crowd ambience,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase4,effect:cymbal,4,1,2,6,66,0.8,0.6666667,0.0151515,0.7272727
+eval,reliable-only,oneShots,72,phase4,source:drums,12,0,2,14,58,1.0,0.8571429,0.0,0.9230769
+eval,reliable-only,oneShots,72,phase4,source:environmental sound,3,0,1,4,68,1.0,0.75,0.0,0.8571429
+eval,reliable-only,oneShots,72,phase4,effect:finger snap,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase4,source:foley,0,0,1,1,71,,0.0,0.0,0.0
+eval,reliable-only,oneShots,72,phase4,source:glockenspiel,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase4,source:gong,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase4,source:harmonica,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,phase4,source:harp,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase4,effect:hi-hat,5,0,1,6,66,1.0,0.8333333,0.0,0.9090909
+eval,reliable-only,oneShots,72,phase4,effect:kick,5,4,0,5,67,0.5555556,1.0,0.0597015,0.7142857
+eval,reliable-only,oneShots,72,phase4,effect:machine ambience,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,phase4,source:mallet instrument,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase4,source:organ,0,0,2,2,70,,0.0,0.0,0.0
+eval,reliable-only,oneShots,72,phase4,source:percussion,13,1,1,14,58,0.9285714,0.9285714,0.0172414,0.9285714
+eval,reliable-only,oneShots,72,phase4,source:piano,3,0,0,3,69,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,phase4,effect:rain ambience,2,1,1,3,69,0.6666667,0.6666667,0.0144928,0.6666667
+eval,reliable-only,oneShots,72,phase4,effect:siren,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,phase4,effect:snare,2,0,3,5,67,1.0,0.4,0.0,0.5714286
+eval,reliable-only,oneShots,72,phase4,effect:spoken phrase,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,phase4,source:strings,1,0,2,3,69,1.0,0.3333333,0.0,0.5
+eval,reliable-only,oneShots,72,phase4,source:tabla,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase4,effect:tambourine,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase4,source:trumpet,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,phase4,effect:vinyl scratch,2,0,3,5,67,1.0,0.4,0.0,0.5714286
+eval,reliable-only,oneShots,72,phase4,effect:vocal laugh,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase4,effect:vocal scream,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase4,effect:vocal shout,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase4,source:voice,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,reliable-only,oneShots,72,phase4,effect:water ambience,0,1,0,0,72,0.0,,0.0138889,0.0
+eval,reliable-only,oneShots,72,phase4,effect:whisper,0,1,1,1,71,0.0,0.0,0.0140845,0.0
+eval,reliable-only,oneShots,72,phase4,effect:whoosh,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase4,effect:wind ambience,0,0,3,3,69,,0.0,0.0,0.0
+eval,reliable-only,shortSamples,710,phase4,source:accordion,7,1,0,7,703,0.875,1.0,0.0014225,0.9333333
+eval,reliable-only,shortSamples,710,phase4,source:guitar,78,8,18,96,614,0.9069767,0.8125,0.0130293,0.8571429
+eval,reliable-only,shortSamples,710,phase4,source:animal sound,12,7,0,12,698,0.6315789,1.0,0.0100287,0.7741935
+eval,reliable-only,shortSamples,710,phase4,source:bass guitar,16,0,11,27,683,1.0,0.5925926,0.0,0.744186
+eval,reliable-only,shortSamples,710,phase4,source:bell,3,13,12,15,695,0.1875,0.2,0.018705,0.1935484
+eval,reliable-only,shortSamples,710,phase4,effect:bird ambience,0,0,11,11,699,,0.0,0.0,0.0
+eval,reliable-only,shortSamples,710,phase4,source:breath,0,0,18,18,692,,0.0,0.0,0.0
+eval,reliable-only,shortSamples,710,phase4,effect:clap,10,8,13,23,687,0.5555556,0.4347826,0.0116448,0.4878049
+eval,reliable-only,shortSamples,710,phase4,effect:cowbell,8,0,2,10,700,1.0,0.8,0.0,0.8888889
+eval,reliable-only,shortSamples,710,phase4,effect:crash cymbal,12,2,4,16,694,0.8571429,0.75,0.0028818,0.8
+eval,reliable-only,shortSamples,710,phase4,effect:crowd ambience,21,4,2,23,687,0.84,0.9130435,0.0058224,0.875
+eval,reliable-only,shortSamples,710,phase4,effect:cymbal,14,2,25,39,671,0.875,0.3589744,0.0029806,0.5090909
+eval,reliable-only,shortSamples,710,phase4,source:drums,32,6,22,54,656,0.8421053,0.5925926,0.0091463,0.6956522
+eval,reliable-only,shortSamples,710,phase4,source:environmental sound,11,4,12,23,687,0.7333333,0.4782609,0.0058224,0.5789474
+eval,reliable-only,shortSamples,710,phase4,effect:finger snap,12,2,6,18,692,0.8571429,0.6666667,0.0028902,0.75
+eval,reliable-only,shortSamples,710,phase4,source:foley,0,0,14,14,696,,0.0,0.0,0.0
+eval,reliable-only,shortSamples,710,phase4,source:glockenspiel,10,0,13,23,687,1.0,0.4347826,0.0,0.6060606
+eval,reliable-only,shortSamples,710,phase4,source:gong,7,2,5,12,698,0.7777778,0.5833333,0.0028653,0.6666667
+eval,reliable-only,shortSamples,710,phase4,source:harmonica,21,5,0,21,689,0.8076923,1.0,0.0072569,0.893617
+eval,reliable-only,shortSamples,710,phase4,source:harp,8,6,4,12,698,0.5714286,0.6666667,0.008596,0.6153846
+eval,reliable-only,shortSamples,710,phase4,effect:hi-hat,2,2,23,25,685,0.5,0.08,0.0029197,0.137931
+eval,reliable-only,shortSamples,710,phase4,effect:kick,12,3,15,27,683,0.8,0.4444444,0.0043924,0.5714286
+eval,reliable-only,shortSamples,710,phase4,effect:machine ambience,5,1,5,10,700,0.8333333,0.5,0.0014286,0.625
+eval,reliable-only,shortSamples,710,phase4,source:mallet instrument,23,1,3,26,684,0.9583333,0.8846154,0.001462,0.92
+eval,reliable-only,shortSamples,710,phase4,source:organ,4,4,4,8,702,0.5,0.5,0.005698,0.5
+eval,reliable-only,shortSamples,710,phase4,source:percussion,64,2,32,96,614,0.969697,0.6666667,0.0032573,0.7901235
+eval,reliable-only,shortSamples,710,phase4,source:piano,9,2,2,11,699,0.8181818,0.8181818,0.0028612,0.8181818
+eval,reliable-only,shortSamples,710,phase4,effect:rain ambience,5,0,3,8,702,1.0,0.625,0.0,0.7692308
+eval,reliable-only,shortSamples,710,phase4,effect:siren,3,2,1,4,706,0.6,0.75,0.0028329,0.6666667
+eval,reliable-only,shortSamples,710,phase4,effect:snare,7,3,20,27,683,0.7,0.2592593,0.0043924,0.3783784
+eval,reliable-only,shortSamples,710,phase4,effect:spoken phrase,4,4,20,24,686,0.5,0.1666667,0.0058309,0.25
+eval,reliable-only,shortSamples,710,phase4,source:strings,8,2,5,13,697,0.8,0.6153846,0.0028694,0.6956522
+eval,reliable-only,shortSamples,710,phase4,source:tabla,3,0,0,3,707,1.0,1.0,0.0,1.0
+eval,reliable-only,shortSamples,710,phase4,effect:tambourine,3,0,3,6,704,1.0,0.5,0.0,0.6666667
+eval,reliable-only,shortSamples,710,phase4,source:trumpet,15,0,2,17,693,1.0,0.8823529,0.0,0.9375
+eval,reliable-only,shortSamples,710,phase4,effect:vinyl scratch,18,3,1,19,691,0.8571429,0.9473684,0.0043415,0.9
+eval,reliable-only,shortSamples,710,phase4,effect:vocal laugh,15,4,11,26,684,0.7894737,0.5769231,0.005848,0.6666667
+eval,reliable-only,shortSamples,710,phase4,effect:vocal scream,24,0,9,33,677,1.0,0.7272727,0.0,0.8421053
+eval,reliable-only,shortSamples,710,phase4,effect:vocal shout,35,1,12,47,663,0.9722222,0.7446809,0.0015083,0.8433735
+eval,reliable-only,shortSamples,710,phase4,source:voice,57,2,44,101,609,0.9661017,0.5643564,0.0032841,0.7125
+eval,reliable-only,shortSamples,710,phase4,effect:water ambience,3,3,8,11,699,0.5,0.2727273,0.0042918,0.3529412
+eval,reliable-only,shortSamples,710,phase4,effect:whisper,10,0,14,24,686,1.0,0.4166667,0.0,0.5882353
+eval,reliable-only,shortSamples,710,phase4,effect:whoosh,14,2,10,24,686,0.875,0.5833333,0.0029155,0.7
+eval,reliable-only,shortSamples,710,phase4,effect:wind ambience,0,0,14,14,696,,0.0,0.0,0.0
+eval,reliable-only,medium,620,phase4,source:accordion,11,4,2,13,607,0.7333333,0.8461538,0.0065898,0.7857143
+eval,reliable-only,medium,620,phase4,source:guitar,24,19,5,29,591,0.5581395,0.8275862,0.0321489,0.6666667
+eval,reliable-only,medium,620,phase4,source:animal sound,22,5,25,47,573,0.8148148,0.4680851,0.008726,0.5945946
+eval,reliable-only,medium,620,phase4,source:bass guitar,5,10,5,10,610,0.3333333,0.5,0.0163934,0.4
+eval,reliable-only,medium,620,phase4,source:bell,20,13,10,30,590,0.6060606,0.6666667,0.0220339,0.6349206
+eval,reliable-only,medium,620,phase4,effect:bird ambience,0,0,33,33,587,,0.0,0.0,0.0
+eval,reliable-only,medium,620,phase4,source:breath,0,0,26,26,594,,0.0,0.0,0.0
+eval,reliable-only,medium,620,phase4,effect:clap,4,4,16,20,600,0.5,0.2,0.0066667,0.2857143
+eval,reliable-only,medium,620,phase4,effect:cowbell,9,1,3,12,608,0.9,0.75,0.0016447,0.8181818
+eval,reliable-only,medium,620,phase4,effect:crash cymbal,0,2,3,3,617,0.0,0.0,0.0032415,0.0
+eval,reliable-only,medium,620,phase4,effect:crowd ambience,18,6,4,22,598,0.75,0.8181818,0.0100334,0.7826087
+eval,reliable-only,medium,620,phase4,effect:cymbal,10,5,7,17,603,0.6666667,0.5882353,0.0082919,0.625
+eval,reliable-only,medium,620,phase4,source:drums,14,5,18,32,588,0.7368421,0.4375,0.0085034,0.5490196
+eval,reliable-only,medium,620,phase4,source:environmental sound,54,15,21,75,545,0.7826087,0.72,0.0275229,0.75
+eval,reliable-only,medium,620,phase4,effect:finger snap,10,5,1,11,609,0.6666667,0.9090909,0.0082102,0.7692308
+eval,reliable-only,medium,620,phase4,source:foley,0,0,30,30,590,,0.0,0.0,0.0
+eval,reliable-only,medium,620,phase4,source:glockenspiel,4,1,6,10,610,0.8,0.4,0.0016393,0.5333333
+eval,reliable-only,medium,620,phase4,source:gong,20,4,6,26,594,0.8333333,0.7692308,0.006734,0.8
+eval,reliable-only,medium,620,phase4,source:harmonica,10,4,2,12,608,0.7142857,0.8333333,0.0065789,0.7692308
+eval,reliable-only,medium,620,phase4,source:harp,11,3,3,14,606,0.7857143,0.7857143,0.0049505,0.7857143
+eval,reliable-only,medium,620,phase4,effect:hi-hat,1,0,12,13,607,1.0,0.0769231,0.0,0.1428571
+eval,reliable-only,medium,620,phase4,effect:kick,2,1,11,13,607,0.6666667,0.1538462,0.0016474,0.25
+eval,reliable-only,medium,620,phase4,effect:machine ambience,13,3,21,34,586,0.8125,0.3823529,0.0051195,0.52
+eval,reliable-only,medium,620,phase4,source:mallet instrument,12,6,7,19,601,0.6666667,0.6315789,0.0099834,0.6486486
+eval,reliable-only,medium,620,phase4,source:organ,8,4,1,9,611,0.6666667,0.8888889,0.0065466,0.7619048
+eval,reliable-only,medium,620,phase4,source:percussion,45,7,38,83,537,0.8653846,0.5421687,0.0130354,0.6666667
+eval,reliable-only,medium,620,phase4,source:piano,4,11,7,11,609,0.2666667,0.3636364,0.0180624,0.3076923
+eval,reliable-only,medium,620,phase4,effect:rain ambience,26,13,8,34,586,0.6666667,0.7647059,0.0221843,0.7123288
+eval,reliable-only,medium,620,phase4,effect:siren,9,0,6,15,605,1.0,0.6,0.0,0.75
+eval,reliable-only,medium,620,phase4,effect:snare,5,3,8,13,607,0.625,0.3846154,0.0049423,0.4761905
+eval,reliable-only,medium,620,phase4,effect:spoken phrase,5,1,38,43,577,0.8333333,0.1162791,0.0017331,0.2040816
+eval,reliable-only,medium,620,phase4,source:strings,10,0,8,18,602,1.0,0.5555556,0.0,0.7142857
+eval,reliable-only,medium,620,phase4,source:tabla,3,0,0,3,617,1.0,1.0,0.0,1.0
+eval,reliable-only,medium,620,phase4,effect:tambourine,6,1,3,9,611,0.8571429,0.6666667,0.0016367,0.75
+eval,reliable-only,medium,620,phase4,source:trumpet,3,0,2,5,615,1.0,0.6,0.0,0.75
+eval,reliable-only,medium,620,phase4,effect:vinyl scratch,6,2,0,6,614,0.75,1.0,0.0032573,0.8571429
+eval,reliable-only,medium,620,phase4,effect:vocal laugh,12,1,7,19,601,0.9230769,0.6315789,0.0016639,0.75
+eval,reliable-only,medium,620,phase4,effect:vocal scream,3,0,7,10,610,1.0,0.3,0.0,0.4615385
+eval,reliable-only,medium,620,phase4,effect:vocal shout,17,3,8,25,595,0.85,0.68,0.005042,0.7555556
+eval,reliable-only,medium,620,phase4,source:voice,35,5,55,90,530,0.875,0.3888889,0.009434,0.5384615
+eval,reliable-only,medium,620,phase4,effect:water ambience,11,3,23,34,586,0.7857143,0.3235294,0.0051195,0.4583333
+eval,reliable-only,medium,620,phase4,effect:whisper,9,0,9,18,602,1.0,0.5,0.0,0.6666667
+eval,reliable-only,medium,620,phase4,effect:whoosh,1,1,1,2,618,0.5,0.5,0.0016181,0.5
+eval,reliable-only,medium,620,phase4,effect:wind ambience,0,0,28,28,592,,0.0,0.0,0.0
+eval,reliable-only,all,1402,phase5,source:accordion,18,5,2,20,1382,0.7826087,0.9,0.0036179,0.8372093
+eval,reliable-only,all,1402,phase5,source:guitar,101,4,29,130,1272,0.9619048,0.7769231,0.0031447,0.8595745
+eval,reliable-only,all,1402,phase5,source:animal sound,25,1,35,60,1342,0.9615385,0.4166667,0.0007452,0.5813953
+eval,reliable-only,all,1402,phase5,source:bass guitar,22,10,20,42,1360,0.6875,0.5238095,0.0073529,0.5945946
+eval,reliable-only,all,1402,phase5,source:bell,20,3,25,45,1357,0.8695652,0.4444444,0.0022108,0.5882353
+eval,reliable-only,all,1402,phase5,effect:bird ambience,0,0,45,45,1357,,0.0,0.0,0.0
+eval,reliable-only,all,1402,phase5,source:breath,0,0,45,45,1357,,0.0,0.0,0.0
+eval,reliable-only,all,1402,phase5,effect:clap,10,6,35,45,1357,0.625,0.2222222,0.0044215,0.3278689
+eval,reliable-only,all,1402,phase5,effect:cowbell,17,1,5,22,1380,0.9444444,0.7727273,0.0007246,0.85
+eval,reliable-only,all,1402,phase5,effect:crash cymbal,12,4,7,19,1383,0.75,0.6315789,0.0028923,0.6857143
+eval,reliable-only,all,1402,phase5,effect:crowd ambience,43,16,2,45,1357,0.7288136,0.9555556,0.0117907,0.8269231
+eval,reliable-only,all,1402,phase5,effect:cymbal,28,8,34,62,1340,0.7777778,0.4516129,0.0059701,0.5714286
+eval,reliable-only,all,1402,phase5,source:drums,60,11,40,100,1302,0.8450704,0.6,0.0084485,0.7017544
+eval,reliable-only,all,1402,phase5,source:environmental sound,68,19,34,102,1300,0.7816092,0.6666667,0.0146154,0.7195767
+eval,reliable-only,all,1402,phase5,effect:finger snap,22,7,7,29,1373,0.7586207,0.7586207,0.0050983,0.7586207
+eval,reliable-only,all,1402,phase5,source:foley,11,9,34,45,1357,0.55,0.2444444,0.0066323,0.3384615
+eval,reliable-only,all,1402,phase5,source:glockenspiel,14,1,19,33,1369,0.9333333,0.4242424,0.0007305,0.5833333
+eval,reliable-only,all,1402,phase5,source:gong,27,6,11,38,1364,0.8181818,0.7105263,0.0043988,0.7605634
+eval,reliable-only,all,1402,phase5,source:harmonica,32,9,2,34,1368,0.7804878,0.9411765,0.0065789,0.8533333
+eval,reliable-only,all,1402,phase5,source:harp,19,9,7,26,1376,0.6785714,0.7307692,0.0065407,0.7037037
+eval,reliable-only,all,1402,phase5,effect:hi-hat,7,0,37,44,1358,1.0,0.1590909,0.0,0.2745098
+eval,reliable-only,all,1402,phase5,effect:kick,11,1,34,45,1357,0.9166667,0.2444444,0.0007369,0.3859649
+eval,reliable-only,all,1402,phase5,effect:machine ambience,19,4,26,45,1357,0.826087,0.4222222,0.0029477,0.5588235
+eval,reliable-only,all,1402,phase5,source:mallet instrument,35,7,10,45,1357,0.8333333,0.7777778,0.0051584,0.8045977
+eval,reliable-only,all,1402,phase5,source:organ,13,8,6,19,1383,0.6190476,0.6842105,0.0057845,0.65
+eval,reliable-only,all,1402,phase5,source:percussion,124,10,69,193,1209,0.9253731,0.642487,0.0082713,0.7584098
+eval,reliable-only,all,1402,phase5,source:piano,16,13,9,25,1377,0.5517241,0.64,0.0094408,0.5925926
+eval,reliable-only,all,1402,phase5,effect:rain ambience,28,1,17,45,1357,0.9655172,0.6222222,0.0007369,0.7567568
+eval,reliable-only,all,1402,phase5,effect:siren,13,2,7,20,1382,0.8666667,0.65,0.0014472,0.7428571
+eval,reliable-only,all,1402,phase5,effect:snare,14,6,31,45,1357,0.7,0.3111111,0.0044215,0.4307692
+eval,reliable-only,all,1402,phase5,effect:spoken phrase,10,5,58,68,1334,0.6666667,0.1470588,0.0037481,0.2409639
+eval,reliable-only,all,1402,phase5,source:strings,19,2,15,34,1368,0.9047619,0.5588235,0.001462,0.6909091
+eval,reliable-only,all,1402,phase5,source:tabla,6,0,0,6,1396,1.0,1.0,0.0,1.0
+eval,reliable-only,all,1402,phase5,effect:tambourine,9,1,6,15,1387,0.9,0.6,0.000721,0.72
+eval,reliable-only,all,1402,phase5,source:trumpet,19,0,4,23,1379,1.0,0.826087,0.0,0.9047619
+eval,reliable-only,all,1402,phase5,effect:vinyl scratch,26,5,4,30,1372,0.8387097,0.8666667,0.0036443,0.852459
+eval,reliable-only,all,1402,phase5,effect:vocal laugh,25,3,20,45,1357,0.8928571,0.5555556,0.0022108,0.6849315
+eval,reliable-only,all,1402,phase5,effect:vocal scream,30,1,13,43,1359,0.9677419,0.6976744,0.0007358,0.8108108
+eval,reliable-only,all,1402,phase5,effect:vocal shout,59,4,13,72,1330,0.9365079,0.8194444,0.0030075,0.8740741
+eval,reliable-only,all,1402,phase5,source:voice,116,19,76,192,1210,0.8592593,0.6041667,0.0157025,0.7094801
+eval,reliable-only,all,1402,phase5,effect:water ambience,23,15,22,45,1357,0.6052632,0.5111111,0.0110538,0.5542169
+eval,reliable-only,all,1402,phase5,effect:whisper,29,1,14,43,1359,0.9666667,0.6744186,0.0007358,0.7945205
+eval,reliable-only,all,1402,phase5,effect:whoosh,15,3,11,26,1376,0.8333333,0.5769231,0.0021802,0.6818182
+eval,reliable-only,all,1402,phase5,effect:wind ambience,7,5,38,45,1357,0.5833333,0.1555556,0.0036846,0.245614
+eval,reliable-only,oneShots,72,phase5,source:accordion,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase5,source:guitar,3,0,2,5,67,1.0,0.6,0.0,0.75
+eval,reliable-only,oneShots,72,phase5,source:animal sound,0,0,1,1,71,,0.0,0.0,0.0
+eval,reliable-only,oneShots,72,phase5,source:bass guitar,1,0,4,5,67,1.0,0.2,0.0,0.3333333
+eval,reliable-only,oneShots,72,phase5,source:bell,0,1,0,0,72,0.0,,0.0138889,0.0
+eval,reliable-only,oneShots,72,phase5,effect:bird ambience,0,0,1,1,71,,0.0,0.0,0.0
+eval,reliable-only,oneShots,72,phase5,source:breath,0,0,1,1,71,,0.0,0.0,0.0
+eval,reliable-only,oneShots,72,phase5,effect:clap,2,0,0,2,70,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,phase5,effect:cowbell,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase5,effect:crash cymbal,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase5,effect:crowd ambience,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase5,effect:cymbal,4,1,2,6,66,0.8,0.6666667,0.0151515,0.7272727
+eval,reliable-only,oneShots,72,phase5,source:drums,12,0,2,14,58,1.0,0.8571429,0.0,0.9230769
+eval,reliable-only,oneShots,72,phase5,source:environmental sound,3,0,1,4,68,1.0,0.75,0.0,0.8571429
+eval,reliable-only,oneShots,72,phase5,effect:finger snap,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase5,source:foley,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,phase5,source:glockenspiel,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase5,source:gong,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase5,source:harmonica,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,phase5,source:harp,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase5,effect:hi-hat,5,0,1,6,66,1.0,0.8333333,0.0,0.9090909
+eval,reliable-only,oneShots,72,phase5,effect:kick,4,0,1,5,67,1.0,0.8,0.0,0.8888889
+eval,reliable-only,oneShots,72,phase5,effect:machine ambience,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,phase5,source:mallet instrument,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase5,source:organ,1,0,1,2,70,1.0,0.5,0.0,0.6666667
+eval,reliable-only,oneShots,72,phase5,source:percussion,13,1,1,14,58,0.9285714,0.9285714,0.0172414,0.9285714
+eval,reliable-only,oneShots,72,phase5,source:piano,3,0,0,3,69,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,phase5,effect:rain ambience,0,0,3,3,69,,0.0,0.0,0.0
+eval,reliable-only,oneShots,72,phase5,effect:siren,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,phase5,effect:snare,2,0,3,5,67,1.0,0.4,0.0,0.5714286
+eval,reliable-only,oneShots,72,phase5,effect:spoken phrase,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,phase5,source:strings,1,0,2,3,69,1.0,0.3333333,0.0,0.5
+eval,reliable-only,oneShots,72,phase5,source:tabla,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase5,effect:tambourine,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase5,source:trumpet,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,reliable-only,oneShots,72,phase5,effect:vinyl scratch,2,0,3,5,67,1.0,0.4,0.0,0.5714286
+eval,reliable-only,oneShots,72,phase5,effect:vocal laugh,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase5,effect:vocal scream,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase5,effect:vocal shout,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase5,source:voice,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,reliable-only,oneShots,72,phase5,effect:water ambience,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase5,effect:whisper,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,reliable-only,oneShots,72,phase5,effect:whoosh,0,0,0,0,72,,,0.0,
+eval,reliable-only,oneShots,72,phase5,effect:wind ambience,0,0,3,3,69,,0.0,0.0,0.0
+eval,reliable-only,shortSamples,710,phase5,source:accordion,7,1,0,7,703,0.875,1.0,0.0014225,0.9333333
+eval,reliable-only,shortSamples,710,phase5,source:guitar,83,3,13,96,614,0.9651163,0.8645833,0.004886,0.9120879
+eval,reliable-only,shortSamples,710,phase5,source:animal sound,9,0,3,12,698,1.0,0.75,0.0,0.8571429
+eval,reliable-only,shortSamples,710,phase5,source:bass guitar,16,0,11,27,683,1.0,0.5925926,0.0,0.744186
+eval,reliable-only,shortSamples,710,phase5,source:bell,4,1,11,15,695,0.8,0.2666667,0.0014388,0.4
+eval,reliable-only,shortSamples,710,phase5,effect:bird ambience,0,0,11,11,699,,0.0,0.0,0.0
+eval,reliable-only,shortSamples,710,phase5,source:breath,0,0,18,18,692,,0.0,0.0,0.0
+eval,reliable-only,shortSamples,710,phase5,effect:clap,6,6,17,23,687,0.5,0.2608696,0.0087336,0.3428571
+eval,reliable-only,shortSamples,710,phase5,effect:cowbell,8,0,2,10,700,1.0,0.8,0.0,0.8888889
+eval,reliable-only,shortSamples,710,phase5,effect:crash cymbal,12,2,4,16,694,0.8571429,0.75,0.0028818,0.8
+eval,reliable-only,shortSamples,710,phase5,effect:crowd ambience,22,6,1,23,687,0.7857143,0.9565217,0.0087336,0.8627451
+eval,reliable-only,shortSamples,710,phase5,effect:cymbal,14,2,25,39,671,0.875,0.3589744,0.0029806,0.5090909
+eval,reliable-only,shortSamples,710,phase5,source:drums,34,5,20,54,656,0.8717949,0.6296296,0.007622,0.7311828
+eval,reliable-only,shortSamples,710,phase5,source:environmental sound,11,4,12,23,687,0.7333333,0.4782609,0.0058224,0.5789474
+eval,reliable-only,shortSamples,710,phase5,effect:finger snap,12,2,6,18,692,0.8571429,0.6666667,0.0028902,0.75
+eval,reliable-only,shortSamples,710,phase5,source:foley,4,6,10,14,696,0.4,0.2857143,0.0086207,0.3333333
+eval,reliable-only,shortSamples,710,phase5,source:glockenspiel,10,0,13,23,687,1.0,0.4347826,0.0,0.6060606
+eval,reliable-only,shortSamples,710,phase5,source:gong,7,2,5,12,698,0.7777778,0.5833333,0.0028653,0.6666667
+eval,reliable-only,shortSamples,710,phase5,source:harmonica,21,5,0,21,689,0.8076923,1.0,0.0072569,0.893617
+eval,reliable-only,shortSamples,710,phase5,source:harp,8,6,4,12,698,0.5714286,0.6666667,0.008596,0.6153846
+eval,reliable-only,shortSamples,710,phase5,effect:hi-hat,1,0,24,25,685,1.0,0.04,0.0,0.0769231
+eval,reliable-only,shortSamples,710,phase5,effect:kick,7,1,20,27,683,0.875,0.2592593,0.0014641,0.4
+eval,reliable-only,shortSamples,710,phase5,effect:machine ambience,5,1,5,10,700,0.8333333,0.5,0.0014286,0.625
+eval,reliable-only,shortSamples,710,phase5,source:mallet instrument,23,1,3,26,684,0.9583333,0.8846154,0.001462,0.92
+eval,reliable-only,shortSamples,710,phase5,source:organ,4,4,4,8,702,0.5,0.5,0.005698,0.5
+eval,reliable-only,shortSamples,710,phase5,source:percussion,66,2,30,96,614,0.9705882,0.6875,0.0032573,0.804878
+eval,reliable-only,shortSamples,710,phase5,source:piano,9,2,2,11,699,0.8181818,0.8181818,0.0028612,0.8181818
+eval,reliable-only,shortSamples,710,phase5,effect:rain ambience,4,0,4,8,702,1.0,0.5,0.0,0.6666667
+eval,reliable-only,shortSamples,710,phase5,effect:siren,3,2,1,4,706,0.6,0.75,0.0028329,0.6666667
+eval,reliable-only,shortSamples,710,phase5,effect:snare,7,3,20,27,683,0.7,0.2592593,0.0043924,0.3783784
+eval,reliable-only,shortSamples,710,phase5,effect:spoken phrase,4,4,20,24,686,0.5,0.1666667,0.0058309,0.25
+eval,reliable-only,shortSamples,710,phase5,source:strings,8,2,5,13,697,0.8,0.6153846,0.0028694,0.6956522
+eval,reliable-only,shortSamples,710,phase5,source:tabla,3,0,0,3,707,1.0,1.0,0.0,1.0
+eval,reliable-only,shortSamples,710,phase5,effect:tambourine,3,0,3,6,704,1.0,0.5,0.0,0.6666667
+eval,reliable-only,shortSamples,710,phase5,source:trumpet,15,0,2,17,693,1.0,0.8823529,0.0,0.9375
+eval,reliable-only,shortSamples,710,phase5,effect:vinyl scratch,18,3,1,19,691,0.8571429,0.9473684,0.0043415,0.9
+eval,reliable-only,shortSamples,710,phase5,effect:vocal laugh,15,0,11,26,684,1.0,0.5769231,0.0,0.7317073
+eval,reliable-only,shortSamples,710,phase5,effect:vocal scream,27,0,6,33,677,1.0,0.8181818,0.0,0.9
+eval,reliable-only,shortSamples,710,phase5,effect:vocal shout,40,0,7,47,663,1.0,0.8510638,0.0,0.9195402
+eval,reliable-only,shortSamples,710,phase5,source:voice,68,7,33,101,609,0.9066667,0.6732673,0.0114943,0.7727273
+eval,reliable-only,shortSamples,710,phase5,effect:water ambience,4,1,7,11,699,0.8,0.3636364,0.0014306,0.5
+eval,reliable-only,shortSamples,710,phase5,effect:whisper,16,0,8,24,686,1.0,0.6666667,0.0,0.8
+eval,reliable-only,shortSamples,710,phase5,effect:whoosh,14,2,10,24,686,0.875,0.5833333,0.0029155,0.7
+eval,reliable-only,shortSamples,710,phase5,effect:wind ambience,1,4,13,14,696,0.2,0.0714286,0.0057471,0.1052632
+eval,reliable-only,medium,620,phase5,source:accordion,11,4,2,13,607,0.7333333,0.8461538,0.0065898,0.7857143
+eval,reliable-only,medium,620,phase5,source:guitar,15,1,14,29,591,0.9375,0.5172414,0.001692,0.6666667
+eval,reliable-only,medium,620,phase5,source:animal sound,16,1,31,47,573,0.9411765,0.3404255,0.0017452,0.5
+eval,reliable-only,medium,620,phase5,source:bass guitar,5,10,5,10,610,0.3333333,0.5,0.0163934,0.4
+eval,reliable-only,medium,620,phase5,source:bell,16,1,14,30,590,0.9411765,0.5333333,0.0016949,0.6808511
+eval,reliable-only,medium,620,phase5,effect:bird ambience,0,0,33,33,587,,0.0,0.0,0.0
+eval,reliable-only,medium,620,phase5,source:breath,0,0,26,26,594,,0.0,0.0,0.0
+eval,reliable-only,medium,620,phase5,effect:clap,2,0,18,20,600,1.0,0.1,0.0,0.1818182
+eval,reliable-only,medium,620,phase5,effect:cowbell,9,1,3,12,608,0.9,0.75,0.0016447,0.8181818
+eval,reliable-only,medium,620,phase5,effect:crash cymbal,0,2,3,3,617,0.0,0.0,0.0032415,0.0
+eval,reliable-only,medium,620,phase5,effect:crowd ambience,21,10,1,22,598,0.6774194,0.9545455,0.0167224,0.7924528
+eval,reliable-only,medium,620,phase5,effect:cymbal,10,5,7,17,603,0.6666667,0.5882353,0.0082919,0.625
+eval,reliable-only,medium,620,phase5,source:drums,14,6,18,32,588,0.7,0.4375,0.0102041,0.5384615
+eval,reliable-only,medium,620,phase5,source:environmental sound,54,15,21,75,545,0.7826087,0.72,0.0275229,0.75
+eval,reliable-only,medium,620,phase5,effect:finger snap,10,5,1,11,609,0.6666667,0.9090909,0.0082102,0.7692308
+eval,reliable-only,medium,620,phase5,source:foley,6,3,24,30,590,0.6666667,0.2,0.0050847,0.3076923
+eval,reliable-only,medium,620,phase5,source:glockenspiel,4,1,6,10,610,0.8,0.4,0.0016393,0.5333333
+eval,reliable-only,medium,620,phase5,source:gong,20,4,6,26,594,0.8333333,0.7692308,0.006734,0.8
+eval,reliable-only,medium,620,phase5,source:harmonica,10,4,2,12,608,0.7142857,0.8333333,0.0065789,0.7692308
+eval,reliable-only,medium,620,phase5,source:harp,11,3,3,14,606,0.7857143,0.7857143,0.0049505,0.7857143
+eval,reliable-only,medium,620,phase5,effect:hi-hat,1,0,12,13,607,1.0,0.0769231,0.0,0.1428571
+eval,reliable-only,medium,620,phase5,effect:kick,0,0,13,13,607,,0.0,0.0,0.0
+eval,reliable-only,medium,620,phase5,effect:machine ambience,13,3,21,34,586,0.8125,0.3823529,0.0051195,0.52
+eval,reliable-only,medium,620,phase5,source:mallet instrument,12,6,7,19,601,0.6666667,0.6315789,0.0099834,0.6486486
+eval,reliable-only,medium,620,phase5,source:organ,8,4,1,9,611,0.6666667,0.8888889,0.0065466,0.7619048
+eval,reliable-only,medium,620,phase5,source:percussion,45,7,38,83,537,0.8653846,0.5421687,0.0130354,0.6666667
+eval,reliable-only,medium,620,phase5,source:piano,4,11,7,11,609,0.2666667,0.3636364,0.0180624,0.3076923
+eval,reliable-only,medium,620,phase5,effect:rain ambience,24,1,10,34,586,0.96,0.7058824,0.0017065,0.8135593
+eval,reliable-only,medium,620,phase5,effect:siren,9,0,6,15,605,1.0,0.6,0.0,0.75
+eval,reliable-only,medium,620,phase5,effect:snare,5,3,8,13,607,0.625,0.3846154,0.0049423,0.4761905
+eval,reliable-only,medium,620,phase5,effect:spoken phrase,5,1,38,43,577,0.8333333,0.1162791,0.0017331,0.2040816
+eval,reliable-only,medium,620,phase5,source:strings,10,0,8,18,602,1.0,0.5555556,0.0,0.7142857
+eval,reliable-only,medium,620,phase5,source:tabla,3,0,0,3,617,1.0,1.0,0.0,1.0
+eval,reliable-only,medium,620,phase5,effect:tambourine,6,1,3,9,611,0.8571429,0.6666667,0.0016367,0.75
+eval,reliable-only,medium,620,phase5,source:trumpet,3,0,2,5,615,1.0,0.6,0.0,0.75
+eval,reliable-only,medium,620,phase5,effect:vinyl scratch,6,2,0,6,614,0.75,1.0,0.0032573,0.8571429
+eval,reliable-only,medium,620,phase5,effect:vocal laugh,10,3,9,19,601,0.7692308,0.5263158,0.0049917,0.625
+eval,reliable-only,medium,620,phase5,effect:vocal scream,3,1,7,10,610,0.75,0.3,0.0016393,0.4285714
+eval,reliable-only,medium,620,phase5,effect:vocal shout,19,4,6,25,595,0.826087,0.76,0.0067227,0.7916667
+eval,reliable-only,medium,620,phase5,source:voice,47,11,43,90,530,0.8103448,0.5222222,0.0207547,0.6351351
+eval,reliable-only,medium,620,phase5,effect:water ambience,19,14,15,34,586,0.5757576,0.5588235,0.0238908,0.5671642
+eval,reliable-only,medium,620,phase5,effect:whisper,12,0,6,18,602,1.0,0.6666667,0.0,0.8
+eval,reliable-only,medium,620,phase5,effect:whoosh,1,1,1,2,618,0.5,0.5,0.0016181,0.5
+eval,reliable-only,medium,620,phase5,effect:wind ambience,6,1,22,28,592,0.8571429,0.2142857,0.0016892,0.3428571
+eval,with-names,all,1402,before,source:accordion,18,5,2,20,1382,0.7826087,0.9,0.0036179,0.8372093
+eval,with-names,all,1402,before,source:guitar,106,28,24,130,1272,0.7910448,0.8153846,0.0220126,0.8030303
+eval,with-names,all,1402,before,source:animal sound,31,18,29,60,1342,0.6326531,0.5166667,0.0134128,0.5688073
+eval,with-names,all,1402,before,source:bass guitar,22,7,20,42,1360,0.7586207,0.5238095,0.0051471,0.6197183
+eval,with-names,all,1402,before,source:bell,25,27,20,45,1357,0.4807692,0.5555556,0.0198968,0.5154639
+eval,with-names,all,1402,before,effect:bird ambience,24,4,21,45,1357,0.8571429,0.5333333,0.0029477,0.6575342
+eval,with-names,all,1402,before,source:breath,22,17,23,45,1357,0.5641026,0.4888889,0.0125276,0.5238095
+eval,with-names,all,1402,before,effect:clap,15,4,30,45,1357,0.7894737,0.3333333,0.0029477,0.46875
+eval,with-names,all,1402,before,effect:cowbell,17,1,5,22,1380,0.9444444,0.7727273,0.0007246,0.85
+eval,with-names,all,1402,before,effect:crash cymbal,12,4,7,19,1383,0.75,0.6315789,0.0028923,0.6857143
+eval,with-names,all,1402,before,effect:crowd ambience,38,7,7,45,1357,0.8444444,0.8444444,0.0051584,0.8444444
+eval,with-names,all,1402,before,effect:cymbal,32,23,30,62,1340,0.5818182,0.516129,0.0171642,0.5470085
+eval,with-names,all,1402,before,source:drums,46,10,54,100,1302,0.8214286,0.46,0.0076805,0.5897436
+eval,with-names,all,1402,before,source:environmental sound,63,14,39,102,1300,0.8181818,0.6176471,0.0107692,0.7039106
+eval,with-names,all,1402,before,effect:finger snap,22,3,7,29,1373,0.88,0.7586207,0.002185,0.8148148
+eval,with-names,all,1402,before,source:foley,23,95,22,45,1357,0.1949153,0.5111111,0.0700074,0.2822086
+eval,with-names,all,1402,before,source:glockenspiel,19,1,14,33,1369,0.95,0.5757576,0.0007305,0.7169811
+eval,with-names,all,1402,before,source:gong,28,2,10,38,1364,0.9333333,0.7368421,0.0014663,0.8235294
+eval,with-names,all,1402,before,source:harmonica,33,9,1,34,1368,0.7857143,0.9705882,0.0065789,0.8684211
+eval,with-names,all,1402,before,source:harp,20,11,6,26,1376,0.6451613,0.7692308,0.0079942,0.7017544
+eval,with-names,all,1402,before,effect:hi-hat,19,6,25,44,1358,0.76,0.4318182,0.0044183,0.5507246
+eval,with-names,all,1402,before,effect:kick,32,11,13,45,1357,0.744186,0.7111111,0.0081061,0.7272727
+eval,with-names,all,1402,before,effect:machine ambience,22,20,23,45,1357,0.5238095,0.4888889,0.0147384,0.5057471
+eval,with-names,all,1402,before,source:mallet instrument,36,14,9,45,1357,0.72,0.8,0.0103169,0.7578947
+eval,with-names,all,1402,before,source:organ,11,1,8,19,1383,0.9166667,0.5789474,0.0007231,0.7096774
+eval,with-names,all,1402,before,source:percussion,124,27,69,193,1209,0.8211921,0.642487,0.0223325,0.7209302
+eval,with-names,all,1402,before,source:piano,17,14,8,25,1377,0.5483871,0.68,0.010167,0.6071429
+eval,with-names,all,1402,before,effect:rain ambience,34,13,11,45,1357,0.7234043,0.7555556,0.00958,0.7391304
+eval,with-names,all,1402,before,effect:siren,13,2,7,20,1382,0.8666667,0.65,0.0014472,0.7428571
+eval,with-names,all,1402,before,effect:snare,16,7,29,45,1357,0.6956522,0.3555556,0.0051584,0.4705882
+eval,with-names,all,1402,before,effect:spoken phrase,25,9,43,68,1334,0.7352941,0.3676471,0.0067466,0.4901961
+eval,with-names,all,1402,before,source:strings,22,2,12,34,1368,0.9166667,0.6470588,0.001462,0.7586207
+eval,with-names,all,1402,before,source:tabla,6,0,0,6,1396,1.0,1.0,0.0,1.0
+eval,with-names,all,1402,before,effect:tambourine,6,1,9,15,1387,0.8571429,0.4,0.000721,0.5454545
+eval,with-names,all,1402,before,source:trumpet,20,0,3,23,1379,1.0,0.8695652,0.0,0.9302326
+eval,with-names,all,1402,before,effect:vinyl scratch,26,6,4,30,1372,0.8125,0.8666667,0.0043732,0.8387097
+eval,with-names,all,1402,before,effect:vocal laugh,32,6,13,45,1357,0.8421053,0.7111111,0.0044215,0.7710843
+eval,with-names,all,1402,before,effect:vocal scream,30,0,13,43,1359,1.0,0.6976744,0.0,0.8219178
+eval,with-names,all,1402,before,effect:vocal shout,45,2,27,72,1330,0.9574468,0.625,0.0015038,0.7563025
+eval,with-names,all,1402,before,source:voice,82,8,110,192,1210,0.9111111,0.4270833,0.0066116,0.5815603
+eval,with-names,all,1402,before,effect:water ambience,28,42,17,45,1357,0.4,0.6222222,0.0309506,0.4869565
+eval,with-names,all,1402,before,effect:whisper,28,1,15,43,1359,0.9655172,0.6511628,0.0007358,0.7777778
+eval,with-names,all,1402,before,effect:whoosh,16,3,10,26,1376,0.8421053,0.6153846,0.0021802,0.7111111
+eval,with-names,all,1402,before,effect:wind ambience,22,37,23,45,1357,0.3728814,0.4888889,0.027266,0.4230769
+eval,with-names,oneShots,72,before,source:accordion,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,before,source:guitar,2,1,3,5,67,0.6666667,0.4,0.0149254,0.5
+eval,with-names,oneShots,72,before,source:animal sound,0,1,1,1,71,0.0,0.0,0.0140845,0.0
+eval,with-names,oneShots,72,before,source:bass guitar,1,0,4,5,67,1.0,0.2,0.0,0.3333333
+eval,with-names,oneShots,72,before,source:bell,0,1,0,0,72,0.0,,0.0138889,0.0
+eval,with-names,oneShots,72,before,effect:bird ambience,0,0,1,1,71,,0.0,0.0,0.0
+eval,with-names,oneShots,72,before,source:breath,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,before,effect:clap,2,1,0,2,70,0.6666667,1.0,0.0142857,0.8
+eval,with-names,oneShots,72,before,effect:cowbell,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,before,effect:crash cymbal,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,before,effect:crowd ambience,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,before,effect:cymbal,4,1,2,6,66,0.8,0.6666667,0.0151515,0.7272727
+eval,with-names,oneShots,72,before,source:drums,4,0,10,14,58,1.0,0.2857143,0.0,0.4444444
+eval,with-names,oneShots,72,before,source:environmental sound,3,0,1,4,68,1.0,0.75,0.0,0.8571429
+eval,with-names,oneShots,72,before,effect:finger snap,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,before,source:foley,1,8,0,1,71,0.1111111,1.0,0.1126761,0.2
+eval,with-names,oneShots,72,before,source:glockenspiel,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,before,source:gong,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,before,source:harmonica,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,before,source:harp,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,before,effect:hi-hat,5,0,1,6,66,1.0,0.8333333,0.0,0.9090909
+eval,with-names,oneShots,72,before,effect:kick,5,4,0,5,67,0.5555556,1.0,0.0597015,0.7142857
+eval,with-names,oneShots,72,before,effect:machine ambience,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,before,source:mallet instrument,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,before,source:organ,0,0,2,2,70,,0.0,0.0,0.0
+eval,with-names,oneShots,72,before,source:percussion,13,2,1,14,58,0.8666667,0.9285714,0.0344828,0.8965517
+eval,with-names,oneShots,72,before,source:piano,3,0,0,3,69,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,before,effect:rain ambience,2,1,1,3,69,0.6666667,0.6666667,0.0144928,0.6666667
+eval,with-names,oneShots,72,before,effect:siren,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,before,effect:snare,4,1,1,5,67,0.8,0.8,0.0149254,0.8
+eval,with-names,oneShots,72,before,effect:spoken phrase,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,before,source:strings,2,0,1,3,69,1.0,0.6666667,0.0,0.8
+eval,with-names,oneShots,72,before,source:tabla,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,before,effect:tambourine,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,before,source:trumpet,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,before,effect:vinyl scratch,2,0,3,5,67,1.0,0.4,0.0,0.5714286
+eval,with-names,oneShots,72,before,effect:vocal laugh,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,before,effect:vocal scream,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,before,effect:vocal shout,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,before,source:voice,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,with-names,oneShots,72,before,effect:water ambience,0,3,0,0,72,0.0,,0.0416667,0.0
+eval,with-names,oneShots,72,before,effect:whisper,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,with-names,oneShots,72,before,effect:whoosh,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,before,effect:wind ambience,1,1,2,3,69,0.5,0.3333333,0.0144928,0.4
+eval,with-names,shortSamples,710,before,source:accordion,7,1,0,7,703,0.875,1.0,0.0014225,0.9333333
+eval,with-names,shortSamples,710,before,source:guitar,79,8,17,96,614,0.908046,0.8229167,0.0130293,0.863388
+eval,with-names,shortSamples,710,before,source:animal sound,12,14,0,12,698,0.4615385,1.0,0.0200573,0.6315789
+eval,with-names,shortSamples,710,before,source:bass guitar,16,0,11,27,683,1.0,0.5925926,0.0,0.744186
+eval,with-names,shortSamples,710,before,source:bell,5,13,10,15,695,0.2777778,0.3333333,0.018705,0.3030303
+eval,with-names,shortSamples,710,before,effect:bird ambience,5,0,6,11,699,1.0,0.4545455,0.0,0.625
+eval,with-names,shortSamples,710,before,source:breath,8,4,10,18,692,0.6666667,0.4444444,0.0057803,0.5333333
+eval,with-names,shortSamples,710,before,effect:clap,9,3,14,23,687,0.75,0.3913043,0.0043668,0.5142857
+eval,with-names,shortSamples,710,before,effect:cowbell,8,0,2,10,700,1.0,0.8,0.0,0.8888889
+eval,with-names,shortSamples,710,before,effect:crash cymbal,12,2,4,16,694,0.8571429,0.75,0.0028818,0.8
+eval,with-names,shortSamples,710,before,effect:crowd ambience,20,4,3,23,687,0.8333333,0.8695652,0.0058224,0.8510638
+eval,with-names,shortSamples,710,before,effect:cymbal,16,7,23,39,671,0.6956522,0.4102564,0.0104322,0.516129
+eval,with-names,shortSamples,710,before,source:drums,29,6,25,54,656,0.8285714,0.537037,0.0091463,0.6516854
+eval,with-names,shortSamples,710,before,source:environmental sound,11,4,12,23,687,0.7333333,0.4782609,0.0058224,0.5789474
+eval,with-names,shortSamples,710,before,effect:finger snap,12,0,6,18,692,1.0,0.6666667,0.0,0.8
+eval,with-names,shortSamples,710,before,source:foley,9,53,5,14,696,0.1451613,0.6428571,0.0761494,0.2368421
+eval,with-names,shortSamples,710,before,source:glockenspiel,13,0,10,23,687,1.0,0.5652174,0.0,0.7222222
+eval,with-names,shortSamples,710,before,source:gong,7,0,5,12,698,1.0,0.5833333,0.0,0.7368421
+eval,with-names,shortSamples,710,before,source:harmonica,21,5,0,21,689,0.8076923,1.0,0.0072569,0.893617
+eval,with-names,shortSamples,710,before,source:harp,9,9,3,12,698,0.5,0.75,0.012894,0.6
+eval,with-names,shortSamples,710,before,effect:hi-hat,9,2,16,25,685,0.8181818,0.36,0.0029197,0.5
+eval,with-names,shortSamples,710,before,effect:kick,22,5,5,27,683,0.8148148,0.8148148,0.0073206,0.8148148
+eval,with-names,shortSamples,710,before,effect:machine ambience,5,5,5,10,700,0.5,0.5,0.0071429,0.5
+eval,with-names,shortSamples,710,before,source:mallet instrument,23,4,3,26,684,0.8518519,0.8846154,0.005848,0.8679245
+eval,with-names,shortSamples,710,before,source:organ,5,1,3,8,702,0.8333333,0.625,0.0014245,0.7142857
+eval,with-names,shortSamples,710,before,source:percussion,73,6,23,96,614,0.9240506,0.7604167,0.009772,0.8342857
+eval,with-names,shortSamples,710,before,source:piano,10,2,1,11,699,0.8333333,0.9090909,0.0028612,0.8695652
+eval,with-names,shortSamples,710,before,effect:rain ambience,5,0,3,8,702,1.0,0.625,0.0,0.7692308
+eval,with-names,shortSamples,710,before,effect:siren,3,2,1,4,706,0.6,0.75,0.0028329,0.6666667
+eval,with-names,shortSamples,710,before,effect:snare,7,3,20,27,683,0.7,0.2592593,0.0043924,0.3783784
+eval,with-names,shortSamples,710,before,effect:spoken phrase,12,6,12,24,686,0.6666667,0.5,0.0087464,0.5714286
+eval,with-names,shortSamples,710,before,source:strings,8,2,5,13,697,0.8,0.6153846,0.0028694,0.6956522
+eval,with-names,shortSamples,710,before,source:tabla,3,0,0,3,707,1.0,1.0,0.0,1.0
+eval,with-names,shortSamples,710,before,effect:tambourine,3,0,3,6,704,1.0,0.5,0.0,0.6666667
+eval,with-names,shortSamples,710,before,source:trumpet,16,0,1,17,693,1.0,0.9411765,0.0,0.969697
+eval,with-names,shortSamples,710,before,effect:vinyl scratch,18,3,1,19,691,0.8571429,0.9473684,0.0043415,0.9
+eval,with-names,shortSamples,710,before,effect:vocal laugh,16,0,10,26,684,1.0,0.6153846,0.0,0.7619048
+eval,with-names,shortSamples,710,before,effect:vocal scream,27,0,6,33,677,1.0,0.8181818,0.0,0.9
+eval,with-names,shortSamples,710,before,effect:vocal shout,30,1,17,47,663,0.9677419,0.6382979,0.0015083,0.7692308
+eval,with-names,shortSamples,710,before,source:voice,47,2,54,101,609,0.9591837,0.4653465,0.0032841,0.6266667
+eval,with-names,shortSamples,710,before,effect:water ambience,5,12,6,11,699,0.2941176,0.4545455,0.0171674,0.3571429
+eval,with-names,shortSamples,710,before,effect:whisper,16,0,8,24,686,1.0,0.6666667,0.0,0.8
+eval,with-names,shortSamples,710,before,effect:whoosh,15,2,9,24,686,0.8823529,0.625,0.0029155,0.7317073
+eval,with-names,shortSamples,710,before,effect:wind ambience,8,10,6,14,696,0.4444444,0.5714286,0.0143678,0.5
+eval,with-names,medium,620,before,source:accordion,11,4,2,13,607,0.7333333,0.8461538,0.0065898,0.7857143
+eval,with-names,medium,620,before,source:guitar,25,19,4,29,591,0.5681818,0.862069,0.0321489,0.6849315
+eval,with-names,medium,620,before,source:animal sound,19,3,28,47,573,0.8636364,0.4042553,0.0052356,0.5507246
+eval,with-names,medium,620,before,source:bass guitar,5,7,5,10,610,0.4166667,0.5,0.0114754,0.4545455
+eval,with-names,medium,620,before,source:bell,20,13,10,30,590,0.6060606,0.6666667,0.0220339,0.6349206
+eval,with-names,medium,620,before,effect:bird ambience,19,4,14,33,587,0.826087,0.5757576,0.0068143,0.6785714
+eval,with-names,medium,620,before,source:breath,13,13,13,26,594,0.5,0.5,0.0218855,0.5
+eval,with-names,medium,620,before,effect:clap,4,0,16,20,600,1.0,0.2,0.0,0.3333333
+eval,with-names,medium,620,before,effect:cowbell,9,1,3,12,608,0.9,0.75,0.0016447,0.8181818
+eval,with-names,medium,620,before,effect:crash cymbal,0,2,3,3,617,0.0,0.0,0.0032415,0.0
+eval,with-names,medium,620,before,effect:crowd ambience,18,3,4,22,598,0.8571429,0.8181818,0.0050167,0.8372093
+eval,with-names,medium,620,before,effect:cymbal,12,15,5,17,603,0.4444444,0.7058824,0.0248756,0.5454545
+eval,with-names,medium,620,before,source:drums,13,4,19,32,588,0.7647059,0.40625,0.0068027,0.5306122
+eval,with-names,medium,620,before,source:environmental sound,49,10,26,75,545,0.8305085,0.6533333,0.0183486,0.7313433
+eval,with-names,medium,620,before,effect:finger snap,10,3,1,11,609,0.7692308,0.9090909,0.0049261,0.8333333
+eval,with-names,medium,620,before,source:foley,13,34,17,30,590,0.2765957,0.4333333,0.0576271,0.3376623
+eval,with-names,medium,620,before,source:glockenspiel,6,1,4,10,610,0.8571429,0.6,0.0016393,0.7058824
+eval,with-names,medium,620,before,source:gong,21,2,5,26,594,0.9130435,0.8076923,0.003367,0.8571429
+eval,with-names,medium,620,before,source:harmonica,11,4,1,12,608,0.7333333,0.9166667,0.0065789,0.8148148
+eval,with-names,medium,620,before,source:harp,11,2,3,14,606,0.8461538,0.7857143,0.0033003,0.8148148
+eval,with-names,medium,620,before,effect:hi-hat,5,4,8,13,607,0.5555556,0.3846154,0.0065898,0.4545455
+eval,with-names,medium,620,before,effect:kick,5,2,8,13,607,0.7142857,0.3846154,0.0032949,0.5
+eval,with-names,medium,620,before,effect:machine ambience,16,15,18,34,586,0.516129,0.4705882,0.0255973,0.4923077
+eval,with-names,medium,620,before,source:mallet instrument,13,10,6,19,601,0.5652174,0.6842105,0.0166389,0.6190476
+eval,with-names,medium,620,before,source:organ,6,0,3,9,611,1.0,0.6666667,0.0,0.8
+eval,with-names,medium,620,before,source:percussion,38,19,45,83,537,0.6666667,0.4578313,0.0353818,0.5428571
+eval,with-names,medium,620,before,source:piano,4,12,7,11,609,0.25,0.3636364,0.0197044,0.2962963
+eval,with-names,medium,620,before,effect:rain ambience,27,12,7,34,586,0.6923077,0.7941176,0.0204778,0.739726
+eval,with-names,medium,620,before,effect:siren,9,0,6,15,605,1.0,0.6,0.0,0.75
+eval,with-names,medium,620,before,effect:snare,5,3,8,13,607,0.625,0.3846154,0.0049423,0.4761905
+eval,with-names,medium,620,before,effect:spoken phrase,12,3,31,43,577,0.8,0.2790698,0.0051993,0.4137931
+eval,with-names,medium,620,before,source:strings,12,0,6,18,602,1.0,0.6666667,0.0,0.8
+eval,with-names,medium,620,before,source:tabla,3,0,0,3,617,1.0,1.0,0.0,1.0
+eval,with-names,medium,620,before,effect:tambourine,3,1,6,9,611,0.75,0.3333333,0.0016367,0.4615385
+eval,with-names,medium,620,before,source:trumpet,3,0,2,5,615,1.0,0.6,0.0,0.75
+eval,with-names,medium,620,before,effect:vinyl scratch,6,3,0,6,614,0.6666667,1.0,0.004886,0.8
+eval,with-names,medium,620,before,effect:vocal laugh,16,6,3,19,601,0.7272727,0.8421053,0.0099834,0.7804878
+eval,with-names,medium,620,before,effect:vocal scream,3,0,7,10,610,1.0,0.3,0.0,0.4615385
+eval,with-names,medium,620,before,effect:vocal shout,15,1,10,25,595,0.9375,0.6,0.0016807,0.7317073
+eval,with-names,medium,620,before,source:voice,34,5,56,90,530,0.8717949,0.3777778,0.009434,0.5271318
+eval,with-names,medium,620,before,effect:water ambience,23,27,11,34,586,0.46,0.6764706,0.0460751,0.547619
+eval,with-names,medium,620,before,effect:whisper,11,0,7,18,602,1.0,0.6111111,0.0,0.7586207
+eval,with-names,medium,620,before,effect:whoosh,1,1,1,2,618,0.5,0.5,0.0016181,0.5
+eval,with-names,medium,620,before,effect:wind ambience,13,26,15,28,592,0.3333333,0.4642857,0.0439189,0.3880597
+eval,with-names,all,1402,phase4,source:accordion,18,5,2,20,1382,0.7826087,0.9,0.0036179,0.8372093
+eval,with-names,all,1402,phase4,source:guitar,106,28,24,130,1272,0.7910448,0.8153846,0.0220126,0.8030303
+eval,with-names,all,1402,phase4,source:animal sound,35,12,25,60,1342,0.7446809,0.5833333,0.0089419,0.6542056
+eval,with-names,all,1402,phase4,source:bass guitar,22,10,20,42,1360,0.6875,0.5238095,0.0073529,0.5945946
+eval,with-names,all,1402,phase4,source:bell,25,27,20,45,1357,0.4807692,0.5555556,0.0198968,0.5154639
+eval,with-names,all,1402,phase4,effect:bird ambience,24,4,21,45,1357,0.8571429,0.5333333,0.0029477,0.6575342
+eval,with-names,all,1402,phase4,source:breath,18,6,27,45,1357,0.75,0.4,0.0044215,0.5217391
+eval,with-names,all,1402,phase4,effect:clap,19,13,26,45,1357,0.59375,0.4222222,0.00958,0.4935065
+eval,with-names,all,1402,phase4,effect:cowbell,17,1,5,22,1380,0.9444444,0.7727273,0.0007246,0.85
+eval,with-names,all,1402,phase4,effect:crash cymbal,12,4,7,19,1383,0.75,0.6315789,0.0028923,0.6857143
+eval,with-names,all,1402,phase4,effect:crowd ambience,39,10,6,45,1357,0.7959184,0.8666667,0.0073692,0.8297872
+eval,with-names,all,1402,phase4,effect:cymbal,29,8,33,62,1340,0.7837838,0.4677419,0.0059701,0.5858586
+eval,with-names,all,1402,phase4,source:drums,58,11,42,100,1302,0.8405797,0.58,0.0084485,0.6863905
+eval,with-names,all,1402,phase4,source:environmental sound,68,19,34,102,1300,0.7816092,0.6666667,0.0146154,0.7195767
+eval,with-names,all,1402,phase4,effect:finger snap,23,8,6,29,1373,0.7419355,0.7931034,0.0058267,0.7666667
+eval,with-names,all,1402,phase4,source:foley,18,21,27,45,1357,0.4615385,0.4,0.0154753,0.4285714
+eval,with-names,all,1402,phase4,source:glockenspiel,19,1,14,33,1369,0.95,0.5757576,0.0007305,0.7169811
+eval,with-names,all,1402,phase4,source:gong,28,6,10,38,1364,0.8235294,0.7368421,0.0043988,0.7777778
+eval,with-names,all,1402,phase4,source:harmonica,33,9,1,34,1368,0.7857143,0.9705882,0.0065789,0.8684211
+eval,with-names,all,1402,phase4,source:harp,21,9,5,26,1376,0.7,0.8076923,0.0065407,0.75
+eval,with-names,all,1402,phase4,effect:hi-hat,8,2,36,44,1358,0.8,0.1818182,0.0014728,0.2962963
+eval,with-names,all,1402,phase4,effect:kick,19,8,26,45,1357,0.7037037,0.4222222,0.0058954,0.5277778
+eval,with-names,all,1402,phase4,effect:machine ambience,21,8,24,45,1357,0.7241379,0.4666667,0.0058954,0.5675676
+eval,with-names,all,1402,phase4,source:mallet instrument,36,7,9,45,1357,0.8372093,0.8,0.0051584,0.8181818
+eval,with-names,all,1402,phase4,source:organ,13,8,6,19,1383,0.6190476,0.6842105,0.0057845,0.65
+eval,with-names,all,1402,phase4,source:percussion,123,10,70,193,1209,0.924812,0.6373057,0.0082713,0.7546012
+eval,with-names,all,1402,phase4,source:piano,17,14,8,25,1377,0.5483871,0.68,0.010167,0.6071429
+eval,with-names,all,1402,phase4,effect:rain ambience,34,14,11,45,1357,0.7083333,0.7555556,0.0103169,0.7311828
+eval,with-names,all,1402,phase4,effect:siren,13,2,7,20,1382,0.8666667,0.65,0.0014472,0.7428571
+eval,with-names,all,1402,phase4,effect:snare,14,7,31,45,1357,0.6666667,0.3111111,0.0051584,0.4242424
+eval,with-names,all,1402,phase4,effect:spoken phrase,11,5,57,68,1334,0.6875,0.1617647,0.0037481,0.2619048
+eval,with-names,all,1402,phase4,source:strings,21,2,13,34,1368,0.9130435,0.6176471,0.001462,0.7368421
+eval,with-names,all,1402,phase4,source:tabla,6,0,0,6,1396,1.0,1.0,0.0,1.0
+eval,with-names,all,1402,phase4,effect:tambourine,9,1,6,15,1387,0.9,0.6,0.000721,0.72
+eval,with-names,all,1402,phase4,source:trumpet,20,0,3,23,1379,1.0,0.8695652,0.0,0.9302326
+eval,with-names,all,1402,phase4,effect:vinyl scratch,26,6,4,30,1372,0.8125,0.8666667,0.0043732,0.8387097
+eval,with-names,all,1402,phase4,effect:vocal laugh,31,5,14,45,1357,0.8611111,0.6888889,0.0036846,0.7654321
+eval,with-names,all,1402,phase4,effect:vocal scream,30,0,13,43,1359,1.0,0.6976744,0.0,0.8219178
+eval,with-names,all,1402,phase4,effect:vocal shout,52,4,20,72,1330,0.9285714,0.7222222,0.0030075,0.8125
+eval,with-names,all,1402,phase4,source:voice,94,8,98,192,1210,0.9215686,0.4895833,0.0066116,0.6394558
+eval,with-names,all,1402,phase4,effect:water ambience,19,8,26,45,1357,0.7037037,0.4222222,0.0058954,0.5277778
+eval,with-names,all,1402,phase4,effect:whisper,27,1,16,43,1359,0.9642857,0.627907,0.0007358,0.7605634
+eval,with-names,all,1402,phase4,effect:whoosh,16,3,10,26,1376,0.8421053,0.6153846,0.0021802,0.7111111
+eval,with-names,all,1402,phase4,effect:wind ambience,19,18,26,45,1357,0.5135135,0.4222222,0.0132646,0.4634146
+eval,with-names,oneShots,72,phase4,source:accordion,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase4,source:guitar,2,1,3,5,67,0.6666667,0.4,0.0149254,0.5
+eval,with-names,oneShots,72,phase4,source:animal sound,0,0,1,1,71,,0.0,0.0,0.0
+eval,with-names,oneShots,72,phase4,source:bass guitar,1,0,4,5,67,1.0,0.2,0.0,0.3333333
+eval,with-names,oneShots,72,phase4,source:bell,0,1,0,0,72,0.0,,0.0138889,0.0
+eval,with-names,oneShots,72,phase4,effect:bird ambience,0,0,1,1,71,,0.0,0.0,0.0
+eval,with-names,oneShots,72,phase4,source:breath,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,phase4,effect:clap,2,1,0,2,70,0.6666667,1.0,0.0142857,0.8
+eval,with-names,oneShots,72,phase4,effect:cowbell,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase4,effect:crash cymbal,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase4,effect:crowd ambience,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase4,effect:cymbal,4,1,2,6,66,0.8,0.6666667,0.0151515,0.7272727
+eval,with-names,oneShots,72,phase4,source:drums,12,0,2,14,58,1.0,0.8571429,0.0,0.9230769
+eval,with-names,oneShots,72,phase4,source:environmental sound,3,0,1,4,68,1.0,0.75,0.0,0.8571429
+eval,with-names,oneShots,72,phase4,effect:finger snap,0,1,0,0,72,0.0,,0.0138889,0.0
+eval,with-names,oneShots,72,phase4,source:foley,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,with-names,oneShots,72,phase4,source:glockenspiel,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase4,source:gong,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase4,source:harmonica,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,phase4,source:harp,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase4,effect:hi-hat,5,0,1,6,66,1.0,0.8333333,0.0,0.9090909
+eval,with-names,oneShots,72,phase4,effect:kick,5,4,0,5,67,0.5555556,1.0,0.0597015,0.7142857
+eval,with-names,oneShots,72,phase4,effect:machine ambience,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,phase4,source:mallet instrument,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase4,source:organ,0,0,2,2,70,,0.0,0.0,0.0
+eval,with-names,oneShots,72,phase4,source:percussion,13,1,1,14,58,0.9285714,0.9285714,0.0172414,0.9285714
+eval,with-names,oneShots,72,phase4,source:piano,3,0,0,3,69,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,phase4,effect:rain ambience,2,1,1,3,69,0.6666667,0.6666667,0.0144928,0.6666667
+eval,with-names,oneShots,72,phase4,effect:siren,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,phase4,effect:snare,2,1,3,5,67,0.6666667,0.4,0.0149254,0.5
+eval,with-names,oneShots,72,phase4,effect:spoken phrase,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,phase4,source:strings,1,0,2,3,69,1.0,0.3333333,0.0,0.5
+eval,with-names,oneShots,72,phase4,source:tabla,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase4,effect:tambourine,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase4,source:trumpet,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,phase4,effect:vinyl scratch,2,0,3,5,67,1.0,0.4,0.0,0.5714286
+eval,with-names,oneShots,72,phase4,effect:vocal laugh,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase4,effect:vocal scream,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase4,effect:vocal shout,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase4,source:voice,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,with-names,oneShots,72,phase4,effect:water ambience,0,1,0,0,72,0.0,,0.0138889,0.0
+eval,with-names,oneShots,72,phase4,effect:whisper,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,with-names,oneShots,72,phase4,effect:whoosh,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase4,effect:wind ambience,0,0,3,3,69,,0.0,0.0,0.0
+eval,with-names,shortSamples,710,phase4,source:accordion,7,1,0,7,703,0.875,1.0,0.0014225,0.9333333
+eval,with-names,shortSamples,710,phase4,source:guitar,79,8,17,96,614,0.908046,0.8229167,0.0130293,0.863388
+eval,with-names,shortSamples,710,phase4,source:animal sound,12,7,0,12,698,0.6315789,1.0,0.0100287,0.7741935
+eval,with-names,shortSamples,710,phase4,source:bass guitar,16,0,11,27,683,1.0,0.5925926,0.0,0.744186
+eval,with-names,shortSamples,710,phase4,source:bell,5,13,10,15,695,0.2777778,0.3333333,0.018705,0.3030303
+eval,with-names,shortSamples,710,phase4,effect:bird ambience,5,0,6,11,699,1.0,0.4545455,0.0,0.625
+eval,with-names,shortSamples,710,phase4,source:breath,8,4,10,18,692,0.6666667,0.4444444,0.0057803,0.5333333
+eval,with-names,shortSamples,710,phase4,effect:clap,11,8,12,23,687,0.5789474,0.4782609,0.0116448,0.5238095
+eval,with-names,shortSamples,710,phase4,effect:cowbell,8,0,2,10,700,1.0,0.8,0.0,0.8888889
+eval,with-names,shortSamples,710,phase4,effect:crash cymbal,12,2,4,16,694,0.8571429,0.75,0.0028818,0.8
+eval,with-names,shortSamples,710,phase4,effect:crowd ambience,21,4,2,23,687,0.84,0.9130435,0.0058224,0.875
+eval,with-names,shortSamples,710,phase4,effect:cymbal,15,2,24,39,671,0.8823529,0.3846154,0.0029806,0.5357143
+eval,with-names,shortSamples,710,phase4,source:drums,32,6,22,54,656,0.8421053,0.5925926,0.0091463,0.6956522
+eval,with-names,shortSamples,710,phase4,source:environmental sound,11,4,12,23,687,0.7333333,0.4782609,0.0058224,0.5789474
+eval,with-names,shortSamples,710,phase4,effect:finger snap,13,2,5,18,692,0.8666667,0.7222222,0.0028902,0.7878788
+eval,with-names,shortSamples,710,phase4,source:foley,7,12,7,14,696,0.3684211,0.5,0.0172414,0.4242424
+eval,with-names,shortSamples,710,phase4,source:glockenspiel,13,0,10,23,687,1.0,0.5652174,0.0,0.7222222
+eval,with-names,shortSamples,710,phase4,source:gong,7,2,5,12,698,0.7777778,0.5833333,0.0028653,0.6666667
+eval,with-names,shortSamples,710,phase4,source:harmonica,21,5,0,21,689,0.8076923,1.0,0.0072569,0.893617
+eval,with-names,shortSamples,710,phase4,source:harp,8,6,4,12,698,0.5714286,0.6666667,0.008596,0.6153846
+eval,with-names,shortSamples,710,phase4,effect:hi-hat,2,2,23,25,685,0.5,0.08,0.0029197,0.137931
+eval,with-names,shortSamples,710,phase4,effect:kick,12,3,15,27,683,0.8,0.4444444,0.0043924,0.5714286
+eval,with-names,shortSamples,710,phase4,effect:machine ambience,5,2,5,10,700,0.7142857,0.5,0.0028571,0.5882353
+eval,with-names,shortSamples,710,phase4,source:mallet instrument,23,1,3,26,684,0.9583333,0.8846154,0.001462,0.92
+eval,with-names,shortSamples,710,phase4,source:organ,5,4,3,8,702,0.5555556,0.625,0.005698,0.5882353
+eval,with-names,shortSamples,710,phase4,source:percussion,64,2,32,96,614,0.969697,0.6666667,0.0032573,0.7901235
+eval,with-names,shortSamples,710,phase4,source:piano,10,2,1,11,699,0.8333333,0.9090909,0.0028612,0.8695652
+eval,with-names,shortSamples,710,phase4,effect:rain ambience,5,0,3,8,702,1.0,0.625,0.0,0.7692308
+eval,with-names,shortSamples,710,phase4,effect:siren,3,2,1,4,706,0.6,0.75,0.0028329,0.6666667
+eval,with-names,shortSamples,710,phase4,effect:snare,7,3,20,27,683,0.7,0.2592593,0.0043924,0.3783784
+eval,with-names,shortSamples,710,phase4,effect:spoken phrase,4,4,20,24,686,0.5,0.1666667,0.0058309,0.25
+eval,with-names,shortSamples,710,phase4,source:strings,8,2,5,13,697,0.8,0.6153846,0.0028694,0.6956522
+eval,with-names,shortSamples,710,phase4,source:tabla,3,0,0,3,707,1.0,1.0,0.0,1.0
+eval,with-names,shortSamples,710,phase4,effect:tambourine,3,0,3,6,704,1.0,0.5,0.0,0.6666667
+eval,with-names,shortSamples,710,phase4,source:trumpet,16,0,1,17,693,1.0,0.9411765,0.0,0.969697
+eval,with-names,shortSamples,710,phase4,effect:vinyl scratch,18,3,1,19,691,0.8571429,0.9473684,0.0043415,0.9
+eval,with-names,shortSamples,710,phase4,effect:vocal laugh,18,4,8,26,684,0.8181818,0.6923077,0.005848,0.75
+eval,with-names,shortSamples,710,phase4,effect:vocal scream,27,0,6,33,677,1.0,0.8181818,0.0,0.9
+eval,with-names,shortSamples,710,phase4,effect:vocal shout,35,1,12,47,663,0.9722222,0.7446809,0.0015083,0.8433735
+eval,with-names,shortSamples,710,phase4,source:voice,57,2,44,101,609,0.9661017,0.5643564,0.0032841,0.7125
+eval,with-names,shortSamples,710,phase4,effect:water ambience,3,3,8,11,699,0.5,0.2727273,0.0042918,0.3529412
+eval,with-names,shortSamples,710,phase4,effect:whisper,15,0,9,24,686,1.0,0.625,0.0,0.7692308
+eval,with-names,shortSamples,710,phase4,effect:whoosh,15,2,9,24,686,0.8823529,0.625,0.0029155,0.7317073
+eval,with-names,shortSamples,710,phase4,effect:wind ambience,7,7,7,14,696,0.5,0.5,0.0100575,0.5
+eval,with-names,medium,620,phase4,source:accordion,11,4,2,13,607,0.7333333,0.8461538,0.0065898,0.7857143
+eval,with-names,medium,620,phase4,source:guitar,25,19,4,29,591,0.5681818,0.862069,0.0321489,0.6849315
+eval,with-names,medium,620,phase4,source:animal sound,23,5,24,47,573,0.8214286,0.4893617,0.008726,0.6133333
+eval,with-names,medium,620,phase4,source:bass guitar,5,10,5,10,610,0.3333333,0.5,0.0163934,0.4
+eval,with-names,medium,620,phase4,source:bell,20,13,10,30,590,0.6060606,0.6666667,0.0220339,0.6349206
+eval,with-names,medium,620,phase4,effect:bird ambience,19,4,14,33,587,0.826087,0.5757576,0.0068143,0.6785714
+eval,with-names,medium,620,phase4,source:breath,9,2,17,26,594,0.8181818,0.3461538,0.003367,0.4864865
+eval,with-names,medium,620,phase4,effect:clap,6,4,14,20,600,0.6,0.3,0.0066667,0.4
+eval,with-names,medium,620,phase4,effect:cowbell,9,1,3,12,608,0.9,0.75,0.0016447,0.8181818
+eval,with-names,medium,620,phase4,effect:crash cymbal,0,2,3,3,617,0.0,0.0,0.0032415,0.0
+eval,with-names,medium,620,phase4,effect:crowd ambience,18,6,4,22,598,0.75,0.8181818,0.0100334,0.7826087
+eval,with-names,medium,620,phase4,effect:cymbal,10,5,7,17,603,0.6666667,0.5882353,0.0082919,0.625
+eval,with-names,medium,620,phase4,source:drums,14,5,18,32,588,0.7368421,0.4375,0.0085034,0.5490196
+eval,with-names,medium,620,phase4,source:environmental sound,54,15,21,75,545,0.7826087,0.72,0.0275229,0.75
+eval,with-names,medium,620,phase4,effect:finger snap,10,5,1,11,609,0.6666667,0.9090909,0.0082102,0.7692308
+eval,with-names,medium,620,phase4,source:foley,10,8,20,30,590,0.5555556,0.3333333,0.0135593,0.4166667
+eval,with-names,medium,620,phase4,source:glockenspiel,6,1,4,10,610,0.8571429,0.6,0.0016393,0.7058824
+eval,with-names,medium,620,phase4,source:gong,21,4,5,26,594,0.84,0.8076923,0.006734,0.8235294
+eval,with-names,medium,620,phase4,source:harmonica,11,4,1,12,608,0.7333333,0.9166667,0.0065789,0.8148148
+eval,with-names,medium,620,phase4,source:harp,13,3,1,14,606,0.8125,0.9285714,0.0049505,0.8666667
+eval,with-names,medium,620,phase4,effect:hi-hat,1,0,12,13,607,1.0,0.0769231,0.0,0.1428571
+eval,with-names,medium,620,phase4,effect:kick,2,1,11,13,607,0.6666667,0.1538462,0.0016474,0.25
+eval,with-names,medium,620,phase4,effect:machine ambience,15,6,19,34,586,0.7142857,0.4411765,0.0102389,0.5454545
+eval,with-names,medium,620,phase4,source:mallet instrument,13,6,6,19,601,0.6842105,0.6842105,0.0099834,0.6842105
+eval,with-names,medium,620,phase4,source:organ,8,4,1,9,611,0.6666667,0.8888889,0.0065466,0.7619048
+eval,with-names,medium,620,phase4,source:percussion,46,7,37,83,537,0.8679245,0.5542169,0.0130354,0.6764706
+eval,with-names,medium,620,phase4,source:piano,4,12,7,11,609,0.25,0.3636364,0.0197044,0.2962963
+eval,with-names,medium,620,phase4,effect:rain ambience,27,13,7,34,586,0.675,0.7941176,0.0221843,0.7297297
+eval,with-names,medium,620,phase4,effect:siren,9,0,6,15,605,1.0,0.6,0.0,0.75
+eval,with-names,medium,620,phase4,effect:snare,5,3,8,13,607,0.625,0.3846154,0.0049423,0.4761905
+eval,with-names,medium,620,phase4,effect:spoken phrase,6,1,37,43,577,0.8571429,0.1395349,0.0017331,0.24
+eval,with-names,medium,620,phase4,source:strings,12,0,6,18,602,1.0,0.6666667,0.0,0.8
+eval,with-names,medium,620,phase4,source:tabla,3,0,0,3,617,1.0,1.0,0.0,1.0
+eval,with-names,medium,620,phase4,effect:tambourine,6,1,3,9,611,0.8571429,0.6666667,0.0016367,0.75
+eval,with-names,medium,620,phase4,source:trumpet,3,0,2,5,615,1.0,0.6,0.0,0.75
+eval,with-names,medium,620,phase4,effect:vinyl scratch,6,3,0,6,614,0.6666667,1.0,0.004886,0.8
+eval,with-names,medium,620,phase4,effect:vocal laugh,13,1,6,19,601,0.9285714,0.6842105,0.0016639,0.7878788
+eval,with-names,medium,620,phase4,effect:vocal scream,3,0,7,10,610,1.0,0.3,0.0,0.4615385
+eval,with-names,medium,620,phase4,effect:vocal shout,17,3,8,25,595,0.85,0.68,0.005042,0.7555556
+eval,with-names,medium,620,phase4,source:voice,36,5,54,90,530,0.8780488,0.4,0.009434,0.5496183
+eval,with-names,medium,620,phase4,effect:water ambience,16,4,18,34,586,0.8,0.4705882,0.0068259,0.5925926
+eval,with-names,medium,620,phase4,effect:whisper,11,0,7,18,602,1.0,0.6111111,0.0,0.7586207
+eval,with-names,medium,620,phase4,effect:whoosh,1,1,1,2,618,0.5,0.5,0.0016181,0.5
+eval,with-names,medium,620,phase4,effect:wind ambience,12,11,16,28,592,0.5217391,0.4285714,0.0185811,0.4705882
+eval,with-names,all,1402,phase5,source:accordion,18,5,2,20,1382,0.7826087,0.9,0.0036179,0.8372093
+eval,with-names,all,1402,phase5,source:guitar,104,4,26,130,1272,0.962963,0.8,0.0031447,0.8739496
+eval,with-names,all,1402,phase5,source:animal sound,27,1,33,60,1342,0.9642857,0.45,0.0007452,0.6136364
+eval,with-names,all,1402,phase5,source:bass guitar,22,10,20,42,1360,0.6875,0.5238095,0.0073529,0.5945946
+eval,with-names,all,1402,phase5,source:bell,23,3,22,45,1357,0.8846154,0.5111111,0.0022108,0.6478873
+eval,with-names,all,1402,phase5,effect:bird ambience,24,4,21,45,1357,0.8571429,0.5333333,0.0029477,0.6575342
+eval,with-names,all,1402,phase5,source:breath,18,4,27,45,1357,0.8181818,0.4,0.0029477,0.5373134
+eval,with-names,all,1402,phase5,effect:clap,12,7,33,45,1357,0.6315789,0.2666667,0.0051584,0.375
+eval,with-names,all,1402,phase5,effect:cowbell,17,1,5,22,1380,0.9444444,0.7727273,0.0007246,0.85
+eval,with-names,all,1402,phase5,effect:crash cymbal,12,4,7,19,1383,0.75,0.6315789,0.0028923,0.6857143
+eval,with-names,all,1402,phase5,effect:crowd ambience,43,16,2,45,1357,0.7288136,0.9555556,0.0117907,0.8269231
+eval,with-names,all,1402,phase5,effect:cymbal,29,8,33,62,1340,0.7837838,0.4677419,0.0059701,0.5858586
+eval,with-names,all,1402,phase5,source:drums,60,11,40,100,1302,0.8450704,0.6,0.0084485,0.7017544
+eval,with-names,all,1402,phase5,source:environmental sound,68,19,34,102,1300,0.7816092,0.6666667,0.0146154,0.7195767
+eval,with-names,all,1402,phase5,effect:finger snap,23,8,6,29,1373,0.7419355,0.7931034,0.0058267,0.7666667
+eval,with-names,all,1402,phase5,source:foley,11,9,34,45,1357,0.55,0.2444444,0.0066323,0.3384615
+eval,with-names,all,1402,phase5,source:glockenspiel,19,1,14,33,1369,0.95,0.5757576,0.0007305,0.7169811
+eval,with-names,all,1402,phase5,source:gong,28,6,10,38,1364,0.8235294,0.7368421,0.0043988,0.7777778
+eval,with-names,all,1402,phase5,source:harmonica,33,9,1,34,1368,0.7857143,0.9705882,0.0065789,0.8684211
+eval,with-names,all,1402,phase5,source:harp,21,9,5,26,1376,0.7,0.8076923,0.0065407,0.75
+eval,with-names,all,1402,phase5,effect:hi-hat,8,0,36,44,1358,1.0,0.1818182,0.0,0.3076923
+eval,with-names,all,1402,phase5,effect:kick,11,1,34,45,1357,0.9166667,0.2444444,0.0007369,0.3859649
+eval,with-names,all,1402,phase5,effect:machine ambience,21,8,24,45,1357,0.7241379,0.4666667,0.0058954,0.5675676
+eval,with-names,all,1402,phase5,source:mallet instrument,36,7,9,45,1357,0.8372093,0.8,0.0051584,0.8181818
+eval,with-names,all,1402,phase5,source:organ,14,8,5,19,1383,0.6363636,0.7368421,0.0057845,0.6829268
+eval,with-names,all,1402,phase5,source:percussion,125,10,68,193,1209,0.9259259,0.6476684,0.0082713,0.7621951
+eval,with-names,all,1402,phase5,source:piano,17,14,8,25,1377,0.5483871,0.68,0.010167,0.6071429
+eval,with-names,all,1402,phase5,effect:rain ambience,30,1,15,45,1357,0.9677419,0.6666667,0.0007369,0.7894737
+eval,with-names,all,1402,phase5,effect:siren,13,2,7,20,1382,0.8666667,0.65,0.0014472,0.7428571
+eval,with-names,all,1402,phase5,effect:snare,14,7,31,45,1357,0.6666667,0.3111111,0.0051584,0.4242424
+eval,with-names,all,1402,phase5,effect:spoken phrase,11,5,57,68,1334,0.6875,0.1617647,0.0037481,0.2619048
+eval,with-names,all,1402,phase5,source:strings,21,2,13,34,1368,0.9130435,0.6176471,0.001462,0.7368421
+eval,with-names,all,1402,phase5,source:tabla,6,0,0,6,1396,1.0,1.0,0.0,1.0
+eval,with-names,all,1402,phase5,effect:tambourine,9,1,6,15,1387,0.9,0.6,0.000721,0.72
+eval,with-names,all,1402,phase5,source:trumpet,20,0,3,23,1379,1.0,0.8695652,0.0,0.9302326
+eval,with-names,all,1402,phase5,effect:vinyl scratch,26,6,4,30,1372,0.8125,0.8666667,0.0043732,0.8387097
+eval,with-names,all,1402,phase5,effect:vocal laugh,28,3,17,45,1357,0.9032258,0.6222222,0.0022108,0.7368421
+eval,with-names,all,1402,phase5,effect:vocal scream,31,1,12,43,1359,0.96875,0.7209302,0.0007358,0.8266667
+eval,with-names,all,1402,phase5,effect:vocal shout,59,4,13,72,1330,0.9365079,0.8194444,0.0030075,0.8740741
+eval,with-names,all,1402,phase5,source:voice,116,19,76,192,1210,0.8592593,0.6041667,0.0157025,0.7094801
+eval,with-names,all,1402,phase5,effect:water ambience,25,15,20,45,1357,0.625,0.5555556,0.0110538,0.5882353
+eval,with-names,all,1402,phase5,effect:whisper,30,1,13,43,1359,0.9677419,0.6976744,0.0007358,0.8108108
+eval,with-names,all,1402,phase5,effect:whoosh,16,3,10,26,1376,0.8421053,0.6153846,0.0021802,0.7111111
+eval,with-names,all,1402,phase5,effect:wind ambience,14,11,31,45,1357,0.56,0.3111111,0.0081061,0.4
+eval,with-names,oneShots,72,phase5,source:accordion,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase5,source:guitar,3,0,2,5,67,1.0,0.6,0.0,0.75
+eval,with-names,oneShots,72,phase5,source:animal sound,0,0,1,1,71,,0.0,0.0,0.0
+eval,with-names,oneShots,72,phase5,source:bass guitar,1,0,4,5,67,1.0,0.2,0.0,0.3333333
+eval,with-names,oneShots,72,phase5,source:bell,0,1,0,0,72,0.0,,0.0138889,0.0
+eval,with-names,oneShots,72,phase5,effect:bird ambience,0,0,1,1,71,,0.0,0.0,0.0
+eval,with-names,oneShots,72,phase5,source:breath,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,phase5,effect:clap,2,1,0,2,70,0.6666667,1.0,0.0142857,0.8
+eval,with-names,oneShots,72,phase5,effect:cowbell,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase5,effect:crash cymbal,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase5,effect:crowd ambience,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase5,effect:cymbal,4,1,2,6,66,0.8,0.6666667,0.0151515,0.7272727
+eval,with-names,oneShots,72,phase5,source:drums,12,0,2,14,58,1.0,0.8571429,0.0,0.9230769
+eval,with-names,oneShots,72,phase5,source:environmental sound,3,0,1,4,68,1.0,0.75,0.0,0.8571429
+eval,with-names,oneShots,72,phase5,effect:finger snap,0,1,0,0,72,0.0,,0.0138889,0.0
+eval,with-names,oneShots,72,phase5,source:foley,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,phase5,source:glockenspiel,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase5,source:gong,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase5,source:harmonica,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,phase5,source:harp,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase5,effect:hi-hat,5,0,1,6,66,1.0,0.8333333,0.0,0.9090909
+eval,with-names,oneShots,72,phase5,effect:kick,4,0,1,5,67,1.0,0.8,0.0,0.8888889
+eval,with-names,oneShots,72,phase5,effect:machine ambience,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,phase5,source:mallet instrument,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase5,source:organ,1,0,1,2,70,1.0,0.5,0.0,0.6666667
+eval,with-names,oneShots,72,phase5,source:percussion,13,1,1,14,58,0.9285714,0.9285714,0.0172414,0.9285714
+eval,with-names,oneShots,72,phase5,source:piano,3,0,0,3,69,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,phase5,effect:rain ambience,0,0,3,3,69,,0.0,0.0,0.0
+eval,with-names,oneShots,72,phase5,effect:siren,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,phase5,effect:snare,2,1,3,5,67,0.6666667,0.4,0.0149254,0.5
+eval,with-names,oneShots,72,phase5,effect:spoken phrase,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,phase5,source:strings,1,0,2,3,69,1.0,0.3333333,0.0,0.5
+eval,with-names,oneShots,72,phase5,source:tabla,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase5,effect:tambourine,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase5,source:trumpet,1,0,0,1,71,1.0,1.0,0.0,1.0
+eval,with-names,oneShots,72,phase5,effect:vinyl scratch,2,0,3,5,67,1.0,0.4,0.0,0.5714286
+eval,with-names,oneShots,72,phase5,effect:vocal laugh,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase5,effect:vocal scream,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase5,effect:vocal shout,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase5,source:voice,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,with-names,oneShots,72,phase5,effect:water ambience,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase5,effect:whisper,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
+eval,with-names,oneShots,72,phase5,effect:whoosh,0,0,0,0,72,,,0.0,
+eval,with-names,oneShots,72,phase5,effect:wind ambience,0,0,3,3,69,,0.0,0.0,0.0
+eval,with-names,shortSamples,710,phase5,source:accordion,7,1,0,7,703,0.875,1.0,0.0014225,0.9333333
+eval,with-names,shortSamples,710,phase5,source:guitar,85,3,11,96,614,0.9659091,0.8854167,0.004886,0.923913
+eval,with-names,shortSamples,710,phase5,source:animal sound,10,0,2,12,698,1.0,0.8333333,0.0,0.9090909
+eval,with-names,shortSamples,710,phase5,source:bass guitar,16,0,11,27,683,1.0,0.5925926,0.0,0.744186
+eval,with-names,shortSamples,710,phase5,source:bell,5,1,10,15,695,0.8333333,0.3333333,0.0014388,0.4761905
+eval,with-names,shortSamples,710,phase5,effect:bird ambience,5,0,6,11,699,1.0,0.4545455,0.0,0.625
+eval,with-names,shortSamples,710,phase5,source:breath,8,2,10,18,692,0.8,0.4444444,0.0028902,0.5714286
+eval,with-names,shortSamples,710,phase5,effect:clap,7,6,16,23,687,0.5384615,0.3043478,0.0087336,0.3888889
+eval,with-names,shortSamples,710,phase5,effect:cowbell,8,0,2,10,700,1.0,0.8,0.0,0.8888889
+eval,with-names,shortSamples,710,phase5,effect:crash cymbal,12,2,4,16,694,0.8571429,0.75,0.0028818,0.8
+eval,with-names,shortSamples,710,phase5,effect:crowd ambience,22,6,1,23,687,0.7857143,0.9565217,0.0087336,0.8627451
+eval,with-names,shortSamples,710,phase5,effect:cymbal,15,2,24,39,671,0.8823529,0.3846154,0.0029806,0.5357143
+eval,with-names,shortSamples,710,phase5,source:drums,34,5,20,54,656,0.8717949,0.6296296,0.007622,0.7311828
+eval,with-names,shortSamples,710,phase5,source:environmental sound,11,4,12,23,687,0.7333333,0.4782609,0.0058224,0.5789474
+eval,with-names,shortSamples,710,phase5,effect:finger snap,13,2,5,18,692,0.8666667,0.7222222,0.0028902,0.7878788
+eval,with-names,shortSamples,710,phase5,source:foley,4,6,10,14,696,0.4,0.2857143,0.0086207,0.3333333
+eval,with-names,shortSamples,710,phase5,source:glockenspiel,13,0,10,23,687,1.0,0.5652174,0.0,0.7222222
+eval,with-names,shortSamples,710,phase5,source:gong,7,2,5,12,698,0.7777778,0.5833333,0.0028653,0.6666667
+eval,with-names,shortSamples,710,phase5,source:harmonica,21,5,0,21,689,0.8076923,1.0,0.0072569,0.893617
+eval,with-names,shortSamples,710,phase5,source:harp,8,6,4,12,698,0.5714286,0.6666667,0.008596,0.6153846
+eval,with-names,shortSamples,710,phase5,effect:hi-hat,2,0,23,25,685,1.0,0.08,0.0,0.1481481
+eval,with-names,shortSamples,710,phase5,effect:kick,7,1,20,27,683,0.875,0.2592593,0.0014641,0.4
+eval,with-names,shortSamples,710,phase5,effect:machine ambience,5,2,5,10,700,0.7142857,0.5,0.0028571,0.5882353
+eval,with-names,shortSamples,710,phase5,source:mallet instrument,23,1,3,26,684,0.9583333,0.8846154,0.001462,0.92
+eval,with-names,shortSamples,710,phase5,source:organ,5,4,3,8,702,0.5555556,0.625,0.005698,0.5882353
+eval,with-names,shortSamples,710,phase5,source:percussion,66,2,30,96,614,0.9705882,0.6875,0.0032573,0.804878
+eval,with-names,shortSamples,710,phase5,source:piano,10,2,1,11,699,0.8333333,0.9090909,0.0028612,0.8695652
+eval,with-names,shortSamples,710,phase5,effect:rain ambience,5,0,3,8,702,1.0,0.625,0.0,0.7692308
+eval,with-names,shortSamples,710,phase5,effect:siren,3,2,1,4,706,0.6,0.75,0.0028329,0.6666667
+eval,with-names,shortSamples,710,phase5,effect:snare,7,3,20,27,683,0.7,0.2592593,0.0043924,0.3783784
+eval,with-names,shortSamples,710,phase5,effect:spoken phrase,4,4,20,24,686,0.5,0.1666667,0.0058309,0.25
+eval,with-names,shortSamples,710,phase5,source:strings,8,2,5,13,697,0.8,0.6153846,0.0028694,0.6956522
+eval,with-names,shortSamples,710,phase5,source:tabla,3,0,0,3,707,1.0,1.0,0.0,1.0
+eval,with-names,shortSamples,710,phase5,effect:tambourine,3,0,3,6,704,1.0,0.5,0.0,0.6666667
+eval,with-names,shortSamples,710,phase5,source:trumpet,16,0,1,17,693,1.0,0.9411765,0.0,0.969697
+eval,with-names,shortSamples,710,phase5,effect:vinyl scratch,18,3,1,19,691,0.8571429,0.9473684,0.0043415,0.9
+eval,with-names,shortSamples,710,phase5,effect:vocal laugh,16,0,10,26,684,1.0,0.6153846,0.0,0.7619048
+eval,with-names,shortSamples,710,phase5,effect:vocal scream,28,0,5,33,677,1.0,0.8484848,0.0,0.9180328
+eval,with-names,shortSamples,710,phase5,effect:vocal shout,40,0,7,47,663,1.0,0.8510638,0.0,0.9195402
+eval,with-names,shortSamples,710,phase5,source:voice,68,7,33,101,609,0.9066667,0.6732673,0.0114943,0.7727273
+eval,with-names,shortSamples,710,phase5,effect:water ambience,4,1,7,11,699,0.8,0.3636364,0.0014306,0.5
+eval,with-names,shortSamples,710,phase5,effect:whisper,17,0,7,24,686,1.0,0.7083333,0.0,0.8292683
+eval,with-names,shortSamples,710,phase5,effect:whoosh,15,2,9,24,686,0.8823529,0.625,0.0029155,0.7317073
+eval,with-names,shortSamples,710,phase5,effect:wind ambience,5,5,9,14,696,0.5,0.3571429,0.0071839,0.4166667
+eval,with-names,medium,620,phase5,source:accordion,11,4,2,13,607,0.7333333,0.8461538,0.0065898,0.7857143
+eval,with-names,medium,620,phase5,source:guitar,16,1,13,29,591,0.9411765,0.5517241,0.001692,0.6956522
+eval,with-names,medium,620,phase5,source:animal sound,17,1,30,47,573,0.9444444,0.3617021,0.0017452,0.5230769
+eval,with-names,medium,620,phase5,source:bass guitar,5,10,5,10,610,0.3333333,0.5,0.0163934,0.4
+eval,with-names,medium,620,phase5,source:bell,18,1,12,30,590,0.9473684,0.6,0.0016949,0.7346939
+eval,with-names,medium,620,phase5,effect:bird ambience,19,4,14,33,587,0.826087,0.5757576,0.0068143,0.6785714
+eval,with-names,medium,620,phase5,source:breath,9,2,17,26,594,0.8181818,0.3461538,0.003367,0.4864865
+eval,with-names,medium,620,phase5,effect:clap,3,0,17,20,600,1.0,0.15,0.0,0.2608696
+eval,with-names,medium,620,phase5,effect:cowbell,9,1,3,12,608,0.9,0.75,0.0016447,0.8181818
+eval,with-names,medium,620,phase5,effect:crash cymbal,0,2,3,3,617,0.0,0.0,0.0032415,0.0
+eval,with-names,medium,620,phase5,effect:crowd ambience,21,10,1,22,598,0.6774194,0.9545455,0.0167224,0.7924528
+eval,with-names,medium,620,phase5,effect:cymbal,10,5,7,17,603,0.6666667,0.5882353,0.0082919,0.625
+eval,with-names,medium,620,phase5,source:drums,14,6,18,32,588,0.7,0.4375,0.0102041,0.5384615
+eval,with-names,medium,620,phase5,source:environmental sound,54,15,21,75,545,0.7826087,0.72,0.0275229,0.75
+eval,with-names,medium,620,phase5,effect:finger snap,10,5,1,11,609,0.6666667,0.9090909,0.0082102,0.7692308
+eval,with-names,medium,620,phase5,source:foley,6,3,24,30,590,0.6666667,0.2,0.0050847,0.3076923
+eval,with-names,medium,620,phase5,source:glockenspiel,6,1,4,10,610,0.8571429,0.6,0.0016393,0.7058824
+eval,with-names,medium,620,phase5,source:gong,21,4,5,26,594,0.84,0.8076923,0.006734,0.8235294
+eval,with-names,medium,620,phase5,source:harmonica,11,4,1,12,608,0.7333333,0.9166667,0.0065789,0.8148148
+eval,with-names,medium,620,phase5,source:harp,13,3,1,14,606,0.8125,0.9285714,0.0049505,0.8666667
+eval,with-names,medium,620,phase5,effect:hi-hat,1,0,12,13,607,1.0,0.0769231,0.0,0.1428571
+eval,with-names,medium,620,phase5,effect:kick,0,0,13,13,607,,0.0,0.0,0.0
+eval,with-names,medium,620,phase5,effect:machine ambience,15,6,19,34,586,0.7142857,0.4411765,0.0102389,0.5454545
+eval,with-names,medium,620,phase5,source:mallet instrument,13,6,6,19,601,0.6842105,0.6842105,0.0099834,0.6842105
+eval,with-names,medium,620,phase5,source:organ,8,4,1,9,611,0.6666667,0.8888889,0.0065466,0.7619048
+eval,with-names,medium,620,phase5,source:percussion,46,7,37,83,537,0.8679245,0.5542169,0.0130354,0.6764706
+eval,with-names,medium,620,phase5,source:piano,4,12,7,11,609,0.25,0.3636364,0.0197044,0.2962963
+eval,with-names,medium,620,phase5,effect:rain ambience,25,1,9,34,586,0.9615385,0.7352941,0.0017065,0.8333333
+eval,with-names,medium,620,phase5,effect:siren,9,0,6,15,605,1.0,0.6,0.0,0.75
+eval,with-names,medium,620,phase5,effect:snare,5,3,8,13,607,0.625,0.3846154,0.0049423,0.4761905
+eval,with-names,medium,620,phase5,effect:spoken phrase,6,1,37,43,577,0.8571429,0.1395349,0.0017331,0.24
+eval,with-names,medium,620,phase5,source:strings,12,0,6,18,602,1.0,0.6666667,0.0,0.8
+eval,with-names,medium,620,phase5,source:tabla,3,0,0,3,617,1.0,1.0,0.0,1.0
+eval,with-names,medium,620,phase5,effect:tambourine,6,1,3,9,611,0.8571429,0.6666667,0.0016367,0.75
+eval,with-names,medium,620,phase5,source:trumpet,3,0,2,5,615,1.0,0.6,0.0,0.75
+eval,with-names,medium,620,phase5,effect:vinyl scratch,6,3,0,6,614,0.6666667,1.0,0.004886,0.8
+eval,with-names,medium,620,phase5,effect:vocal laugh,12,3,7,19,601,0.8,0.6315789,0.0049917,0.7058824
+eval,with-names,medium,620,phase5,effect:vocal scream,3,1,7,10,610,0.75,0.3,0.0016393,0.4285714
+eval,with-names,medium,620,phase5,effect:vocal shout,19,4,6,25,595,0.826087,0.76,0.0067227,0.7916667
+eval,with-names,medium,620,phase5,source:voice,47,11,43,90,530,0.8103448,0.5222222,0.0207547,0.6351351
+eval,with-names,medium,620,phase5,effect:water ambience,21,14,13,34,586,0.6,0.6176471,0.0238908,0.6086957
+eval,with-names,medium,620,phase5,effect:whisper,12,0,6,18,602,1.0,0.6666667,0.0,0.8
+eval,with-names,medium,620,phase5,effect:whoosh,1,1,1,2,618,0.5,0.5,0.0016181,0.5
+eval,with-names,medium,620,phase5,effect:wind ambience,9,6,19,28,592,0.6,0.3214286,0.0101351,0.4186047

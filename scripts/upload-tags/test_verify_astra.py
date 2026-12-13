@@ -14,6 +14,14 @@ from test_astra import annotations
 from verify_astra import BASE, MODELS, RUNS, SCOPE, verify_release
 
 
+class TestPublishedComparison(unittest.TestCase):
+    def test_blind_astra_against_all_three_frozen_models(self):
+        evidence = Path(__file__).resolve().parents[2] / 'docs/evaluations/upload-accuracy-2026-12-13'
+        result = verify_release(evidence / 'frozen')
+        self.assertEqual(result['bestLocalRuns'], ['phase5'])
+        self.assertTrue(result['replaceWithAstra'])
+
+
 class TestRelease(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
