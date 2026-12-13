@@ -18,7 +18,7 @@ from verify_astra import BASE, MODELS, SCOPE, exact_f1, require
 
 ARCHIVE = Path(__file__).resolve().parents[2] / 'docs/evaluations/upload-accuracy-2026-12-13/catalog'
 FSD = ('tune', 'eval', 'transfer')
-WEAK = ('extra-', 'freesound-')
+WEAK = ('extra-', 'freesound-', 'rare-')
 SCOPES = ['before', 'release', 'incumbent', 'catalog', 'selected']
 
 

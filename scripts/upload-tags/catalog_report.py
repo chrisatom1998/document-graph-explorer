@@ -6,7 +6,7 @@ NAMES = {
     'eval': 'FSD50K', 'transfer': 'FSD50K additional', 'orchestra-test': 'Acoustic controls',
     'test-hit': 'Note crops', 'test-note': 'Full notes', 'music-clips': 'Stem edits',
     'drum-hit': 'Drum pack', 'synthetic-test': 'Generated', 'extra-test': 'New creators',
-    'freesound-test': 'Creator tags',
+    'freesound-test': 'Creator tags', 'rare-test': 'Additional creator tags',
 }
 GROUPS = {'source': 'Sound sources', 'production': 'Production', 'character': 'Character'}
 MODELS = ('before', 'release', 'catalog')
