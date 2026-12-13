@@ -46,11 +46,17 @@ export function loadAstraState(raw: string | null): Pick<AstraState, 'consent' |
   } catch { return { consent: 'unset', results: {}, openaiKey: '' }; }
 }
 
+/** Last results that fit in storage, so a later key or consent change can still save when the cache has grown too big. */
+let lastSavedResults: Record<string, AstraResult> = {};
 function persist(state: Pick<AstraState, 'consent' | 'results' | 'openaiKey'>) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ consent: state.consent, results: state.results, openaiKey: state.openaiKey })); } catch { /* storage full or private mode */ }
+  const write = (results: Record<string, AstraResult>) => localStorage.setItem(STORAGE_KEY, JSON.stringify({ consent: state.consent, results, openaiKey: state.openaiKey }));
+  try { write(state.results); lastSavedResults = state.results; return; } catch { /* storage full: keep the key and consent below */ }
+  try { write(lastSavedResults); return; } catch { /* still full */ }
+  try { write({}); lastSavedResults = {}; } catch { /* private mode */ }
 }
 
 const initial = typeof localStorage === 'undefined' ? { consent: 'unset' as const, results: {}, openaiKey: '' } : loadAstraState(localStorage.getItem(STORAGE_KEY));
+lastSavedResults = initial.results;
 
 export const useAstraTags = create<AstraState>((set, get) => ({
   ...initial,

@@ -76,7 +76,7 @@ server {
 }
 ```
 
-For `dist-airgap/`, remove `https://openrouter.ai`, the two `:11434`
+For `dist-airgap/`, remove `https://openrouter.ai`, `https://api.openai.com`, the two `:11434`
 loopback hosts (Ollama), and `wss://signaling.yjs.dev` from `connect-src`.
 
 ## Checklist
