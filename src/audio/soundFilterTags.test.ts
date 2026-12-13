@@ -15,6 +15,29 @@ const clip = (path: string, extra: Partial<MusicAnalysis> = {}) => ({
   path, title: path, fileType: 'audio',
   audio: { version: 2, durationSeconds: 8, analyzedSeconds: 8, instruments: [], notes: [], ...extra },
 } as DocNode);
+it('honors a hi-hat instrument choice when the local model and filename also suggest it as an effect', () => {
+  const node = clip('hi-hat.wav', {
+    durationSeconds: 1, analyzedSeconds: 1,
+    tagger: { revision: TAGGER_REVISION, windows: 1, scores: { 'cat:hi-hat': .95 } },
+  });
+  const audio = node.audio!;
+  const rows = () => {
+    const { scored, hints } = displayedSounds(audio, node);
+    return [...scored, ...hints].filter(s => s.label === 'hi-hat');
+  };
+  expect(rows()).toEqual([expect.objectContaining({ dimension: 'effect', origin: 'model estimate' })]);
+  audio.confirmedInstruments = ['hi-hat'];
+  expect(rows()).toEqual([{ dimension: 'source', label: 'hi-hat', origin: 'confirmed by you' }]);
+  delete audio.confirmedInstruments;
+  audio.soundReviews = [{ dimension: 'source', labelId: 'hi-hat', decision: 'rejected', at, scope: 'track', evidenceRunId: 'run' }];
+  expect(rows()).toEqual([]);
+  expect(nodeSoundTags(node)).not.toContain('hi-hat');
+  delete audio.tagger;
+  expect(rows()).toEqual([]);
+  delete audio.soundReviews;
+  audio.soundTagFixes = [{ dimension: 'source', label: 'hi-hat', action: 'remove', at }];
+  expect(rows()).toEqual([]);
+});
 const profile: MusicAnalysis['soundProfile'] = {
   version: 1, character: [], roles: [], models: [], disagreement: false,
   djTags: [

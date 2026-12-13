@@ -43,8 +43,8 @@ export default function ConfidentSoundSummary({audio,mode,node,onFix}:{audio:Mus
   // Untested suggestions cannot restore a rejected tag or duplicate an Astra addition.
   const reviewed = labels === local ? local : [...local, ...labels];
   const seen = new Set(reviewed.flatMap(l => [l.label, soundReviewKey(l.dimension, l.label)]));
-  // A rejected Astra suggestion cannot reappear as a same-name native extra.
-  if (astra) for (const label of listenerSoundNames(audio)) seen.add(label);
+  // A reviewed sound cannot reappear as a same-name native extra.
+  for (const label of listenerSoundNames(audio)) seen.add(label);
   const suggestions = catalogSuggestions(audio, astra?.catalog, seen, showHidden);
   for (const s of suggestions) {
     seen.add(s.label);

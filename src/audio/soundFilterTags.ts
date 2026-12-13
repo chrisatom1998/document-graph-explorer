@@ -1,10 +1,10 @@
 import type { DocNode } from '../model/types';
 import type { MusicAnalysis } from './musicTypes';
 import { confidentSoundSummary, isReliableSound, type DisplaySound } from './confidentSoundSummary';
-import { MERGED_DJ_LABELS } from './djTags';
+import { DJ_PICKER_LABELS, MERGED_DJ_LABELS } from './djTags';
 import { filenameSoundFallback } from './filenameSoundFallback';
 import { areHiddenSoundTagsShown } from './hiddenSoundTagsSwitch';
-import { applySoundTagFixes, soundTagFixState } from './soundTagFixes';
+import { applySoundTagFixes, listenerSoundNames, soundTagFixState } from './soundTagFixes';
 import { soundReviewKey } from './soundReviewIdentity';
 import { djReviewAllows, resolvedNonSourceLabels } from './soundReviewPolicy';
 import { timbreDescriptions, type TimbreWord } from './timbreDescriptions';
@@ -24,13 +24,20 @@ export function soundConfidence(sound: DisplaySound): SoundConfidence {
 /** One presentation for the inspector, filters and tag exports. Display fixes never change graph links or scores. */
 export function displayedSounds(audio: MusicAnalysis, node?: Pick<DocNode, 'path' | 'title'>, mode?: string,
   primary?: string[], allLabels = false) {
+  // A listener can decide on hi-hat as an instrument while the local
+  // detector uses the production label. Respect the name in either place,
+  // without merging the saved dimensions or treating a role as a sound.
+  const fixed = audio.soundTagFixes?.length ? soundTagFixState(audio.soundTagFixes) : undefined;
+  const decided = fixed || audio.soundReviews?.length || audio.confirmedInstruments?.length
+    ? listenerSoundNames(audio, fixed) : undefined;
+  const duplicate = (label: string) => decided?.has(label) && DJ_PICKER_LABELS.production.includes(label);
   const local = applySoundTagFixes(confidentSoundSummary(audio, mode), audio.soundTagFixes, audio);
-  const scored = primarySounds(audio, local, primary, allLabels);
+  const visible = decided ? local.filter(s => s.origin === 'confirmed by you' || !duplicate(s.label)) : local;
+  const scored = primarySounds(audio, visible, primary, allLabels);
   const hints = node ? filenameSoundFallback(audio, node, scored)
-    .filter(h => !primary || !inPrimaryScope(h.dimension, h.label, allLabels)) : [];
-  if (!hints.length || !audio.soundTagFixes?.length) return { scored, hints };
-  const fixed = soundTagFixState(audio.soundTagFixes);
-  return { scored, hints: hints.filter(h => !fixed.has(soundReviewKey(h.dimension, h.label))) };
+    .filter(h => !duplicate(h.label) && !fixed?.has(soundReviewKey(h.dimension, h.label)) &&
+      (!primary || !inPrimaryScope(h.dimension, h.label, allLabels))) : [];
+  return { scored, hints };
 }
 
 /** A measured character word should not bring a removed tag back in the inspector or library. */
