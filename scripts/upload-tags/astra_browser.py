@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from astra import HITS, MODEL, check_lock, checked_answer, collect, digest, require_public
+from astra import HITS, MODEL, answer_bytes, check_lock, checked_answer, collect, digest, require_public, verify_agent_answers
 from compare import PARTS, metrics
 from compare_astra import count
 
@@ -72,7 +72,7 @@ def evaluate(work, prepare, output):
     blind = work / 'astra-browser'
     if prepare:
         blind.mkdir()
-    heard = {}
+    heard, extra = {}, {}
     for part in range(3):
         folder = blind / f'blind-{part+1:02d}'
         rows = remaining[part::3]
@@ -86,7 +86,7 @@ def evaluate(work, prepare, output):
             heard[code] = digest(audio)
             if not prepare:
                 response = (folder / f'batch-{i}.json').read_text()
-                tags[uid] = sorted(checked_answer(response, [code], HITS)[code])
+                extra[code] = tags[uid] = sorted(checked_answer(response, [code], HITS)[code])
         for name, data in files.items():
             if prepare:
                 (folder / name).write_bytes(data)
@@ -94,11 +94,13 @@ def evaluate(work, prepare, output):
                 raise ValueError('Changed blind prompt, order or audio')
     if prepare:
         return
+    extra_digest = verify_agent_answers('astra-browser', extra)
     scores = count(items, seconds, tags, keys, sparse=True)
     parts = {p: metrics([c[p] for c in scores['current'].values()]) for p in PARTS}
     result = dict(model=MODEL, source='agents', manifest=MANIFEST, clips=len(items), reusedOneShots=36,
                   promptSha256=digest(HITS.prompt.encode()), recordingsSha256=digest(json.dumps(heard).encode()),
-                  predictionsSha256=digest(json.dumps(tags, sort_keys=True).encode()), parts=parts)
+                  hitAnswersSha256=digest(answer_bytes(answers)), supplementalAnswersSha256=extra_digest,
+                  predictionsSha256=digest(answer_bytes(tags)), parts=parts)
     output.mkdir(parents=True, exist_ok=True)
     (output / 'astra-browser-controls.json').write_text(json.dumps(result, indent=2) + '\n')
 

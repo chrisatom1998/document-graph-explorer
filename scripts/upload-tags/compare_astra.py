@@ -11,7 +11,8 @@ import json
 import os
 from pathlib import Path
 
-from astra import HITS, HIT_SETS, LABELS, MIXED, MODEL, check_lock, collect, digest, require_public
+from astra import (HITS, HIT_SETS, LABELS, MIXED, MODEL, answer_bytes, check_lock, collect, digest,
+                   require_public, unique_fields)
 from compare import COUNTS, PARTS, bootstrap, compare, compare_counts, metrics
 from report import load, write_csv
 
@@ -33,6 +34,36 @@ def truth(item):
         if 'present' in values or 1 in values:
             result.add(key)
     return result
+
+
+def targets(item, keys, sparse):
+    if not sparse:
+        present = truth(item)
+        return {key: int(label in present) for key, label in keys.items()}
+    # Mallet notes have no percussion negative, and the drum pack omits
+    # ambiguous snare/clap pairs. Never infer a missing label.
+    result = {}
+    for key, label in keys.items():
+        if 'cat:' + label in item['labels']:
+            value = item['labels']['cat:' + label]
+            if value not in (0, 1):
+                raise ValueError('Invalid one-shot annotation')
+            result[key] = int(value)
+    return result
+
+
+def annotation_identity(items, keys, *, sparse=False):
+    """Match eval-tag.ts on each known audio-only reference, including its ID and uploader."""
+    rows = [[i['id'], i['artist'], sorted(targets(i, keys, sparse).items()), None] for i in items]
+    return digest(json.dumps(rows, ensure_ascii=False, separators=(',', ':')).encode())
+
+
+def read_decisions(raw):
+    decisions = json.loads(raw, object_pairs_hook=unique_fields)
+    if not isinstance(decisions, dict) or any(
+            not isinstance(row, list) or not all(isinstance(tag, str) for tag in row) for row in decisions.values()):
+        raise ValueError('Malformed display decisions')
+    return decisions
 
 
 def local_labels(rows, keys):
@@ -60,22 +91,10 @@ def count(items, seconds, predictions, keys, *, sparse=False):
     for item in items:
         uid = item['id']
         bucket = duration(seconds[uid])
-        targets = truth(item) if not sparse else None
         tags = predictions[uid]
         group = groups.setdefault(item['artist'], dict.fromkeys(['tp', 'fp', 'fn', 'negatives'], 0))
-        for key, label in keys.items():
-            if sparse:
-                # Mallet notes have no percussion negative, and the drum pack
-                # omits ambiguous snare/clap pairs. Never infer a missing label.
-                if 'cat:' + label not in item['labels']:
-                    continue
-                value = item['labels']['cat:' + label]
-                if value not in (0, 1):
-                    raise ValueError('Invalid one-shot annotation')
-                actual = value == 1
-            else:
-                actual = label in targets
-            predicted = label in tags
+        for key, actual in targets(item, keys, sparse).items():
+            predicted = keys[key] in tags
             event = ('tp' if predicted else 'fn') if actual else ('fp' if predicted else None)
             for c in (totals[key]['all'], totals[key][bucket], group):
                 if event:
@@ -169,12 +188,13 @@ def evaluate(work, output, runs, source, dataset='eval'):
     summary = dict(model=MODEL, source=source, dataset=dataset, promptSha256=lock['prompt'], lockSha256=task.sha256, clips=len(items),
                    sessionClips=len(answers), paddedForDelivery=sum(task is HITS and seconds[i] < .1 for i in predictions),
                    sessions=len(lock['parts']), batchSize=lock['batchSize'],
-                   answersSha256=digest(json.dumps(predictions, sort_keys=True).encode()), comparisons={})
+                   sessionAnswersSha256=digest(answer_bytes(answers)),
+                   answersSha256=digest(answer_bytes(predictions)), comparisons={})
     table = []
     first = None
     for run in runs:
         base = load(work, dataset, run, 'full')
-        if base['inputIdentity'] != actual:
+        if base['inputIdentity'] != actual or base['clips'] != len(items):
             raise ValueError('Local replay used different input files')
         if first:
             compare(first, base)
@@ -183,7 +203,9 @@ def evaluate(work, output, runs, source, dataset='eval'):
         keys = {k: k.split(':', 1)[1] for k in base['current']}
         if len(keys) != len(labels) or set(keys.values()) != set(labels):
             raise ValueError('Different label set')
-        displayed = json.loads((work / dataset / (run + '-labels.json')).read_text())
+        if annotation_identity(items, keys, sparse=task is HITS) != base['annotationIdentity']:
+            raise ValueError('Different reference annotations')
+        displayed = read_decisions((work / dataset / (run + '-labels.json')).read_bytes())
         verify_local(count(items, seconds, local_labels(displayed, keys), keys, sparse=task is HITS), base)
         other = count(items, seconds, predictions, keys, sparse=task is HITS)
         scores, rows = compare_counts(base, other)

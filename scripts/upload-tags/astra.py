@@ -23,6 +23,14 @@ MODEL = 'gpt-6.3-astra'
 # Fixed by preparation, before any listener answers. Binds each public FSD
 # ID to its anonymous WAV hash, prompt, model, order and session boundaries.
 PUBLIC_LOCK_SHA256 = '80f3a9bbbfbe4f52489a6857bc37475d2bb5c9229974a6b84bdff4a18c59b90c'
+# The original blind answers, sealed before scoring. Mixed and hit digests
+# cover the complete agents-predictions.json files. The browser supplement
+# keys its 18 additional answers by blind code. API reproductions are separate.
+AGENT_SHA256 = {
+    'astra': '2aec83b9c946f3534fee99094e8ff5b542ca085f6e6f9aa73b072cf84bed94d5',
+    'astra-hits': '6d5684ee65bc15ca8baafc97fff2e8eee867b9f13c3ff156bcdfbebfb6548ae9',
+    'astra-browser': 'c77b069787fb1bc86d73f05468a4775371f953cd1476f008097cc1b663cbe6a0',
+}
 LABELS = (
     'accordion', 'guitar', 'animal sound', 'bass guitar', 'bell', 'bird ambience', 'breath', 'clap',
     'cowbell', 'crash cymbal', 'crowd ambience', 'cymbal', 'drums', 'environmental sound', 'finger snap',
@@ -66,6 +74,17 @@ BATCH_SIZE = 5
 
 def digest(value):
     return hashlib.sha256(value).hexdigest()
+
+
+def answer_bytes(rows):
+    return (json.dumps(rows, sort_keys=True) + '\n').encode()
+
+
+def verify_agent_answers(folder, rows):
+    actual = digest(answer_bytes(rows))
+    if actual != AGENT_SHA256[folder]:
+        raise ValueError('Blind answers differ from the sealed agent run for ' + folder)
+    return actual
 
 
 HIT_LABELS = tuple(sorted((*LABELS, 'flute', 'synth bass', 'synthesizer')))
@@ -286,6 +305,10 @@ def collect(work, lock, source, task=MIXED):
             all_rows[lock['clips'][code]['uid']] = sorted(tags)
     if len(all_rows) != len(lock['clips']):
         raise ValueError('Incomplete Astra run')
+    if source == 'agents':
+        # Check the actual batches being scored, even if an old summary
+        # file still has the expected digest.
+        verify_agent_answers(task.folder, all_rows)
     return all_rows
 
 
@@ -304,5 +327,5 @@ if __name__ == '__main__':
     else:
         rows = collect(args.work, check_lock(args.work, task), args.source, task)
         output = args.work / task.folder / (args.source + '-predictions.json')
-        output.write_text(json.dumps(rows, sort_keys=True) + '\n')
+        output.write_bytes(answer_bytes(rows))
         print(len(rows), 'predictions saved to', output)

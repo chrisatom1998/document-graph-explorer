@@ -4,7 +4,7 @@ The benchmark separates the audio-only result from the optional reliable filter,
 
 ## Set up
 
-For the baseline use the benchmark-only commit `e73c6ff`. It adds the same evaluator and confidence predicate used by the candidate, with the original app decisions. The commands below assume installed Node.js dependencies, FFmpeg, curl, Python 3.12 and NumPy. The optional instrument and drum controls also use soundfile and PyArrow.
+For the baseline use the benchmark-only commit `5f86805`. It adds the same evaluator and confidence predicate used by the candidate, with the original app decisions. The commands below assume installed Node.js dependencies, FFmpeg, curl, Python 3.12 and NumPy. The optional instrument and drum controls also use soundfile and PyArrow.
 
 ```sh
 npm ci
@@ -124,7 +124,7 @@ python scripts/upload-tags/astra.py "$W" prepare
 
 Preparation is offline. It strips metadata without changing the PCM samples, orders evaluation IDs by a fixed hash and writes anonymous WAVs to `$W/astra/blind-*`. Limit a listener to its own folder. Each session receives the fixed prompt and up to five recordings per batch. Save a JSON object for each batch under `batch-0.json`, `batch-1.json` and so on. An empty array means the model heard the clip and chose no tag. A missing answer or changed recording invalidates the comparison.
 
-The recorded experiment used independent GPT-6.3 Astra agents with native audio input and medium reasoning. Each agent heard only its assigned recordings, with no reference labels, other model scores or original filenames. Once every batch is present, compare against the complete audio-only replays.
+The recorded experiment used independent GPT-6.3 Astra agents with native audio input and medium reasoning. Each agent heard only its assigned recordings, with no reference labels, other model scores or original filenames. The `--source agents` commands verify the original blind answers. They require the archived batch files, which stay outside the repository. The scorer reconstructs the answers and checks their SHA-256 digests against [the sealed run](astra.py) before scoring. It also checks the reference labels for each recording against the audio-only replay.
 
 ```sh
 python scripts/upload-tags/compare_astra.py "$W" "$W/reports" --source agents
@@ -139,6 +139,16 @@ python scripts/upload-tags/compare_astra.py "$W" "$W/reports-api" --source api
 
 Use `--runs before phase4` to compare only those revisions. The scorer rejects incomplete submissions, duplicate codes, unknown tags and changes to the task or PCM. It must reproduce all local counts from the display decisions before comparing Astra. In `astra.json` and `astra-tags.csv`, “before” denotes the specified local run and “after” denotes Astra. The verdict compares micro F1, with ties retaining the local model. It shows the direction of macro F1 and whether the paired 95% interval excludes zero separately.
 
+### Verify the release decision
+
+Put `protocol.json`, `scores.csv`, `tags.csv`, `astra.json` and `astra-tags.csv` in the same directory. This offline check uses only the aggregate reports and the optional checkout.
+
+```sh
+python scripts/upload-tags/verify_astra.py "$W/reports" --checkout .
+```
+
+The command requires the original 1,402 recordings and 44 labels, all three local versions and the sealed Astra run. It checks support, digests and counts, then recomputes F1. A successful check prints `replaceWithAstra` as true only when Astra beats every local version on the full audio-only evaluation. Secondary tests stay separate. Omit `--checkout .` for a historical report. If a fourth local version shipped, include it in both reports and pass `--extra-run` with its run name.
+
 ### Short-sample check
 
 The secondary listening test shuffles the 502 NSynth test crops and the 250 yojul drum hits together. It adds flute, synthesizer and synth bass to the listening vocabulary. The listener receives no information about the source of a recording. The original WAVs stay locked. Use the files in each folder's `playback/` directory. The audio interface rejected inputs shorter than 100 ms, so 17 get trailing silence up to 250 ms for delivery. The original samples and the benchmark durations stay unchanged.
@@ -150,7 +160,7 @@ python scripts/upload-tags/astra.py "$W" collect --one-shots --source agents
 python scripts/upload-tags/compare_astra.py "$W" "$W/reports" --one-shots --source agents
 ```
 
-The two results stay separate in `astra-test-hit.json` and `astra-drum-hit.json`. They count only annotated tag decisions on each clip. The instrument and drum controls measure different vocabularies. They are secondary checks and do not change the primary comparison. For the optional API reproduction add `--one-shots` to the API commands above. The same privacy and cost considerations apply.
+The two results stay separate in `astra-test-hit.json` and `astra-drum-hit.json`. They count only annotated tag decisions on each clip. The instrument and drum controls measure different vocabularies. They are secondary checks and do not change the primary comparison. In each report, `sessionAnswersSha256` covers the complete listening run and `answersSha256` covers the scored subset. For the optional API reproduction add `--one-shots` to the API commands above. The same privacy and cost considerations apply.
 
 ## Multiple sounds at once
 

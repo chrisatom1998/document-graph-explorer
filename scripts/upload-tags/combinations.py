@@ -7,10 +7,9 @@ import argparse
 import json
 from pathlib import Path
 
-from astra import (LABELS, MODEL, anonymous_wav, check_lock, collect, digest,
-                   manifest, require_public, unique_fields)
+from astra import LABELS, MODEL, anonymous_wav, answer_bytes, check_lock, collect, digest, manifest, require_public
 from compare import compare, metrics, ratio
-from compare_astra import count, input_identity, local_labels, truth, verify_local
+from compare_astra import annotation_identity, count, input_identity, local_labels, read_decisions, truth, verify_local
 from report import load
 
 # Conservative sensitivity check. A single kick can be labelled kick, drums
@@ -26,16 +25,6 @@ FAMILIES = {
     'guitar': ['guitar', 'bass guitar'],
 }
 FAMILY = {tag: name for name, tags in FAMILIES.items() for tag in tags}
-
-
-def annotation_identity(items, keys):
-    """Match eval-tag.ts audio-only digests on the fixed FSD50K label vocabulary."""
-    rows = []
-    for item in items:
-        labels = truth(item)
-        values = [[k, int(tag in labels)] for k, tag in sorted(keys.items())]
-        rows.append([item['id'], item['artist'], values, None])
-    return digest(json.dumps(rows, ensure_ascii=False, separators=(',', ':')).encode())
 
 
 def summarize(items, seconds, keys, predictions, recorded=None):
@@ -105,16 +94,13 @@ def evaluate(work, output, runs, source=None):
         else:
             compare(first, report)
         raw = (work / 'eval' / (run + '-labels.json')).read_bytes()
-        decisions = json.loads(raw, object_pairs_hook=unique_fields)
-        if not isinstance(decisions, dict) or any(
-                not isinstance(row, list) or not all(isinstance(tag, str) for tag in row) for row in decisions.values()):
-            raise ValueError('Malformed display decisions')
+        decisions = read_decisions(raw)
         shown = local_labels(decisions, keys)
         result['runs'][run] = dict(policy=report['policyFiles'], decisionsSha256=digest(raw),
                                    parts=summarize(items, seconds, keys, shown, report))
     if source:
         result['runs'][MODEL] = dict(source=source, promptSha256=lock['prompt'],
-                                     answersSha256=digest(json.dumps(answers, sort_keys=True).encode()),
+                                     answersSha256=digest(answer_bytes(answers)),
                                      parts=summarize(items, seconds, keys, answers))
     output.mkdir(parents=True, exist_ok=True)
     (output / 'combinations.json').write_text(json.dumps(result, indent=2) + '\n')

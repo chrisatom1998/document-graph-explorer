@@ -6,9 +6,10 @@ import wave
 from pathlib import Path
 from unittest.mock import patch
 
-from astra import (HITS, LABELS, MODEL, REPO, REVISION, check_lock, checked_answer, collect, digest, prepare,
+from astra import (AGENT_SHA256, HITS, LABELS, MODEL, REPO, REVISION, check_lock, checked_answer, collect, digest, prepare,
                    request_body, run_api, verified_batches)
-from compare_astra import MERGES, browser_subset, count, duration, local_labels, truth, verdict, verify_local
+from compare_astra import (MERGES, annotation_identity, browser_subset, count, duration, evaluate, local_labels,
+                           read_decisions, truth, verdict, verify_local)
 
 
 def annotations():
@@ -50,10 +51,48 @@ class TestBlind(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Missing predictions'):
             collect(self.work, self.lock, 'agents')
         (self.folder / 'batch-0.json').write_text('{"A0001":[]}')
-        self.assertEqual(collect(self.work, self.lock, 'agents'), {self.uid: []})
+        with patch.dict(AGENT_SHA256, astra=digest(b'{"fsd50k-eval:12345": []}\n')):
+            self.assertEqual(collect(self.work, self.lock, 'agents'), {self.uid: []})
         (self.folder / 'A0001.wav').write_bytes(b'corrupt')
         with self.assertRaisesRegex(ValueError, 'Mismatched recording'):
             collect(self.work, self.lock, 'agents')
+
+    def test_rejects_valid_but_changed_agent_batch_and_keeps_api_independent(self):
+        original = b'{"fsd50k-eval:12345": ["bell", "snare"]}\n'
+        (self.folder.parent / 'agents-predictions.json').write_bytes(original)
+        batch = self.folder / 'batch-0.json'
+        batch.write_text('{"A0001":["snare","bell"]}')
+        with patch.dict(AGENT_SHA256, astra=digest(original)):
+            self.assertEqual(collect(self.work, self.lock, 'agents'), {self.uid: ['bell', 'snare']})
+            batch.write_text('{"A0001":["snare"]}')
+            with self.assertRaisesRegex(ValueError, 'sealed agent'):
+                collect(self.work, self.lock, 'agents')
+            (self.folder / 'api-0.json').write_bytes(batch.read_bytes())
+            self.assertEqual(collect(self.work, self.lock, 'api'), {self.uid: ['snare']})
+
+    def test_invalid_local_decisions(self):
+        for raw in [b'{"id":[],"id":[]}', b'{"id":"kick"}', b'{"id":[3]}', b'[]']:
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                read_decisions(raw)
+
+    def test_refuses_swapped_reference_labels_despite_identical_local_totals(self):
+        other = dict(self.item, id='fsd50k-eval:67890', labels=annotations())
+        self.item['labels']['cat:bell'] = 1
+        items = [self.item, other]
+        seconds = {i['id']: .5 for i in items}
+        keys = {'source:' + t: t for t in LABELS}
+        decisions = dict.fromkeys(seconds, [])
+        report = dict(count(items, seconds, decisions, keys), annotationIdentity=annotation_identity(items, keys),
+                      clips=2, inputIdentity='same')
+        self.item['labels'], other['labels'] = other['labels'], self.item['labels']
+        verify_local(count(items, seconds, decisions, keys), report)
+        (self.work / 'eval/eval.json').write_text(json.dumps(dict(items=items)))
+        lock = dict(prompt='fixed', batchSize=2, clips={k: dict(uid=k, seconds=v) for k, v in seconds.items()}, parts=[[]])
+        with (patch('compare_astra.check_lock', return_value=lock), patch('compare_astra.require_public'),
+              patch('compare_astra.input_identity', return_value='same'), patch('compare_astra.load', return_value=report),
+              patch('compare_astra.collect', return_value={self.uid: ['bell'], other['id']: []})):
+            with self.assertRaisesRegex(ValueError, 'Different reference'):
+                evaluate(self.work, self.work / 'results', ['local'], 'agents')
 
     def test_rejects_bad_batches(self):
         for answer in ['{}', '{"A":[],"B":[]}', '{"A":[],"A":[]}', '{"A":["unknown"]}', '{"A":["snare","snare"]}']:
@@ -141,6 +180,11 @@ class TestBlind(unittest.TestCase):
         shown = {self.uid: ['clap', 'snare', 'kick', 'percussion']}
         result = count([item], {self.uid: .5}, shown, keys, sparse=True)
         self.assertEqual(result['groupCounts'], [dict(tp=1, fp=1, fn=0, negatives=1)])
+        known = [['effect:clap', 1], ['effect:kick', 0]]
+        raw = json.dumps([[self.uid, item['artist'], known, None]], separators=(',', ':')).encode()
+        self.assertEqual(annotation_identity([item], keys, sparse=True), digest(raw))
+        item['labels']['cat:snare'] = 0
+        self.assertNotEqual(annotation_identity([item], keys, sparse=True), digest(raw))
 
 
 if __name__ == '__main__':
