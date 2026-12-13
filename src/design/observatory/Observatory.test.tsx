@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { DocNode } from '../../model/types';
 import { useGraphStore } from '../../store/graphStore';
 import { DEFAULT_FILTER, useUiStore } from '../../store/uiStore';
+import { EDGE_KIND_HEX } from '../../scene/palette';
+import { resetPlayer, usePlayerStore } from '../music/player';
 import Observatory from './Observatory';
 
 const readme: DocNode = {
@@ -18,7 +20,70 @@ beforeEach(() => {
   useGraphStore.getState().reset();
   useGraphStore.getState().addNodes([readme]);
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  resetPlayer();
+  vi.unstubAllGlobals();
+});
+
+function openSoundMap() {
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+  useUiStore.setState({ dims: 2 });
+  useGraphStore.getState().addNodes([audio, { ...audio, id: 'bass', title: 'Soft bass' }]);
+  useGraphStore.getState().setEdges([
+    { id: 'bpm', kind: 'tempo', weight: .9, source: 'pad', target: 'bass', evidence: ['118 and 120 BPM'] },
+    { id: 'key', kind: 'key', weight: .7, source: 'bass', target: 'pad', evidence: ['Both in A minor'] },
+  ]);
+  render(<Observatory graph={null} onSwitch={() => {}} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Sound Map' }));
+  return screen.getByRole('region', { name: 'Sound connections' });
+}
+
+it('keeps the map independent of playback without an initial selection, including after closing details', () => {
+  const map = openSoundMap();
+  const center = () => screen.getByText('Map center').closest('article');
+  expect(center()).toHaveAccessibleName('Warm pad');
+  fireEvent.click(within(map).getByRole('button', { name: 'Play Soft bass' }));
+  expect(usePlayerStore.getState().currentId).toBe('bass');
+  expect(center()).toHaveAccessibleName('Warm pad');
+  fireEvent.click(screen.getByRole('button', { name: 'Next sample' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Previous sample' }));
+  expect(useUiStore.getState().selectedId).toBeNull();
+  expect(within(map).queryByRole('button', { name: /^Back to / })).toBeNull();
+  fireEvent.click(within(map).getByRole('button', { name: 'Soft bass' }));
+  expect(center()).toHaveAccessibleName('Soft bass');
+  fireEvent.click(within(center()!).getByRole('button', { name: 'Soft bass' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Close panel' }));
+  expect(center()).toHaveAccessibleName('Soft bass');
+  fireEvent.click(screen.getByRole('button', { name: 'Back to Warm pad' }));
+  expect(center()).toHaveAccessibleName('Warm pad');
+  expect(usePlayerStore.getState().currentId).toBe('bass');
+});
+
+it('starts playback from the displayed center after closing details before the first preview', () => {
+  const map = openSoundMap();
+  fireEvent.click(within(map).getByRole('button', { name: 'Soft bass' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Connection details' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Close panel' }));
+  const player = screen.getByLabelText('Player');
+  expect(player).toHaveTextContent('Soft bass');
+  fireEvent.click(within(player).getByRole('button', { name: 'Play' }));
+  expect(usePlayerStore.getState().currentId).toBe('bass');
+});
+
+it('updates the line, legend and explanation when a filter changes the strongest visible reason', () => {
+  const map = openSoundMap();
+  const legend = within(map).getByLabelText('Line colors');
+  expect(map.querySelector('.st-cables g')).toHaveStyle({ color: EDGE_KIND_HEX.tempo });
+  expect(legend).toHaveTextContent('Similar tempo');
+  expect(within(map).getByRole('button', { name: /Why Soft bass connects/ })).toHaveAccessibleName(/Similar tempo, Compatible key/);
+  act(() => useUiStore.getState().setFilter({ edgeKinds: ['key'] }));
+  expect(map.querySelector('.st-cables g')).toHaveStyle({ color: EDGE_KIND_HEX.key });
+  expect(legend).toHaveTextContent('Compatible key');
+  expect(map).not.toHaveTextContent('Similar tempo');
+  expect(within(map).getByRole('button', { name: /Why Soft bass connects/ })).toHaveAccessibleName(/Compatible key/);
+});
 
 it('collapses the 3D legend without losing its filter and can center the active file', () => {
   useUiStore.setState({ selectedId: readme.id });

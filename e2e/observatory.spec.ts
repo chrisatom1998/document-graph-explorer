@@ -37,6 +37,86 @@ test('observatory sound player and crate', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Search sounds', exact: true }).click();
   await expect(page.locator('.st-picks')).toContainText(/bass/i);
   await page.getByRole('button', { name: 'Sound Map', exact: true }).click();
+  await test.step('Move and preview a related sound, then explore it by name', async () => {
+    const map = page.locator('.st-map');
+    const center = map.locator('.st-center button[title]').first();
+    const neighbor = map.locator('.st-branch .st-node').first();
+    const name = neighbor.locator('button[title]').first();
+    const track = player.locator('.ob-track strong');
+    const original = await track.innerText();
+    const related = await name.innerText();
+    const audio = page.locator('audio[loop]');
+    const source = await audio.evaluate((el: HTMLAudioElement) => el.src);
+    await expect(center).toHaveText(original);
+
+    // A line and its label both explain a connection without opening another map.
+    // A horizontal SVG path has a zero-height layout box. Click on its stroke.
+    const point = await map.locator('.st-link-hit').first().evaluate((path: SVGPathElement) => {
+      const { x, y } = path.getPointAtLength(path.getTotalLength() / 2).matrixTransform(path.getScreenCTM()!);
+      return { x, y };
+    });
+    await page.mouse.click(point.x, point.y);
+    const why = page.getByRole('dialog', { name: 'Why these sounds connect' });
+    await expect(why).toContainText(related);
+    await page.keyboard.press('Escape');
+    await expect(why).toHaveCount(0);
+    await expect(center).toHaveText(original);
+
+    // Drag the artwork on the desktop map without panning or switching playback.
+    const art = neighbor.locator('.st-art');
+    await art.hover();
+    const { x, y, width, height } = (await art.boundingBox())!;
+    const neighborX = (await neighbor.boundingBox())!.x;
+    const centerX = (await center.boundingBox())!.x;
+    await page.mouse.down();
+    await page.mouse.move(x + width / 2 + 70, y + height / 2 + 20, { steps: 8 });
+    await page.mouse.up();
+    await expect.poll(async () => (await neighbor.boundingBox())!.x).toBeGreaterThan(neighborX + 30);
+    const movedX = (await neighbor.boundingBox())!.x;
+    expect((await center.boundingBox())!.x).toBeCloseTo(centerX, 0);
+    await expect(center).toHaveText(original);
+    await expect(track).toHaveText(original);
+    await expect(audio).toHaveJSProperty('src', source);
+    await expect(audio).toHaveJSProperty('paused', false);
+
+    const play = neighbor.locator('.mx-play');
+    await play.click();
+    await expect(track).toHaveText(related);
+    await expect(pause).toBeVisible();
+    await expect(audio).not.toHaveJSProperty('src', source);
+    await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => !el.paused && el.currentTime > 0)).toBe(true);
+    const duration = await audio.evaluate((el: HTMLAudioElement) => el.duration);
+    expect(duration).toBeGreaterThan(0);
+    await expect(player.locator('.ob-wave > span').last()).toHaveText(`${duration.toFixed(1)} s`);
+    await expect(center).toHaveText(original);
+    await play.click();
+    await expect(audio).toHaveJSProperty('paused', true);
+    await expect(center).toHaveText(original);
+    await neighbor.getByRole('button', { name: /^Seek in / }).click();
+    await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime / el.duration)).toBeCloseTo(0.5, 1);
+    await expect(audio).toHaveJSProperty('paused', true);
+    await expect(center).toHaveText(original);
+
+    await player.getByRole('button', { name: 'Next sample' }).click();
+    await expect(track).not.toHaveText(related);
+    await expect(pause).toBeVisible();
+    await expect(center).toHaveText(original);
+    await player.getByRole('button', { name: 'Previous sample' }).click();
+    await expect(track).toHaveText(related);
+    await expect(pause).toBeVisible();
+    await expect(center).toHaveText(original);
+
+    await name.click();
+    await expect(center).toHaveText(related);
+    await page.getByRole('button', { name: /^Back to / }).click();
+    await expect(center).toHaveText(original);
+    await expect.poll(async () => (await neighbor.boundingBox())!.x).toBeCloseTo(movedX, 0);
+    await map.getByRole('button', { name: 'Reset layout' }).click();
+    await expect.poll(async () => (await neighbor.boundingBox())!.x).toBeCloseTo(neighborX, 0);
+    await map.locator('.st-center .mx-play').click();
+    await expect(track).toHaveText(original);
+    await expect(pause).toBeVisible();
+  });
   await page.getByRole('button', { name: 'Switch to 3D view' }).click();
   const preview = page.locator('.ob-preview');
   await expect(page.locator('.ob-cover')).toContainText('2.0 s');

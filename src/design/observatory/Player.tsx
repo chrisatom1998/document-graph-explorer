@@ -3,24 +3,29 @@ import type { DocNode } from '../../model/types';
 import { useUiStore } from '../../store/uiStore';
 import { clipFacts, clock } from '../music/library';
 import { Scrubber, TransportGlyph } from '../music/parts';
-import { skip, togglePlayback, usePlayerStore } from '../music/player';
+import { playClip, skip, usePlayerStore } from '../music/player';
 import { Art } from './Art';
 import { describe } from './sound';
 
-export default function Player({ audio, onLibrary }: { audio: DocNode[]; onLibrary: () => void }) {
+export default function Player({ audio, focus, onLibrary, onExplore }: {
+  audio: DocNode[]; focus: DocNode; onLibrary: () => void; onExplore?: (id: string) => void;
+}) {
   const { currentId, playing, progress, volume, repeat, duration: measured } = usePlayerStore();
-  const selected = useUiStore(s => s.selectedId);
-  const node = audio.find(n => n.id === currentId) ?? audio.find(n => n.id === selected) ?? audio[0];
+  const node = audio.find(n => n.id === currentId) ?? focus;
+  const preview = onExplore ? { previewFrom: node.id } : undefined;
+  const previewing = onExplore && node.id !== focus.id;
   const seconds = clipFacts(node).seconds;
   const duration = (node.id === currentId && measured) || (seconds && seconds > 0 ? seconds : null);
   return <footer className="ob-player" aria-label="Player">
-    <button className="ob-track" onClick={() => useUiStore.getState().setSelected(node.id)} title={node.title}>
-      <Art node={node} /><span><strong>{node.title}</strong><small>{describe(node).detail}</small></span>
+    <button className="ob-track" onClick={() => (onExplore ?? useUiStore.getState().setSelected)(node.id)}
+      title={onExplore ? `${previewing ? 'Explore' : 'Open details for'} ${node.title}` : node.title}>
+      <Art node={node} /><span><strong>{node.title}</strong>
+        <small>{previewing ? <span className="st-preview-label">Preview · Explore ↗</span> : describe(node).detail}</small></span>
     </button>
     <div className="ob-transport">
-      <button aria-label="Previous sample" onClick={() => skip(-1)}><TransportGlyph kind="prev" /></button>
-      <button className="ob-play" aria-label={playing ? 'Pause' : 'Play'} onClick={togglePlayback}><TransportGlyph kind={playing ? 'pause' : 'play'} /></button>
-      <button aria-label="Next sample" onClick={() => skip(1)}><TransportGlyph kind="next" /></button>
+      <button aria-label="Previous sample" onClick={() => skip(-1, preview)}><TransportGlyph kind="prev" /></button>
+      <button className="ob-play" aria-label={playing ? 'Pause' : 'Play'} onClick={() => playClip(node.id)}><TransportGlyph kind={playing ? 'pause' : 'play'} /></button>
+      <button aria-label="Next sample" onClick={() => skip(1, preview)}><TransportGlyph kind="next" /></button>
     </div>
     <div className="ob-wave">
       <span>{clock((duration ?? 0) * progress)}</span>

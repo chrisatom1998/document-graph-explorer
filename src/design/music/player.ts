@@ -84,15 +84,15 @@ export function audioClips() {
   return useGraphStore.getState().nodes.filter(n => n.kind === 'document' && n.fileType === 'audio');
 }
 
-/** Step through the library order from the clip now playing (or selected). */
-export function skip(step: 1 | -1): void {
+/** A map preview steps from the displayed track without moving the selection or camera. */
+export function skip(step: 1 | -1, options?: { previewFrom: string }): void {
   const clips = audioClips();
   if (!clips.length) return;
-  const from = usePlayerStore.getState().currentId ?? useUiStore.getState().selectedId;
+  const from = options?.previewFrom ?? usePlayerStore.getState().currentId ?? useUiStore.getState().selectedId;
   // With no selection, the footer already displays the first sample.
   const index = Math.max(0, clips.findIndex(c => c.id === from));
   const next = clips[(index + step + clips.length) % clips.length];
-  selectClip(next.id);
+  if (!options) selectClip(next.id);
   if (next.id === usePlayerStore.getState().currentId) send('play', 0);
   else startClip(next.id);
 }

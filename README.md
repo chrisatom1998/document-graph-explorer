@@ -139,6 +139,16 @@ distribution must enforce zero external destinations.
 play it in the inspector; **Prepare playback** converts formats your browser cannot play, using the
 bundled FFmpeg decoder on your device.
 
+**Sound Map.** Play a card or click its waveform to preview the sound while keeping your
+map in place. Select a connected sound’s title to explore its map. **Back** restores your
+previous layout. Select the center title to open details. The line color and matching label
+show the strongest connection that passes your filters. Select the line or label to see why the
+sounds match and what else they share.
+
+Drag a card to move it, or focus its title and use the arrow keys. On phones, drag a
+connected sound’s cover to reorder the list. **Reset layout** returns the cards to their
+starting positions.
+
 **Analysis.** New audio is analyzed during import, with a background status card you can minimize or
 stop. **Settings → Music analysis mode** chooses between **Full — whole track** and
 **Quick → Full in background**, which shows early estimates and then verifies the whole track.
