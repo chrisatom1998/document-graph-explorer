@@ -1,0 +1,68 @@
+{
+  "byLabel": {
+    "cello": {
+      "negatives": 16,
+      "positives": 24
+    },
+    "clarinet": {
+      "negatives": 30,
+      "positives": 10
+    },
+    "double bass": {
+      "negatives": 24,
+      "positives": 16
+    },
+    "flute": {
+      "negatives": 30,
+      "positives": 10
+    },
+    "oboe": {
+      "negatives": 20,
+      "positives": 10
+    },
+    "plucked": {
+      "negatives": 24,
+      "positives": 16
+    },
+    "rimshot": {
+      "negatives": 15,
+      "positives": 5
+    },
+    "rolling": {
+      "negatives": 15,
+      "positives": 5
+    },
+    "snare": {
+      "negatives": 5,
+      "positives": 10
+    },
+    "snare roll": {
+      "negatives": 15,
+      "positives": 5
+    },
+    "staccato": {
+      "negatives": 16,
+      "positives": 8
+    },
+    "sustained": {
+      "negatives": 8,
+      "positives": 16
+    },
+    "tom": {
+      "negatives": 15,
+      "positives": 5
+    }
+  },
+  "clips": 100,
+  "cropped": 32,
+  "groups": 4,
+  "intact": 68,
+  "labels": 13,
+  "noticesSha256": "548ce9d3895da585f6f64cf523fbda48239c51ddd057873ea8c80d54d78a0e9b",
+  "resultSha256": "645a48b5f3eee0e7e139113b557243324deefcd308367a16d30f1bf945ed370c",
+  "rolls": "Physical snare rolls across five intensity levels. No crescendo is inferred.",
+  "scope": "Matched acoustic controls only. Repeated performers, pieces and notes are correlated.",
+  "seconds": 1383.5741043083901,
+  "selectionSha256": "3950fde9d4673f11d6da5f788336afba3bfb39499470f458786b1f2d0c9ca870",
+  "testSha256": "d7a235efdac3c8eed9836011dd73a03851c2aa5aa990ffaf40915741cb8a8d7d"
+}

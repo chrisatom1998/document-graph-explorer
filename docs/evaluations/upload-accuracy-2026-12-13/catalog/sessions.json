@@ -65,6 +65,12 @@
     "lockSha256": "bd49cbd9d85585080bbe8248b662ae82d4372b63cb873602257ac3b7ee18a1f6",
     "batches": 77
   },
+  "orchestra-test": {
+    "clips": 100,
+    "groups": 3,
+    "lockSha256": "e0f65228e4613d0b804044aec0766f25ec3bd3914aeef57104018590c6aa1bfe",
+    "batches": 22
+  },
   "synthetic-dev": {
     "clips": 195,
     "groups": 4,
