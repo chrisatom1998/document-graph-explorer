@@ -45,7 +45,17 @@ test('paired upload reports bind the scored graph and policy, and reject failed 
     const jobs = ['ast', 'clap', 'jamendo'].map(modelId => ({ modelId, status: 'complete',
       weightsVersion: 'weights', preprocessingVersion: 'preparation', planned: intervals, successful: intervals }));
     const scores = Object.fromEntries(policy.tags.map(t => [t.output, 0]));
+    const decisions = JSON.parse(readFileSync('public/fusion-model/model.json')).labels.map(label => ({
+      label, state: 'unavailable', headProbability: null, decisionProbability: null, source: 'unavailable',
+      eligible: false, positiveGroups: 0, negativeGroups: 0,
+    }));
     const audio = { durationSeconds: clip.seconds, instruments: [], instrumentScan: { complete: true },
+      timbre: { version: 2, bands: [.1, .3, .3, .1, .1, .1], flatness: .2, airFlatness: .5,
+        richness: .6, sustain: .5, inharmonicity: .1, crest: 2, scoopDb: 0, resonanceDb: 0 },
+      fusion: { version: 1, scope: 'window', validation: 'unvalidated', planned: 1, omittedWindows: 0,
+        identity: { modelSha256: hash('model'), policySha256: hash('policy'), scorerSha256: hash('scorer') },
+        counts: { complete: 0, failed: 0, unsupported: 0, empty: 1 },
+        windows: [{ ...intervals[0], decisions, status: 'empty' }] },
       recognition: { audioFingerprint: clip.sha256, status: 'complete', mode: 'full', jobs, observations: [], evidence: [] },
       tagger: { revision: policy.revision, windows: 1, intervals, scores,
         windowScores: Object.fromEntries(policy.tags.map(t => [t.output, [0]])) } };
@@ -71,12 +81,21 @@ test('paired upload reports bind the scored graph and policy, and reject failed 
     const paired = pair();
     assert.equal(paired.status, 0, paired.stderr);
     assert.equal(JSON.parse(readFileSync(output)).after.fusion, 0);
+    assert.equal(JSON.parse(readFileSync(output)).after.emptyFusionWindows, 1);
     save(after, 'scorecard', { ...card, classifiers: { ...card.classifiers, learned: hash('wrong head') } });
     assert.match(pair().stderr, /classifiers differ/);
     save(after, 'scorecard', { ...card, graphSha256: hash('other graph') });
     assert.match(pair().stderr, /different graph/);
     save(after, 'scorecard', { ...card, taggerPolicySha256: hash('other policy') });
     assert.match(pair().stderr, /matching tagger policy/);
+    for (const [field, reason] of [['timbre', /timbre measurement/], ['fusion', /Missing eligible fusion/]]) {
+      const original = audio[field];
+      delete audio[field];
+      save(after, 'graph-export', graph);
+      save(after, 'scorecard', { ...card, graphSha256: hash(JSON.stringify(graph)) });
+      assert.match(pair().stderr, reason);
+      audio[field] = original;
+    }
     audio.fusion = { version: 1, scope: 'window', validation: 'unvalidated', planned: 1,
       identity: { modelSha256: hash('model'), policySha256: hash('policy'), scorerSha256: hash('scorer') },
       counts: { complete: 0, failed: 1, unsupported: 0, empty: 0 }, omittedWindows: 1, windows: [] };
