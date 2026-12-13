@@ -57,15 +57,18 @@ describe('astraTagCheck', () => {
     expect(await astraSession()).toEqual({ available: true, signedIn: true, limit: 200, remaining: 12 });
   });
 
-  it('signs in by sending the code once and explains a wrong code', async () => {
+  it('signs in by sending the key once to this site\'s server and explains a rejected key', async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(json({ available: true, signedIn: true, limit: 200, remaining: 200 }))
-      .mockResolvedValueOnce(json({ error: 'That access code is not right.' }, 401));
+      .mockResolvedValueOnce(json({ error: 'OpenAI rejected that API key. Check it and try again.' }, 401));
     vi.stubGlobal('fetch', fetchMock);
-    expect(await astraSignIn('  correct horse battery  ')).toMatchObject({ signedIn: true, remaining: 200 });
-    expect(JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string)).toEqual({ action: 'signin', code: 'correct horse battery' });
-    await expect(astraSignIn('nope')).rejects.toThrow(/not right/);
+    expect(await astraSignIn('  sk-proj-abcdefghijklmnopqrstuvwxyz  ')).toMatchObject({ signedIn: true, remaining: 200 });
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(ASTRA_API);
+    expect(JSON.parse(init.body as string)).toEqual({ action: 'signin', key: 'sk-proj-abcdefghijklmnopqrstuvwxyz' });
+    await expect(astraSignIn('sk-nope')).rejects.toThrow(/rejected that API key/);
   });
+
   it('says so when sign-out did not reach the server', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(json({ available: true, signedIn: false })).mockResolvedValueOnce(json({ error: 'x' }, 500)).mockRejectedValueOnce(new TypeError('offline')));
     expect(await astraSignOut()).toBe(true);

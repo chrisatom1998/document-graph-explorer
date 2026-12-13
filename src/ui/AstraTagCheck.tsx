@@ -6,11 +6,12 @@ import { useAstraTags } from '../store/astraTags';
 import { AstraSignedOutError, astraSignIn, astraSignOut } from '../ai/astraTagCheck';
 import { runAstraForNode } from '../ai/astraTagRun';
 
-export const ASTRA_NOTE = 'Sends only the first 30 seconds of each file’s audio (no name or path) through this site’s server to OpenAI gpt-6.3-astra. No API key is kept in your browser.';
+export const ASTRA_NOTE = 'Sends only the first 30 seconds of each file’s audio (no name or path) through this site’s server to OpenAI gpt-6.3-astra, billed to your own OpenAI account at about 1 to 2¢ per file.';
+export const ASTRA_KEY_NOTE = 'Your key is sent once to this site’s server, which seals it in an encrypted cookie that page scripts cannot read. It is not saved in this browser’s storage or kept on the server.';
 
 /**
- * Clip-panel controls for Astra. Tags come from this device unless the site has an Astra server, this browser
- * signed in with an access code, and the person turned Astra on. Shows nothing where there is no server.
+ * Clip-panel controls for Astra. Tags come from this device unless the site has an Astra server, the person
+ * signed in with their own OpenAI key, and turned Astra on. Shows nothing where there is no server.
  */
 export default function AstraTagCheck({ node }: { node: DocNode }) {
   const offline = useSettingsStore(s => s.offlineMode);
@@ -69,8 +70,8 @@ export default function AstraTagCheck({ node }: { node: DocNode }) {
   };
 
   if (!signedIn) return <form className="astra-check" aria-label="Astra tagging" onSubmit={event => void signIn(event)}>
-    <p className="sound-tags__note"><strong>Astra tagging (optional).</strong> Tags come from the models on this device. If you have an access code, sign in to let Astra tag your sounds too. {ASTRA_NOTE}</p>
-    <input type="password" className="astra-check__code" aria-label="Astra access code" placeholder="Access code" autoComplete="off" value={code}
+    <p className="sound-tags__note"><strong>Astra tagging (optional).</strong> Tags come from the models on this device. Paste your own OpenAI API key to let Astra tag your sounds too. {ASTRA_NOTE} {ASTRA_KEY_NOTE}</p>
+    <input type="password" className="astra-check__code" aria-label="OpenAI API key for Astra" placeholder="sk-…" autoComplete="off" spellCheck={false} value={code}
       disabled={offline || signingIn} onChange={event => setCode(event.target.value)} />{' '}
     <button type="submit" className="music-status__action" disabled={offline || signingIn || !code.trim()}>{signingIn ? 'Signing in…' : 'Sign in'}</button>
     {offline && <p className="sound-tags__note">Sign-in is paused in offline mode.</p>}

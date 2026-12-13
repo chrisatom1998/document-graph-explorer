@@ -1,7 +1,8 @@
 /**
  * Optional sound tags from OpenAI gpt-6.3-astra (audio in), asked through this site's own server route
- * (/api/astra). The browser never holds an API key: the server keeps it, and only a browser that signed in
- * with an access code may ask. Without a server, or signed out, tags come from the models on this device.
+ * (/api/astra) with the person's own OpenAI key. The key is typed once and sent to that route, which seals it
+ * in an encrypted HttpOnly cookie: page scripts cannot read it and it is never put in this browser's storage.
+ * Without a server, or signed out, tags come from the models on this device.
  * Only the first 30 seconds (16 kHz mono WAV) and the tag names leave the device, never a file name.
  *
  * Measured basis (Dec 13 2026, 50 held-out Listen Check clips, the same yes/no-per-shown-tag question asked
@@ -64,10 +65,10 @@ async function post(body: unknown, signal?: AbortSignal): Promise<Response> {
   return fetch(ASTRA_API, { method: 'POST', credentials: 'same-origin', cache: 'no-store', signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 }
 
-/** Sign in with an access code. The code goes to the server once and is not kept anywhere in the browser. */
-export async function astraSignIn(code: string): Promise<AstraSession> {
+/** Sign in with the person's own OpenAI key. It goes to the server once and is not kept anywhere scripts can read. */
+export async function astraSignIn(apiKey: string): Promise<AstraSession> {
   let res: Response;
-  try { res = await post({ action: 'signin', code: code.trim() }); } catch { throw Error('Network error: could not reach the Astra server.'); }
+  try { res = await post({ action: 'signin', key: apiKey.trim() }); } catch { throw Error('Network error: could not reach the Astra server.'); }
   const body = await jsonBody(res);
   if (!res.ok) throw Error(errorText(body) || `Sign-in failed (HTTP ${res.status}).`);
   const session = readSession(body);
