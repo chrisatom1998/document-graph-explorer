@@ -52,9 +52,13 @@ python scripts/upload-tags/screen.py "$W" tune --baseline /path/to/baseline
 python scripts/upload-tags/feedback.py "$W"
 # After repeating the full replays for all three versions
 python scripts/upload-tags/report.py "$W" "$W/reports" --sets eval
+python scripts/upload-tags/instrument_controls.py "$W" "$W/reports/instrument-controls.csv" \
+  --dataset eval --runs before phase4 phase5
 ```
 
 Omit `--sets eval` to include all the evaluation controls. `scores.csv` and `tags.csv` keep the controls and modes separate. `protocol.json` includes policy and model checksums, paired intervals against the original and the additional effect of switching from phase 4 to 5. Never infer the size of an improvement from validation alone.
+
+FSD50K does not mark synthesizers. The instrument check measures how often eight extra labels appear on likely negatives. It excludes music, pitched instruments and ambiguous sources, allowing single unpitched drum hits under the same rules as one-shot training. The recordings can contain unlabeled instruments, so keep these estimates separate from the scored vocabulary. Use `--dataset tune` during development.
 
 ## Duration and instrument controls
 
@@ -63,6 +67,7 @@ for split in valid test; do
   curl -fsSL --retry 3 -o "$W/nsynth-$split.tar.gz" \
     "https://storage.googleapis.com/download.magenta.tensorflow.org/datasets/nsynth/nsynth-$split.jsonwav.tar.gz"
   python scripts/upload-tags/notes.py "$W" "$split"
+  python scripts/upload-tags/phrases.py "$W" "$split"
 done
 python scripts/upload-tags/field.py "$W"
 python scripts/upload-tags/field.py "$W" --instruments
@@ -80,6 +85,7 @@ python scripts/upload-tags/songs.py "$W"
 Run the same `replay.sh` command for each generated set, replacing `eval` with its set name. Keep each set separate from the original recordings.
 
 - NSynth [valid and test](https://magenta.tensorflow.org/datasets/nsynth) use different instruments. The `-hit` probes crop notes to 0.75, 1.5 or 2.25 seconds. The `-note` controls keep four seconds. The `-tail` clips place the target note at the end of a 15 or 25 second recording and omit the backing instrument from scoring. The `-loop` probes repeat a five-second phrase for 35 seconds.
+- Each `-phrase` probe takes 10, 15, 20 or 25 seconds from a loop to check the change of rules at 10 and 30 seconds. Each duration contains three examples per instrument family and source pair. These use the same recordings as `-loop`. The two sets are correlated.
 - `valid-end` and `test-end` place real FSD50K samples after 10 or 20 seconds of background. `valid-repeat` and `test-repeat` repeat those samples for 35, 45 or 60 seconds. The separate `valid-insert` and `test-insert` checks use 0.6–10 s events from the same splits for seven source tags including strings and bass guitar. Each follows 10 or 20 seconds of a different recording without the monitored labels.
 - `valid-solo` uses TinySOL fold 2. `test-solo` uses separately recorded URMP parts with published note timings. The latter has no accordion positives.
 - `valid-drums` contains 90 complete CC0 WAVs from five banks, including two near-duplicate kick pairs. Use it for development only. `drum-hit` evaluates 250 samples from the separate yojul dataset with single-class annotations. That source lacks artist groups. Both omit ambiguous clap/snare negatives.
