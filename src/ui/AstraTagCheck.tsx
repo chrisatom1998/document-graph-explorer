@@ -45,7 +45,7 @@ export function AstraSettings({ compact = false }: { compact?: boolean }) {
     {primary && <>
       <label className="settings-check">
         <input type="checkbox" checked={allLabels} onChange={e => setAllLabels(e.target.checked)} />
-        Use Astra for all 44 sound labels
+        Use Astra for the 44 benchmark labels
       </label>
       <label className="settings-check">
         <input type="checkbox" checked={localShort} onChange={e => setLocalShort(e.target.checked)} />
@@ -57,7 +57,7 @@ export function AstraSettings({ compact = false }: { compact?: boolean }) {
         ? `OpenRouter sends OpenAI only the audio for clips up to 30 seconds. File names, paths and local tags stay on this device. Budget about 10¢ per file at the output limit.`
         : 'OpenRouter sends OpenAI the first 30 seconds of each file and local tag names, including hints from file and folder names. File names and paths stay on this device. Estimate about 2¢ per file.'}</p>
       {primary && <p>{allLabels
-        ? 'Astra replaces local estimates for all 44 labels. This found more sounds in tests and added more false tags.'
+        ? 'Astra covers 44 of the 172 catalog labels here. It found more sounds in tests and added more false tags. All other labels stay local.'
         : `Astra replaces local estimates for ${SELECTED} only. Other labels stay local.`} Switching label choices reuses the same answer at no extra cost.</p>}
       <p>{on ? 'Astra tagging is on. ' : 'Local tagging is free and stays on this device. '}{ASTRA_NOTE}</p>
       {estimate && <p aria-live="polite"><strong>{estimate}</strong></p>}

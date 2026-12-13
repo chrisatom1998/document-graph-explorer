@@ -1,0 +1,68 @@
+{
+  "dev-hits": {
+    "clips": 602,
+    "groups": 11,
+    "lockSha256": "e6ba9c38f5d3079d68f3c3a619103043162f3b20aa9a7e96f05528c579dae1c3",
+    "batches": 121
+  },
+  "dev-notes": {
+    "clips": 384,
+    "groups": 7,
+    "lockSha256": "b05e163fc95e0666da74da961eabcd046595d9dc6377effb3371690af92a5134",
+    "batches": 77
+  },
+  "dev-solo": {
+    "clips": 252,
+    "groups": 5,
+    "lockSha256": "c0f8d0edf8dcfce6e14c2270812f53c018600d7eb24da05c5e2ac55538b0affd",
+    "batches": 51
+  },
+  "eval": {
+    "clips": 1402,
+    "groups": 29,
+    "lockSha256": "4303238998024b159eb057fb5388bbb6ce20faafefd984abc4a0590035ab8833",
+    "batches": 291
+  },
+  "hits": {
+    "clips": 752,
+    "groups": 13,
+    "lockSha256": "9d18845e54eda8cd57f9c055020512f1eda9c3bdb57ec08090dfcedf3ded9542",
+    "batches": 151
+  },
+  "music": {
+    "clips": 90,
+    "groups": 9,
+    "lockSha256": "54fe7b4a889609f450f89fe9f5831f0d0b1ecb793d1cb385ee690ffc08e08232",
+    "batches": 18
+  },
+  "notes": {
+    "clips": 382,
+    "groups": 7,
+    "lockSha256": "bd49cbd9d85585080bbe8248b662ae82d4372b63cb873602257ac3b7ee18a1f6",
+    "batches": 77
+  },
+  "synthetic-dev": {
+    "clips": 195,
+    "groups": 4,
+    "lockSha256": "982b9433f233e66fe5dfc148af93a70276eefd891a385fe6331ce78c8adbdf0c",
+    "batches": 39
+  },
+  "synthetic-test": {
+    "clips": 195,
+    "groups": 4,
+    "lockSha256": "2003cbe91a3d0e9d7ac42f5d067b577e2ad759cc0d309c6f6e94549ceabe41a4",
+    "batches": 39
+  },
+  "transfer": {
+    "clips": 1193,
+    "groups": 26,
+    "lockSha256": "380dd6150ae1b1baed3331a0cb6f9d641893d45a88adaaf0aefd6479c5db65df",
+    "batches": 250
+  },
+  "tune": {
+    "clips": 1703,
+    "groups": 30,
+    "lockSha256": "88b3b4b94af3087acea9b7887b86edcd1813fc184d9ac7ef2e4098af167b15d5",
+    "batches": 347
+  }
+}

@@ -38,8 +38,8 @@ test('Astra uses anonymous audio after consent and reuses a checked upload', asy
   await openTrack();
   await expect(settings.getByRole('combobox')).toHaveValue('primary');
   await settings.getByLabel('Keep clips under 10 seconds local').uncheck();
-  await expect(settings).toContainText('44 sound labels');
-  const all = settings.getByLabel('Use Astra for all 44 sound labels');
+  await expect(settings).toContainText('44 benchmark labels');
+  const all = settings.getByLabel('Use Astra for the 44 benchmark labels');
   await expect(all).not.toBeChecked();
   expect(requests).toEqual([]);
   await settings.getByRole('button', { name: 'Use Astra for tags' }).click();
