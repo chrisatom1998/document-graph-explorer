@@ -1,5 +1,5 @@
 import { resolvedNonSourceLabels } from '../audio/soundReviewPolicy';
-import { confirmedInstrumentList, sourceReviewAllows } from '../audio/instrumentEvidence';
+import { confirmedInstrumentList, djTagForInstrument, sourceReviewAllows } from '../audio/instrumentEvidence';
 import { useMemo, useState } from 'react';
 import { displayedSounds } from '../audio/soundFilterTags';
 import { inPrimaryScope } from '../audio/primarySounds';
@@ -11,28 +11,21 @@ import { DJ_CATALOG, DJ_HIDDEN_LABELS, DJ_LABELS, DJ_PICKER_LABELS, MERGED_DJ_LA
 import type { DocNode } from '../model/types';
 import { useGraphStore } from '../store/graphStore';
 const names: Record<DjGroup,string> = {source:'Source',production:'Production type',character:'Character'};
-const PICKER_COUNT = (Object.keys(DJ_PICKER_LABELS) as DjGroup[]).reduce((n, g) => n + DJ_PICKER_LABELS[g].filter(l => !DJ_HIDDEN_LABELS.has(`${g}:${l}`)).length, 0);
-const HIDDEN_COUNT = Object.values(DJ_PICKER_LABELS).flat().length - PICKER_COUNT;
+const PICKER_COUNT = Object.values(DJ_PICKER_LABELS).flat().length;
+const HIDDEN_COUNT = (Object.keys(DJ_PICKER_LABELS) as DjGroup[]).reduce((n, g) =>
+  n + DJ_PICKER_LABELS[g].filter(l => DJ_HIDDEN_LABELS.has(`${g}:${l}`)).length, 0);
 /** Merged-away names still find the tag they now show under. */
 const MERGED_FROM: Record<string,string[]> = {};
 for (const [from, to] of Object.entries(MERGED_DJ_LABELS)) {
   const [group, label] = from.split(':');
   (MERGED_FROM[`${to.group}:${to.label}`] ??= []).push(label, ...(DJ_CATALOG.find(c => c.group === group && c.label === label)?.aliases ?? []));
 }
-// A confirmed instrument can have its only picker entry in a different
-// group. In particular, the production tag "cymbal" covers both source
-// spellings. Saving a DJ snapshot drops unrecognized source names.
-const pickerByKey = new Map((Object.keys(DJ_PICKER_LABELS) as DjGroup[]).flatMap(group =>
-  DJ_PICKER_LABELS[group].map(label => [
-    soundReviewKey(group === 'production' ? 'effect' : group, label), { group, label },
-  ] as const)));
 function mergedTags(tags: ConfirmedDjTags): ConfirmedDjTags {
   const out: ConfirmedDjTags = {source:[],production:[],character:[]};
   for (const group of Object.keys(out) as DjGroup[]) for (const label of tags[group]) {
     const merged = mergedDjLabel(group, label);
-    const choice = merged.group === 'source' && !DJ_PICKER_LABELS.source.includes(merged.label)
-      ? pickerByKey.get(soundReviewKey('source', merged.label)) ?? merged : merged;
-    if (!out[choice.group].includes(choice.label)) out[choice.group].push(choice.label);
+    const choice = merged.group === 'source' ? djTagForInstrument(merged.label) : merged;
+    if (choice && !out[choice.group].includes(choice.label)) out[choice.group].push(choice.label);
   }
   return out;
 }
@@ -82,13 +75,21 @@ function DjTagEditor({node}:{node:DocNode}) {
   const initial = useMemo(() => automaticTags(node, showHidden, primary), [node, showHidden, primary]);
   const [draft,setLabels]=useState<ConfirmedDjTags>();
   const labels = draft ?? initial;
+  // Only send explicit removals. A new confirmation can arrive while this
+  // editor is open and must not be dropped by an older selection.
+  const otherInstruments = node.audio
+    ? confirmedInstrumentList(node.audio)?.filter(label => !djTagForInstrument(label)) ?? [] : [];
+  const [removed,setRemoved]=useState<string[]>([]);
   const [query,setQuery]=useState('');
   const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');
   const save = async (reset = false) => {
     setBusy(true);
     try {
       const { setAudioDjTags } = await import('../pipeline/coordinatorLazy');
-      const saved = await setAudioDjTags(node.id, reset ? undefined : labels);
+      const removals = removed.filter(label => otherInstruments.includes(label));
+      const saved = !reset && removals.length ? await setAudioDjTags(node.id, labels, removals)
+        : await setAudioDjTags(node.id, reset ? undefined : labels);
+      setRemoved([]);
       // Resume reading the live selection unless another edit arrived during the write.
       setLabels(current => current === draft ? undefined : current);
       setMessage(saved ? reset ? 'Automatic DJ tags restored.' : 'Your DJ tags are saved.' : 'Tags updated. Export this graph to keep the changes.');
@@ -100,8 +101,18 @@ function DjTagEditor({node}:{node:DocNode}) {
   };
   return <details><summary>Correct DJ tags</summary>
     <p>Save the sounds you know are present. Corrections stay separate from model guesses and are included in collection exports.</p>
+    {otherInstruments.length > 0 && <fieldset disabled={busy}>
+      <legend>Other confirmed instruments</legend>
+      <p>These instruments have separate confirmations. Uncheck one to remove it when you save DJ tags.</p>
+      <div className="dj-tag-choices">{otherInstruments.map(label => <label key={label}>
+        <input type="checkbox" checked={!removed.includes(label)} onChange={e => {
+          const keep = e.target.checked;
+          setRemoved(current => keep ? current.filter(value => value !== label) : [...current, label]);
+        }} />Keep {soundLabelText(label)}
+      </label>)}</div>
+    </fieldset>}
     <label>Find a sound category<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Vocal chop, breath, Reese, riser…" /></label>
-    <p>{PICKER_COUNT} categories, plus {HIDDEN_COUNT} rarer ones that show up when you search. Automatic matches are estimates; accuracy has not been established for every category.</p>
+    <p>Search all {PICKER_COUNT} sound categories, including {HIDDEN_COUNT} hidden from the initial list. Automatic matches are estimates. Accuracy varies by category.</p>
     {(Object.keys(DJ_LABELS) as DjGroup[]).map(group=><fieldset key={group}><legend>{names[group]}</legend><div className="dj-tag-choices">{DJ_PICKER_LABELS[group].filter(label=>labels[group].includes(label) || (!!query.trim() || !DJ_HIDDEN_LABELS.has(`${group}:${label}`)) && DJ_CATALOG.some(c=>c.group===group && c.label===label && [c.label,soundLabelText(c.label),c.family,...c.aliases,...(MERGED_FROM[`${group}:${label}`]??[])].some(v=>v.includes(query.trim().toLowerCase())))).map(label=><label key={label}><input type="checkbox" checked={labels[group].includes(label)} onChange={e=>setLabels({...labels,[group]:e.target.checked?[...labels[group],label]:labels[group].filter(v=>v!==label)})}/>{soundLabelText(label)}</label>)}</div></fieldset>)}
     <button disabled={busy||phase!=='ready'} onClick={()=>void save()}>Save DJ tags</button>
     {node.audio?.confirmedDjTags && <button disabled={busy||phase!=='ready'} onClick={()=>void save(true)}>Use automatic DJ tags</button>}

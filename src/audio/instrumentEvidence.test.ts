@@ -1,8 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { InstrumentEvidence, instrumentWindowStarts } from './instrumentEvidence';
-import { instrumentScores, musicScore } from './instrumentLabels';
+import { djTagForInstrument, InstrumentEvidence, instrumentWindowStarts } from './instrumentEvidence';
+import { INSTRUMENT_LABELS, instrumentScores, musicScore } from './instrumentLabels';
+import { soundReviewKey } from './soundReviewIdentity';
 import { instrumentWindows, type MusicDecoder } from './decodeMusic';
 import { sanitizeMusicAnalysis } from './musicTypes';
+
+it('keeps native instruments separate unless their review identity exists in the DJ picker', () => {
+  const separate = INSTRUMENT_LABELS.filter(label => !djTagForInstrument(label));
+  expect(separate).toHaveLength(33);
+  expect(separate).toEqual(expect.arrayContaining(['harpsichord', 'bagpipes', 'hi-hat', 'drum kit']));
+  for (const name of INSTRUMENT_LABELS) {
+    const choice = djTagForInstrument(name);
+    if (choice) expect(soundReviewKey(choice.group === 'production' ? 'effect' : choice.group, choice.label))
+      .toBe(soundReviewKey('source', name));
+  }
+  expect(djTagForInstrument('cymbals')).toEqual({ group: 'production', label: 'cymbal' });
+  expect(djTagForInstrument('acoustic guitar')).toEqual({ group: 'source', label: 'guitar' });
+  expect(djTagForInstrument('violin')).toEqual({ group: 'source', label: 'violin / fiddle' });
+});
 
 describe('full track instrument detection', () => {
   it('covers short clips, boundaries and the end without tiny padded windows', () => {

@@ -5,11 +5,11 @@
  * via saveAudioGraph.
  */
 
-import { mergedDjLabel, sanitizeConfirmedDjTags, type ConfirmedDjTags } from '../audio/djTags';
-import { sourceReviewAllows } from '../audio/instrumentEvidence';
+import { DJ_LABELS, mergedDjLabel, sanitizeConfirmedDjTags, type ConfirmedDjTags } from '../audio/djTags';
+import { confirmedInstrumentList, djTagForInstrument, sourceReviewAllows } from '../audio/instrumentEvidence';
 import { INSTRUMENT_LABELS } from '../audio/instrumentLabels';
 import type { MusicAnalysis } from '../audio/musicTypes';
-import { sanitizeSoundReviews, type SoundReview } from '../audio/recognition';
+import { sanitizeSoundReviews, sourceLabels, type SoundReview } from '../audio/recognition';
 import { canonicalReviewLabel, latestSoundReview, soundReviewKey } from '../audio/soundReviewIdentity';
 import {
   sanitizeSoundTagFixes,
@@ -82,7 +82,7 @@ export function setAudioInstruments(
               ? {
                   confirmedDjTags: {
                     ...audio.confirmedDjTags,
-                    source: confirmed,
+                    source: confirmed.filter(label => DJ_LABELS.source.includes(label)),
                     // Move a picked alias out of production even if it has no individual review.
                     production: audio.confirmedDjTags.production.filter(label => !picked.has(soundReviewKey('effect', label))),
                   },
@@ -175,20 +175,22 @@ export function setAudioTagFix(id: string, fix: Omit<SoundTagFix, 'at'>): Promis
 
 /** DJ saves mirror their sources in the instrument list, including an empty list.
  * Later reviews can remove entries from this copy. Keep any distinct instrument override. */
-function mirrorsDjSources(audio: MusicAnalysis): boolean {
-  // Native-only choices such as cymbal disappear from the DJ source list
-  // on reload. Treat them as independent instruments immediately, too.
+function instrumentsAfterDjReset(audio: MusicAnalysis): string[] | undefined {
   const confirmedDjTags = sanitizeConfirmedDjTags(audio.confirmedDjTags);
   const { confirmedInstruments } = audio;
-  if (!confirmedDjTags || !confirmedInstruments) return false;
-  const instruments = new Set(confirmedInstruments.map(label => soundReviewKey('source', label)));
+  if (!confirmedDjTags || !confirmedInstruments) return confirmedInstruments;
+  const instruments = new Set(confirmedInstruments.filter(djTagForInstrument).map(label => soundReviewKey('source', label)));
   const matches = (sources: string[]) => sources.length === instruments.size &&
     sources.every(label => instruments.has(soundReviewKey('source', label)));
-  return matches(confirmedDjTags.source) || matches(confirmedDjTags.source.filter(label => sourceReviewAllows(audio, label)));
+  if (!matches(confirmedDjTags.source) && !matches(confirmedDjTags.source.filter(label => sourceReviewAllows(audio, label)))) {
+    return confirmedInstruments;
+  }
+  const other = confirmedInstruments.filter(label => !djTagForInstrument(label) && sourceReviewAllows(audio, label));
+  return other.length ? other : undefined;
 }
 
 /** Reviewed DJ labels are independent of automatic estimates and survive reanalysis. */
-export function setAudioDjTags(id: string, labels?: ConfirmedDjTags): Promise<boolean> {
+export function setAudioDjTags(id: string, labels?: ConfirmedDjTags, removeInstruments: readonly string[] = []): Promise<boolean> {
   return enqueueRun(async () => {
     const { saveAudioGraph } = await import('../audio/saveAudioGraph');
     const { useCorpusStore } = await import('../store/corpusStore');
@@ -200,6 +202,10 @@ export function setAudioDjTags(id: string, labels?: ConfirmedDjTags): Promise<bo
     const audio = node.audio!;
     const confirmedDjTags = labels === undefined ? undefined : sanitizeConfirmedDjTags(labels);
     if (labels !== undefined && !confirmedDjTags) throw new Error('Invalid DJ corrections.');
+    // A DJ snapshot only covers its own picker. Keep other confirmed instruments
+    // separate and use the live review history, never a stale or supplied name.
+    const other = (confirmedInstrumentList(audio) ?? []).filter(label => sourceLabels.includes(label) && !djTagForInstrument(label));
+    const remove = new Set(other.filter(label => removeInstruments.includes(label)));
     // A newly saved snapshot supersedes earlier reviews, including labels merged across dimensions.
     // Append canonical decisions instead of clearing history, so a later individual review can still override it.
     type SnapshotLabel = { labelId: string; dimension: 'source' | 'effect' | 'character' };
@@ -214,6 +220,7 @@ export function setAudioDjTags(id: string, labels?: ConfirmedDjTags): Promise<bo
     for (const review of audio.soundReviews ?? []) {
       let dimension = review.dimension;
       let labelId = canonicalReviewLabel(dimension, review.labelId);
+      if (dimension === 'source' && !djTagForInstrument(labelId) && !remove.has(labelId)) continue;
       if (dimension === 'effect' || dimension === 'source') {
         // Keep historical source-to-effect identities governed by the surviving production snapshot.
         const merged = mergedDjLabel(dimension === 'effect' ? 'production' : 'source', labelId);
@@ -258,8 +265,9 @@ export function setAudioDjTags(id: string, labels?: ConfirmedDjTags): Promise<bo
             audio: {
               ...audio,
               confirmedDjTags,
-              confirmedInstruments: confirmedDjTags ? [...confirmedDjTags.source]
-                : mirrorsDjSources(audio) ? undefined : audio.confirmedInstruments,
+              confirmedInstruments: confirmedDjTags
+                ? [...confirmedDjTags.source, ...other.filter(label => !remove.has(label))]
+                : instrumentsAfterDjReset(audio),
               ...(audio.soundReviews
                 ? { soundReviews: [...audio.soundReviews, ...reconciliations] }
                 : {}),

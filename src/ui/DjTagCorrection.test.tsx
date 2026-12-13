@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen, fireEvent } from '@testing-library/react';
+import { act, cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import DjTagCorrection from './DjTagCorrection';
 import type { DocNode } from '../model/types';
 import { useGraphStore } from '../store/graphStore';
@@ -51,6 +51,33 @@ it.each(['cymbal', 'cymbals'])('preserves a confirmed %s when saving an unrelate
   fireEvent.click(screen.getByText('Save DJ tags'));
   await screen.findByText('Your DJ tags are saved.');
   expect(setAudioDjTags).toHaveBeenCalledWith('clip', { source: ['piano'], production: ['cymbal'], character: [] });
+});
+
+it('keeps other confirmed instruments separate and sends only explicit removals', async () => {
+  const clip = (confirmedInstruments: string[]) => ({ id: 'clip', audio: {
+    durationSeconds: 12, instruments: [], confirmedInstruments,
+  } } as unknown as DocNode);
+  useGraphStore.getState().setPhase('ready');
+  setAudioDjTags.mockResolvedValue(true);
+  const view = render(<DjTagCorrection node={clip(['harpsichord'])}/>);
+  fireEvent.click(screen.getByText('Correct DJ tags'));
+  const keep = screen.getByRole('checkbox', { name: 'Keep harpsichord' });
+  expect(keep).toBeChecked();
+  keep.focus();
+  expect(keep).toHaveFocus();
+  fireEvent.click(screen.getByLabelText('kick'));
+  fireEvent.click(screen.getByText('Save DJ tags'));
+  await screen.findByText('Your DJ tags are saved.');
+  const tags = { source: [], production: ['kick'], character: [] };
+  expect(setAudioDjTags).toHaveBeenCalledWith('clip', tags);
+
+  fireEvent.click(keep);
+  expect(keep).not.toBeChecked();
+  fireEvent.click(screen.getByLabelText('kick'));
+  view.rerender(<DjTagCorrection node={clip(['harpsichord', 'bagpipes'])}/>);
+  expect(screen.getByRole('checkbox', { name: 'Keep bagpipes' })).toBeChecked();
+  fireEvent.click(screen.getByText('Save DJ tags'));
+  await waitFor(() => expect(setAudioDjTags).toHaveBeenLastCalledWith('clip', tags, ['harpsichord']));
 });
 
 it('applies incoming primary tags without overwriting an unsaved choice', () => {
@@ -114,6 +141,7 @@ it('refreshes hidden local and primary estimates while retaining confirmed tags'
     clip: { at: 1, model: 'astra', checked: {}, extras: {}, primary: ['cowbell'] },
   } });
   render(<DjTagCorrection node={node} />);
+  expect(screen.getByText(/Search all 172 sound categories, including 34/)).toBeVisible();
   for (const label of ['cello', 'brass synth', 'cowbell', 'oboe']) expect(screen.getByLabelText(label)).toBeChecked();
   act(() => useSettingsStore.getState().setShowHiddenSoundTags(false));
   expect(screen.queryByLabelText('cello')).toBeNull();

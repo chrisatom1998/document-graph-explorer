@@ -1,4 +1,5 @@
 import { INSTRUMENT_PARENTS, isBroadInstrument } from './instrumentLabels';
+import { DJ_PICKER_LABELS, type DjGroup } from './djTags';
 import type { InstrumentEstimate, MusicAnalysis } from './musicTypes';
 import { appendNativeWindow, type NativeWindowEvidence } from './nativeWindowEvidence';
 import { latestSoundReview, sharedSoundReviewIdentity, soundReviewKey } from './soundReviewIdentity';
@@ -83,6 +84,17 @@ export function sourceReviewAllows(analysis: MusicAnalysis, label: string): bool
   const latest = latestSoundReview(analysis.soundReviews, 'source', label);
   // A shared effect confirmation keeps its saved dimension; it must not restore a duplicate instrument or filename source.
   return !latest || latest.decision === 'confirmed' && latest.dimension === 'source';
+}
+
+// A native instrument can be represented under another spelling or group in
+// the DJ editor. Only a shared review identity makes two choices equivalent.
+const pickerByKey = new Map((Object.keys(DJ_PICKER_LABELS) as DjGroup[]).flatMap(group =>
+  DJ_PICKER_LABELS[group].map(label => [
+    soundReviewKey(group === 'production' ? 'effect' : group, label), { group, label },
+  ] as const)));
+
+export function djTagForInstrument(label: string) {
+  return pickerByKey.get(soundReviewKey('source', label));
 }
 
 export function reliableInstruments(analysis: MusicAnalysis): InstrumentEstimate[] {
