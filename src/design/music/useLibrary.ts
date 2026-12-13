@@ -5,7 +5,7 @@ import { usePlayerStore, loadDemo } from './player';
 import { neighborsOf } from './library';
 
 /** Library, focus clip and its neighbours: the state every music design renders from. */
-export function useLibrary(filter?: GraphFilter) {
+export function useLibrary(filter?: GraphFilter, { mapCenter }: { mapCenter?: string | null } = {}) {
   const nodes = useGraphStore(s => s.nodes);
   const nodeIndex = useGraphStore(s => s.nodeIndex);
   const edges = useGraphStore(s => s.edges);
@@ -16,8 +16,11 @@ export function useLibrary(filter?: GraphFilter) {
   const audio = useMemo(() => docs.filter(n => n.fileType === 'audio'), [docs]);
   const selected = selectedId !== null ? nodes[nodeIndex[selectedId]] : undefined;
   const playing = playingId !== null ? nodes[nodeIndex[playingId]] : undefined;
-  // With nothing picked yet, the first sample stands in as the featured one.
-  const focus = selected ?? playing ?? audio[0] ?? docs[0];
+  // In the map, clearing the inspector should return to the same sound.
+  // Other views still follow playback when nothing is explicitly selected.
+  const anchor = mapCenter ? nodes[nodeIndex[mapCenter]] : undefined;
+  const fallback = mapCenter === undefined ? playing : anchor?.fileType === 'audio' ? anchor : undefined;
+  const focus = selected ?? fallback ?? audio[0] ?? docs[0];
   const neighbors = useMemo(() => (focus ? neighborsOf(focus.id, nodes, nodeIndex, edges, filter) : []), [focus, nodes, nodeIndex, edges, filter]);
   return {
     docs, audio, selected, playing, focus, neighbors, phase, edges,

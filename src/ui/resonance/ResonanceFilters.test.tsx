@@ -29,6 +29,17 @@ describe('Resonance audio filters', () => {
     useUiStore.setState({ filter: { ...DEFAULT_FILTER } });
   });
 
+  it('keeps the outside target in place through pointer down and dismisses even if Play stops bubbling', () => {
+    render(<><ResonanceFilters floating /><button onClick={e => e.stopPropagation()}>Play</button></>);
+    const filters = screen.getByRole('button', { name: 'Filters' });
+    const play = screen.getByRole('button', { name: 'Play' });
+    fireEvent.click(filters);
+    fireEvent.pointerDown(play);
+    expect(filters.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(play);
+    expect(filters.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('offers filename and folder key values, and name tempos and keys only where the audio backs them', async () => {
     useGraphStore.getState().addNodes([
       // The audio hears F major, D minor's relative major (same notes), so the name's D minor is offered.

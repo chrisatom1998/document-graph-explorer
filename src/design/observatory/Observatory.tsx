@@ -20,6 +20,7 @@ import { nodesMatchingFilter } from '../../scene/emphasis';
 import { switchGraphDimensions } from '../../scene/dimensionTransition';
 import { Library, Discover } from './Studio';
 import SoundMap from './SoundMap';
+import { useMapHistory } from './useMapHistory';
 import './observatory.css';
 import './studio.css';
 
@@ -61,15 +62,19 @@ function Legend({ spatial }: { spatial: boolean }) {
 
 export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onSwitch: () => void }) {
   const filter = useUiStore(s => s.filter);
-  const { docs, audio, selected, focus, neighbors, edges, phase, ready } = useLibrary(filter);
-  const hasAudio = audio.length > 0;
-  const usable = useGraphStore(s => s.graphUsable) || ready;
   // Mixed imports can commit their README before the first sample. Follow
   // the available files until the user chooses a view, and only show Discover with audio.
   const [choice, setView] = useState<'Graph' | 'Library' | 'Export' | 'Discover' | null>(null);
+  const corpus = useCorpusStore(s => s.activeCorpusId ?? s.activeName);
+  const [lastMap, setLastMap] = useState<{ corpus: typeof corpus; id: string } | null>(null);
+  const mapCenter = lastMap?.corpus === corpus ? lastMap.id : null;
+  const { docs, audio, selected, focus, neighbors, edges, phase, ready } = useLibrary(filter, {
+    mapCenter: choice === 'Graph' ? mapCenter : undefined,
+  });
+  const hasAudio = audio.length > 0;
+  const usable = useGraphStore(s => s.graphUsable) || ready;
   const view = !hasAudio && choice === 'Discover' ? 'Graph' : choice ?? (hasAudio ? 'Library' : 'Graph');
   const dims = useUiStore(s => s.dims);
-  const corpus = useCorpusStore(s => s.activeCorpusId ?? s.activeName);
   const local = useSettingsStore(s => s.offlineMode || (s.chatProvider === 'local' && !s.enrichEnabled));
   const navigating = useUiStore(s => !!s.pendingFocus);
   const picking = useUiStore(s => s.pathMode || !!s.comparePick || !!s.searchResults) || navigating;
@@ -78,7 +83,12 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
     return ids ? docs.filter(n => ids.has(n.id)) : docs;
   }, [docs, edges, filter]);
   const sound = focus?.fileType === 'audio' ? focus : audio[0];
-  const related = (focus === sound ? neighbors : []).map(n => n.node).filter(n => n.fileType === 'audio' && visible.includes(n));
+  const connections = useMemo(() => {
+    if (!sound || sound !== focus) return [];
+    const allowed = new Set(visible);
+    return neighbors.filter(({ node }) => node.fileType === 'audio' && allowed.has(node));
+  }, [focus, sound, neighbors, visible]);
+  const map = useMapHistory(corpus, sound?.id, audio);
   const studio = hasAudio && (view === 'Library' || view === 'Discover');
   // A first visit can show the 2D cards without overwriting the user's
   // saved graph dimensions or changing how documents open.
@@ -92,6 +102,9 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
   const status = ready ? `${docs.length} nodes · ${edges.length} links` : refining ? 'Refining connections…' : 'Building your graph…';
 
   useEffect(() => useUiStore.subscribe((state, prev) => {
+    if (hasAudio && view === 'Graph' && prev.selectedId && !state.selectedId) {
+      setLastMap({ corpus, id: prev.selectedId });
+    }
     // Search, citations and keyboard navigation should still open the reader directly.
     const arrived = prev.pendingFocus && !state.pendingFocus && state.selectedId === prev.pendingFocus.id;
     if (arrived || state.selectedId !== prev.selectedId) {
@@ -103,10 +116,13 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
     if ((state.pendingFocus && state.pendingFocus !== prev.pendingFocus) ||
         (state.searchResults && state.searchResults !== prev.searchResults) ||
         (state.comparePick && !prev.comparePick) || (state.pathMode && !prev.pathMode)) setView('Graph');
-  }), [hasAudio]);
+  }), [hasAudio, view, corpus]);
 
-  const canFocus = hasAudio && view === 'Graph' && (dims === 2 || preview) && !picking && !details && (!selected || selected.fileType === 'audio');
-  const cards = canFocus && !fullMap;
+  const canFocus = hasAudio && view === 'Graph' && (dims === 2 || preview) && !picking && (!selected || selected.fileType === 'audio');
+  // Details temporarily hide the cards. The player must still preview without
+  // changing the inspected sound or losing the map behind it.
+  const cardMode = canFocus && !fullMap;
+  const cards = cardMode && !details;
   const spatial = view === 'Graph' && !cards && dims === 3;
   const showInspector = view === 'Graph' && selected && !cards;
   const openDetails = (node: typeof sound) => {
@@ -114,7 +130,7 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
     setView('Graph');
     setDetails(true);
   };
-  const studioProps = { docs: visible, focus: sound, related, openDetails };
+  const studioProps = { docs: visible, focus: sound, related: connections.map(n => n.node), openDetails };
   const switcher = <div className="rs-corpus"><IconFolder /><Suspense fallback={null}><CorpusSwitcher /></Suspense></div>;
   return (
     <div data-view={view} className={`mx-shell ob-root${hasAudio ? ' ob-audio' : ''}${showInspector ? ' ob-selected' : ''}${showInspector && details ? ' ob-reading' : ''}`}>
@@ -150,11 +166,11 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
         </div>
         {hasAudio && view === 'Library' && <Library key={corpus} {...studioProps} />}
         {hasAudio && view === 'Discover' && <Discover {...studioProps} />}
-        {cards && <SoundMap audio={audio} focus={sound} related={related} openDetails={openDetails} />}
+        {cards && <SoundMap key={`${corpus}:${sound.id}`} audio={audio} focus={sound} connections={connections} map={map} openDetails={openDetails} />}
         <div className="ob-tools">
           {hasAudio && !studio && switcher}
           <Suspense fallback={null}><ResonanceFilters floating /></Suspense>
-          {canFocus && <button className="st-map-mode" aria-label={cards ? 'Show full graph' : 'Show sound cards'}
+          {canFocus && !details && <button className="st-map-mode" aria-label={cards ? 'Show full graph' : 'Show sound cards'}
             title={cards ? 'Show full graph' : 'Show sound cards'} onClick={() => {
               if (cards && dims === 3) switchGraphDimensions(2, { fitAfterSettle: true });
               setPreview(false);
@@ -184,7 +200,8 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
         </div>
         {showInspector && <Inspector key={selected.id} node={selected} neighbors={neighbors} details={details} onToggle={() => setDetails(v => !v)} />}
       </main>
-      {hasAudio && <Player audio={audio} onLibrary={() => setView('Library')} />}
+      {hasAudio && <Player audio={audio} focus={sound} onLibrary={() => setView('Library')}
+        onExplore={cardMode ? id => id === sound.id ? openDetails(sound) : map.explore(id) : undefined} />}
     </div>
   );
 }
