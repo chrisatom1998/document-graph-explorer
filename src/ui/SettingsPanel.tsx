@@ -52,13 +52,15 @@ import {
 } from '../store/settingsStore';
 import { useChatScopeStore, type ChatScope } from '../store/chatScopeStore';
 import { useUiStore } from '../store/uiStore';
+import { useAstraTags } from '../store/astraTags';
 import { buildDiagnosticsText, getAppVersion } from './diagnostics';
 import { retryableLazy } from './retryableLazy';
 
 const AstraSettings = retryableLazy(async () => ({ default: (await import('./AstraTagCheck')).AstraSettings }));
 
-/** Clear the two live stores that otherwise survive the IndexedDB wipe. */
+/** Clear the live stores and sound checks that otherwise survive the IndexedDB wipe. */
 export function resetClearedDataState(): void {
+  useAstraTags.getState().clearResults();
   resetCorpus();
   useCorpusStore.getState().reset();
 }
@@ -746,8 +748,7 @@ export default function SettingsPanel() {
             </>
           )}
           <p className="settings-help">
-            Wipes the current graph and all locally cached data. Your API keys and settings
-            are kept.
+            Wipes the current graph and all locally cached data.{!AIRGAP && ' This also deletes saved Astra answers and stops automatic audio uploads.'} Your API keys and other settings are kept.
           </p>
           {clearNote && <p className="settings-note">{clearNote}</p>}
         </details>

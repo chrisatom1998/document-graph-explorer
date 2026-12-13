@@ -193,7 +193,12 @@ export const useAstraTags = create<AstraState>((set, get) => ({
     // A late reply may update the cache, never the persisted permission.
     set({ results }); persist({ ...saved, results });
   },
-  clearResults: () => { refreshAstraStorage(); set({ results: {} }); persist({ ...saved, results: {} }); },
+  clearResults: () => {
+    refreshAstraStorage();
+    // Erasing the paid cache must not send every file again, including in other tabs.
+    set({ results: {}, consent: get().consent === 'unset' && saved.consent === 'unset' ? 'unset' : 'off' });
+    persist(get());
+  },
 }));
 
 if (typeof window !== 'undefined') window.addEventListener('storage', event => {

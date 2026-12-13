@@ -37,12 +37,12 @@
 
 > [!IMPORTANT]
 > **Your files stay on your device by default.** Decoding, tempo/key/instrument detection, parsing,
-> OCR, embeddings, similarity, clustering, search and rendering all run client-side. The only ways
-> data can leave the browser are ones you switch on: an OpenRouter key for document AI, a local
-> Ollama server (stays on your machine), a collaboration session you start, a share link you copy, or
-> the developer-only OpenAI sound assistant that exists solely under `npm run dev`. For an enforced
-> guarantee rather than a toggle, `npm run build:airgap` produces a build whose browser policy permits
-> no external hosts. [SECURITY.md](SECURITY.md) has the exact data-flow table.
+> OCR, embeddings, similarity, clustering, search and rendering all run client-side. You can opt in
+> to document AI through OpenRouter or a local Ollama server. **Astra sound tagging requires a
+> separate opt-in and sends audio through OpenRouter to OpenAI.** Collaboration, share links and
+> the developer-only sound assistant under `npm run dev` have their own controls.
+> `npm run build:airgap` produces a build whose browser policy permits no external hosts.
+> [SECURITY.md](SECURITY.md) has the data-flow table.
 
 ## What it does
 
@@ -157,6 +157,13 @@ as `Dm_140` when the audio supports them.
 **Fixing one tag.** Choose **Not sure? Fix it** on a possible or maybe tag to keep, remove or replace
 it for that file. The library, sound filters and Rekordbox export reflect the fix. See
 [Correcting tags](docs/audio-analysis.md#correcting-tags) for full corrections that also affect links.
+
+**Optional Astra tagging.** Local tagging works without a key. To use GPT-6.3 Astra, enter an
+OpenRouter key in **Settings → AI connections**, then review the method, eligible files and cost
+in **Settings → Music analysis**. Turning Astra on automatically sends eligible files already in
+your library and future additions. OpenRouter bills your key. You can turn it off to restore local
+estimates. Your own corrections take priority. See [what is sent](docs/audio-analysis.md#optional-astra-tagging)
+and the [accuracy comparison](docs/evaluations/upload-accuracy-2026-12-13/).
 
 **Sample assistant.** Opens from the top bar once audio is loaded. **My library** filters by labels
 or filename phrases, BPM range, maximum length and confirmed labels; **Find similar sounds** compares

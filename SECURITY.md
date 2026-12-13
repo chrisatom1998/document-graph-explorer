@@ -12,7 +12,8 @@ of a built artifact.)
 | Build / mode | External network |
 |---|---|
 | `npm run build:airgap` (air-gapped) | **None.** Zero external destinations — enforced, see below. |
-| `npm run build`, AI enrichment **off** (default) | **None.** No document content leaves the browser. |
+| `npm run build`, external features **off** (default) | **None.** Document content and audio stay in the browser. |
+| Normal build or dev server, **Astra sound tagging** enabled separately with an OpenRouter key | The browser sends mono WAV audio via `openrouter.ai` to GPT-6.3 Astra. Direct tagging sends eligible clips up to 30 seconds with a fixed prompt and anonymous clip code. Assisted review sends up to the first 30 seconds plus local tag names, including possible hints from filenames and folders. Neither sends the original filename or path. This runs automatically on eligible current and future files while enabled, online and keyed. Audio itself can identify a person. Turning it off stops further requests. The provider can still process and bill a request already sent. |
 | `npm run build`, AI enrichment **on** with the **OpenRouter** provider (opt-in, user supplies an OpenRouter key) | Each document's full stored text is sent to `openrouter.ai`, which routes it to the model the user selected, **only** for the AI features the user explicitly triggers. Enormous files are capped at 240,000 characters. Off by default. |
 | `npm run build`, chat provider set to **OpenRouter** (opt-in, user supplies an OpenRouter key) | The question and the document passages retrieved for it are sent to `openrouter.ai`, which routes them to the model the user selected. Local notes, tags, and cluster labels are excluded from chat context. Only when the user picks this provider and asks a question. Off by default. |
 | `npm run build`, enrichment or chat provider set to **Ollama** (opt-in) | **No external network.** Requests go to a user-run Ollama server on this machine (`127.0.0.1:11434` / `localhost:11434`); nothing leaves the device. The CSP admits only those two loopback hosts for it. |
@@ -40,6 +41,12 @@ history, snapshots, original file bytes, and watched-folder handles are stored i
 the browser's IndexedDB. A watched folder grants the app read access through the
 browser's File System Access API; rescans happen only while the app is open and
 permission may need to be granted again after a restart or browser policy change.
+
+Astra consent, method, duration preference and cached answers live in browser local storage.
+The cache binds results to file hashes and records attempts to avoid automatically retrying
+an interrupted paid request. It holds no WAV bytes or API key. Turning Astra off keeps the
+cache for reuse. **Settings → Data → Clear all data** removes it and turns automatic tagging off.
+The OpenRouter key has its own remember setting. See [Astra tagging](docs/audio-analysis.md#optional-astra-tagging).
 
 **Shareable URLs are an explicit disclosure action.** The Data menu shows a
 confirmation before copying a link. The URL fragment contains titles, summaries

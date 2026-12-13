@@ -7,8 +7,8 @@ short version; [audio-graph-relationships.md](audio-graph-relationships.md)
 covers how analysis results become graph links, and
 [dj-sound-tags.md](dj-sound-tags.md) covers the DJ tag vocabulary.
 
-Everything below runs on your device in the browser or desktop app. No audio is
-uploaded for analysis.
+By default, the browser or desktop app analyzes audio on your device. The optional
+[Astra tagger](#optional-astra-tagging) sends audio after you turn it on.
 
 ## Adding and playing audio
 
@@ -235,6 +235,33 @@ In **Filters → Sounds**, **Reliable sounds only** requires a confirmed or like
 more sounds selected, at least one selected sound must qualify. The filter also updates the Part
 counts and the library shelves. Clear audio filters to return to all estimates. To compare these
 modes on public recordings, see the [upload benchmark](../scripts/upload-tags/README.md).
+
+## Optional Astra tagging
+
+**Settings → Music analysis** and the track inspector share one opt-in. Both require an
+OpenRouter key in **Settings → AI connections**. The key alone does not turn on audio uploads.
+Check the file count and estimated charge before enabling the option. This checks eligible
+files in the open library and future additions, up to 5,000 active files. OpenRouter bills
+your account. The estimates use published token prices and actual charges vary.
+
+| Method | What GPT-6.3 Astra receives through OpenRouter | Where the result appears |
+| --- | --- | --- |
+| Primary | The complete eligible clip, at most 30 seconds, as mono 44.1 kHz WAV with a fixed prompt and code. File identity, local estimates and title hints stay on this device. | Astra can replace local estimates in its measured vocabulary. A match also supported by a reliable local estimate can be **Likely**. Astra alone gives **Possible**. |
+| Assisted review | The first 30 seconds or the whole shorter clip as mono 16 kHz WAV, plus local tag names. Those names can include hints derived from a title or folder. | The inspector shows review results. Local tags remain in filters and exports. |
+
+Primary mode keeps longer recordings local. **Keep clips under 10 seconds local** also excludes
+short samples. Changing the method or widening the allowed duration while enabled pauses Astra
+until you opt back in. Earlier opt-ins to assisted review keep that method.
+
+Without a usable answer the app keeps local estimates. A valid empty list clears eligible guesses.
+Confirmed tags, corrections and labels outside the measured vocabulary remain in place.
+The app reuses saved answers and avoids automatic retries after a possible charge. To change a
+saved answer or retry an interrupted check, use **Ask Astra again**. A new request can cost extra.
+Switching Astra off restores local tagging. Offline mode prevents new requests. Air-gapped builds
+cannot send audio. See [the data-flow table](../SECURITY.md#where-data-can-go).
+
+The [comparison](evaluations/upload-accuracy-2026-12-13/) uses public recordings and blind
+listening sessions. It does not measure your personal library or a live OpenRouter account.
 
 ## Correcting tags
 
