@@ -29,19 +29,20 @@ ARMS = ('before', 'release', 'incumbent', 'catalog')
 SEAL = '0cde43f55277f390786e3e25ff1c77a62e20acab3553b15fedf27ae95c199074'
 
 
-def augment(rows, classes, inventory):
+def augment(rows, classes, inventory, *, part='eval'):
     """Return copied rows, counts of 0 -> 1 changes and affected recordings.
 
     Accept sparse FSD50K rows from either the replay or a browser subset.
     Extra negative labels cannot turn an unknown into an absence or undo a
     positive. Only the additional mappings can imply a new parent.
     """
+    require(part in ('dev', 'eval'), 'Invalid FSD50K partition')
     picker = picker_keys(inventory)
     parents = {key: rule['parent'] for rule in inventory['umbrellas'] for key in rule['children']}
     updated, changes, clips = [], Counter(), 0
     for row in rows:
         prefix, _, number = row['id'].partition(':')
-        require(prefix == 'fsd50k-eval' and number in classes, 'Wrong FSD50K source')
+        require(prefix == 'fsd50k-' + part and number in classes, 'Wrong FSD50K source')
         extra = labels_for(classes[number])
         positive = {picker[tag.removeprefix('cat:')] for tag, value in extra.items() if value}
         implied = {parents[key] for key in positive if key in parents}

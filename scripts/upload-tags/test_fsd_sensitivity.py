@@ -39,6 +39,14 @@ class ReferenceSensitivity(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'source'):
                 augment([dict(rows[0], id=uid)], classes, self.inventory)
 
+    def test_development_references_require_an_explicit_split(self):
+        row = dict(id='fsd50k-dev:1', labels={WATER: 0})
+        classes = {'1': {'Splash_and_splatter'}}
+        updated, counts, clips = augment([row], classes, self.inventory, part='dev')
+        self.assertEqual((updated[0]['labels'], counts, clips), ({WATER: 1}, {WATER: 1}, 1))
+        with self.assertRaisesRegex(ValueError, 'partition'):
+            augment([row], classes, self.inventory, part='unknown')
+
     def test_only_an_existing_negative_can_change(self):
         old = dict(tp=3, fp=2, fn=1, negatives=4)
         self.assertEqual(shifted(old, 3, 1), dict(tp=4, fp=1, fn=3))
