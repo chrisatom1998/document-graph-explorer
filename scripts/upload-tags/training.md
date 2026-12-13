@@ -205,9 +205,11 @@ python "$P/cnvve_data.py" "$W/cnvve" --download
 THREADS=1 node scripts/embed-clap.mjs "$W/cnvve/manifest.json" "$W/cnvve/vectors-0.jsonl"
 OPENBLAS_NUM_THREADS=1 python "$P/cnvve_train.py" "$W"
 
-# Only after fitting, with the catalog extra and voice CPU replays available
+# Only after fitting, with the extra, voices and ensemble catalog CPU replays available
 digest=$(sha256sum "$W/cnvve/candidates.json" | cut -d' ' -f1)
 OPENBLAS_NUM_THREADS=1 python "$P/cnvve_train.py" "$W" --transfer "$digest"
 ```
 
 The fit writes a single private checkpoint for both labels before scoring internal validation. Each classifier sees only its known targets. The transfer step checks that checkpoint against the fit report and uses the highest score across audible windows. `fit.json` and `transfer.json` contain aggregate counts. Treat the test as a comparison of isolated classifier outputs. The app applies additional rules for existing tags, duration and corroboration.
+
+Include the `ensemble-test` references in the transfer check. The humming example comes from one performer. Four unvoiced beatbox recordings give narrow negative controls. Do not infer additional negatives from choir, chanting or the absence of a creator tag.

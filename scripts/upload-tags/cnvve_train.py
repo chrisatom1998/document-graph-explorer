@@ -178,7 +178,7 @@ def transfer(work, frozen):
             and candidate['heads'].keys() == set(TAGS), 'Mismatched candidate')
     _, keys = inventory_keys(work)
     output = defaultdict(dict)
-    for dataset in ('voices-test', 'extra-test'):
+    for dataset in ('voices-test', 'extra-test', 'ensemble-test'):
         rows = source_rows(work, dataset, [], keys)
         identity, content = audio_fingerprint(work, dataset, rows)
         require(content == load(ARCHIVE / 'audio.json')[dataset], 'Mismatched external audio')
