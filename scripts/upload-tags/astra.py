@@ -112,6 +112,7 @@ class ListeningTest:
 
 MIXED = ListeningTest('astra', LABELS, PROMPT, 44100, 30, PUBLIC_LOCK_SHA256)
 TRANSFER = ListeningTest('astra-transfer', LABELS, PROMPT, 44100, 30, '8be2f7a162b53ac55c22212e1e683a733bb717c6beb43002bb06672f64985f08')
+DEVELOPMENT = ListeningTest('astra-tune', LABELS, PROMPT, 44100, 30, '4c941e80f1e185c528f411b5eb5a4f635437dd7d1979385fe95f1dff9c2828d5')
 HITS = ListeningTest('astra-hits', HIT_LABELS, HIT_PROMPT, 16000, 2.25, '888b76d50ef279ed628c475510b6e1148f2d2b28ae674296781016e6b1ebab1a')
 
 
@@ -193,13 +194,19 @@ def manifest(work, task=MIXED):
         if len(set(ids)) != len(ids):
             raise ValueError('Duplicate clip')
         return sorted(ids, key=lambda uid: digest(('astra-hits-v1|' + uid).encode()))
-    name = 'transfer' if task is TRANSFER else 'eval'
+    name = 'tune' if task is DEVELOPMENT else 'transfer' if task is TRANSFER else 'eval'
     data = json.loads((work / name / (name + '.json')).read_text())
     if data['source'] != 'https://huggingface.co/datasets/' + REPO or data['revision'] != REVISION:
         raise ValueError('Use the pinned public FSD50K dataset')
     ids = [row['id'] for row in data['items']]
-    if not ids or len(ids) != len(set(ids)) or not all(re.fullmatch(r'fsd50k-eval:\d+', i) for i in ids):
-        raise ValueError('Expected unique FSD50K evaluation IDs')
+    split = 'dev' if task is DEVELOPMENT else 'eval'
+    if not ids or len(ids) != len(set(ids)) or not all(re.fullmatch(rf'fsd50k-{split}:\d+', i) for i in ids):
+        raise ValueError('Expected unique FSD50K ' + split + ' IDs')
+    if task is DEVELOPMENT:
+        durations = json.loads((work / 'tune/durations.json').read_text())
+        ids = [uid for uid in ids if 0 < durations[uid] <= task.max_seconds]
+        if len(ids) != 1703:
+            raise ValueError('Expected all 1703 eligible development clips')
     return sorted(ids, key=lambda uid: digest(('astra-blind-v1|' + uid).encode()))
 
 
@@ -356,8 +363,9 @@ if __name__ == '__main__':
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--one-shots', action='store_true', help='Separate instrument and drum probe')
     group.add_argument('--transfer', action='store_true', help='Separate unused-uploader comparison')
+    group.add_argument('--development', action='store_true', help='Select replacements only on development clips')
     args = parser.parse_args()
-    task = HITS if args.one_shots else TRANSFER if args.transfer else MIXED
+    task = HITS if args.one_shots else TRANSFER if args.transfer else DEVELOPMENT if args.development else MIXED
     if args.action == 'prepare':
         prepare(args.work, task)
     elif args.action == 'run-api':
