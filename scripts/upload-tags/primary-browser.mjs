@@ -1,6 +1,6 @@
 // Offline replay only. Apply the blind listening answers to a completed
 // full browser import. One answer per clip, including valid empty lists.
-// node_modules/.bin/vite-node --script scripts/upload-tags/primary-browser.mjs SET RUN ANSWERS REPORT
+// node_modules/.bin/vite-node --script scripts/upload-tags/primary-browser.mjs SET RUN ANSWERS REPORT [SINGLE_ANSWERS]
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -16,6 +16,7 @@ import { hash, scoreClips, stableJSON } from '../benchmarks/core.mjs';
 import { benchmark, displayKeys } from './assisted-astra.lib.mjs';
 
 const ANSWERS = '2aec83b9c946f3534fee99094e8ff5b542ca085f6e6f9aa73b072cf84bed94d5';
+const SINGLES = '12f5c5d15789ee8fbaf419fe2ac3655d856ccf9e20c15af2d3b1c8f634fbb078';
 const PROMPT = 'df6956cdd8a34a2cdbfdd5da7e202905165bf54f7c84d9ffd3d476f9a77076d4';
 
 export function sealedAnswers(bytes) {
@@ -28,7 +29,6 @@ export function sealedAnswers(bytes) {
 
 // Aggregate counts before taking ratios. Never export error IDs from scoreClips.
 function summarize(scores) {
-  assert.ok(scores.complete);
   const rows = Object.values(scores.labels);
   const sum = key => rows.reduce((total, row) => total + row[key], 0);
   assert.equal(sum('unscored') + sum('unknown'), 0);
@@ -38,6 +38,37 @@ function summarize(scores) {
   return { tp, fp, fn, tn: sum('tn'), precision: ratio(tp, tp + fp), recall: ratio(tp, tp + fn),
     f1: ratio(2 * tp, 2 * tp + fp + fn), macroF1: ratio(measured.reduce((s, r) => s + r.f1, 0), measured.length),
     measured: measured.length };
+}
+
+function byDuration(scores) {
+  assert.ok(scores.complete);
+  const parts = {};
+  for (const key of ['oneShots', 'shortSamples', 'medium', 'longSamples', 'songs']) {
+    const part = scores.slices[key];
+    if (part.clips) parts[key] = { clips: part.clips, ...summarize(part) };
+  }
+  return { ...summarize(scores), parts };
+}
+
+// The unassisted answers span the full vocabulary, even if the app
+// ultimately routes just a subset of the measured decisions to Astra.
+export function repeatCheck(manifest, batched, singles) {
+  const keys = new Map(manifest.labels.map(key => [key.split(':')[1], key]));
+  const score = answers => byDuration(scoreClips(manifest, manifest.clips.map(clip => {
+    const tags = answers[clip.provenance.reference.split(' ').at(-1)];
+    assert.ok(validAstraPrimary(tags) && tags.every(t => keys.has(t)), 'Invalid or missing repeat');
+    return { id: clip.id, status: 'complete', labels: tags.map(t => keys.get(t)) };
+  })));
+  const batch = score(batched), single = score(singles);
+  let identical = 0, added = 0, removed = 0;
+  for (const clip of manifest.clips) {
+    const id = clip.provenance.reference.split(' ').at(-1);
+    const a = batched[id], b = singles[id];
+    if (a.length === b.length && a.every(t => b.includes(t))) identical++;
+    added += b.filter(t => !a.includes(t)).length;
+    removed += a.filter(t => !b.includes(t)).length;
+  }
+  return { clips: manifest.clips.length, identical, added, removed, batch, single };
 }
 
 export function replay(manifest, graph, answers, scorecard) {
@@ -72,14 +103,14 @@ export function replay(manifest, graph, answers, scorecard) {
       if (localShort === undefined) {
         assert.equal(hash(stableJSON(scores)), hash(stableJSON(scorecard[tier])), 'Different local ' + tier + ' scorecard');
       }
-      result[name] = summarize(scores);
+      result[name] = byDuration(scores);
     }
     return result;
   }
   return { local: run(), primary: run(false), keepUnder10Local: run(true) };
 }
 
-export function score(setDir, runDir, answerFile) {
+export function score(setDir, runDir, answerFile, singleFile) {
   const { manifest, origin } = benchmark(setDir, runDir);
   assert.equal(origin.cohort, 'mixed', 'Expected the 36-file mixed browser set');
   assert.equal(ASTRA_MODEL, 'openai/gpt-6.3-astra');
@@ -93,8 +124,18 @@ export function score(setDir, runDir, answerFile) {
     assert.equal(hash(bytes), digest, 'Changed ' + name);
     return JSON.parse(bytes);
   };
-  const comparisons = replay(manifest, read('graph-export.json', origin.graphSha256),
-    sealedAnswers(readFileSync(answerFile)), read('scorecard.json', origin.scorecardSha256));
+  const graph = read('graph-export.json', origin.graphSha256);
+  const card = read('scorecard.json', origin.scorecardSha256);
+  const answers = sealedAnswers(readFileSync(answerFile));
+  const comparisons = replay(manifest, graph, answers, card);
+  let repeat;
+  if (singleFile) {
+    const bytes = readFileSync(singleFile);
+    assert.equal(hash(bytes), SINGLES, 'Expected the sealed one-clip answers');
+    const singles = JSON.parse(bytes);
+    repeat = { answersSha256: SINGLES, ...repeatCheck(manifest, answers, singles),
+      comparisons: replay(manifest, graph, singles, card) };
+  }
   const primaryScope = manifest.labels.filter(key => inPrimaryScope(...key.split(':')));
   // When every measured tag and clip is routed to Astra, the app should
   // reproduce the original Python subset counts, including empty answers.
@@ -111,13 +152,13 @@ export function score(setDir, runDir, answerFile) {
   }
   return { diagnostic: 'Blind audio answers replayed on full browser evidence. No live provider requests.',
     ...origin, model: ASTRA_MODEL, source: 'agents', promptSha256: PROMPT, answersSha256: ANSWERS,
-    labels: manifest.labels.length, primaryScope, comparisons };
+    labels: manifest.labels.length, primaryScope, comparisons, repeat };
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const args = process.argv.slice(2);
-  assert.equal(args.length, 4, 'Expected SET RUN ANSWERS NEW_REPORT.json');
-  const report = score(...args.slice(0, 3));
+  assert.ok([4, 5].includes(args.length), 'Expected SET RUN ANSWERS NEW_REPORT.json [SINGLE_ANSWERS]');
+  const report = score(...args.slice(0, 3), args[4]);
   writeFileSync(args[3], JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
   console.log(JSON.stringify(report.comparisons, null, 2));
 }

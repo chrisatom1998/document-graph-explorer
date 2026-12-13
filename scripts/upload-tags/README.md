@@ -278,9 +278,16 @@ After the 36-file import, use the sealed 44-label answers and actual production 
 
 ```sh
 python scripts/upload-tags/astra.py "$W" collect --source agents
+python scripts/upload-tags/astra_single.py "$W" prepare
+# For every blind-* folder in astra-single, have a new GPT-6.3 Astra
+# listener use prompt.txt, code A0001 and A0001.wav. Save answer.json.
+python scripts/upload-tags/astra_single.py "$W" seal
 node_modules/.bin/vite-node --script scripts/upload-tags/primary-browser.mjs \
-  "$W/browser-set" "$W/browser-after" "$W/astra/agents-predictions.json" "$W/reports/primary-browser.json"
+  "$W/browser-set" "$W/browser-after" "$W/astra/agents-predictions.json" "$W/reports/primary-browser.json" \
+  "$W/astra-single/agents-predictions.json"
 ```
+
+The last argument is optional and pins the exact second set of responses. This check compares tag sets regardless of order. It also reports the change in raw Astra results and in the app's displayed results. A later run may differ. Keep new answers separate from the two sealed sets. Neither run measures the live provider.
 
 ### Assisted review diagnostic
 

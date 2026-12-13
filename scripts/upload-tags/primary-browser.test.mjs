@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { hash, scoreClips } from '../benchmarks/core.mjs';
 import { TAGGER_POLICY } from '../../src/audio/tagger';
-import { replay, sealedAnswers } from './primary-browser.mjs';
+import { repeatCheck, replay, sealedAnswers } from './primary-browser.mjs';
 
 const labels = ['source:drums', 'effect:siren'];
 const clips = [2.25, 8, 10, 30, 31].map((seconds, i) => ({
@@ -32,6 +32,16 @@ assert.equal(result.primary.all.f1, 1);
 assert.equal(result.primary.reliableOnly.f1, 2 / 3);
 assert.equal(result.keepUnder10Local.all.f1, 6 / 9);
 assert.equal(result.keepUnder10Local.reliableOnly.f1, .5);
+assert.equal(result.keepUnder10Local.all.parts.medium.f1, 1);
+const singles = { ...answers, 'fsd50k-eval:0': ['siren'], 'fsd50k-eval:3': [] };
+const repeat = repeatCheck(manifest, answers, singles);
+assert.equal(repeat.identical, 3);
+assert.equal(repeat.added, 1);
+assert.equal(repeat.removed, 1);
+assert.equal(repeat.batch.tp, 3);
+assert.equal(repeat.single.tp, 2);
+assert.equal(repeat.single.parts.oneShots.fp, 1);
+assert.throws(() => repeatCheck(manifest, answers, {}), /missing repeat/);
 for (const clip of clips) {
   for (const value of [clip.id, clip.file, clip.group, clip.sha256, 'fsd50k-eval:']) {
     assert.ok(!JSON.stringify(result).includes(value));
