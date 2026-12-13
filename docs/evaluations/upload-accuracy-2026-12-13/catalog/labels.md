@@ -23,7 +23,7 @@ Before and Local use the original and revised local classifiers. Astra uses the 
 | cello | Acoustic controls | 24 | 16 | 64.9% | 71.8% | 48.5% |
 | clarinet | Acoustic controls | 10 | 30 | 63.2% | 63.2% | 87.0% |
 | double bass | Acoustic controls | 16 | 24 | 40.0% | 40.0% | 60.0% |
-| drums | FSD50K | 100 | 1302 | 59.0% | 67.9% | 89.2% |
+| drums | FSD50K | 100 | 1302 | 59.0% | 69.4% | 89.2% |
 | electric piano | Note crops | 32 | 470 | 46.7% | 46.7% | 5.0% |
 | environmental sound | FSD50K | 102 | 1300 | 70.4% | 72.0% | 36.9% |
 | flute | Note crops | 64 | 438 | 63.2% | 65.3% | 38.2% |
@@ -97,11 +97,11 @@ Before and Local use the original and revised local classifiers. Astra uses the 
 | filter sweep | Creator tags | 12 | — | 7/12 | 7/12 | 4/12 |
 | finger snap | FSD50K | 29 | 1373 | 79.2% | 75.9% | 80.7% |
 | fm synth | New creators | 5 | — | 2/5 | 2/5 | 0/5 |
-| foghorn bass | Generated | 5 | 5 | 0.0% | 0.0% | 0.0% |
+| foghorn bass | Additional creator tags | 1 | — | 0/1 | 0/1 | 0/1 |
 | footsteps | FSD50K additional | 26 | 1154 | 61.9% | 61.9% | 66.7% |
 | glitch effect | Creator tags | 25 | — | 9/25 | 9/25 | 6/25 |
 | gunshot | FSD50K | 14 | 1388 | 78.8% | 78.8% | 74.1% |
-| hi-hat | Drum pack | 100 | 150 | 47.8% | 34.4% | 63.4% |
+| hi-hat | Drum pack | 100 | 150 | 47.8% | 37.1% | 63.4% |
 | impact | Creator tags | 14 | — | 13/14 | 13/14 | 2/14 |
 | kick | Drum pack | 50 | 200 | 94.3% | 96.2% | 67.5% |
 | knock | FSD50K additional | 31 | 1162 | 90.0% | 90.0% | 70.1% |
@@ -112,7 +112,7 @@ Before and Local use the original and revised local classifiers. Astra uses the 
 | phone ring | FSD50K | 15 | 1372 | 42.1% | 42.1% | 33.3% |
 | pitched vocal | New creators | 1 | — | 0/1 | 0/1 | 1/1 |
 | rain ambience | FSD50K | 45 | 1357 | 72.5% | 75.7% | 50.7% |
-| record stop | Generated | 5 | 10 | 0.0% | 0.0% | 100.0% |
+| record stop | Additional creator tags | 3 | — | 1/3 | 1/3 | 0/3 |
 | reese bass | Creator tags | 4 | — | 3/4 | 3/4 | 1/4 |
 | reverse cymbal | Creator tags | 2 | — | 2/2 | 2/2 | 0/2 |
 | reverse effect | Creator tags | 14 | — | 0/14 | 0/14 | 2/14 |
@@ -134,7 +134,7 @@ Before and Local use the original and revised local classifiers. Astra uses the 
 | synth chord | New creators | 4 | — | 1/4 | 1/4 | 2/4 |
 | synth hit | Note crops | 64 | 246 | 78.4% | 78.4% | 62.4% |
 | synth lead | New creators | 8 | — | 0/8 | 0/8 | 0/8 |
-| synth pluck | Generated | 5 | 5 | 0.0% | 0.0% | 100.0% |
+| synth pluck | Additional creator tags | 10 | — | 1/10 | 1/10 | 2/10 |
 | tambourine | FSD50K | 15 | 1387 | 47.6% | 72.0% | 42.1% |
 | thunder | FSD50K | 19 | 1381 | 48.4% | 48.4% | 91.4% |
 | tom | Acoustic controls | 5 | 15 | 66.7% | 66.7% | 100.0% |
@@ -176,7 +176,7 @@ Before and Local use the original and revised local classifiers. Astra uses the 
 | flanged | Creator tags | 12 | — | 0/12 | 0/12 | 2/12 |
 | glassy | Creator tags | 1 | — | 0/1 | 0/1 | 0/1 |
 | gliding | Creator tags | 12 | — | 0/12 | 0/12 | 4/12 |
-| gritty | Generated | 5 | 5 | 75.0% | 75.0% | 57.1% |
+| gritty | Additional creator tags | 10 | — | 0/10 | 0/10 | 4/10 |
 | hollow | New creators | 3 | — | 0/3 | 0/3 | 1/3 |
 | metallic | Creator tags | 13 | — | 7/13 | 7/13 | 11/13 |
 | nasal | New creators | 1 | — | 0/1 | 0/1 | 0/1 |
@@ -193,4 +193,4 @@ Before and Local use the original and revised local classifiers. Astra uses the 
 | warm | New creators | 1 | — | 0/1 | 0/1 | 1/1 |
 | wet (reverberant) | Full notes | 122 | 260 | 88.9% | 88.9% | 34.3% |
 | wobbling | New creators | 11 | — | 1/11 | 1/11 | 5/11 |
-| woody | Generated | 5 | 5 | 80.0% | 80.0% | 88.9% |
+| woody | Additional creator tags | 7 | — | 4/7 | 4/7 | 2/7 |

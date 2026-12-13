@@ -257,7 +257,7 @@
       "localPolicy": {
         "learned": "18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed",
         "shortClip": "a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9",
-        "policy": "b8ab05a24968180d53370763d86ca8728736e144edd47ce679f43f46a862719d"
+        "policy": "4ac9732f5c370ff1db9831f326502baece68eedfa2511afc1d67b8f43bdd8819"
       },
       "localScope": "CLAP + tagger replay. Excludes AST, Jamendo, fusion, full-mix heads, event windows and fast drop selection.",
       "input": "3223673de274d6d9ae1052dcac1ca071ad7f8b2b41790b7e6709c1496adee584",
@@ -265,16 +265,16 @@
       "parts": {
         "all": {
           "before": {
-            "tp": 147,
+            "tp": 149,
             "fp": 23,
-            "fn": 103,
+            "fn": 101,
             "positives": 250,
             "negatives": 650,
-            "precision": 0.8647058823529412,
-            "recall": 0.588,
+            "precision": 0.8662790697674418,
+            "recall": 0.596,
             "falseAlarmRate": 0.03538461538461538,
-            "f1": 0.7,
-            "macroF1": 0.7201476234146622,
+            "f1": 0.7061611374407583,
+            "macroF1": 0.7268239851280414,
             "measured": 4
           },
           "after": {
@@ -293,16 +293,16 @@
         },
         "oneShots": {
           "before": {
-            "tp": 147,
+            "tp": 149,
             "fp": 23,
-            "fn": 103,
+            "fn": 101,
             "positives": 250,
             "negatives": 650,
-            "precision": 0.8647058823529412,
-            "recall": 0.588,
+            "precision": 0.8662790697674418,
+            "recall": 0.596,
             "falseAlarmRate": 0.03538461538461538,
-            "f1": 0.7,
-            "macroF1": 0.7201476234146622,
+            "f1": 0.7061611374407583,
+            "macroF1": 0.7268239851280414,
             "measured": 4
           },
           "after": {
@@ -323,8 +323,8 @@
       "pairedBootstrap": null,
       "verdict": {
         "higherMicroF1": false,
-        "microF1Change": -0.02599118942731271,
-        "macroF1Change": -0.06935268506294257,
+        "microF1Change": -0.03215232686807101,
+        "macroF1Change": -0.07602904677632172,
         "lower95AboveZero": null
       }
     }

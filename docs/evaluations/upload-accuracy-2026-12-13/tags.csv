@@ -539,7 +539,7 @@ eval,full,all,1402,release,effect:cowbell,17,1,5,22,1380,0.9444444,0.7727273,0.0
 eval,full,all,1402,release,effect:crash cymbal,12,4,7,19,1383,0.75,0.6315789,0.0028923,0.6857143
 eval,full,all,1402,release,effect:crowd ambience,43,16,2,45,1357,0.7288136,0.9555556,0.0117907,0.8269231
 eval,full,all,1402,release,effect:cymbal,28,8,34,62,1340,0.7777778,0.4516129,0.0059701,0.5714286
-eval,full,all,1402,release,source:drums,57,11,43,100,1302,0.8382353,0.57,0.0084485,0.6785714
+eval,full,all,1402,release,source:drums,59,11,41,100,1302,0.8428571,0.59,0.0084485,0.6941176
 eval,full,all,1402,release,source:environmental sound,68,19,34,102,1300,0.7816092,0.6666667,0.0146154,0.7195767
 eval,full,all,1402,release,effect:finger snap,22,7,7,29,1373,0.7586207,0.7586207,0.0050983,0.7586207
 eval,full,all,1402,release,source:foley,18,21,27,45,1357,0.4615385,0.4,0.0154753,0.4285714
@@ -547,8 +547,8 @@ eval,full,all,1402,release,source:glockenspiel,15,1,18,33,1369,0.9375,0.4545455,
 eval,full,all,1402,release,source:gong,27,6,11,38,1364,0.8181818,0.7105263,0.0043988,0.7605634
 eval,full,all,1402,release,source:harmonica,32,9,2,34,1368,0.7804878,0.9411765,0.0065789,0.8533333
 eval,full,all,1402,release,source:harp,19,9,7,26,1376,0.6785714,0.7307692,0.0065407,0.7037037
-eval,full,all,1402,release,effect:hi-hat,18,6,26,44,1358,0.75,0.4090909,0.0044183,0.5294118
-eval,full,all,1402,release,effect:kick,31,11,14,45,1357,0.7380952,0.6888889,0.0081061,0.7126437
+eval,full,all,1402,release,effect:hi-hat,19,6,25,44,1358,0.76,0.4318182,0.0044183,0.5507246
+eval,full,all,1402,release,effect:kick,32,11,13,45,1357,0.744186,0.7111111,0.0081061,0.7272727
 eval,full,all,1402,release,effect:machine ambience,19,4,26,45,1357,0.826087,0.4222222,0.0029477,0.5588235
 eval,full,all,1402,release,source:mallet instrument,35,7,10,45,1357,0.8333333,0.7777778,0.0051584,0.8045977
 eval,full,all,1402,release,source:organ,13,8,6,19,1383,0.6190476,0.6842105,0.0057845,0.65
@@ -583,7 +583,7 @@ eval,full,oneShots,72,release,effect:cowbell,0,0,0,0,72,,,0.0,
 eval,full,oneShots,72,release,effect:crash cymbal,0,0,0,0,72,,,0.0,
 eval,full,oneShots,72,release,effect:crowd ambience,0,0,0,0,72,,,0.0,
 eval,full,oneShots,72,release,effect:cymbal,4,1,2,6,66,0.8,0.6666667,0.0151515,0.7272727
-eval,full,oneShots,72,release,source:drums,10,0,4,14,58,1.0,0.7142857,0.0,0.8333333
+eval,full,oneShots,72,release,source:drums,12,0,2,14,58,1.0,0.8571429,0.0,0.9230769
 eval,full,oneShots,72,release,source:environmental sound,3,0,1,4,68,1.0,0.75,0.0,0.8571429
 eval,full,oneShots,72,release,effect:finger snap,0,0,0,0,72,,,0.0,
 eval,full,oneShots,72,release,source:foley,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
@@ -591,8 +591,8 @@ eval,full,oneShots,72,release,source:glockenspiel,0,0,0,0,72,,,0.0,
 eval,full,oneShots,72,release,source:gong,0,0,0,0,72,,,0.0,
 eval,full,oneShots,72,release,source:harmonica,1,0,0,1,71,1.0,1.0,0.0,1.0
 eval,full,oneShots,72,release,source:harp,0,0,0,0,72,,,0.0,
-eval,full,oneShots,72,release,effect:hi-hat,4,0,2,6,66,1.0,0.6666667,0.0,0.8
-eval,full,oneShots,72,release,effect:kick,4,4,1,5,67,0.5,0.8,0.0597015,0.6153846
+eval,full,oneShots,72,release,effect:hi-hat,5,0,1,6,66,1.0,0.8333333,0.0,0.9090909
+eval,full,oneShots,72,release,effect:kick,5,4,0,5,67,0.5555556,1.0,0.0597015,0.7142857
 eval,full,oneShots,72,release,effect:machine ambience,1,0,0,1,71,1.0,1.0,0.0,1.0
 eval,full,oneShots,72,release,source:mallet instrument,0,0,0,0,72,,,0.0,
 eval,full,oneShots,72,release,source:organ,1,0,1,2,70,1.0,0.5,0.0,0.6666667
@@ -1243,7 +1243,7 @@ eval,fast,all,1402,release,effect:cowbell,15,1,7,22,1380,0.9375,0.6818182,0.0007
 eval,fast,all,1402,release,effect:crash cymbal,12,4,7,19,1383,0.75,0.6315789,0.0028923,0.6857143
 eval,fast,all,1402,release,effect:crowd ambience,41,16,4,45,1357,0.7192982,0.9111111,0.0117907,0.8039216
 eval,fast,all,1402,release,effect:cymbal,28,8,34,62,1340,0.7777778,0.4516129,0.0059701,0.5714286
-eval,fast,all,1402,release,source:drums,55,10,45,100,1302,0.8461538,0.55,0.0076805,0.6666667
+eval,fast,all,1402,release,source:drums,57,10,43,100,1302,0.8507463,0.57,0.0076805,0.6826347
 eval,fast,all,1402,release,source:environmental sound,68,19,34,102,1300,0.7816092,0.6666667,0.0146154,0.7195767
 eval,fast,all,1402,release,effect:finger snap,22,7,7,29,1373,0.7586207,0.7586207,0.0050983,0.7586207
 eval,fast,all,1402,release,source:foley,17,19,28,45,1357,0.4722222,0.3777778,0.0140015,0.4197531
@@ -1251,8 +1251,8 @@ eval,fast,all,1402,release,source:glockenspiel,15,1,18,33,1369,0.9375,0.4545455,
 eval,fast,all,1402,release,source:gong,27,6,11,38,1364,0.8181818,0.7105263,0.0043988,0.7605634
 eval,fast,all,1402,release,source:harmonica,31,9,3,34,1368,0.775,0.9117647,0.0065789,0.8378378
 eval,fast,all,1402,release,source:harp,19,9,7,26,1376,0.6785714,0.7307692,0.0065407,0.7037037
-eval,fast,all,1402,release,effect:hi-hat,18,6,26,44,1358,0.75,0.4090909,0.0044183,0.5294118
-eval,fast,all,1402,release,effect:kick,31,11,14,45,1357,0.7380952,0.6888889,0.0081061,0.7126437
+eval,fast,all,1402,release,effect:hi-hat,19,6,25,44,1358,0.76,0.4318182,0.0044183,0.5507246
+eval,fast,all,1402,release,effect:kick,32,11,13,45,1357,0.744186,0.7111111,0.0081061,0.7272727
 eval,fast,all,1402,release,effect:machine ambience,19,4,26,45,1357,0.826087,0.4222222,0.0029477,0.5588235
 eval,fast,all,1402,release,source:mallet instrument,33,3,12,45,1357,0.9166667,0.7333333,0.0022108,0.8148148
 eval,fast,all,1402,release,source:organ,13,8,6,19,1383,0.6190476,0.6842105,0.0057845,0.65
@@ -1287,7 +1287,7 @@ eval,fast,oneShots,72,release,effect:cowbell,0,0,0,0,72,,,0.0,
 eval,fast,oneShots,72,release,effect:crash cymbal,0,0,0,0,72,,,0.0,
 eval,fast,oneShots,72,release,effect:crowd ambience,0,0,0,0,72,,,0.0,
 eval,fast,oneShots,72,release,effect:cymbal,4,1,2,6,66,0.8,0.6666667,0.0151515,0.7272727
-eval,fast,oneShots,72,release,source:drums,10,0,4,14,58,1.0,0.7142857,0.0,0.8333333
+eval,fast,oneShots,72,release,source:drums,12,0,2,14,58,1.0,0.8571429,0.0,0.9230769
 eval,fast,oneShots,72,release,source:environmental sound,3,0,1,4,68,1.0,0.75,0.0,0.8571429
 eval,fast,oneShots,72,release,effect:finger snap,0,0,0,0,72,,,0.0,
 eval,fast,oneShots,72,release,source:foley,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
@@ -1295,8 +1295,8 @@ eval,fast,oneShots,72,release,source:glockenspiel,0,0,0,0,72,,,0.0,
 eval,fast,oneShots,72,release,source:gong,0,0,0,0,72,,,0.0,
 eval,fast,oneShots,72,release,source:harmonica,1,0,0,1,71,1.0,1.0,0.0,1.0
 eval,fast,oneShots,72,release,source:harp,0,0,0,0,72,,,0.0,
-eval,fast,oneShots,72,release,effect:hi-hat,4,0,2,6,66,1.0,0.6666667,0.0,0.8
-eval,fast,oneShots,72,release,effect:kick,4,4,1,5,67,0.5,0.8,0.0597015,0.6153846
+eval,fast,oneShots,72,release,effect:hi-hat,5,0,1,6,66,1.0,0.8333333,0.0,0.9090909
+eval,fast,oneShots,72,release,effect:kick,5,4,0,5,67,0.5555556,1.0,0.0597015,0.7142857
 eval,fast,oneShots,72,release,effect:machine ambience,1,0,0,1,71,1.0,1.0,0.0,1.0
 eval,fast,oneShots,72,release,source:mallet instrument,0,0,0,0,72,,,0.0,
 eval,fast,oneShots,72,release,source:organ,1,0,1,2,70,1.0,0.5,0.0,0.6666667
@@ -1947,7 +1947,7 @@ eval,reliable-only,all,1402,release,effect:cowbell,17,1,5,22,1380,0.9444444,0.77
 eval,reliable-only,all,1402,release,effect:crash cymbal,12,4,7,19,1383,0.75,0.6315789,0.0028923,0.6857143
 eval,reliable-only,all,1402,release,effect:crowd ambience,43,16,2,45,1357,0.7288136,0.9555556,0.0117907,0.8269231
 eval,reliable-only,all,1402,release,effect:cymbal,28,8,34,62,1340,0.7777778,0.4516129,0.0059701,0.5714286
-eval,reliable-only,all,1402,release,source:drums,57,11,43,100,1302,0.8382353,0.57,0.0084485,0.6785714
+eval,reliable-only,all,1402,release,source:drums,59,11,41,100,1302,0.8428571,0.59,0.0084485,0.6941176
 eval,reliable-only,all,1402,release,source:environmental sound,68,19,34,102,1300,0.7816092,0.6666667,0.0146154,0.7195767
 eval,reliable-only,all,1402,release,effect:finger snap,22,7,7,29,1373,0.7586207,0.7586207,0.0050983,0.7586207
 eval,reliable-only,all,1402,release,source:foley,0,0,45,45,1357,,0.0,0.0,0.0
@@ -1955,8 +1955,8 @@ eval,reliable-only,all,1402,release,source:glockenspiel,14,1,19,33,1369,0.933333
 eval,reliable-only,all,1402,release,source:gong,27,6,11,38,1364,0.8181818,0.7105263,0.0043988,0.7605634
 eval,reliable-only,all,1402,release,source:harmonica,32,9,2,34,1368,0.7804878,0.9411765,0.0065789,0.8533333
 eval,reliable-only,all,1402,release,source:harp,19,9,7,26,1376,0.6785714,0.7307692,0.0065407,0.7037037
-eval,reliable-only,all,1402,release,effect:hi-hat,18,6,26,44,1358,0.75,0.4090909,0.0044183,0.5294118
-eval,reliable-only,all,1402,release,effect:kick,31,11,14,45,1357,0.7380952,0.6888889,0.0081061,0.7126437
+eval,reliable-only,all,1402,release,effect:hi-hat,19,6,25,44,1358,0.76,0.4318182,0.0044183,0.5507246
+eval,reliable-only,all,1402,release,effect:kick,32,11,13,45,1357,0.744186,0.7111111,0.0081061,0.7272727
 eval,reliable-only,all,1402,release,effect:machine ambience,19,4,26,45,1357,0.826087,0.4222222,0.0029477,0.5588235
 eval,reliable-only,all,1402,release,source:mallet instrument,35,7,10,45,1357,0.8333333,0.7777778,0.0051584,0.8045977
 eval,reliable-only,all,1402,release,source:organ,13,8,6,19,1383,0.6190476,0.6842105,0.0057845,0.65
@@ -1991,7 +1991,7 @@ eval,reliable-only,oneShots,72,release,effect:cowbell,0,0,0,0,72,,,0.0,
 eval,reliable-only,oneShots,72,release,effect:crash cymbal,0,0,0,0,72,,,0.0,
 eval,reliable-only,oneShots,72,release,effect:crowd ambience,0,0,0,0,72,,,0.0,
 eval,reliable-only,oneShots,72,release,effect:cymbal,4,1,2,6,66,0.8,0.6666667,0.0151515,0.7272727
-eval,reliable-only,oneShots,72,release,source:drums,10,0,4,14,58,1.0,0.7142857,0.0,0.8333333
+eval,reliable-only,oneShots,72,release,source:drums,12,0,2,14,58,1.0,0.8571429,0.0,0.9230769
 eval,reliable-only,oneShots,72,release,source:environmental sound,3,0,1,4,68,1.0,0.75,0.0,0.8571429
 eval,reliable-only,oneShots,72,release,effect:finger snap,0,0,0,0,72,,,0.0,
 eval,reliable-only,oneShots,72,release,source:foley,0,0,1,1,71,,0.0,0.0,0.0
@@ -1999,8 +1999,8 @@ eval,reliable-only,oneShots,72,release,source:glockenspiel,0,0,0,0,72,,,0.0,
 eval,reliable-only,oneShots,72,release,source:gong,0,0,0,0,72,,,0.0,
 eval,reliable-only,oneShots,72,release,source:harmonica,1,0,0,1,71,1.0,1.0,0.0,1.0
 eval,reliable-only,oneShots,72,release,source:harp,0,0,0,0,72,,,0.0,
-eval,reliable-only,oneShots,72,release,effect:hi-hat,4,0,2,6,66,1.0,0.6666667,0.0,0.8
-eval,reliable-only,oneShots,72,release,effect:kick,4,4,1,5,67,0.5,0.8,0.0597015,0.6153846
+eval,reliable-only,oneShots,72,release,effect:hi-hat,5,0,1,6,66,1.0,0.8333333,0.0,0.9090909
+eval,reliable-only,oneShots,72,release,effect:kick,5,4,0,5,67,0.5555556,1.0,0.0597015,0.7142857
 eval,reliable-only,oneShots,72,release,effect:machine ambience,1,0,0,1,71,1.0,1.0,0.0,1.0
 eval,reliable-only,oneShots,72,release,source:mallet instrument,0,0,0,0,72,,,0.0,
 eval,reliable-only,oneShots,72,release,source:organ,1,0,1,2,70,1.0,0.5,0.0,0.6666667
@@ -2651,7 +2651,7 @@ eval,with-names,all,1402,release,effect:cowbell,17,1,5,22,1380,0.9444444,0.77272
 eval,with-names,all,1402,release,effect:crash cymbal,12,4,7,19,1383,0.75,0.6315789,0.0028923,0.6857143
 eval,with-names,all,1402,release,effect:crowd ambience,43,16,2,45,1357,0.7288136,0.9555556,0.0117907,0.8269231
 eval,with-names,all,1402,release,effect:cymbal,29,8,33,62,1340,0.7837838,0.4677419,0.0059701,0.5858586
-eval,with-names,all,1402,release,source:drums,57,11,43,100,1302,0.8382353,0.57,0.0084485,0.6785714
+eval,with-names,all,1402,release,source:drums,59,11,41,100,1302,0.8428571,0.59,0.0084485,0.6941176
 eval,with-names,all,1402,release,source:environmental sound,68,19,34,102,1300,0.7816092,0.6666667,0.0146154,0.7195767
 eval,with-names,all,1402,release,effect:finger snap,23,8,6,29,1373,0.7419355,0.7931034,0.0058267,0.7666667
 eval,with-names,all,1402,release,source:foley,18,21,27,45,1357,0.4615385,0.4,0.0154753,0.4285714
@@ -2695,7 +2695,7 @@ eval,with-names,oneShots,72,release,effect:cowbell,0,0,0,0,72,,,0.0,
 eval,with-names,oneShots,72,release,effect:crash cymbal,0,0,0,0,72,,,0.0,
 eval,with-names,oneShots,72,release,effect:crowd ambience,0,0,0,0,72,,,0.0,
 eval,with-names,oneShots,72,release,effect:cymbal,4,1,2,6,66,0.8,0.6666667,0.0151515,0.7272727
-eval,with-names,oneShots,72,release,source:drums,10,0,4,14,58,1.0,0.7142857,0.0,0.8333333
+eval,with-names,oneShots,72,release,source:drums,12,0,2,14,58,1.0,0.8571429,0.0,0.9230769
 eval,with-names,oneShots,72,release,source:environmental sound,3,0,1,4,68,1.0,0.75,0.0,0.8571429
 eval,with-names,oneShots,72,release,effect:finger snap,0,1,0,0,72,0.0,,0.0138889,0.0
 eval,with-names,oneShots,72,release,source:foley,1,1,0,1,71,0.5,1.0,0.0140845,0.6666667
@@ -5004,9 +5004,9 @@ test-hit,full,all,502,release,effect:crowd ambience,0,0,0,0,502,,,0.0,
 test-hit,full,all,502,release,source:foley,0,0,0,0,502,,,0.0,
 test-hit,full,all,502,release,effect:spoken phrase,0,0,0,0,502,,,0.0,
 test-hit,full,all,502,release,effect:snare,0,1,0,0,502,0.0,,0.001992,0.0
-test-hit,full,all,502,release,effect:kick,0,0,0,0,502,,,0.0,
-test-hit,full,all,502,release,source:drums,0,0,0,0,502,,,0.0,
-test-hit,full,all,502,release,source:percussion,0,7,0,0,470,0.0,,0.0148936,0.0
+test-hit,full,all,502,release,effect:kick,0,1,0,0,502,0.0,,0.001992,0.0
+test-hit,full,all,502,release,source:drums,0,1,0,0,502,0.0,,0.001992,0.0
+test-hit,full,all,502,release,source:percussion,0,8,0,0,470,0.0,,0.0170213,0.0
 test-hit,fast,all,502,before,source:synthesizer,86,22,42,128,374,0.7962963,0.671875,0.0588235,0.7288136
 test-hit,fast,all,502,before,effect:synth bass,20,19,12,32,470,0.5128205,0.625,0.0404255,0.5633803
 test-hit,fast,all,502,before,source:bass guitar,24,4,8,32,470,0.8571429,0.75,0.0085106,0.8
@@ -5084,9 +5084,9 @@ test-hit,fast,all,502,release,effect:crowd ambience,0,0,0,0,502,,,0.0,
 test-hit,fast,all,502,release,source:foley,0,0,0,0,502,,,0.0,
 test-hit,fast,all,502,release,effect:spoken phrase,0,0,0,0,502,,,0.0,
 test-hit,fast,all,502,release,effect:snare,0,1,0,0,502,0.0,,0.001992,0.0
-test-hit,fast,all,502,release,effect:kick,0,0,0,0,502,,,0.0,
-test-hit,fast,all,502,release,source:drums,0,0,0,0,502,,,0.0,
-test-hit,fast,all,502,release,source:percussion,0,7,0,0,470,0.0,,0.0148936,0.0
+test-hit,fast,all,502,release,effect:kick,0,1,0,0,502,0.0,,0.001992,0.0
+test-hit,fast,all,502,release,source:drums,0,1,0,0,502,0.0,,0.001992,0.0
+test-hit,fast,all,502,release,source:percussion,0,8,0,0,470,0.0,,0.0170213,0.0
 test-hit,reliable-only,all,502,before,source:synthesizer,86,22,42,128,374,0.7962963,0.671875,0.0588235,0.7288136
 test-hit,reliable-only,all,502,before,effect:synth bass,20,19,12,32,470,0.5128205,0.625,0.0404255,0.5633803
 test-hit,reliable-only,all,502,before,source:bass guitar,24,4,8,32,470,0.8571429,0.75,0.0085106,0.8
@@ -5164,9 +5164,9 @@ test-hit,reliable-only,all,502,release,effect:crowd ambience,0,0,0,0,502,,,0.0,
 test-hit,reliable-only,all,502,release,source:foley,0,0,0,0,502,,,0.0,
 test-hit,reliable-only,all,502,release,effect:spoken phrase,0,0,0,0,502,,,0.0,
 test-hit,reliable-only,all,502,release,effect:snare,0,1,0,0,502,0.0,,0.001992,0.0
-test-hit,reliable-only,all,502,release,effect:kick,0,0,0,0,502,,,0.0,
-test-hit,reliable-only,all,502,release,source:drums,0,0,0,0,502,,,0.0,
-test-hit,reliable-only,all,502,release,source:percussion,0,7,0,0,470,0.0,,0.0148936,0.0
+test-hit,reliable-only,all,502,release,effect:kick,0,1,0,0,502,0.0,,0.001992,0.0
+test-hit,reliable-only,all,502,release,source:drums,0,1,0,0,502,0.0,,0.001992,0.0
+test-hit,reliable-only,all,502,release,source:percussion,0,8,0,0,470,0.0,,0.0170213,0.0
 test-solo,full,all,312,before,source:accordion,0,0,0,0,312,,,0.0,
 test-solo,full,all,312,before,source:bassoon,0,0,24,24,288,,0.0,0.0,0.0
 test-solo,full,all,312,before,source:cello,0,0,24,24,288,,0.0,0.0,0.0
@@ -5432,7 +5432,7 @@ drum-hit,full,all,250,phase5,effect:hi-hat,6,0,94,100,150,1.0,0.06,0.0,0.1132075
 drum-hit,full,all,250,phase5,effect:kick,42,1,8,50,200,0.9767442,0.84,0.005,0.9032258
 drum-hit,full,all,250,phase5,effect:snare,35,16,15,50,150,0.6862745,0.7,0.1066667,0.6930693
 drum-hit,full,all,250,release,effect:clap,41,2,9,50,150,0.9534884,0.82,0.0133333,0.8817204
-drum-hit,full,all,250,release,effect:hi-hat,21,1,79,100,150,0.9545455,0.21,0.0066667,0.3442623
+drum-hit,full,all,250,release,effect:hi-hat,23,1,77,100,150,0.9583333,0.23,0.0066667,0.3709677
 drum-hit,full,all,250,release,effect:kick,50,4,0,50,200,0.9259259,1.0,0.02,0.9615385
 drum-hit,full,all,250,release,effect:snare,35,16,15,50,150,0.6862745,0.7,0.1066667,0.6930693
 drum-hit,fast,all,250,before,effect:clap,32,0,18,50,150,1.0,0.64,0.0,0.7804878
@@ -5448,7 +5448,7 @@ drum-hit,fast,all,250,phase5,effect:hi-hat,6,0,94,100,150,1.0,0.06,0.0,0.1132075
 drum-hit,fast,all,250,phase5,effect:kick,42,1,8,50,200,0.9767442,0.84,0.005,0.9032258
 drum-hit,fast,all,250,phase5,effect:snare,35,16,15,50,150,0.6862745,0.7,0.1066667,0.6930693
 drum-hit,fast,all,250,release,effect:clap,41,2,9,50,150,0.9534884,0.82,0.0133333,0.8817204
-drum-hit,fast,all,250,release,effect:hi-hat,21,1,79,100,150,0.9545455,0.21,0.0066667,0.3442623
+drum-hit,fast,all,250,release,effect:hi-hat,23,1,77,100,150,0.9583333,0.23,0.0066667,0.3709677
 drum-hit,fast,all,250,release,effect:kick,50,4,0,50,200,0.9259259,1.0,0.02,0.9615385
 drum-hit,fast,all,250,release,effect:snare,35,16,15,50,150,0.6862745,0.7,0.1066667,0.6930693
 drum-hit,reliable-only,all,250,before,effect:clap,32,0,18,50,150,1.0,0.64,0.0,0.7804878
@@ -5464,7 +5464,7 @@ drum-hit,reliable-only,all,250,phase5,effect:hi-hat,6,0,94,100,150,1.0,0.06,0.0,
 drum-hit,reliable-only,all,250,phase5,effect:kick,42,1,8,50,200,0.9767442,0.84,0.005,0.9032258
 drum-hit,reliable-only,all,250,phase5,effect:snare,35,16,15,50,150,0.6862745,0.7,0.1066667,0.6930693
 drum-hit,reliable-only,all,250,release,effect:clap,41,2,9,50,150,0.9534884,0.82,0.0133333,0.8817204
-drum-hit,reliable-only,all,250,release,effect:hi-hat,21,1,79,100,150,0.9545455,0.21,0.0066667,0.3442623
+drum-hit,reliable-only,all,250,release,effect:hi-hat,23,1,77,100,150,0.9583333,0.23,0.0066667,0.3709677
 drum-hit,reliable-only,all,250,release,effect:kick,50,4,0,50,200,0.9259259,1.0,0.02,0.9615385
 drum-hit,reliable-only,all,250,release,effect:snare,35,16,15,50,150,0.6862745,0.7,0.1066667,0.6930693
 bass-hit,full,all,262,before,source:bass guitar,131,0,131,262,0,1.0,0.5,,0.6666667

@@ -63,7 +63,7 @@ effect:pitched vocal,production,0,1,0,1,0,0,1,0,,0,0,2,0,
 effect:female vocal,production,0,1,0,0,14,0,2,0,eval transfer,0,0,12,0,
 effect:male vocal,production,0,1,0,0,15,0,2,0,eval transfer,0,0,12,0,
 effect:acapella,production,0,1,0,0,0,0,1,0,,0,0,2,0,
-effect:synth pluck,production,0,1,0,0,0,0,0,5,,0,0,0,5,
+effect:synth pluck,production,0,1,0,0,0,0,10,5,,0,0,0,5,
 effect:atmospheric pad,production,0,1,0,0,0,0,13,5,,0,0,12,5,
 effect:synth lead,production,0,1,0,0,0,0,8,5,,0,0,4,5,
 effect:synth bass,production,0,1,0,0,56,0,0,30,test-hit test-note,56,0,0,30,valid-hit valid-note
@@ -81,7 +81,7 @@ effect:reese bass,production,0,1,0,0,0,0,4,5,,0,0,2,5,
 effect:wobble bass,production,0,1,0,0,0,0,8,5,,0,0,3,5,
 effect:bass growl,production,0,1,0,0,0,0,1,5,,0,0,1,5,
 effect:808 bass,production,0,1,0,0,0,0,1,5,,0,0,1,5,
-effect:foghorn bass,production,0,1,0,1,0,0,0,5,,0,0,0,5,
+effect:foghorn bass,production,0,1,0,1,0,0,1,5,,0,0,0,5,
 effect:kick,production,1,1,0,0,95,0,14,5,drum-hit eval,54,0,12,5,tune valid-drums
 effect:snare,production,1,1,0,0,106,0,12,10,drum-hit eval orchestra-test transfer,76,0,12,10,tune valid-drums
 effect:clap,production,1,1,0,0,108,0,1,0,drum-hit eval transfer,67,0,0,0,tune valid-drums
@@ -111,7 +111,7 @@ effect:laser,production,0,1,0,0,0,0,12,5,,0,0,13,5,
 effect:siren,production,1,1,0,0,20,0,12,0,eval,10,0,12,0,tune
 effect:air horn,production,0,1,0,0,0,0,4,0,,0,0,2,0,
 effect:vinyl scratch,production,1,1,0,0,30,0,12,0,eval,19,0,12,0,tune
-effect:record stop,production,0,1,0,0,0,0,0,5,,0,0,1,5,
+effect:record stop,production,0,1,0,0,0,0,3,5,,0,0,1,5,
 effect:glitch effect,production,0,1,0,0,0,0,25,5,,0,0,12,5,
 effect:reverse effect,production,0,0,0,0,0,0,14,5,,0,0,12,5,
 effect:vinyl crackle,production,0,1,0,0,0,0,1,0,,0,0,1,0,
@@ -145,11 +145,11 @@ character:airy,character,0,0,1,0,0,0,4,5,,0,0,2,5,
 character:distorted,character,0,0,0,0,94,0,22,5,test-note,95,0,18,5,valid-note
 character:metallic,character,0,0,1,0,0,0,13,10,,0,0,12,10,
 character:warm,character,0,0,1,0,0,0,1,5,,0,0,1,5,
-character:gritty,character,0,0,1,0,0,0,0,5,,0,0,1,5,
+character:gritty,character,0,0,1,0,0,0,10,5,,0,0,1,5,
 character:smooth,character,0,0,1,0,0,0,2,5,,0,0,1,5,
 character:hollow,character,0,0,1,0,0,0,4,5,,0,0,8,5,
 character:nasal,character,0,0,1,0,0,0,1,5,,0,0,0,5,
-character:woody,character,0,0,1,0,0,0,0,5,,0,0,0,5,
+character:woody,character,0,0,1,0,0,0,7,5,,0,0,0,5,
 character:glassy,character,0,0,1,0,0,0,1,5,,0,0,0,5,
 character:dark,character,0,1,0,0,55,0,0,5,test-note,55,0,0,5,valid-note
 character:bright,character,0,1,0,0,59,0,0,5,test-note,66,0,0,5,valid-note

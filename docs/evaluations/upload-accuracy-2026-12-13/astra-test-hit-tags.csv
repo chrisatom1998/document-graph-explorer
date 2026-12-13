@@ -136,9 +136,9 @@ release,all,effect:crowd ambience,0,502,0,0,0,,,,0.0,0,0,0,,,,0.0
 release,all,source:foley,0,502,0,0,0,,,,0.0,0,0,0,,,,0.0
 release,all,effect:spoken phrase,0,502,0,0,0,,,,0.0,0,0,0,,,,0.0
 release,all,effect:snare,0,502,0,1,0,0.0,,0.0,0.001992,0,0,0,,,,0.0
-release,all,effect:kick,0,502,0,0,0,,,,0.0,0,6,0,0.0,,0.0,0.011952
-release,all,source:drums,0,502,0,0,0,,,,0.0,0,9,0,0.0,,0.0,0.017928
-release,all,source:percussion,0,470,0,7,0,0.0,,0.0,0.014894,0,41,0,0.0,,0.0,0.087234
+release,all,effect:kick,0,502,0,1,0,0.0,,0.0,0.001992,0,6,0,0.0,,0.0,0.011952
+release,all,source:drums,0,502,0,1,0,0.0,,0.0,0.001992,0,9,0,0.0,,0.0,0.017928
+release,all,source:percussion,0,470,0,8,0,0.0,,0.0,0.017021,0,41,0,0.0,,0.0,0.087234
 release,oneShots,source:synthesizer,128,374,97,26,31,0.788618,0.757812,0.772908,0.069519,103,138,25,0.427386,0.804688,0.558266,0.368984
 release,oneShots,effect:synth bass,32,470,12,4,20,0.75,0.375,0.5,0.008511,12,73,20,0.141176,0.375,0.205128,0.155319
 release,oneShots,source:bass guitar,32,470,29,9,3,0.763158,0.90625,0.828571,0.019149,21,28,11,0.428571,0.65625,0.518519,0.059574
@@ -156,6 +156,6 @@ release,oneShots,effect:crowd ambience,0,502,0,0,0,,,,0.0,0,0,0,,,,0.0
 release,oneShots,source:foley,0,502,0,0,0,,,,0.0,0,0,0,,,,0.0
 release,oneShots,effect:spoken phrase,0,502,0,0,0,,,,0.0,0,0,0,,,,0.0
 release,oneShots,effect:snare,0,502,0,1,0,0.0,,0.0,0.001992,0,0,0,,,,0.0
-release,oneShots,effect:kick,0,502,0,0,0,,,,0.0,0,6,0,0.0,,0.0,0.011952
-release,oneShots,source:drums,0,502,0,0,0,,,,0.0,0,9,0,0.0,,0.0,0.017928
-release,oneShots,source:percussion,0,470,0,7,0,0.0,,0.0,0.014894,0,41,0,0.0,,0.0,0.087234
+release,oneShots,effect:kick,0,502,0,1,0,0.0,,0.0,0.001992,0,6,0,0.0,,0.0,0.011952
+release,oneShots,source:drums,0,502,0,1,0,0.0,,0.0,0.001992,0,9,0,0.0,,0.0,0.017928
+release,oneShots,source:percussion,0,470,0,8,0,0.0,,0.0,0.017021,0,41,0,0.0,,0.0,0.087234

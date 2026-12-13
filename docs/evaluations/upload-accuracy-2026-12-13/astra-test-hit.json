@@ -323,7 +323,7 @@
       "localPolicy": {
         "learned": "18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed",
         "shortClip": "a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9",
-        "policy": "b8ab05a24968180d53370763d86ca8728736e144edd47ce679f43f46a862719d"
+        "policy": "4ac9732f5c370ff1db9831f326502baece68eedfa2511afc1d67b8f43bdd8819"
       },
       "localScope": "CLAP + tagger replay. Excludes AST, Jamendo, fusion, full-mix heads, event windows and fast drop selection.",
       "input": "4c277b821f8f18d94dd4f97f58f3eccba008e53e85616d939ecbee601c0341f9",
@@ -332,14 +332,14 @@
         "all": {
           "before": {
             "tp": 296,
-            "fp": 91,
+            "fp": 94,
             "fn": 206,
             "positives": 502,
             "negatives": 9506,
-            "precision": 0.7648578811369509,
+            "precision": 0.7589743589743589,
             "recall": 0.5896414342629482,
-            "falseAlarmRate": 0.009572901325478646,
-            "f1": 0.6659167604049494,
+            "falseAlarmRate": 0.009888491479065854,
+            "f1": 0.6636771300448431,
             "macroF1": 0.6391687081215751,
             "measured": 10
           },
@@ -360,14 +360,14 @@
         "oneShots": {
           "before": {
             "tp": 296,
-            "fp": 91,
+            "fp": 94,
             "fn": 206,
             "positives": 502,
             "negatives": 9506,
-            "precision": 0.7648578811369509,
+            "precision": 0.7589743589743589,
             "recall": 0.5896414342629482,
-            "falseAlarmRate": 0.009572901325478646,
-            "f1": 0.6659167604049494,
+            "falseAlarmRate": 0.009888491479065854,
+            "f1": 0.6636771300448431,
             "macroF1": 0.6391687081215751,
             "measured": 10
           },
@@ -392,26 +392,26 @@
         "seed": 1729,
         "difference95": {
           "precision": [
-            -0.5030640972163294,
-            -0.311451138397599
+            -0.49123350996535037,
+            -0.30901581258556715
           ],
           "recall": [
             -0.30084562742872867,
             -0.04310244081605407
           ],
           "f1": [
-            -0.39727742110587333,
-            -0.16688446967301443
+            -0.39274964033676385,
+            -0.16632687522706155
           ],
           "falseAlarmRate": [
-            0.024503639453277402,
-            0.03784810252484511
+            0.02446337345045834,
+            0.037223104125940217
           ]
         }
       },
       "verdict": {
         "higherMicroF1": false,
-        "microF1Change": -0.2750076694958585,
+        "microF1Change": -0.27276803913575215,
         "macroF1Change": -0.3009089630017983,
         "lower95AboveZero": false
       }

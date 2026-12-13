@@ -455,7 +455,7 @@
       "policy": {
         "learned": "18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed",
         "shortClip": "a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9",
-        "policy": "b8ab05a24968180d53370763d86ca8728736e144edd47ce679f43f46a862719d"
+        "policy": "4ac9732f5c370ff1db9831f326502baece68eedfa2511afc1d67b8f43bdd8819"
       },
       "decisionsSha256": "8401829cee4c2ec5e2cc64036f4514f867465a6bbd72774f9995df9d5bf701f4",
       "parts": {
@@ -984,5 +984,5 @@
     "drums",
     "siren"
   ],
-  "selectionSha256": "8923b42047e9cdb7c9200dc0eeabe4a45065c548fadf78791af5fb3825cfc7a4"
+  "selectionSha256": "550891ff673c2e05fb6cff6249b8b4348a51c6caa20d522003be0c659f54fb89"
 }
