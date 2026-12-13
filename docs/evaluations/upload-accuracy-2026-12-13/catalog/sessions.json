@@ -77,6 +77,12 @@
     "lockSha256": "88a4e21af54ca871e1aa4d75e56fa1b460e42881f1bf753e35229bfb4ad04988",
     "batches": 7
   },
+  "short-test": {
+    "clips": 78,
+    "groups": 2,
+    "lockSha256": "5a60bfa78ae8ca00b94ae5a906d165cc0404fea060a358c8910ee2cc064ccdee",
+    "batches": 16
+  },
   "synthetic-dev": {
     "clips": 195,
     "groups": 4,

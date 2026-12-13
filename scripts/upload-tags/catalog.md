@@ -28,3 +28,9 @@ For either switching the whole measured vocabulary or using a development-select
 The initial 16 listening sets supplied test positives for every tag. Five had only generated test positives. Seek separate, explicitly tagged public previews for foghorn bass, gritty, record stop, synth pluck and woody, with the same permission, creator separation and positive-only interpretation. This is a test supplement after reviewing reference coverage. Use no audio or decisions from it for training, tuning or model selection. Leave it out of the FSD50K scores.
 
 Reapply the fixed selection rule after the [one-shot correction](release.md#correcting-the-one-shot-holdback), using unchanged answers for all existing sets. Report the first and updated outcomes and treat this as a repeat on previously examined recordings.
+
+## Additional one-shot check
+
+Short sounds behaved differently on the two FSD50K evaluation cohorts. After choosing the release, use all remaining eligible short FSD50K development validation clips under the exclusions in [short_check.py](short_check.py). This depleted pool has few musical examples. It excludes all known matching clips, creators and titles from these comparisons. Also report the subgroup whose uploaders are absent from the entire FSD50K training and evaluation metadata. The subgroup belongs to the same test.
+
+Use the fixed 172-label prompt and report scores on known decisions for the expanded 61 labels and on the original 44. The latter is a subset of the same responses. Include all local decisions and empty answers. No new fitting, threshold or deployment decisions use these results. Earlier classifiers have seen this split in validation.

@@ -7,6 +7,7 @@ NAMES = {
     'test-hit': 'Note crops', 'test-note': 'Full notes', 'music-clips': 'Stem edits',
     'drum-hit': 'Drum pack', 'synthetic-test': 'Generated', 'extra-test': 'New creators',
     'freesound-test': 'Creator tags', 'rare-test': 'Additional creator tags',
+    'short-test': 'Additional short recordings',
 }
 GROUPS = {'source': 'Sound sources', 'production': 'Production', 'character': 'Character'}
 MODELS = ('before', 'release', 'catalog')
