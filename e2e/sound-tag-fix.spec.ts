@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import taggerPolicy from '../src/audio/taggerPolicy.json' with { type: 'json' };
 import { showFilters, waitForGraphReady } from './resonance';
 
 // A real recording: the committed Iowa MIS flute fixture (see its LICENSE-ATTRIBUTION.md), with a fixed two-tap echo
@@ -102,24 +103,14 @@ test('"Not sure? Fix it" sits on low-confidence tags only, and a fix survives re
   expect(errors).toEqual([]);
 });
 
-test('Reliable sounds only keeps corrections and likely tags while filtering out hints and uncertain estimates', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 950 });
-  const at = '2026-11-03T00:00:00Z';
-  const clip = (id: string, title: string, extra = {}) => ({
-    id, title, kind: 'document', fileType: 'audio', topics: [], entities: [], keywords: [],
-    wordCount: 0, degree: 0, cluster: 0, status: 'ok',
-    audio: { version: 2, durationSeconds: 8, analyzedSeconds: 8, instruments: [], notes: [], ...extra },
-  });
-  const estimate = (score: number) => ({
-    soundProfile: { version: 1, models: [], djTags: [{ group: 'production', label: 'kick', model: 'Trained head', score }] },
-  });
-  const nodes = [
-    clip('high', 'Take A', estimate(.93)),
-    clip('low', 'Take B', estimate(.45)),
-    clip('hint', 'kick.wav'),
-    clip('kept', 'Take C', { soundTagFixes: [{ dimension: 'effect', label: 'kick', action: 'keep', at }] }),
-    clip('removed', 'Take D', { ...estimate(.97), soundTagFixes: [{ dimension: 'effect', label: 'kick', action: 'remove', at }] }),
-  ];
+const at = '2026-11-03T00:00:00Z';
+const clip = (id: string, title: string, extra = {}) => ({
+  id, title, kind: 'document', fileType: 'audio', topics: [], entities: [], keywords: [],
+  wordCount: 0, degree: 0, cluster: 0, status: 'ok',
+  audio: { version: 2, durationSeconds: 8, analyzedSeconds: 8, instruments: [], notes: [], ...extra },
+});
+
+async function importClips(page: Page, nodes: ReturnType<typeof clip>[]) {
   const json = JSON.stringify({ version: 1, generator: 'knowledge-nebula', createdAt: at, includeEmbeddings: false, nodes, edges: [] });
   await page.goto('/');
   await page.getByRole('button', { name: 'Import a graph', exact: true }).click();
@@ -130,6 +121,21 @@ test('Reliable sounds only keeps corrections and likely tags while filtering out
     input.dispatchEvent(new Event('change', { bubbles: true }));
   }, json);
   await waitForGraphReady(page, 90_000);
+}
+
+test('Reliable sounds only keeps corrections and likely tags while filtering out hints and uncertain estimates', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 950 });
+  const estimate = (score: number) => ({
+    soundProfile: { version: 1, models: [], djTags: [{ group: 'production', label: 'kick', model: 'Trained head', score }] },
+  });
+  const nodes = [
+    clip('high', 'Take A', estimate(.93)),
+    clip('low', 'Take B', estimate(.45)),
+    clip('hint', 'kick.wav'),
+    clip('kept', 'Take C', { soundTagFixes: [{ dimension: 'effect', label: 'kick', action: 'keep', at }] }),
+    clip('removed', 'Take D', { ...estimate(.97), soundTagFixes: [{ dimension: 'effect', label: 'kick', action: 'remove', at }] }),
+  ];
+  await importClips(page, nodes);
   await showFilters(page);
   const sounds = page.getByRole('region', { name: 'Sounds', exact: true });
   const rows = page.getByRole('listbox', { name: 'Graph nodes' }).getByRole('option');
@@ -145,4 +151,36 @@ test('Reliable sounds only keeps corrections and likely tags while filtering out
   await page.getByRole('button', { name: 'Clear audio filters' }).click();
   await expect(rows).toHaveCount(5);
   await expect(sounds.getByRole('checkbox', { name: 'Reliable sounds only' })).not.toBeChecked();
+});
+
+test('a hi-hat instrument review also governs the effect estimate and file hint after import', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 950 });
+  const hit = {
+    durationSeconds: 1, analyzedSeconds: 1,
+    tagger: { revision: taggerPolicy.revision, windows: 1, scores: { 'cat:hi-hat': .95 } },
+  };
+  const soundReviews = [{ dimension: 'source', labelId: 'hi-hat', decision: 'rejected', at, scope: 'track', evidenceRunId: 'run' }];
+  await importClips(page, [
+    clip('local', 'First take', hit),
+    clip('accepted', 'Accepted hi-hat.wav', { ...hit, confirmedInstruments: ['hi-hat'] }),
+    clip('rejected', 'Rejected hi-hat.wav', { ...hit, soundReviews }),
+    clip('hint', 'Hint hi-hat.wav', { soundReviews }),
+  ]);
+  const sounds = page.getByRole('region', { name: 'Sound identification' });
+  const tags = sounds.locator('.sound-tag').filter({ hasText: /hi-hat/i });
+  const inspect = async (name: RegExp) => {
+    await page.getByRole('button', { name: 'Search documents' }).click();
+    await page.getByRole('dialog', { name: 'Search documents' }).getByRole('option', { name }).click();
+    await expect(sounds).toBeVisible();
+  };
+  await inspect(/^First take/);
+  await expect(tags).toHaveCount(1);
+  await expect(tags).toHaveAttribute('title', /model estimate/);
+  await inspect(/^Accepted hi-hat/);
+  await expect(tags).toHaveCount(1);
+  await expect(tags).toHaveClass(/sound-tag--confirmed/);
+  await inspect(/^Rejected hi-hat/);
+  await expect(tags).toHaveCount(0);
+  await inspect(/^Hint hi-hat/);
+  await expect(tags).toHaveCount(0);
 });
