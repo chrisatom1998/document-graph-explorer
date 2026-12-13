@@ -149,7 +149,10 @@ export async function analyzeDecodedMusic(decoder: MusicDecoder, send: MusicRequ
   const tail = await decoder.read(tailStart, duration - tailStart, 16000);
   check();
   const decodedEnd = tailStart + tail.length / 16000;
-  if (tail.length && decodedEnd < duration && duration - decodedEnd <= 1) duration = decodedEnd;
+  // A complete probe is rounded to its own sample rate. In particular, a
+  // 48 kHz clip one sample over 2.25 s still produces 36,000 probe samples.
+  const shortRead = tail.length < Math.round((duration - tailStart) * 16000);
+  if (tail.length && shortRead && duration - decodedEnd <= 1) duration = decodedEnd;
   // FFmpeg rounds each output rate independently. A whole MP3 measured
   // at 16 kHz can end two samples earlier at 32, 44.1 or 48 kHz. Keep
   // the one-sample limit for partial windows and container timings.

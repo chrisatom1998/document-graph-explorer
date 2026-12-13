@@ -249,6 +249,20 @@ it('falls back to full discovery if the container has no duration', async () => 
   expect((await f.run()).instrumentScan).toMatchObject({mode:'full',complete:true,analyzedSeconds:12});
 });
 describe('whole-clip sample counts at the decoded endpoint', () => {
+  it.each([2.25, 108001 / 48000, 99226 / 44100])('keeps the one-shot boundary at the original duration %s', async duration => {
+    const f = fixture(duration);
+    let routedAsHit: boolean | undefined;
+    const result = await analyzeDecodedMusic(f.decoder, async <T>(message: Record<string, unknown>) => {
+      if (message.kind === 'profile') {
+        routedAsHit = !!message.samples16;
+        return [] as T;
+      }
+      if (message.kind === 'instruments') return { scores: {}, musicScore: .9 } as T;
+      return { version: 2, durationSeconds: duration, analyzedSeconds: duration, instruments: [], notes: [] } as T;
+    }, {});
+    expect(result.durationSeconds).toBe(duration);
+    expect(routedAsHit).toBe(duration <= 2.25);
+  });
   // Measured with the bundled FFmpeg WASM decoder on MP3s containing
   // 8,821 samples at 44.1 kHz and 4,802 samples at 24 kHz before encoding.
   it.each([
