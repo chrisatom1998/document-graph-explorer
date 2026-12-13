@@ -32,6 +32,23 @@ class NativeNames(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'name references'):
             check_names(self.names, self.inventory, self.sizes, self.totals)
 
+    def test_exact_chime_and_shared_mallet_reference_remain_separate(self):
+        row = dict(id='fsd50k-eval:1')
+
+        def predictions(*keys):
+            return dict(labels={rank(row, 'id'): dict(tags=keys, extras=[])})
+
+        files = [predictions('source:mallet_percussion', 'source:bell'),
+                 predictions('source:mallet percussion', 'source:chime')]
+        add_names(self.names, dict(dataset='eval', rows=[row]), files, {'1': {'Chime', 'Mallet_percussion'}})
+        for key, hits in [('source:chime', [0, 1]), ('source:mallet percussion', [0, 1]),
+                          ('source:mallet_percussion', [1, 0])]:
+            refs = self.names[key]['references']['eval']
+            self.assertEqual(refs['positive'], 1)
+            self.assertEqual([refs[a]['tp'] for a in ('before', 'after')], hits)
+        self.assertEqual(len(FSD_NAMES), 16)
+        self.assertEqual(len(set(FSD_NAMES.values())), 15)
+
     def test_other_datasets_count_appearances_without_fsd_labels(self):
         row = dict(id='not-fsd')
         file = dict(labels={rank(row, 'id'): dict(tags=['source:drum'], extras=[])})

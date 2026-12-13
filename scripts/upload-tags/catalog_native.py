@@ -15,9 +15,14 @@ FSD_NAMES = {
     'source:bass drum': 'Bass_drum',
     'source:bowed string instrument': 'Bowed_string_instrument',
     'source:brass instrument': 'Brass_instrument',
+    'source:chime': 'Chime',
     'source:drum': 'Drum',
     'source:drum kit': 'Drum_kit',
     'source:keyboard (musical)': 'Keyboard_(musical)',
+    # AST and fusion spell the same visible label differently. Audit both
+    # raw keys separately against the same reference. Never sum their rows.
+    'source:mallet percussion': 'Mallet_percussion',
+    'source:mallet_percussion': 'Mallet_percussion',
     'source:marimba / xylophone': 'Marimba_and_xylophone',
     'source:plucked string instrument': 'Plucked_string_instrument',
     'source:rattle (instrument)': 'Rattle_(instrument)',
@@ -86,7 +91,7 @@ def check_names(names, inventory, sizes, totals):
 def name_report(names, sizes):
     lines = [
         '', '## Recognition entries outside the DJ picker', '',
-        'These 49 names have separate correction identities. Counts show how often an exact entry appeared '
+        'The 49 recognition keys use 46 distinct display names. Counts show how often an exact entry appeared '
         'in the main list or among the untested suggestions across the uploads. Related tags can appear under '
         'other names. A zero here does not establish that the model missed a sound.', '',
         '| Exact entry | Main before | Main after | Untested before | Untested after |',
@@ -99,6 +104,7 @@ def name_report(names, sizes):
         '', '### Exact entries with matching FSD50K references', '',
         f"These checks use the {sizes['eval']} primary and {sizes['transfer']} additional FSD50K uploads. "
         'Each cell shows the number of matching main entries followed by unmatched main entries. '
+        'The two mallet percussion spellings use the same references. Count those annotations once. '
         'A clip tagged kick can satisfy the DJ test while contributing no exact bass drum entry here. '
         'Several of the terms cannot appear in an automatic main tag. '
         'The counts test the wording in the interface. They do not measure individual detector accuracy. '
