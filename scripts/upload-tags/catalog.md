@@ -193,6 +193,12 @@ Sum the elapsed import times for the 27 panels on each build, then divide the up
 
 Keep the input manifests, individual decisions, clips, graph exports, run logs and per-panel files private. Only the plan, per-label counts, label index and aggregate results are suitable for publishing. The verifier also checks each panel for a measured timbre summary, fusion evidence on eligible clips (at least 2.048 seconds) and full-mix evidence on eligible clips (at least 9.999 seconds). It checks the builds against the mixed browser run. The browser evidence includes the main automatic estimates and the separate measured timbre line. It excludes untested suggestions and technical details. Duplicate labels count once.
 
+### Recognition entries beyond the picker
+
+For the 49 names without a DJ correction identity, [count exact appearances](catalog_native.py) in the main list and the separate untested suggestions. Preserve dimensions and spelling. For example, `source:bass drum` and `effect:kick` are different entries. Count each exact name once per section per upload. Do not use this audit to select a model.
+
+Use the verified `meta/eval.csv` to check 13 exact FSD50K terms on 105 primary and 43 additional recordings in the upload plan. There are 89 positive annotations across 12 terms. Marimba and xylophone have no positives. Report the number of main-list matches and unmatched main entries on each source separately. A zero can reflect display policy. Do not credit related umbrella labels, substitute the untested suggestions or treat the 172-label prompt as a test of these separate entries.
+
 ### Offline label explorer
 
 Run `python scripts/upload-tags/label_explorer.py` to check that the [standalone explorer](../../docs/evaluations/upload-accuracy-2026-12-13/catalog/explorer.html) matches the primary rows of the published tables. After verifying new results, use `--write` to replace only the embedded data. This step also includes the separate browser results when `upload-results.json` is present. Keep the same source per tag for both methods.

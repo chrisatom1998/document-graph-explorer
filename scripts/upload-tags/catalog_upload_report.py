@@ -16,6 +16,8 @@ from astra import LABELS, digest
 from astra_selection import POLICY
 from browser_catalog import native
 from catalog_listen import PROMPT, REFERENCES, load
+from catalog_native import add_names, check_names, name_report, separate_names
+from catalog_references import fsd_classes
 from catalog_report import MODELS, tag_index
 from catalog_score import (ARCHIVE, WEAK, inventory_keys, merged_answers, picker_aliases,
                            score_rows, table, tag_rows)
@@ -102,7 +104,7 @@ def primary_rows(rows, primary):
     return chosen
 
 
-def panel_results(root, panel, keys, aliases, signal, baselines):
+def panel_results(root, panel, keys, aliases, signal, baselines, separate, classes):
     """Bind each set of display decisions to the paired production graphs."""
     name = panel['name']
     signature = panel['manifestSha256']
@@ -124,6 +126,7 @@ def panel_results(root, panel, keys, aliases, signal, baselines):
         evidence[arm] = record['graphSha256']
     check_inputs(manifest['clips'], panel['rows'], keys, files)
     require(pair['before']['coverageDigest'] == pair['after']['coverageDigest'], 'Unpaired model coverage')
+    add_names(separate, panel, files, classes)
     evidence['coverage'] = pair['before']['coverageDigest']
     return answers, evidence, suggestions, run_counts(pair)
 
@@ -144,13 +147,16 @@ def score(work):
     builds = {arm: load(work / f'browser-{arm}/run.json')['buildSha256'] for arm in ARMS}
     rows, graphs, runs = defaultdict(list), {}, {}
     supplementary = {arm: Counter() for arm in ARMS}
+    separate = separate_names(inventory)
+    classes = fsd_classes(work, 'eval')
     outputs = defaultdict(lambda: {key: {} for key in MODELS})
     for panel, expected in zip(panels, plan['panels']):
         require({k: v for k, v in panel.items() if k != 'rows'} ==
                 {k: v for k, v in expected.items() if k != 'manifestSha256'}, 'Different panel')
         panel['manifestSha256'] = expected['manifestSha256']
         data = panel['dataset']
-        (before, after), evidence, suggestions, stats = panel_results(root, panel, keys, aliases, signal, builds)
+        (before, after), evidence, suggestions, stats = panel_results(
+            root, panel, keys, aliases, signal, builds, separate, classes)
         for arm in ARMS:
             supplementary[arm].update(suggestions[arm])
         graphs[panel['name']] = evidence
@@ -168,7 +174,7 @@ def score(work):
         datasets[data] = info
     return (dict(planSha256=PLAN, promptSha256=PROMPT, referencesSha256=REFERENCES,
                  builds=builds, graphs=graphs, runs=runs, totals=summarize_runs(panels, runs),
-                 untested=supplementary, cohorts=datasets), counts)
+                 untested=supplementary, separateNames=separate, cohorts=datasets), counts)
 
 
 def read_plan(archive):
@@ -178,10 +184,14 @@ def read_plan(archive):
     return plan
 
 
-def index(counts, archive):
+def index(counts, archive, result):
     plan = read_plan(archive)
     chosen = primary_rows(counts, plan['primary'])
-    return tag_index(chosen, load(archive / 'inventory.json'), uploads=plan['clips'])
+    inventory = load(archive / 'inventory.json')
+    sizes = {k: v['clips'] for k, v in result['cohorts'].items()}
+    check_names(result['separateNames'], inventory, sizes, result['untested'])
+    return (tag_index(chosen, inventory, uploads=plan['clips'])
+            + name_report(result['separateNames'], sizes))
 
 
 def check_evidence(plan, result, mixed):
@@ -226,13 +236,13 @@ def verify(folder, archive=ARCHIVE):
         check_table(info['scores'], tags, weak)
         if data in ('eval', 'transfer'):
             check_narrower(info, tags, original)
-    require(index(counts, archive) == (folder / 'upload-labels.md').read_text(), 'Different label index')
+    require(index(counts, archive, result) == (folder / 'upload-labels.md').read_text(), 'Different label index')
     return len(plan['labels']), sum(waveforms.values())
 
 
 def publish(work, output):
     result, counts = score(work)
-    text = index(counts, ARCHIVE)
+    text = index(counts, ARCHIVE, result)
     output.mkdir(parents=True, exist_ok=True)
     (output / 'upload-results.json').write_text(json.dumps(result, indent=2, allow_nan=False) + '\n')
     (output / 'upload-tags.csv').write_text(table(counts))
