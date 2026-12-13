@@ -1,10 +1,10 @@
 # Evaluating tags on uploaded audio
 
-The benchmark separates the audio-only result from the optional reliable filter, title hints, and the fast scan. All models and recordings stay local. Keep the work directory outside the checkout. The public examples have their own license terms, including restrictions on redistribution and commercial use. Evaluation audio is never a training input.
+The benchmark separates the audio-only result from the optional reliable filter, title hints, and the fast scan. The local benchmarks keep all recordings on the machine. A separate, optional [Astra comparison](#blind-astra-comparison) sends public test audio to OpenAI. Keep the work directory outside the checkout. The public examples have their own license terms, including restrictions on redistribution and commercial use. Evaluation audio is never a training input.
 
 ## Set up
 
-For the baseline use the benchmark-only commit “Check browser model coverage and align upload duration and violin scoring”. It adds the same evaluator and confidence predicate used by the candidate, with the original app decisions. The commands below assume installed Node.js dependencies, FFmpeg, curl, Python 3.12 and NumPy. The optional instrument and drum controls also use soundfile and PyArrow.
+For the baseline use the benchmark-only commit `e73c6ff`. It adds the same evaluator and confidence predicate used by the candidate, with the original app decisions. The commands below assume installed Node.js dependencies, FFmpeg, curl, Python 3.12 and NumPy. The optional instrument and drum controls also use soundfile and PyArrow.
 
 ```sh
 npm ci
@@ -17,7 +17,7 @@ bash scripts/upload-tags/replay.sh "$W" eval before
 
 The loader uses [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k/tree/ccf1acaff12f3f4a4c10052dddafbb6d22152c9b), the repository's label mapping and its deterministic [set builder](../tag-baseline/build_set.py). It selects up to 55 positives per tag and 550 extra negatives for tuning. The evaluation set uses up to 45 positives per tag and 450 extra negatives. These sets overrepresent uncommon labels. Their precision and recall need not reflect the mix in any particular library.
 
-Use `tune` and `valid-*` for decisions. Keep `eval`, `test-*`, `drum-hit` and the song controls out of training and calibration. The splits exclude shared uploader identities for this experiment. The [old baseline](../tag-baseline/summarize.py) flags earlier exposure of some classifiers to FSD50K eval. Treat these comparisons as paired regression tests. Some earlier datasets used additional private exclusions that a public checkout cannot verify.
+Use `tune` and `valid-*` for decisions. Keep `eval`, `test-*`, `drum-hit`, `bass-hit` and the song controls out of training and calibration. The splits exclude shared uploader identities for this experiment. The [old baseline](../tag-baseline/summarize.py) flags earlier exposure of some classifiers to FSD50K eval. Treat these comparisons as paired regression tests. Some earlier datasets used additional private exclusions that a public checkout cannot verify.
 
 ## Replay and compare
 
@@ -45,6 +45,17 @@ python scripts/upload-tags/drum_labels.py "$W/eval/manifest.csv" "$W/eval/phase4
 
 The optional [training experiment](training.md) uses a separate dev-train selection. The validation-only `screen.py` inspects raw detector outputs. Confirm any suggested policy with the full decision replay. The `feedback.py` check simulates corrections from other uploaders on validation clips. It uses no listener data.
 
+Run the following from the candidate checkout. The shared score cache must already be complete. The optional `--baseline` points to a worktree with the original models.
+
+```sh
+python scripts/upload-tags/screen.py "$W" tune --baseline /path/to/baseline
+python scripts/upload-tags/feedback.py "$W"
+# After repeating the full replays for all three versions
+python scripts/upload-tags/report.py "$W" "$W/reports" --sets eval
+```
+
+Omit `--sets eval` to include all the evaluation controls. `scores.csv` and `tags.csv` keep the controls and modes separate. `protocol.json` includes policy and model checksums, paired intervals against the original and the additional effect of switching from phase 4 to 5. Never infer the size of an improvement from validation alone.
+
 ## Duration and instrument controls
 
 ```sh
@@ -55,10 +66,13 @@ for split in valid test; do
 done
 python scripts/upload-tags/field.py "$W"
 python scripts/upload-tags/instruments.py "$W"
+python scripts/upload-tags/drum_validation.py "$W"
 mkdir -p "$W/drumdata"
 curl -fsSL --retry 3 -o "$W/drumdata/train.parquet" \
   "https://huggingface.co/datasets/yojul/one-shot-hip-hop-drums/resolve/07be604e729fcf8f7904bca5328d6b09b1ceed7b/data/train-00000-of-00001.parquet"
 python scripts/upload-tags/drums.py "$W"
+# Optional noncommercial regression guard. Requires stream-unzip==0.0.101.
+python scripts/upload-tags/bass.py "$W"
 python scripts/upload-tags/songs.py "$W"
 ```
 
@@ -66,7 +80,9 @@ Run the same `replay.sh` command for each generated set, replacing `eval` with i
 
 - NSynth [valid and test](https://magenta.tensorflow.org/datasets/nsynth) use different instruments. The `-hit` probes crop notes to 0.75, 1.5 or 2.25 seconds. The `-note` controls keep four seconds. The `-tail` clips place the target note at the end of a 15 or 25 second recording and omit the backing instrument from scoring. The `-loop` probes repeat a five-second phrase for 35 seconds.
 - `valid-end` and `test-end` place real FSD50K samples after 10 or 20 seconds of background. `valid-repeat` and `test-repeat` repeat those samples for 35, 45 or 60 seconds.
-- `valid-solo` uses TinySOL fold 2. `test-solo` uses separately recorded URMP parts with published note timings. The latter has no accordion positives. `drum-hit` checks isolated kicks, hats, snares and claps with single-class annotations. The drum source lacks artist groups. The builders record the dataset revisions and limits.
+- `valid-solo` uses TinySOL fold 2. `test-solo` uses separately recorded URMP parts with published note timings. The latter has no accordion positives.
+- `valid-drums` contains 90 complete CC0 WAVs from five banks, including two near-duplicate kick pairs. Use it for development only. `drum-hit` evaluates 250 samples from the separate yojul dataset with single-class annotations. That source lacks artist groups. Both omit ambiguous clap/snare negatives.
+- `bass-hit` uses 262 unmodified [IDMT-SMT-Bass 1.1](https://doi.org/10.5281/zenodo.7188892) notes by Jakob Abeßer, Fraunhofer IDMT, CC BY-NC-ND 4.0. The four bass instruments occur in earlier repository checks. This control measures bass guitar recall and false positives for similar instruments.
 - `songs` uses 75-second MUSDB18 test excerpts. All selected excerpts have both vocal and drum energy. `songs-minus` removes one of those stems at a time. `songs-stems` retains only vocals and drums for a 35–60 second negative control. Stem bleed and incomplete labels are possible.
 
 ## Browser check
@@ -85,7 +101,7 @@ node_modules/.bin/vite-node scripts/benchmarks/score.mjs "$W/browser-set/manifes
 
 Only compare exports with all analyses complete. Browser wall time includes the file-picker handoff, worker startup, inference, graph persistence and the benchmark's stability wait. Keep model caches, machine load, browser version and hardware comparable.
 
-Copy each build's policy to its run directory before switching revisions. Run the same commands for `browser-after` on the candidate. Use the current benchmark scripts on both checkouts.
+Score each export against the matching checkout and copy that build's policy to its run directory before switching revisions. Use the current benchmark scripts on both checkouts, including `scripts/benchmarks/score.mjs`, which binds the scorecard to the exported graph and policy by SHA-256. Run the same commands for `browser-after` on the candidate.
 
 ```sh
 cp src/audio/taggerPolicy.json "$W/browser-before/tagger-policy.json"
@@ -95,4 +111,42 @@ node_modules/.bin/vite-node scripts/upload-tags/browser-report.mjs \
   "$W/browser-before" "$W/browser-after" "$W/paired-browser.json"
 ```
 
-The pairing check requires full scans, matching hardware, browser and manifest, complete CLAP and AST jobs, and identical availability of other model families per file. It verifies the trained tagger's revision, every expected whole window, output and overlap. The summary uses the same duration cutoffs as the CLI. A kind such as “sample” describes content and does not determine those durations. The orchestral probes credit a displayed violin under the catalog label “violin / fiddle” in both evaluators.
+The pairing check requires full scans, matching hardware, browser and manifest, complete CLAP and AST jobs, and matching audio fingerprints. It checks native model versions, full-mix windows, fusion qualification, the trained tagger's revision and every expected whole window, output and overlap. The summary uses the same duration cutoffs as the CLI. A kind such as “sample” describes content and does not determine those durations. The orchestral probes credit a displayed violin under the catalog label “violin / fiddle” in both evaluators.
+
+## Blind Astra comparison
+
+This tests [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) directly on sound. The existing sample assistant's text review sees different evidence. Use the 44 measured display labels, including the same merges for guitar, breath and turntable scratching. The primary comparison is micro F1 across all clips and labels. Check precision, recall, macro F1, individual tags, durations and uploader-level uncertainty for tradeoffs. The smaller browser sample is an additional check against the complete app. Never use these results for tuning.
+
+```sh
+python scripts/upload-tags/astra.py "$W" prepare
+```
+
+Preparation is offline. It strips metadata without changing the PCM samples, orders evaluation IDs by a fixed hash and writes anonymous WAVs to `$W/astra/blind-*`. Limit a listener to its own folder. Each session receives the fixed prompt and up to five recordings per batch. Save a JSON object for each batch under `batch-0.json`, `batch-1.json` and so on. An empty array means the model heard the clip and chose no tag. A missing answer or changed recording invalidates the comparison.
+
+The recorded experiment used independent GPT-6.3 Astra agents with native audio input and medium reasoning. Each agent heard only its assigned recordings, with no reference labels, other model scores or original filenames. Once every batch is present, compare against the complete audio-only replays.
+
+```sh
+python scripts/upload-tags/compare_astra.py "$W" "$W/reports" --source agents
+```
+
+An alternative reproduction path uses the [Responses API](https://developers.openai.com/api/docs/guides/audio-understanding). The explicit `run-api` command transmits anonymous public evaluation audio, requires `OPENAI_API_KEY` and can incur API charges. It does not run as part of CI, the local benchmark, or an app upload. Use only the public corpus with appropriate permissions. It sets `store: false` and keeps API predictions separate. Independent requests can give different results from the agent sessions.
+
+```sh
+python scripts/upload-tags/astra.py "$W" run-api
+python scripts/upload-tags/compare_astra.py "$W" "$W/reports-api" --source api
+```
+
+Use `--runs before phase4` to compare only those revisions. The scorer rejects incomplete submissions, duplicate codes, unknown tags and changes to the task or PCM. It must reproduce all local counts from the display decisions before comparing Astra. In `astra.json` and `astra-tags.csv`, “before” denotes the specified local run and “after” denotes Astra. The verdict compares micro F1, with ties retaining the local model. It shows the direction of macro F1 and whether the paired 95% interval excludes zero separately.
+
+### Short-sample check
+
+The secondary listening test shuffles the 502 NSynth test crops and the 250 yojul drum hits together. It adds flute, synthesizer and synth bass to the listening vocabulary. The listener receives no information about the source of a recording. The original WAVs stay locked. Use the files in each folder's `playback/` directory. The audio interface rejected inputs shorter than 100 ms, so 17 get trailing silence up to 250 ms for delivery. The original samples and the benchmark durations stay unchanged.
+
+```sh
+python scripts/upload-tags/astra.py "$W" prepare --one-shots
+# After every blind batch has a response
+python scripts/upload-tags/astra.py "$W" collect --one-shots --source agents
+python scripts/upload-tags/compare_astra.py "$W" "$W/reports" --one-shots --source agents
+```
+
+The two results stay separate in `astra-test-hit.json` and `astra-drum-hit.json`. They count only annotated tag decisions on each clip. The instrument and drum controls measure different vocabularies. They are secondary checks and do not change the primary comparison. For the optional API reproduction add `--one-shots` to the API commands above. The same privacy and cost considerations apply.

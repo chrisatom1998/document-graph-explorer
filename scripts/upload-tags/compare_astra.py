@@ -11,7 +11,7 @@ import json
 import os
 from pathlib import Path
 
-from astra import LABELS, MODEL, PUBLIC_LOCK_SHA256, check_lock, collect, digest, require_public
+from astra import HITS, HIT_SETS, LABELS, MIXED, MODEL, check_lock, collect, digest, require_public
 from compare import COUNTS, PARTS, bootstrap, compare, compare_counts, metrics
 from report import load, write_csv
 
@@ -36,7 +36,8 @@ def truth(item):
 
 
 def local_labels(rows, keys):
-    aliases = {'source:cymbals': 'effect:cymbal'}
+    aliases = {'source:cymbals': 'effect:cymbal', 'source:cymbal': 'effect:cymbal',
+               'source:tambourine': 'effect:tambourine'}
     return {uid: {keys[aliases.get(k, k)] for k in labels if aliases.get(k, k) in keys}
             for uid, labels in rows.items()}
 
@@ -51,18 +52,29 @@ def duration(seconds):
     return 'longSamples' if seconds <= 60 else 'songs'
 
 
-def count(items, seconds, predictions, keys):
+def count(items, seconds, predictions, keys, *, sparse=False):
     if set(predictions) != {i['id'] for i in items} or len(predictions) != len(items):
         raise ValueError('Missing, repeated or extra predictions')
     totals = {k: {part: dict.fromkeys(COUNTS, 0) for part in PARTS} for k in keys}
     groups = {}
     for item in items:
         uid = item['id']
-        bucket, targets = duration(seconds[uid]), truth(item)
+        bucket = duration(seconds[uid])
+        targets = truth(item) if not sparse else None
         tags = predictions[uid]
         group = groups.setdefault(item['artist'], dict.fromkeys(['tp', 'fp', 'fn', 'negatives'], 0))
         for key, label in keys.items():
-            actual = label in targets
+            if sparse:
+                # Mallet notes have no percussion negative, and the drum pack
+                # omits ambiguous snare/clap pairs. Never infer a missing label.
+                if 'cat:' + label not in item['labels']:
+                    continue
+                value = item['labels']['cat:' + label]
+                if value not in (0, 1):
+                    raise ValueError('Invalid one-shot annotation')
+                actual = value == 1
+            else:
+                actual = label in targets
             predicted = label in tags
             event = ('tp' if predicted else 'fn') if actual else ('fp' if predicted else None)
             for c in (totals[key]['all'], totals[key][bucket], group):
@@ -102,10 +114,19 @@ def browser_subset(work, items, seconds, predictions, keys):
     path = work / 'browser-set/manifest.json'
     if not path.exists():
         return None
+    manifest = json.loads(path.read_text())
+    stable = json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
+    manifest_hash = digest(stable)
+    if path.with_suffix('.sha256').read_text().strip() != manifest_hash:
+        raise ValueError('Browser manifest differs from its frozen digest')
     by_id = {item['id']: item for item in items}
     subset = []
-    for clip in json.loads(path.read_text())['clips']:
+    seen = set()
+    for clip in manifest['clips']:
         uid = clip['provenance']['reference'].split()[-1]
+        if uid in seen:
+            raise ValueError('Duplicate recording in browser subset')
+        seen.add(uid)
         item = by_id[uid]
         audio = work / 'audio' / (uid.split(':')[1] + '.wav')
         expected = truth(item)
@@ -115,23 +136,44 @@ def browser_subset(work, items, seconds, predictions, keys):
             raise ValueError('Different browser inputs or annotations')
         subset.append(item)
     scores = count(subset, seconds, {i['id']: predictions[i['id']] for i in subset}, keys)
-    return dict(clips=len(subset), **metrics([v['all'] for v in scores['current'].values()]))
+    return dict(manifest=manifest_hash, clips=len(subset), **metrics([v['all'] for v in scores['current'].values()]))
 
 
-def evaluate(work, output, runs, source):
-    lock = check_lock(work)
-    require_public(lock)
-    predictions = collect(work, lock, source)
-    items = json.loads((work / 'eval/eval.json').read_text())['items']
+def verdict(parts, intervals):
+    """Micro F1 is the primary metric. Report uncertainty and macro F1 separately."""
+    before, after = parts['all']['before'], parts['all']['after']
+    change = after['f1'] - before['f1']
+    bounds = intervals['difference95'].get('f1') if intervals else None
+    return dict(higherMicroF1=change > 0, microF1Change=change,
+                macroF1Change=after['macroF1'] - before['macroF1'],
+                lower95AboveZero=bounds[0] > 0 if bounds else None)
+
+
+def evaluate(work, output, runs, source, dataset='eval'):
+    if not runs or len(set(runs)) != len(runs):
+        raise ValueError('Provide distinct local runs')
+    if dataset not in ('eval', *HIT_SETS):
+        raise ValueError('Unknown listening test')
+    task = MIXED if dataset == 'eval' else HITS
+    lock = check_lock(work, task)
+    require_public(lock, task)
+    answers = collect(work, lock, source, task)
+    manifest = json.loads((work / dataset / (dataset + '.json')).read_text())
+    items = manifest['items']
+    labels = LABELS if task is MIXED else manifest['tags']
+    if not set(labels).issubset(task.labels):
+        raise ValueError('Missing tag in prompt')
+    predictions = {i['id']: answers[i['id']] for i in items}
     actual = input_identity(work, items)
     seconds = {v['uid']: v['seconds'] for v in lock['clips'].values()}
-    summary = dict(model=MODEL, source=source, promptSha256=lock['prompt'], lockSha256=PUBLIC_LOCK_SHA256, clips=len(items),
+    summary = dict(model=MODEL, source=source, dataset=dataset, promptSha256=lock['prompt'], lockSha256=task.sha256, clips=len(items),
+                   sessionClips=len(answers), paddedForDelivery=sum(task is HITS and seconds[i] < .1 for i in predictions),
                    sessions=len(lock['parts']), batchSize=lock['batchSize'],
                    answersSha256=digest(json.dumps(predictions, sort_keys=True).encode()), comparisons={})
     table = []
     first = None
     for run in runs:
-        base = load(work, 'eval', run, 'full')
+        base = load(work, dataset, run, 'full')
         if base['inputIdentity'] != actual:
             raise ValueError('Local replay used different input files')
         if first:
@@ -139,22 +181,30 @@ def evaluate(work, output, runs, source):
         else:
             first = base
         keys = {k: k.split(':', 1)[1] for k in base['current']}
-        if len(keys) != len(LABELS) or set(keys.values()) != set(LABELS):
+        if len(keys) != len(labels) or set(keys.values()) != set(labels):
             raise ValueError('Different label set')
-        displayed = json.loads((work / 'eval' / (run + '-labels.json')).read_text())
-        verify_local(count(items, seconds, local_labels(displayed, keys), keys), base)
-        other = count(items, seconds, predictions, keys)
+        displayed = json.loads((work / dataset / (run + '-labels.json')).read_text())
+        verify_local(count(items, seconds, local_labels(displayed, keys), keys, sparse=task is HITS), base)
+        other = count(items, seconds, predictions, keys, sparse=task is HITS)
         scores, rows = compare_counts(base, other)
         table.extend(dict(local=run, **row) for row in rows)
+        intervals = bootstrap(base, other)
+        result = verdict(scores, intervals)
         summary['comparisons'][run] = dict(
             localModels=base['models'], localPolicy=base['policyFiles'], localScope=base['scope'],
             input=base['inputIdentity'], annotations=base['annotationIdentity'],
-            parts=scores, pairedBootstrap=bootstrap(base, other))
-        print(run, scores['all']['before']['f1'], MODEL, scores['all']['after']['f1'])
-    summary['browserSubset'] = browser_subset(work, items, seconds, predictions, keys)
+            parts=scores, pairedBootstrap=intervals, verdict=result)
+        print(run, scores['all']['before']['f1'], MODEL, scores['all']['after']['f1'], result)
+    summary['higherMicroF1ThanEveryLocalRun'] = all(
+        row['verdict']['higherMicroF1'] for row in summary['comparisons'].values())
+    stem = 'astra'
+    if task is MIXED:
+        summary['browserSubset'] = browser_subset(work, items, seconds, predictions, keys)
+    else:
+        stem += '-' + dataset
     output.mkdir(exist_ok=True, parents=True)
-    write_csv(output / 'astra-tags.csv', table)
-    (output / 'astra.json').write_text(json.dumps(summary, indent=2) + '\n')
+    write_csv(output / (stem + '-tags.csv'), table)
+    (output / (stem + '.json')).write_text(json.dumps(summary, indent=2) + '\n')
     return summary
 
 
@@ -164,5 +214,7 @@ if __name__ == '__main__':
     parser.add_argument('output', type=Path)
     parser.add_argument('--source', choices=['agents', 'api'], default='api')
     parser.add_argument('--runs', nargs='+', default=['before', 'phase4', 'phase5'])
+    parser.add_argument('--one-shots', action='store_true', help='Report instrument and drum probes separately')
     args = parser.parse_args()
-    evaluate(args.work, args.output, args.runs, args.source)
+    for dataset in HIT_SETS if args.one_shots else ['eval']:
+        evaluate(args.work, args.output, args.runs, args.source, dataset)

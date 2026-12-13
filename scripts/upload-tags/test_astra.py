@@ -6,8 +6,9 @@ import wave
 from pathlib import Path
 from unittest.mock import patch
 
-from astra import (LABELS, MODEL, REPO, REVISION, check_lock, checked_answer, collect, prepare, request_body, run_api)
-from compare_astra import MERGES, count, duration, local_labels, truth, verify_local
+from astra import (HITS, LABELS, MODEL, REPO, REVISION, check_lock, checked_answer, collect, digest, prepare,
+                   request_body, run_api, verified_batches)
+from compare_astra import MERGES, browser_subset, count, duration, local_labels, truth, verdict, verify_local
 
 
 def annotations():
@@ -78,6 +79,68 @@ class TestBlind(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'do not reproduce'):
             verify_local(wrong, local)
         self.assertEqual([duration(x) for x in [2.25, 2.251, 10, 30]], ['oneShots', 'shortSamples', 'medium', 'medium'])
+
+    def test_source_aliases_share_one_display_decision(self):
+        keys = {'effect:cymbal': 'cymbal', 'effect:tambourine': 'tambourine'}
+        raw = {self.uid: ['source:cymbal', 'source:cymbals', 'source:tambourine', 'effect:tambourine']}
+        self.assertEqual(local_labels(raw, keys), {self.uid: {'cymbal', 'tambourine'}})
+
+    def test_browser_sample_matches_frozen_manifest(self):
+        path = self.work / 'browser-set/manifest.json'
+        path.parent.mkdir()
+        clip = dict(split='test', sha256=digest(self.wav.read_bytes()), seconds=.5, truth={'source:breath': 0},
+                    provenance=dict(reference='public ' + self.uid))
+        args = (self.work, [self.item], {self.uid: .5}, {self.uid: []}, {'source:breath': 'breath'})
+        path.write_text(json.dumps(dict(clips=[clip]), sort_keys=True, separators=(',', ':')))
+        sealed = digest(path.read_bytes())
+        path.with_suffix('.sha256').write_text(sealed)
+        self.assertEqual(browser_subset(*args)['manifest'], sealed)
+        path.write_text(json.dumps(dict(clips=[clip, clip]), sort_keys=True, separators=(',', ':')))
+        with self.assertRaisesRegex(ValueError, 'digest'):
+            browser_subset(*args)
+        path.with_suffix('.sha256').write_text(digest(path.read_bytes()))
+        with self.assertRaisesRegex(ValueError, 'Duplicate recording'):
+            browser_subset(*args)
+
+    def test_decision_separates_a_gain_from_its_uncertainty(self):
+        before = dict(f1=.75, macroF1=.6)
+        scores = dict(all=dict(before=before, after=before))
+        self.assertFalse(verdict(scores, None)['higherMicroF1'])
+        scores['all']['after'] = dict(f1=.77, macroF1=.55)
+        result = verdict(scores, dict(difference95={'f1': [-.005, .04]}))
+        self.assertTrue(result['higherMicroF1'])
+        self.assertLess(result['macroF1Change'], 0)
+        self.assertFalse(result['lower95AboveZero'])
+
+    def test_short_controls_preserve_samples_and_allow_only_trailing_silence(self):
+        for prefix, name, suffix, frames in [('drums', 'drum-hit', 'a' * 64, 700), ('nsynth', 'test-hit', 'bass', 1600)]:
+            uid = name + '-' + suffix
+            folder = self.work / name
+            folder.mkdir()
+            (folder / (name + '.json')).write_text(json.dumps(dict(items=[dict(id=prefix + ':' + uid)])))
+            with wave.open(str(self.work / 'audio' / (uid + '.wav')), 'wb') as f:
+                f.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
+                f.writeframes(b'AB' * frames)
+        with patch('builtins.print'):
+            prepare(self.work, HITS)
+        lock = check_lock(self.work, HITS)
+        folder, _, batch = next(verified_batches(self.work, lock, HITS))
+        for code, blob in batch.items():
+            frames = round(lock['clips'][code]['seconds'] * 16000)
+            self.assertEqual(blob[44:], b'AB' * frames + bytes((4000-frames) * 2 if frames < 1600 else 0))
+        with patch('astra.urlopen') as client, self.assertRaises(ValueError):
+            run_api(self.work, lock, HITS)
+        client.assert_not_called()
+        (folder / 'playback' / 'A0001.wav').write_bytes(b'wrong data')
+        with self.assertRaisesRegex(ValueError, 'playback'):
+            next(verified_batches(self.work, lock, HITS))
+
+    def test_sparseness_is_preserved_for_one_shot_controls(self):
+        keys = {'effect:clap': 'clap', 'effect:snare': 'snare', 'effect:kick': 'kick'}
+        item = dict(self.item, labels={'cat:clap': 1, 'cat:kick': 0})
+        shown = {self.uid: ['clap', 'snare', 'kick', 'percussion']}
+        result = count([item], {self.uid: .5}, shown, keys, sparse=True)
+        self.assertEqual(result['groupCounts'], [dict(tp=1, fp=1, fn=0, negatives=1)])
 
 
 if __name__ == '__main__':
