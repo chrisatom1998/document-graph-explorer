@@ -100,16 +100,21 @@ def summarize(counts, weak=False):
     return {**score, 'outputTags': counts['outputTags'], 'unknownPredictions': counts['unknownPredictions']}
 
 
-def local(work, dataset, records, inventory):
-    """Check the model identities, exact set membership and reference ordering."""
-    new = dataset in FLAC
-    folder = work / 'catalog-replay' / dataset if new else work / dataset
+def picker_aliases(inventory):
     aliases = {r['key']: r['pickerKey'] for r in inventory['raw']}
     aliases.update({r['reviewKey']: r['key'] for r in inventory['labels']})
     for entry in inventory['recognition']:
         if entry['pickerKey']:
             require(aliases.setdefault(entry['key'], entry['pickerKey']) == entry['pickerKey'],
                     'Conflicting picker identities')
+    return aliases
+
+
+def local(work, dataset, records, inventory):
+    """Check the model identities, exact set membership and reference ordering."""
+    new = dataset in FLAC
+    folder = work / 'catalog-replay' / dataset if new else work / dataset
+    aliases = picker_aliases(inventory)
     keys = {r['key'] for r in inventory['labels']}
     timbre = load(folder / 'timbre.json') if new else {}
     if new:
