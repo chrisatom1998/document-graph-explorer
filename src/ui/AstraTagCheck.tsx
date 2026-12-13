@@ -56,14 +56,24 @@ export function AstraSettings({ compact = false }: { compact?: boolean }) {
   const offline = useSettingsStore(s => s.offlineMode);
   const session = useAstraTags(s => s.session);
   const refreshSession = useAstraTags(s => s.refreshSession);
+  const on = useAstraTags(s => s.consent === 'on');
+  const setConsent = useAstraTags(s => s.setConsent);
   useEffect(() => {
     if (!AIRGAP && !offline && !session) void refreshSession();
   }, [offline, session, refreshSession]);
-  if (AIRGAP || !session?.available) return null;
+  if (AIRGAP) return null;
   const button = compact ? 'music-status__action' : 'settings-btn';
-  return session.signedIn
-    ? <AstraControls button={button} offline={offline} session={session} />
-    : <AstraSignIn button={button} offline={offline} />;
+  if (session?.available && session.signedIn) return <AstraControls button={button} offline={offline} session={session} />;
+  // A grant and saved tags can survive a reload without a server. Revoking
+  // them locally must never require a session check or another sign-in.
+  if (!session?.available && !on) return null;
+  return <>
+    {on && <div className="sound-tags__note">
+      Astra is paused. Saved answers can still affect tags. Turn it off to use local estimates only.{' '}
+      <button type="button" className={button} onClick={() => setConsent('off')}>Turn Astra off</button>
+    </div>}
+    {session?.available && <AstraSignIn button={button} offline={offline} />}
+  </>;
 }
 
 function AstraControls({ offline, button, session }: { offline: boolean; button: string; session: AstraSession }) {

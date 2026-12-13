@@ -55,6 +55,22 @@ it.each(['clip', 'settings'])('stays hidden without an Astra server and never as
   expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
+it.each(['clip', 'settings'])('can revoke an earlier grant locally after an offline reload in %s', place => {
+  const request = vi.fn();
+  vi.stubGlobal('fetch', request);
+  useSettingsStore.setState({ offlineMode: true });
+  for (const status of [null, { available: false, signedIn: false }, { available: true, signedIn: false }]) {
+    useAstraTags.setState({ session: status });
+    useAstraTags.getState().setConsent('on');
+    const view = render(surface(place));
+    fireEvent.click(screen.getByRole('button', { name: 'Turn Astra off' }));
+    expect(useAstraTags.getState().consent).toBe('off');
+    expect(loadAstraState(localStorage.getItem('dge:astra-tags:v1')).consent).toBe('off');
+    view.unmount();
+  }
+  expect(request).not.toHaveBeenCalled();
+});
+
 it.each(['clip', 'settings'])('signs in once per attempt in %s without storing the key or granting tag consent', async place => {
   const fetchMock = vi.fn()
     .mockResolvedValueOnce(json({ available: true, signedIn: false }))
