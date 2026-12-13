@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { hash, manifestDigest } from './core.mjs';
+import { hash, manifestDigest, soundClassifierHashes } from './core.mjs';
 
 const cli = (entry, ...args) => spawnSync(process.execPath, ['node_modules/vite-node/dist/cli.mjs',
   entry, ...args], { encoding: 'utf8', timeout: 60_000 });
@@ -50,7 +50,7 @@ test('paired upload reports bind the scored graph and policy, and reject failed 
       tagger: { revision: policy.revision, windows: 1, intervals, scores,
         windowScores: Object.fromEntries(policy.tags.map(t => [t.output, [0]])) } };
     const graph = { nodes: [{ path: clip.file, audio }], edges: [] };
-    const run = { mode: 'accuracy', valid: true, manifestSha256: manifestDigest(manifest), runs: [{
+    const run = { mode: 'accuracy', valid: true, classifiers: soundClassifierHashes('public'), manifestSha256: manifestDigest(manifest), runs: [{
       valid: true, count: 1, complete: 1, elapsedMs: 100, pageErrors: [], requestFailures: [], stats: { pending: 0, requests: [] },
     }] };
     const before = join(dir, 'before'), after = join(dir, 'after'), output = join(dir, 'result.json');
@@ -71,6 +71,8 @@ test('paired upload reports bind the scored graph and policy, and reject failed 
     const paired = pair();
     assert.equal(paired.status, 0, paired.stderr);
     assert.equal(JSON.parse(readFileSync(output)).after.fusion, 0);
+    save(after, 'scorecard', { ...card, classifiers: { ...card.classifiers, learned: hash('wrong head') } });
+    assert.match(pair().stderr, /classifiers differ/);
     save(after, 'scorecard', { ...card, graphSha256: hash('other graph') });
     assert.match(pair().stderr, /different graph/);
     save(after, 'scorecard', { ...card, taggerPolicySha256: hash('other policy') });

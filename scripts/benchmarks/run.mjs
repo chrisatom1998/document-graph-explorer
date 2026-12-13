@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { hash, inspectGraph, manifestDigest, percentile, validateManifest } from './core.mjs';
+import { hash, inspectGraph, manifestDigest, percentile, soundClassifierHashes, validateManifest } from './core.mjs';
 import { exportGraph, importBatch, importButton, installObserver, writeReport } from './browser.mjs';
 
 const [mode, manifestPath, outputArg, ...args] = process.argv.slice(2);
@@ -71,6 +71,7 @@ try {
 const identityOnnx = process.env.BENCHMARK_UNCOMPRESSED_ONNX === '1';
 const report = { version: 1, identityOnnx, mode, split, at: new Date().toISOString(), commit, dirty,
   manifestSha256: digest, buildSha256: await buildDigest(dist), node: process.version,
+  classifiers: existsSync(join(dist, 'audio-model-pack.json')) ? soundClassifierHashes(dist) : null,
   platform: process.platform, runs: [],
   boundaries: 'File-picker handoff through complete saved graph, including 500ms polling and 1.5s stability wait; excludes directory enumeration and export time.',
   memoryScope: 'Sampled page JS heap only, not worker/WASM/GPU/browser RSS. Null means unsupported.',

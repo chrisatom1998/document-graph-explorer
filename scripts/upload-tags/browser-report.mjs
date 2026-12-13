@@ -8,7 +8,7 @@ import { FULL_MIX_REVISION, FULL_MIX_WINDOW_SECONDS } from '../../src/audio/full
 import { fusionPresentation } from '../../src/audio/fusionPresentation';
 import { FUSION_MINIMUM_SECONDS } from '../../src/audio/fusionRelease';
 import { instrumentWindowStarts, INSTRUMENT_WINDOW_SECONDS } from '../../src/audio/instrumentEvidence';
-import { TAGGER_POLICY, taggerWindowStarts, taggerTailStart } from '../../src/audio/tagger';
+import { TAGGER_POLICY, taggerWindowStarts, taggerTailStart, usesTaggerTail } from '../../src/audio/tagger';
 
 const read = (dir, file) => JSON.parse(readFileSync(join(dir, file), 'utf8'));
 const valid = n => Number.isFinite(n) && n >= 0 && n <= 1;
@@ -58,11 +58,12 @@ function coverage(audio, policy) {
     near(t.tail?.end, seconds);
   } else assert.equal(t.tail, undefined, 'Unexpected overlapping tail');
   assert.deepEqual(Object.keys(t.scores).sort(), policy.tags.map(t => t.output).sort(), 'Different tagger outputs');
-  for (const { output, tail: usesTail } of policy.tags) {
+  for (const tag of policy.tags) {
+    const { output } = tag;
     const values = t.windowScores?.[output];
     assert.ok(values?.length === starts.length && values.every(valid), 'Missing windows for ' + output);
     assert.equal(t.scores[output], Math.max(...values));
-    if (tail !== undefined && usesTail) assert.ok(valid(t.tail?.scores[output]), 'Missing tail for ' + output);
+    if (tail !== undefined && usesTaggerTail(tag)) assert.ok(valid(t.tail?.scores[output]), 'Missing tail for ' + output);
   }
   const nativeStarts = instrumentWindowStarts(seconds);
   const jobs = {};
@@ -105,6 +106,8 @@ function summarize(dir) {
   const graphBytes = readFileSync(join(dir, 'graph-export.json')), policyBytes = readFileSync(join(dir, 'tagger-policy.json'));
   assert.equal(scores.graphSha256, hash(graphBytes), 'Scorecard belongs to a different graph. Rescore this export.');
   assert.equal(scores.taggerPolicySha256, hash(policyBytes), 'Rescore with the matching tagger policy checkout.');
+  assert.ok(run.classifiers && scores.classifiers, 'Missing sound classifier identities.');
+  assert.deepEqual(run.classifiers, scores.classifiers, 'The scored classifiers differ from the production build.');
   const graph = JSON.parse(graphBytes.toString('utf8')), policy = JSON.parse(policyBytes.toString('utf8'));
   assert.equal(policy.modelSha256, TAGGER_POLICY.modelSha256);
   assert.deepEqual(policy.input, TAGGER_POLICY.input);
@@ -124,6 +127,7 @@ function summarize(dir) {
   });
   assert.equal(pipelines.length, r.count);
   const summary = { manifest: run.manifestSha256, build: run.buildSha256, policy: scores.displayPolicy,
+    classifiers: run.classifiers,
     graphSha256: scores.graphSha256, taggerPolicySha256: scores.taggerPolicySha256,
     tagger: policy.revision, browser: run.browser, hardware: run.hardware, identityOnnx: run.identityOnnx,
     clips: r.count, seconds: r.elapsedMs / 1000, coverageDigest: hash(stableJSON(pipelines)),
@@ -149,6 +153,9 @@ function summarize(dir) {
 const [beforePath, afterPath, output] = process.argv.slice(2);
 if (!output) throw new Error('Usage: vite-node scripts/upload-tags/browser-report.mjs BEFORE AFTER REPORT.json');
 const before = summarize(beforePath), after = summarize(afterPath);
+for (const fixed of ['fullMix', 'prompts']) {
+  assert.equal(before.classifiers[fixed], after.classifiers[fixed], 'Mismatched ' + fixed);
+}
 for (const key of ['manifest', 'tagger', 'browser', 'hardware', 'identityOnnx', 'clips', 'coverageDigest']) {
   assert.deepEqual(before[key], after[key], 'Mismatched ' + key);
 }

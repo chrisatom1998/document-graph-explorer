@@ -18,3 +18,7 @@ class InstrumentControlTests(unittest.TestCase):
     def test_missing_decisions_cannot_be_counted_as_silence(self):
         with self.assertRaises(ValueError):
             list(counts({'a': {'Dog'}}, {'a': 10}, {}))
+
+
+if __name__ == '__main__':
+    unittest.main()

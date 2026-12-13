@@ -108,7 +108,7 @@ node_modules/.bin/vite-node scripts/benchmarks/score.mjs "$W/browser-set/manifes
 
 Only compare exports with all analyses complete. Browser wall time includes the file-picker handoff, worker startup, inference, graph persistence and the benchmark's stability wait. Keep model caches, machine load, browser version and hardware comparable.
 
-Score each export against the matching checkout and copy that build's policy to its run directory before switching revisions. Use the current benchmark scripts on both checkouts, including `scripts/benchmarks/score.mjs`, which binds the scorecard to the exported graph and policy by SHA-256. Run the same commands for `browser-after` on the candidate.
+Score each export against the matching checkout and copy that build's policy to its run directory before switching revisions. Use the current `scripts/benchmarks` scripts on both checkouts. The runner hashes the two classifier files, full-mix model and prompts in the production build. The scorer computes the corresponding digests from the checkout, plus SHA-256 for the exported graph and policy. A mismatch invalidates the pair. Run the same commands for `browser-after` on the candidate.
 
 ```sh
 cp src/audio/taggerPolicy.json "$W/browser-before/tagger-policy.json"

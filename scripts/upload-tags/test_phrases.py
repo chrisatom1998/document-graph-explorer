@@ -79,3 +79,7 @@ class PhraseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'overwrite'):
                 build(work, 'valid')
             self.assertEqual(path.read_bytes(), b'different data')
+
+
+if __name__ == '__main__':
+    unittest.main()

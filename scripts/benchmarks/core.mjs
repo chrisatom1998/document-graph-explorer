@@ -1,6 +1,19 @@
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 export const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+// The encoder can stay identical across releases that ship different classifiers.
+export function soundClassifierHashes(root) {
+  const folder = join(root, 'sound-model');
+  const manifest = JSON.parse(readFileSync(join(folder, 'manifest.json')));
+  const files = { learned: 'learned.json', shortClip: 'short-clip.json', fullMix: 'full-mix.json', prompts: 'prompts.json' };
+  return Object.fromEntries(Object.entries(files).map(([key, name]) => {
+    const actual = hash(readFileSync(join(folder, name)));
+    if (manifest.sha256[name] !== actual) throw new Error('Incorrect classifier checksum for ' + name);
+    return [key, actual];
+  }));
+}
 export const stableJSON = value => JSON.stringify(value, (_, v) => v && typeof v === 'object' && !Array.isArray(v)
   ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v);
 export const manifestDigest = manifest => hash(stableJSON(manifest));
