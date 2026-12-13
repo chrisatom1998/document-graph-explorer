@@ -1,0 +1,129 @@
+dataset,run,tag,part,negatives,alarms,rate
+eval,before,source:synthesizer,all,867,142,0.1637831603229527
+eval,before,source:synthesizer,oneShots,42,0,0.0
+eval,before,source:synthesizer,shortSamples,395,3,0.007594936708860759
+eval,before,source:synthesizer,medium,430,139,0.32325581395348835
+eval,before,effect:synth bass,all,867,1,0.0011534025374855825
+eval,before,effect:synth bass,oneShots,42,0,0.0
+eval,before,effect:synth bass,shortSamples,395,1,0.002531645569620253
+eval,before,effect:synth bass,medium,430,0,0.0
+eval,before,source:flute,all,867,0,0.0
+eval,before,source:flute,oneShots,42,0,0.0
+eval,before,source:flute,shortSamples,395,0,0.0
+eval,before,source:flute,medium,430,0,0.0
+eval,before,source:saxophone,all,867,1,0.0011534025374855825
+eval,before,source:saxophone,oneShots,42,0,0.0
+eval,before,source:saxophone,shortSamples,395,0,0.0
+eval,before,source:saxophone,medium,430,1,0.002325581395348837
+eval,before,source:cello,all,867,0,0.0
+eval,before,source:cello,oneShots,42,0,0.0
+eval,before,source:cello,shortSamples,395,0,0.0
+eval,before,source:cello,medium,430,0,0.0
+eval,before,source:clarinet,all,867,0,0.0
+eval,before,source:clarinet,oneShots,42,0,0.0
+eval,before,source:clarinet,shortSamples,395,0,0.0
+eval,before,source:clarinet,medium,430,0,0.0
+eval,before,source:bassoon,all,867,0,0.0
+eval,before,source:bassoon,oneShots,42,0,0.0
+eval,before,source:bassoon,shortSamples,395,0,0.0
+eval,before,source:bassoon,medium,430,0,0.0
+eval,before,source:horn,all,867,16,0.01845444059976932
+eval,before,source:horn,oneShots,42,0,0.0
+eval,before,source:horn,shortSamples,395,6,0.015189873417721518
+eval,before,source:horn,medium,430,10,0.023255813953488372
+eval,phase4,source:synthesizer,all,867,12,0.01384083044982699
+eval,phase4,source:synthesizer,oneShots,42,0,0.0
+eval,phase4,source:synthesizer,shortSamples,395,3,0.007594936708860759
+eval,phase4,source:synthesizer,medium,430,9,0.020930232558139535
+eval,phase4,effect:synth bass,all,867,1,0.0011534025374855825
+eval,phase4,effect:synth bass,oneShots,42,0,0.0
+eval,phase4,effect:synth bass,shortSamples,395,1,0.002531645569620253
+eval,phase4,effect:synth bass,medium,430,0,0.0
+eval,phase4,source:flute,all,867,1,0.0011534025374855825
+eval,phase4,source:flute,oneShots,42,0,0.0
+eval,phase4,source:flute,shortSamples,395,0,0.0
+eval,phase4,source:flute,medium,430,1,0.002325581395348837
+eval,phase4,source:saxophone,all,867,1,0.0011534025374855825
+eval,phase4,source:saxophone,oneShots,42,0,0.0
+eval,phase4,source:saxophone,shortSamples,395,0,0.0
+eval,phase4,source:saxophone,medium,430,1,0.002325581395348837
+eval,phase4,source:cello,all,867,0,0.0
+eval,phase4,source:cello,oneShots,42,0,0.0
+eval,phase4,source:cello,shortSamples,395,0,0.0
+eval,phase4,source:cello,medium,430,0,0.0
+eval,phase4,source:clarinet,all,867,0,0.0
+eval,phase4,source:clarinet,oneShots,42,0,0.0
+eval,phase4,source:clarinet,shortSamples,395,0,0.0
+eval,phase4,source:clarinet,medium,430,0,0.0
+eval,phase4,source:bassoon,all,867,0,0.0
+eval,phase4,source:bassoon,oneShots,42,0,0.0
+eval,phase4,source:bassoon,shortSamples,395,0,0.0
+eval,phase4,source:bassoon,medium,430,0,0.0
+eval,phase4,source:horn,all,867,16,0.01845444059976932
+eval,phase4,source:horn,oneShots,42,0,0.0
+eval,phase4,source:horn,shortSamples,395,6,0.015189873417721518
+eval,phase4,source:horn,medium,430,10,0.023255813953488372
+eval,phase5,source:synthesizer,all,867,15,0.01730103806228374
+eval,phase5,source:synthesizer,oneShots,42,0,0.0
+eval,phase5,source:synthesizer,shortSamples,395,5,0.012658227848101266
+eval,phase5,source:synthesizer,medium,430,10,0.023255813953488372
+eval,phase5,effect:synth bass,all,867,1,0.0011534025374855825
+eval,phase5,effect:synth bass,oneShots,42,0,0.0
+eval,phase5,effect:synth bass,shortSamples,395,1,0.002531645569620253
+eval,phase5,effect:synth bass,medium,430,0,0.0
+eval,phase5,source:flute,all,867,1,0.0011534025374855825
+eval,phase5,source:flute,oneShots,42,0,0.0
+eval,phase5,source:flute,shortSamples,395,0,0.0
+eval,phase5,source:flute,medium,430,1,0.002325581395348837
+eval,phase5,source:saxophone,all,867,1,0.0011534025374855825
+eval,phase5,source:saxophone,oneShots,42,0,0.0
+eval,phase5,source:saxophone,shortSamples,395,0,0.0
+eval,phase5,source:saxophone,medium,430,1,0.002325581395348837
+eval,phase5,source:cello,all,867,0,0.0
+eval,phase5,source:cello,oneShots,42,0,0.0
+eval,phase5,source:cello,shortSamples,395,0,0.0
+eval,phase5,source:cello,medium,430,0,0.0
+eval,phase5,source:clarinet,all,867,0,0.0
+eval,phase5,source:clarinet,oneShots,42,0,0.0
+eval,phase5,source:clarinet,shortSamples,395,0,0.0
+eval,phase5,source:clarinet,medium,430,0,0.0
+eval,phase5,source:bassoon,all,867,0,0.0
+eval,phase5,source:bassoon,oneShots,42,0,0.0
+eval,phase5,source:bassoon,shortSamples,395,0,0.0
+eval,phase5,source:bassoon,medium,430,0,0.0
+eval,phase5,source:horn,all,867,16,0.01845444059976932
+eval,phase5,source:horn,oneShots,42,0,0.0
+eval,phase5,source:horn,shortSamples,395,6,0.015189873417721518
+eval,phase5,source:horn,medium,430,10,0.023255813953488372
+eval,release,source:synthesizer,all,867,15,0.01730103806228374
+eval,release,source:synthesizer,oneShots,42,0,0.0
+eval,release,source:synthesizer,shortSamples,395,5,0.012658227848101266
+eval,release,source:synthesizer,medium,430,10,0.023255813953488372
+eval,release,effect:synth bass,all,867,1,0.0011534025374855825
+eval,release,effect:synth bass,oneShots,42,0,0.0
+eval,release,effect:synth bass,shortSamples,395,1,0.002531645569620253
+eval,release,effect:synth bass,medium,430,0,0.0
+eval,release,source:flute,all,867,1,0.0011534025374855825
+eval,release,source:flute,oneShots,42,0,0.0
+eval,release,source:flute,shortSamples,395,0,0.0
+eval,release,source:flute,medium,430,1,0.002325581395348837
+eval,release,source:saxophone,all,867,1,0.0011534025374855825
+eval,release,source:saxophone,oneShots,42,0,0.0
+eval,release,source:saxophone,shortSamples,395,0,0.0
+eval,release,source:saxophone,medium,430,1,0.002325581395348837
+eval,release,source:cello,all,867,0,0.0
+eval,release,source:cello,oneShots,42,0,0.0
+eval,release,source:cello,shortSamples,395,0,0.0
+eval,release,source:cello,medium,430,0,0.0
+eval,release,source:clarinet,all,867,0,0.0
+eval,release,source:clarinet,oneShots,42,0,0.0
+eval,release,source:clarinet,shortSamples,395,0,0.0
+eval,release,source:clarinet,medium,430,0,0.0
+eval,release,source:bassoon,all,867,0,0.0
+eval,release,source:bassoon,oneShots,42,0,0.0
+eval,release,source:bassoon,shortSamples,395,0,0.0
+eval,release,source:bassoon,medium,430,0,0.0
+eval,release,source:horn,all,867,16,0.01845444059976932
+eval,release,source:horn,oneShots,42,0,0.0
+eval,release,source:horn,shortSamples,395,6,0.015189873417721518
+eval,release,source:horn,medium,430,10,0.023255813953488372

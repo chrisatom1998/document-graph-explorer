@@ -1,0 +1,5754 @@
+{
+  "versions": {
+    "before": {
+      "models": {
+        "clap": "021dd4fb962b4ed20cc3a6730b09e0ccf9f9c49931047032118a3b64828513a6",
+        "tagger": "fc39eb42266c520514acbe4745e6aebe1d2b0dac1ab56f007e0d6e5b1411028a"
+      },
+      "policyFiles": {
+        "learned": "d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11",
+        "shortClip": "403ecf67e2daedbc461c05ffc9e41c5e343b931c1db3f4fbac0f9415ec5aa351",
+        "policy": "a9283b2a58cee3e539a67ba1f8b3fc738eeb94930efbba8bdb8ff72a21ec2ad1"
+      },
+      "learnedRevision": "trained-heads-2026-10-04-r6c+maybe-2026-10-05+amari-r24+dj-effects-2026-10-06+oneshot+dj-effects-2026-10-09+tag-heads-2026-10-09+promoted-50+round16-clean-2026-10-10+runtime-eligible+clean-retrain-2026-10-11+app-path-revert-4+oneshot-5-2026-10-29+rimshot-2026-10-31+promoted-50-2026-10-31+vocal-gender-2026-11-01+acapella-2026-11-02+rwc-bassoon-2026-10-30+supersaw-2026-10-31+drop-texture-2026-11-03+refblend-bitcrushed-2026-10-31+sfx-gunshot-footsteps-2026-11-06+sfx-clock-chimes-2026-11-06+sfx-batch3-2026-11-06+oneshot-2026-11-07+vote+sfx-fresh-retry-2026-11-06+sfx-door-2026-11-10+808-bass-2026-12-01",
+      "shortClipRevision": "short-clip-2026-10-05-clapRepeat-no-synth+synth-hit-nsynth-2026-10-05+bass-hit-crops-2026-10-05+licensed-pilot-r2-bass-guitar-2026-10-10",
+      "taggerRevision": "all-tags-2026-11-11+ep-bright+tail+cymbal+shout-r31+synthbass-r31+laugh-r32+drums-2026-11-13+thunder-r33",
+      "clapBackend": "cpu",
+      "scope": "CLAP + tagger replay. Excludes AST, Jamendo, fusion, full-mix heads, event windows and fast drop selection."
+    },
+    "phase4": {
+      "models": {
+        "clap": "021dd4fb962b4ed20cc3a6730b09e0ccf9f9c49931047032118a3b64828513a6",
+        "tagger": "fc39eb42266c520514acbe4745e6aebe1d2b0dac1ab56f007e0d6e5b1411028a"
+      },
+      "policyFiles": {
+        "learned": "81cdc973aa524d37d5de873d90e23c2e6c1b18126ff9cec2402f151acf8f234f",
+        "shortClip": "403ecf67e2daedbc461c05ffc9e41c5e343b931c1db3f4fbac0f9415ec5aa351",
+        "policy": "dd2eec78e6a7827fbb82bb83db580385f55bf645154c3aa543a7522e2f9a1029"
+      },
+      "learnedRevision": "trained-heads-2026-10-04-r6c+maybe-2026-10-05+amari-r24+dj-effects-2026-10-06+oneshot+dj-effects-2026-10-09+tag-heads-2026-10-09+promoted-50+round16-clean-2026-10-10+runtime-eligible+clean-retrain-2026-10-11+app-path-revert-4+oneshot-5-2026-10-29+rimshot-2026-10-31+promoted-50-2026-10-31+vocal-gender-2026-11-01+acapella-2026-11-02+rwc-bassoon-2026-10-30+supersaw-2026-10-31+drop-texture-2026-11-03+refblend-bitcrushed-2026-10-31+sfx-gunshot-footsteps-2026-11-06+sfx-clock-chimes-2026-11-06+sfx-batch3-2026-11-06+oneshot-2026-11-07+vote+sfx-fresh-retry-2026-11-06+sfx-door-2026-11-10+808-bass-2026-12-01+upload-one-shots-2026-12-13",
+      "shortClipRevision": "short-clip-2026-10-05-clapRepeat-no-synth+synth-hit-nsynth-2026-10-05+bass-hit-crops-2026-10-05+licensed-pilot-r2-bass-guitar-2026-10-10",
+      "taggerRevision": "all-tags-2026-11-11+ep-bright+tail+cymbal+shout-r31+synthbass-r31+laugh-r32+drums-2026-11-13+thunder-r33",
+      "clapBackend": "cpu",
+      "scope": "CLAP + tagger replay. Excludes AST, Jamendo, fusion, full-mix heads, event windows and fast drop selection."
+    },
+    "phase5": {
+      "models": {
+        "clap": "021dd4fb962b4ed20cc3a6730b09e0ccf9f9c49931047032118a3b64828513a6",
+        "tagger": "fc39eb42266c520514acbe4745e6aebe1d2b0dac1ab56f007e0d6e5b1411028a"
+      },
+      "policyFiles": {
+        "learned": "17e21eeb2fa94300dc858028ca88ff74427b5cd875eaf4460abe7b36fb2cf7d8",
+        "shortClip": "a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9",
+        "policy": "2f7f7c6237c497f86f407bd9e4c5eb09a4cc751daaf756a1d07a3cfaa78400e6"
+      },
+      "learnedRevision": "trained-heads-2026-10-04-r6c+maybe-2026-10-05+amari-r24+dj-effects-2026-10-06+oneshot+dj-effects-2026-10-09+tag-heads-2026-10-09+promoted-50+round16-clean-2026-10-10+runtime-eligible+clean-retrain-2026-10-11+app-path-revert-4+oneshot-5-2026-10-29+rimshot-2026-10-31+promoted-50-2026-10-31+vocal-gender-2026-11-01+acapella-2026-11-02+rwc-bassoon-2026-10-30+supersaw-2026-10-31+drop-texture-2026-11-03+refblend-bitcrushed-2026-10-31+sfx-gunshot-footsteps-2026-11-06+sfx-clock-chimes-2026-11-06+sfx-batch3-2026-11-06+oneshot-2026-11-07+vote+sfx-fresh-retry-2026-11-06+sfx-door-2026-11-10+808-bass-2026-12-01+upload-one-shots-2026-12-13+upload-heads-2026-12-13",
+      "shortClipRevision": "short-clip-2026-10-05-clapRepeat-no-synth+synth-hit-nsynth-2026-10-05+bass-hit-crops-2026-10-05+licensed-pilot-r2-bass-guitar-2026-10-10+upload-heads-2026-12-13",
+      "taggerRevision": "all-tags-2026-11-11+ep-bright+tail+cymbal+shout-r31+synthbass-r31+laugh-r32+drums-2026-11-13+thunder-r33",
+      "clapBackend": "cpu",
+      "scope": "CLAP + tagger replay. Excludes AST, Jamendo, fusion, full-mix heads, event windows and fast drop selection."
+    },
+    "release": {
+      "models": {
+        "clap": "021dd4fb962b4ed20cc3a6730b09e0ccf9f9c49931047032118a3b64828513a6",
+        "tagger": "fc39eb42266c520514acbe4745e6aebe1d2b0dac1ab56f007e0d6e5b1411028a"
+      },
+      "policyFiles": {
+        "learned": "18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed",
+        "shortClip": "a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9",
+        "policy": "b8ab05a24968180d53370763d86ca8728736e144edd47ce679f43f46a862719d"
+      },
+      "learnedRevision": "trained-heads-2026-10-04-r6c+maybe-2026-10-05+amari-r24+dj-effects-2026-10-06+oneshot+dj-effects-2026-10-09+tag-heads-2026-10-09+promoted-50+round16-clean-2026-10-10+runtime-eligible+clean-retrain-2026-10-11+app-path-revert-4+oneshot-5-2026-10-29+rimshot-2026-10-31+promoted-50-2026-10-31+vocal-gender-2026-11-01+acapella-2026-11-02+rwc-bassoon-2026-10-30+supersaw-2026-10-31+drop-texture-2026-11-03+refblend-bitcrushed-2026-10-31+sfx-gunshot-footsteps-2026-11-06+sfx-clock-chimes-2026-11-06+sfx-batch3-2026-11-06+oneshot-2026-11-07+vote+sfx-fresh-retry-2026-11-06+sfx-door-2026-11-10+808-bass-2026-12-01+upload-one-shots-2026-12-13+upload-release-2026-12-13",
+      "shortClipRevision": "short-clip-2026-10-05-clapRepeat-no-synth+synth-hit-nsynth-2026-10-05+bass-hit-crops-2026-10-05+licensed-pilot-r2-bass-guitar-2026-10-10+upload-heads-2026-12-13",
+      "taggerRevision": "all-tags-2026-11-11+ep-bright+tail+cymbal+shout-r31+synthbass-r31+laugh-r32+drums-2026-11-13+thunder-r33",
+      "clapBackend": "cpu",
+      "scope": "CLAP + tagger replay. Excludes AST, Jamendo, fusion, full-mix heads, event windows and fast drop selection."
+    }
+  },
+  "comparisons": [
+    {
+      "dataset": "eval",
+      "mode": "full",
+      "clips": 1402,
+      "groups": 744,
+      "input": "ab9a29038377f9226b64ca9f0fe87ec24c848994f9de1509bdee67c529e10339",
+      "annotations": "c87f41c8a58c434ab01fae531481d0ecee3af7e9b8f047e007ae8730c6b3e26d",
+      "intervals": {
+        "phase4": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.05481896791404753,
+              0.088568725015151
+            ],
+            "recall": [
+              -0.022346475108140584,
+              0.006561507068940455
+            ],
+            "f1": [
+              0.008578389536324388,
+              0.03462450395139284
+            ],
+            "falseAlarmRate": [
+              -0.00340977265669866,
+              -0.0022161920590888133
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.09560088856456166,
+              0.13942145265350095
+            ],
+            "recall": [
+              -0.015875585985689666,
+              0.018394319505246587
+            ],
+            "f1": [
+              0.028420104493472424,
+              0.05923181810473996
+            ],
+            "falseAlarmRate": [
+              -0.005057163138374285,
+              -0.003406615449365514
+            ]
+          }
+        },
+        "release": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.08716978413344449,
+              0.12815051594976612
+            ],
+            "recall": [
+              0.006852175060866555,
+              0.03424830801125784
+            ],
+            "f1": [
+              0.04042947449891108,
+              0.06687748528888576
+            ],
+            "falseAlarmRate": [
+              -0.004513878642339981,
+              -0.0030261826045640846
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.02977024263558566,
+              0.061895638993019954
+            ],
+            "recall": [
+              -0.004080014112105105,
+              0.023038128561688832
+            ],
+            "f1": [
+              0.010475498682735406,
+              0.03392366124072526
+            ],
+            "falseAlarmRate": [
+              -0.0019710602010405615,
+              -0.0008664707429163744
+            ]
+          }
+        },
+        "release": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.017521276271214012,
+              -0.0008734205203774171
+            ],
+            "recall": [
+              0.010510831755766678,
+              0.029370960792761764
+            ],
+            "f1": [
+              0.0028416423823867387,
+              0.01793440524853003
+            ],
+            "falseAlarmRate": [
+              0.00017479962110908545,
+              0.0007208857241183293
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "eval",
+      "mode": "fast",
+      "clips": 1402,
+      "groups": 744,
+      "input": "ab9a29038377f9226b64ca9f0fe87ec24c848994f9de1509bdee67c529e10339",
+      "annotations": "c87f41c8a58c434ab01fae531481d0ecee3af7e9b8f047e007ae8730c6b3e26d",
+      "intervals": {
+        "phase4": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.05464356720649484,
+              0.08827211132240811
+            ],
+            "recall": [
+              -0.019957249580206362,
+              0.008525910747222672
+            ],
+            "f1": [
+              0.0096828437499951,
+              0.0346335676436728
+            ],
+            "falseAlarmRate": [
+              -0.003240710729712196,
+              -0.0020648765991956876
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.09356978691539136,
+              0.13847958188329929
+            ],
+            "recall": [
+              -0.02267057027511605,
+              0.010943289680726841
+            ],
+            "f1": [
+              0.02042475569863188,
+              0.05307123695557932
+            ],
+            "falseAlarmRate": [
+              -0.004909564879971411,
+              -0.0032798079202793636
+            ]
+          }
+        },
+        "release": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.08636348785290325,
+              0.12707658881635833
+            ],
+            "recall": [
+              0.0019445558624866383,
+              0.02960371668095049
+            ],
+            "f1": [
+              0.03571157291442116,
+              0.0620162940541193
+            ],
+            "falseAlarmRate": [
+              -0.004364975161970782,
+              -0.002884220212558457
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.02946765792501077,
+              0.062116501209467864
+            ],
+            "recall": [
+              -0.012893884177964846,
+              0.013204455934240926
+            ],
+            "f1": [
+              0.0036305334249016304,
+              0.026705215644425576
+            ],
+            "falseAlarmRate": [
+              -0.0019843337617565424,
+              -0.0008974486075403228
+            ]
+          }
+        },
+        "release": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.017926908112942733,
+              -0.0007226375277904264
+            ],
+            "recall": [
+              0.012657306132481214,
+              0.03159888289871735
+            ],
+            "f1": [
+              0.004553048987763106,
+              0.020457226104979246
+            ],
+            "falseAlarmRate": [
+              0.00018728616478833437,
+              0.0007309837787414078
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "eval",
+      "mode": "reliable-only",
+      "clips": 1402,
+      "groups": 744,
+      "input": "ab9a29038377f9226b64ca9f0fe87ec24c848994f9de1509bdee67c529e10339",
+      "annotations": "c87f41c8a58c434ab01fae531481d0ecee3af7e9b8f047e007ae8730c6b3e26d",
+      "intervals": {
+        "phase4": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.06414780835043644,
+              0.10143069082862634
+            ],
+            "recall": [
+              -0.034344211822660085,
+              -0.0022706372657548602
+            ],
+            "f1": [
+              0.0020409379258735484,
+              0.029561802091652944
+            ],
+            "falseAlarmRate": [
+              -0.003741659294694285,
+              -0.002505922453962095
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0931018648518723,
+              0.13677217725968352
+            ],
+            "recall": [
+              -0.016102810204380712,
+              0.018394533147044496
+            ],
+            "f1": [
+              0.024669074503120496,
+              0.05670824741721616
+            ],
+            "falseAlarmRate": [
+              -0.004760749288750595,
+              -0.003158986998313582
+            ]
+          }
+        },
+        "release": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.09410220463632239,
+              0.1386374064996066
+            ],
+            "recall": [
+              -0.008964849237575737,
+              0.02163492147707983
+            ],
+            "f1": [
+              0.030350675412732328,
+              0.05905071739210939
+            ],
+            "falseAlarmRate": [
+              -0.004681150360052148,
+              -0.0031713408829993133
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.014827716431571308,
+              0.05037146474230822
+            ],
+            "recall": [
+              0.00611587467905898,
+              0.03358943775689955
+            ],
+            "f1": [
+              0.01312543082538117,
+              0.03651584650951686
+            ],
+            "falseAlarmRate": [
+              -0.001412488568436109,
+              -0.00030203580703336513
+            ]
+          }
+        },
+        "release": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.007236066321525817,
+              0.011098233869648696
+            ],
+            "recall": [
+              -0.005227615942822314,
+              0.016726478775695604
+            ],
+            "f1": [
+              -0.004008969440983218,
+              0.013185750643993455
+            ],
+            "falseAlarmRate": [
+              -0.00028254561239551975,
+              0.00026853511626490604
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "eval",
+      "mode": "with-names",
+      "clips": 1402,
+      "groups": 744,
+      "input": "ab9a29038377f9226b64ca9f0fe87ec24c848994f9de1509bdee67c529e10339",
+      "annotations": "44dc33e343200db9c0a644d31beafc39a4398487f31fbf919ae0aeff5218b229",
+      "intervals": {
+        "phase4": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.05395775842949824,
+              0.08661083677560949
+            ],
+            "recall": [
+              -0.020669663192453232,
+              0.0055770721280723225
+            ],
+            "f1": [
+              0.010899972176769343,
+              0.03465961081687011
+            ],
+            "falseAlarmRate": [
+              -0.0034482916177401095,
+              -0.002236648796883128
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.09236476197605421,
+              0.13340747893636026
+            ],
+            "recall": [
+              -0.022250267103183004,
+              0.009050786369593727
+            ],
+            "f1": [
+              0.024320137733445157,
+              0.053563705445857084
+            ],
+            "falseAlarmRate": [
+              -0.0051067954677218,
+              -0.0034682245433769023
+            ]
+          }
+        },
+        "release": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.08389647650359018,
+              0.12266587600333696
+            ],
+            "recall": [
+              0.003962848560157972,
+              0.02859518595330987
+            ],
+            "f1": [
+              0.038657593274252486,
+              0.06271803274923529
+            ],
+            "falseAlarmRate": [
+              -0.004544280232545012,
+              -0.0030478859135384343
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.02746843438227569,
+              0.058508167362494395
+            ],
+            "recall": [
+              -0.010594597826330054,
+              0.013450524566088862
+            ],
+            "f1": [
+              0.005937254708124498,
+              0.02721312064443255
+            ],
+            "falseAlarmRate": [
+              -0.002011163143769933,
+              -0.0009055032713980831
+            ]
+          }
+        },
+        "release": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.01718725272481288,
+              -0.0009863193401944239
+            ],
+            "recall": [
+              0.013922060543122613,
+              0.03236843959260128
+            ],
+            "f1": [
+              0.0049579559917976275,
+              0.019292462643619165
+            ],
+            "falseAlarmRate": [
+              0.00021107118526810293,
+              0.0007577347886009334
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "transfer",
+      "mode": "full",
+      "clips": 1193,
+      "groups": 660,
+      "input": "9ce63fae65e950aa513e18d09112960a3000c1eb35d7c9dcffc925871a6ba109",
+      "annotations": "4bfc5314a9b8c86ece71afe927a933c01a0d08d5db2777abe8ba54454712ee5e",
+      "intervals": {
+        "phase4": {
+          "groups": 660,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.056991670078920705,
+              0.09775962792443803
+            ],
+            "recall": [
+              -0.057819186677315074,
+              -0.016080471509425973
+            ],
+            "f1": [
+              -0.013056365054028319,
+              0.022191048233198347
+            ],
+            "falseAlarmRate": [
+              -0.003012211203165483,
+              -0.0019388193502170308
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 660,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.09625590523254887,
+              0.1434701004786406
+            ],
+            "recall": [
+              -0.06978782974776769,
+              -0.021916112103283508
+            ],
+            "f1": [
+              -0.00937872721405884,
+              0.03175067061737796
+            ],
+            "falseAlarmRate": [
+              -0.0040688258102029645,
+              -0.002890108459052726
+            ]
+          }
+        },
+        "release": {
+          "groups": 660,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.07768560042106437,
+              0.12148980825860854
+            ],
+            "recall": [
+              -0.06949902835664422,
+              -0.02920072257758819
+            ],
+            "f1": [
+              -0.015487642278086855,
+              0.02056248785507763
+            ],
+            "falseAlarmRate": [
+              -0.0036430777613685374,
+              -0.0025019458034210404
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 660,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.022952444968961074,
+              0.06047344796528493
+            ],
+            "recall": [
+              -0.026116806169472467,
+              0.007863181539822675
+            ],
+            "f1": [
+              -0.007410826612079876,
+              0.021797925166405822
+            ],
+            "falseAlarmRate": [
+              -0.0014334192302225127,
+              -0.0005830224502320529
+            ]
+          }
+        },
+        "release": {
+          "groups": 660,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.03148419797689557,
+              -0.007482916955886695
+            ],
+            "recall": [
+              -0.020988515559417352,
+              0.012356826352311565
+            ],
+            "f1": [
+              -0.023171829958412948,
+              0.005064178232205255
+            ],
+            "falseAlarmRate": [
+              0.0001568027856760991,
+              0.0006454376303478793
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "transfer",
+      "mode": "fast",
+      "clips": 1193,
+      "groups": 660,
+      "input": "9ce63fae65e950aa513e18d09112960a3000c1eb35d7c9dcffc925871a6ba109",
+      "annotations": "4bfc5314a9b8c86ece71afe927a933c01a0d08d5db2777abe8ba54454712ee5e",
+      "intervals": {
+        "phase4": {
+          "groups": 660,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.05554902670036292,
+              0.09554059880848863
+            ],
+            "recall": [
+              -0.0555962096066175,
+              -0.01350178490485562
+            ],
+            "f1": [
+              -0.01359570514302639,
+              0.02151435727388325
+            ],
+            "falseAlarmRate": [
+              -0.002835877121285059,
+              -0.0018201782403069614
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 660,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.09475189639644378,
+              0.14088095621298663
+            ],
+            "recall": [
+              -0.07822987149841719,
+              -0.028217262664571238
+            ],
+            "f1": [
+              -0.01946698609145294,
+              0.024634969459180076
+            ],
+            "falseAlarmRate": [
+              -0.003919044810797619,
+              -0.0028101745329953093
+            ]
+          }
+        },
+        "release": {
+          "groups": 660,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.07765853596498241,
+              0.12187221387330366
+            ],
+            "recall": [
+              -0.07075224117633626,
+              -0.029617175020221653
+            ],
+            "f1": [
+              -0.01772326328367428,
+              0.01839344072095073
+            ],
+            "falseAlarmRate": [
+              -0.0035324586253428695,
+              -0.0024352380294064115
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 660,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.021691977944655303,
+              0.061190585231375216
+            ],
+            "recall": [
+              -0.03574056452231492,
+              -0.0014683212827574766
+            ],
+            "f1": [
+              -0.01619214493464781,
+              0.014085973507036862
+            ],
+            "falseAlarmRate": [
+              -0.001469566998635879,
+              -0.0005898094063052483
+            ]
+          }
+        },
+        "release": {
+          "groups": 660,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.02961984182092884,
+              -0.005018939069166528
+            ],
+            "recall": [
+              -0.014227555229252972,
+              0.020271414190714425
+            ],
+            "f1": [
+              -0.01780578293563664,
+              0.012330680727522437
+            ],
+            "falseAlarmRate": [
+              0.00013661670911300214,
+              0.0006200424925749355
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "transfer",
+      "mode": "reliable-only",
+      "clips": 1193,
+      "groups": 660,
+      "input": "9ce63fae65e950aa513e18d09112960a3000c1eb35d7c9dcffc925871a6ba109",
+      "annotations": "4bfc5314a9b8c86ece71afe927a933c01a0d08d5db2777abe8ba54454712ee5e",
+      "intervals": {
+        "phase4": {
+          "groups": 660,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.03849982722340573,
+              0.09031659787266516
+            ],
+            "recall": [
+              -0.1921050701329481,
+              -0.12711129863600956
+            ],
+            "f1": [
+              -0.13150476864371508,
+              -0.06913574609306218
+            ],
+            "falseAlarmRate": [
+              -0.0035791509228406296,
+              -0.0025010227697243597
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 660,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.09861925543186467,
+              0.14759016018632018
+            ],
+            "recall": [
+              -0.06698111162253932,
+              -0.0195648632056166
+            ],
+            "f1": [
+              -0.011284848694480808,
+              0.031059751584531888
+            ],
+            "falseAlarmRate": [
+              -0.003929430819613181,
+              -0.0027957684966695533
+            ]
+          }
+        },
+        "release": {
+          "groups": 660,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.048474073935295625,
+              0.10485644965467127
+            ],
+            "recall": [
+              -0.21688056574122574,
+              -0.1551689300463655
+            ],
+            "f1": [
+              -0.15164848463409977,
+              -0.09246025977390335
+            ],
+            "falseAlarmRate": [
+              -0.004047874724581198,
+              -0.00287750479589906
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 660,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.03451494231843988,
+              0.08088755512239518
+            ],
+            "recall": [
+              0.09145093490990354,
+              0.14136980685131195
+            ],
+            "f1": [
+              0.08595439178966852,
+              0.1353679111842314
+            ],
+            "falseAlarmRate": [
+              -0.0006843624742427958,
+              7.997663658265315e-05
+            ]
+          }
+        },
+        "release": {
+          "groups": 660,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.061642543339459024,
+              -0.029398361884602386
+            ],
+            "recall": [
+              -0.16606618132098783,
+              -0.12097395595059153
+            ],
+            "f1": [
+              -0.15541932756066507,
+              -0.11024491567969145
+            ],
+            "falseAlarmRate": [
+              -0.00035624994645390385,
+              0.0001211583427739648
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-hit",
+      "mode": "full",
+      "clips": 502,
+      "groups": 53,
+      "input": "4c277b821f8f18d94dd4f97f58f3eccba008e53e85616d939ecbee601c0341f9",
+      "annotations": "52541b19864fe3d6d47d39cdb5d01bae4224067a69ba7bb8587f37dec598bc8d",
+      "intervals": {
+        "phase4": {
+          "groups": 53,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.03163817211499287,
+              0.12724325270962522
+            ],
+            "recall": [
+              0.03405467450137945,
+              0.14514540345537616
+            ],
+            "f1": [
+              0.04120053241130942,
+              0.13148458226172208
+            ],
+            "falseAlarmRate": [
+              -0.005151283118588251,
+              0.0
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 53,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.043589175644549796,
+              0.1667048182584296
+            ],
+            "recall": [
+              0.040997629119985196,
+              0.15290202119999324
+            ],
+            "f1": [
+              0.05156749801616972,
+              0.1500392134487493
+            ],
+            "falseAlarmRate": [
+              -0.007309198749190057,
+              -0.0007379497879864702
+            ]
+          }
+        },
+        "release": {
+          "groups": 53,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.05152918920265352,
+              0.17301243196366595
+            ],
+            "recall": [
+              0.040997629119985196,
+              0.15290202119999324
+            ],
+            "f1": [
+              0.05323120180243569,
+              0.1534390128461559
+            ],
+            "falseAlarmRate": [
+              -0.007495063873156433,
+              -0.001268405227054369
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 53,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0008709330281780644,
+              0.05488752810344523
+            ],
+            "recall": [
+              -0.005128865979381425,
+              0.020577952583852296
+            ],
+            "f1": [
+              0.0004964416973628985,
+              0.02608692045629685
+            ],
+            "falseAlarmRate": [
+              -0.0032942210796433648,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 53,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.017947225481598272
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.007188415133314708
+            ],
+            "falseAlarmRate": [
+              -0.0009974585114775863,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-hit",
+      "mode": "fast",
+      "clips": 502,
+      "groups": 53,
+      "input": "4c277b821f8f18d94dd4f97f58f3eccba008e53e85616d939ecbee601c0341f9",
+      "annotations": "52541b19864fe3d6d47d39cdb5d01bae4224067a69ba7bb8587f37dec598bc8d",
+      "intervals": {
+        "phase4": {
+          "groups": 53,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.03163817211499287,
+              0.12724325270962522
+            ],
+            "recall": [
+              0.03405467450137945,
+              0.14514540345537616
+            ],
+            "f1": [
+              0.04120053241130942,
+              0.13148458226172208
+            ],
+            "falseAlarmRate": [
+              -0.005151283118588251,
+              0.0
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 53,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.043589175644549796,
+              0.1667048182584296
+            ],
+            "recall": [
+              0.040997629119985196,
+              0.15290202119999324
+            ],
+            "f1": [
+              0.05156749801616972,
+              0.1500392134487493
+            ],
+            "falseAlarmRate": [
+              -0.007309198749190057,
+              -0.0007379497879864702
+            ]
+          }
+        },
+        "release": {
+          "groups": 53,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.05152918920265352,
+              0.17301243196366595
+            ],
+            "recall": [
+              0.040997629119985196,
+              0.15290202119999324
+            ],
+            "f1": [
+              0.05323120180243569,
+              0.1534390128461559
+            ],
+            "falseAlarmRate": [
+              -0.007495063873156433,
+              -0.001268405227054369
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 53,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0008709330281780644,
+              0.05488752810344523
+            ],
+            "recall": [
+              -0.005128865979381425,
+              0.020577952583852296
+            ],
+            "f1": [
+              0.0004964416973628985,
+              0.02608692045629685
+            ],
+            "falseAlarmRate": [
+              -0.0032942210796433648,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 53,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.017947225481598272
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.007188415133314708
+            ],
+            "falseAlarmRate": [
+              -0.0009974585114775863,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-hit",
+      "mode": "reliable-only",
+      "clips": 502,
+      "groups": 53,
+      "input": "4c277b821f8f18d94dd4f97f58f3eccba008e53e85616d939ecbee601c0341f9",
+      "annotations": "52541b19864fe3d6d47d39cdb5d01bae4224067a69ba7bb8587f37dec598bc8d",
+      "intervals": {
+        "phase4": {
+          "groups": 53,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.03163817211499287,
+              0.12724325270962522
+            ],
+            "recall": [
+              0.03405467450137945,
+              0.14514540345537616
+            ],
+            "f1": [
+              0.04120053241130942,
+              0.13148458226172208
+            ],
+            "falseAlarmRate": [
+              -0.005151283118588251,
+              0.0
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 53,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.043589175644549796,
+              0.1667048182584296
+            ],
+            "recall": [
+              0.040997629119985196,
+              0.15290202119999324
+            ],
+            "f1": [
+              0.05156749801616972,
+              0.1500392134487493
+            ],
+            "falseAlarmRate": [
+              -0.007309198749190057,
+              -0.0007379497879864702
+            ]
+          }
+        },
+        "release": {
+          "groups": 53,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.05152918920265352,
+              0.17301243196366595
+            ],
+            "recall": [
+              0.040997629119985196,
+              0.15290202119999324
+            ],
+            "f1": [
+              0.05323120180243569,
+              0.1534390128461559
+            ],
+            "falseAlarmRate": [
+              -0.007495063873156433,
+              -0.001268405227054369
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 53,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0008709330281780644,
+              0.05488752810344523
+            ],
+            "recall": [
+              -0.005128865979381425,
+              0.020577952583852296
+            ],
+            "f1": [
+              0.0004964416973628985,
+              0.02608692045629685
+            ],
+            "falseAlarmRate": [
+              -0.0032942210796433648,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 53,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.017947225481598272
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.007188415133314708
+            ],
+            "falseAlarmRate": [
+              -0.0009974585114775863,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-solo",
+      "mode": "full",
+      "clips": 312,
+      "groups": 21,
+      "input": "0c6a53707aac53f06544e55cb5ddcbf0c87f0134ac754765431298a319c8038f",
+      "annotations": "10946e0cb9a1849cb0da0c605e1abfcf08618a03c0ca895317c869cd43097b96",
+      "intervals": {
+        "phase4": {
+          "groups": 21,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.14963765075430077,
+              0.09580133013399939
+            ],
+            "recall": [
+              0.04829545454545453,
+              0.17683161350844281
+            ],
+            "f1": [
+              0.008340130741184696,
+              0.1757718807409383
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.008620829965876436
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 21,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.14963765075430077,
+              0.09580133013399939
+            ],
+            "recall": [
+              0.04829545454545453,
+              0.17683161350844281
+            ],
+            "f1": [
+              0.008340130741184696,
+              0.1757718807409383
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.008620829965876436
+            ]
+          }
+        },
+        "release": {
+          "groups": 21,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.14963765075430077,
+              0.09580133013399939
+            ],
+            "recall": [
+              0.04829545454545453,
+              0.17683161350844281
+            ],
+            "f1": [
+              0.008340130741184696,
+              0.1757718807409383
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.008620829965876436
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 21,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 21,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-solo",
+      "mode": "fast",
+      "clips": 312,
+      "groups": 21,
+      "input": "0c6a53707aac53f06544e55cb5ddcbf0c87f0134ac754765431298a319c8038f",
+      "annotations": "10946e0cb9a1849cb0da0c605e1abfcf08618a03c0ca895317c869cd43097b96",
+      "intervals": {
+        "phase4": {
+          "groups": 21,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.14963765075430077,
+              0.09580133013399939
+            ],
+            "recall": [
+              0.04829545454545453,
+              0.17683161350844281
+            ],
+            "f1": [
+              0.008340130741184696,
+              0.1757718807409383
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.008620829965876436
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 21,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.14963765075430077,
+              0.09580133013399939
+            ],
+            "recall": [
+              0.04829545454545453,
+              0.17683161350844281
+            ],
+            "f1": [
+              0.008340130741184696,
+              0.1757718807409383
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.008620829965876436
+            ]
+          }
+        },
+        "release": {
+          "groups": 21,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.14963765075430077,
+              0.09580133013399939
+            ],
+            "recall": [
+              0.04829545454545453,
+              0.17683161350844281
+            ],
+            "f1": [
+              0.008340130741184696,
+              0.1757718807409383
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.008620829965876436
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 21,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 21,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-solo",
+      "mode": "reliable-only",
+      "clips": 312,
+      "groups": 21,
+      "input": "0c6a53707aac53f06544e55cb5ddcbf0c87f0134ac754765431298a319c8038f",
+      "annotations": "10946e0cb9a1849cb0da0c605e1abfcf08618a03c0ca895317c869cd43097b96",
+      "intervals": {
+        "phase4": {
+          "groups": 21,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.0646157287235554,
+              0.18985999702911466
+            ],
+            "recall": [
+              -0.007215073529411793,
+              0.11047410692879397
+            ],
+            "f1": [
+              -0.015223387282946102,
+              0.13720463591937465
+            ],
+            "falseAlarmRate": [
+              -0.003936103451020013,
+              0.0028571882374296607
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 21,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.0646157287235554,
+              0.18985999702911466
+            ],
+            "recall": [
+              -0.007215073529411793,
+              0.11047410692879397
+            ],
+            "f1": [
+              -0.015223387282946102,
+              0.13720463591937465
+            ],
+            "falseAlarmRate": [
+              -0.003936103451020013,
+              0.0028571882374296607
+            ]
+          }
+        },
+        "release": {
+          "groups": 21,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.0646157287235554,
+              0.18985999702911466
+            ],
+            "recall": [
+              -0.007215073529411793,
+              0.11047410692879397
+            ],
+            "f1": [
+              -0.015223387282946102,
+              0.13720463591937465
+            ],
+            "falseAlarmRate": [
+              -0.003936103451020013,
+              0.0028571882374296607
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 21,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 21,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "drum-hit",
+      "mode": "full",
+      "clips": 250,
+      "groups": 1,
+      "input": "3223673de274d6d9ae1052dcac1ca071ad7f8b2b41790b7e6709c1496adee584",
+      "annotations": "40e76629dbdc38dda41bd87aff441c1e71f4f188a1335d4320d543c6f380447d",
+      "intervals": {
+        "phase4": null,
+        "phase5": null,
+        "release": null
+      },
+      "versusPrevious": {
+        "phase5": null,
+        "release": null
+      }
+    },
+    {
+      "dataset": "drum-hit",
+      "mode": "fast",
+      "clips": 250,
+      "groups": 1,
+      "input": "3223673de274d6d9ae1052dcac1ca071ad7f8b2b41790b7e6709c1496adee584",
+      "annotations": "40e76629dbdc38dda41bd87aff441c1e71f4f188a1335d4320d543c6f380447d",
+      "intervals": {
+        "phase4": null,
+        "phase5": null,
+        "release": null
+      },
+      "versusPrevious": {
+        "phase5": null,
+        "release": null
+      }
+    },
+    {
+      "dataset": "drum-hit",
+      "mode": "reliable-only",
+      "clips": 250,
+      "groups": 1,
+      "input": "3223673de274d6d9ae1052dcac1ca071ad7f8b2b41790b7e6709c1496adee584",
+      "annotations": "40e76629dbdc38dda41bd87aff441c1e71f4f188a1335d4320d543c6f380447d",
+      "intervals": {
+        "phase4": null,
+        "phase5": null,
+        "release": null
+      },
+      "versusPrevious": {
+        "phase5": null,
+        "release": null
+      }
+    },
+    {
+      "dataset": "bass-hit",
+      "mode": "full",
+      "clips": 262,
+      "groups": 4,
+      "input": "ebb68f22a8a66bc9b8a6fa107b5920c9a4f0d5367aca5a765c76f1fa7bfb5436",
+      "annotations": "2929a9439161d24f7bbb418ee5ca9bbf2a3d4af53363b1e459ca9113f18d0c75",
+      "intervals": {
+        "phase4": null,
+        "phase5": null,
+        "release": null
+      },
+      "versusPrevious": {
+        "phase5": null,
+        "release": null
+      }
+    },
+    {
+      "dataset": "bass-hit",
+      "mode": "fast",
+      "clips": 262,
+      "groups": 4,
+      "input": "ebb68f22a8a66bc9b8a6fa107b5920c9a4f0d5367aca5a765c76f1fa7bfb5436",
+      "annotations": "2929a9439161d24f7bbb418ee5ca9bbf2a3d4af53363b1e459ca9113f18d0c75",
+      "intervals": {
+        "phase4": null,
+        "phase5": null,
+        "release": null
+      },
+      "versusPrevious": {
+        "phase5": null,
+        "release": null
+      }
+    },
+    {
+      "dataset": "bass-hit",
+      "mode": "reliable-only",
+      "clips": 262,
+      "groups": 4,
+      "input": "ebb68f22a8a66bc9b8a6fa107b5920c9a4f0d5367aca5a765c76f1fa7bfb5436",
+      "annotations": "2929a9439161d24f7bbb418ee5ca9bbf2a3d4af53363b1e459ca9113f18d0c75",
+      "intervals": {
+        "phase4": null,
+        "phase5": null,
+        "release": null
+      },
+      "versusPrevious": {
+        "phase5": null,
+        "release": null
+      }
+    },
+    {
+      "dataset": "test-note",
+      "mode": "full",
+      "clips": 382,
+      "groups": 52,
+      "input": "b7ad1fcddb97e687ac0f10324c27eb3a3f93cdce2508f5d24a97b8323754afdb",
+      "annotations": "24b34fbd318470cd5c693ab986cc3ba052af333b5775ef664d617922db233117",
+      "intervals": {
+        "phase4": {
+          "groups": 52,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.029660282065942435,
+              0.04699571095733704
+            ],
+            "recall": [
+              -0.0069444444444444215,
+              0.027864857081143335
+            ],
+            "f1": [
+              -0.010082654599894372,
+              0.031455228582174775
+            ],
+            "falseAlarmRate": [
+              -0.0022865555318559885,
+              0.001660800363991937
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 52,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.03371954251538821,
+              0.06599437156518816
+            ],
+            "recall": [
+              -4.488330341112812e-05,
+              0.06883178249491126
+            ],
+            "f1": [
+              -0.009977385842150285,
+              0.06654396728016351
+            ],
+            "falseAlarmRate": [
+              -0.002431267697450738,
+              0.0018942146208602874
+            ]
+          }
+        },
+        "release": {
+          "groups": 52,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.03371954251538821,
+              0.06599437156518816
+            ],
+            "recall": [
+              -4.488330341112812e-05,
+              0.06883178249491126
+            ],
+            "f1": [
+              -0.009977385842150285,
+              0.06654396728016351
+            ],
+            "falseAlarmRate": [
+              -0.002431267697450738,
+              0.0018942146208602874
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 52,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.01762853738542485,
+              0.027370354478504964
+            ],
+            "recall": [
+              -0.0022961905704794363,
+              0.05577998564747227
+            ],
+            "f1": [
+              -0.0042559464755572984,
+              0.04198196293283141
+            ],
+            "falseAlarmRate": [
+              -0.0008163744621394376,
+              0.0010475475702471854
+            ]
+          }
+        },
+        "release": {
+          "groups": 52,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-note",
+      "mode": "fast",
+      "clips": 382,
+      "groups": 52,
+      "input": "b7ad1fcddb97e687ac0f10324c27eb3a3f93cdce2508f5d24a97b8323754afdb",
+      "annotations": "24b34fbd318470cd5c693ab986cc3ba052af333b5775ef664d617922db233117",
+      "intervals": {
+        "phase4": {
+          "groups": 52,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.029660282065942435,
+              0.04699571095733704
+            ],
+            "recall": [
+              -0.0069444444444444215,
+              0.027864857081143335
+            ],
+            "f1": [
+              -0.010082654599894372,
+              0.031455228582174775
+            ],
+            "falseAlarmRate": [
+              -0.0022865555318559885,
+              0.001660800363991937
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 52,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.03371954251538821,
+              0.06599437156518816
+            ],
+            "recall": [
+              -4.488330341112812e-05,
+              0.06883178249491126
+            ],
+            "f1": [
+              -0.009977385842150285,
+              0.06654396728016351
+            ],
+            "falseAlarmRate": [
+              -0.002431267697450738,
+              0.0018942146208602874
+            ]
+          }
+        },
+        "release": {
+          "groups": 52,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.03371954251538821,
+              0.06599437156518816
+            ],
+            "recall": [
+              -4.488330341112812e-05,
+              0.06883178249491126
+            ],
+            "f1": [
+              -0.009977385842150285,
+              0.06654396728016351
+            ],
+            "falseAlarmRate": [
+              -0.002431267697450738,
+              0.0018942146208602874
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 52,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.01762853738542485,
+              0.027370354478504964
+            ],
+            "recall": [
+              -0.0022961905704794363,
+              0.05577998564747227
+            ],
+            "f1": [
+              -0.0042559464755572984,
+              0.04198196293283141
+            ],
+            "falseAlarmRate": [
+              -0.0008163744621394376,
+              0.0010475475702471854
+            ]
+          }
+        },
+        "release": {
+          "groups": 52,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-note",
+      "mode": "reliable-only",
+      "clips": 382,
+      "groups": 52,
+      "input": "b7ad1fcddb97e687ac0f10324c27eb3a3f93cdce2508f5d24a97b8323754afdb",
+      "annotations": "24b34fbd318470cd5c693ab986cc3ba052af333b5775ef664d617922db233117",
+      "intervals": {
+        "phase4": {
+          "groups": 52,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.029291361510259996,
+              0.048675300171641595
+            ],
+            "recall": [
+              0.0,
+              0.029564002646864124
+            ],
+            "f1": [
+              -0.00811763140432559,
+              0.03247807883021129
+            ],
+            "falseAlarmRate": [
+              -0.0022865555318559885,
+              0.001660800363991937
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 52,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.03342404233074403,
+              0.06695991715543775
+            ],
+            "recall": [
+              0.002746138996138986,
+              0.07017543859649122
+            ],
+            "f1": [
+              -0.007539425227506124,
+              0.06817111490997156
+            ],
+            "falseAlarmRate": [
+              -0.002431267697450738,
+              0.0018942146208602874
+            ]
+          }
+        },
+        "release": {
+          "groups": 52,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.03342404233074403,
+              0.06695991715543775
+            ],
+            "recall": [
+              0.002746138996138986,
+              0.07017543859649122
+            ],
+            "f1": [
+              -0.007539425227506124,
+              0.06817111490997156
+            ],
+            "falseAlarmRate": [
+              -0.002431267697450738,
+              0.0018942146208602874
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 52,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.01762853738542485,
+              0.027370354478504964
+            ],
+            "recall": [
+              -0.0022961905704794363,
+              0.05577998564747227
+            ],
+            "f1": [
+              -0.0042559464755572984,
+              0.04198196293283141
+            ],
+            "falseAlarmRate": [
+              -0.0008163744621394376,
+              0.0010475475702471854
+            ]
+          }
+        },
+        "release": {
+          "groups": 52,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-tail",
+      "mode": "full",
+      "clips": 192,
+      "groups": 49,
+      "input": "7ba1cf4c8291a65d9a04b944ebb586c9d2ecdc087a19eb8d7a5c5b0fc47e1a10",
+      "annotations": "2ccdaa2080afcd2eff8c48abbd144d5aed9066e170f298fd134d23d088df48ef",
+      "intervals": {
+        "phase4": {
+          "groups": 49,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.03224526369687663,
+              0.137226450179693
+            ],
+            "recall": [
+              -0.052640292784942484,
+              0.12245288920165767
+            ],
+            "f1": [
+              0.00015352778262826624,
+              0.13167771523325442
+            ],
+            "falseAlarmRate": [
+              -0.02274917396913552,
+              -0.012339676034356446
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 49,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.03879638953546026,
+              0.16458921824911826
+            ],
+            "recall": [
+              -0.09616379310344826,
+              0.08974550898203593
+            ],
+            "f1": [
+              -0.014758855782868714,
+              0.13530586793105218
+            ],
+            "falseAlarmRate": [
+              -0.03060284891319885,
+              -0.019699761757466468
+            ]
+          }
+        },
+        "release": {
+          "groups": 49,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.03879638953546026,
+              0.16458921824911826
+            ],
+            "recall": [
+              -0.09616379310344826,
+              0.08974550898203593
+            ],
+            "f1": [
+              -0.014758855782868714,
+              0.13530586793105218
+            ],
+            "falseAlarmRate": [
+              -0.03060284891319885,
+              -0.019699761757466468
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 49,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.023784727520574544,
+              0.05959872668525981
+            ],
+            "recall": [
+              -0.08333333333333334,
+              -0.007159895775991839
+            ],
+            "f1": [
+              -0.04747763083886386,
+              0.02357373932077429
+            ],
+            "falseAlarmRate": [
+              -0.010961618745392383,
+              -0.004409259206400343
+            ]
+          }
+        },
+        "release": {
+          "groups": 49,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-tail",
+      "mode": "fast",
+      "clips": 192,
+      "groups": 49,
+      "input": "7ba1cf4c8291a65d9a04b944ebb586c9d2ecdc087a19eb8d7a5c5b0fc47e1a10",
+      "annotations": "2ccdaa2080afcd2eff8c48abbd144d5aed9066e170f298fd134d23d088df48ef",
+      "intervals": {
+        "phase4": {
+          "groups": 49,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.05370485606969012,
+              0.1966617670016792
+            ],
+            "recall": [
+              0.0,
+              0.1647626186906546
+            ],
+            "f1": [
+              0.021638644745401427,
+              0.17859752453242395
+            ],
+            "falseAlarmRate": [
+              -0.013563627329109412,
+              -0.005557177737933103
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 49,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.07044320524396894,
+              0.24776943944553342
+            ],
+            "recall": [
+              -0.03591623036649213,
+              0.14572596591444067
+            ],
+            "f1": [
+              0.0035197632177158254,
+              0.18753677184140824
+            ],
+            "falseAlarmRate": [
+              -0.02057550683420837,
+              -0.010003265708417206
+            ]
+          }
+        },
+        "release": {
+          "groups": 49,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.07044320524396894,
+              0.24776943944553342
+            ],
+            "recall": [
+              -0.03591623036649213,
+              0.14572596591444067
+            ],
+            "f1": [
+              0.0035197632177158254,
+              0.18753677184140824
+            ],
+            "falseAlarmRate": [
+              -0.02057550683420837,
+              -0.010003265708417206
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 49,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.004486607142857127,
+              0.0683444306521019
+            ],
+            "recall": [
+              -0.045083950290851396,
+              -0.007461304588170233
+            ],
+            "f1": [
+              -0.025882437868136897,
+              0.015584361909702384
+            ],
+            "falseAlarmRate": [
+              -0.008157743884675746,
+              -0.003199104272966591
+            ]
+          }
+        },
+        "release": {
+          "groups": 49,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-tail",
+      "mode": "reliable-only",
+      "clips": 192,
+      "groups": 49,
+      "input": "7ba1cf4c8291a65d9a04b944ebb586c9d2ecdc087a19eb8d7a5c5b0fc47e1a10",
+      "annotations": "2ccdaa2080afcd2eff8c48abbd144d5aed9066e170f298fd134d23d088df48ef",
+      "intervals": {
+        "phase4": {
+          "groups": 49,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.03367315805317416,
+              0.15948161542651393
+            ],
+            "recall": [
+              -0.04955048023229841,
+              0.163049023957409
+            ],
+            "f1": [
+              0.0018742378367918233,
+              0.16393240883212523
+            ],
+            "falseAlarmRate": [
+              -0.02274917396913552,
+              -0.012339676034356446
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 49,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.03986239605388321,
+              0.1846564382127677
+            ],
+            "recall": [
+              -0.09524350649350649,
+              0.13376452820277102
+            ],
+            "f1": [
+              -0.01246375968783226,
+              0.1619492623604465
+            ],
+            "falseAlarmRate": [
+              -0.03060284891319885,
+              -0.019699761757466468
+            ]
+          }
+        },
+        "release": {
+          "groups": 49,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.03986239605388321,
+              0.1846564382127677
+            ],
+            "recall": [
+              -0.09524350649350649,
+              0.13376452820277102
+            ],
+            "f1": [
+              -0.01246375968783226,
+              0.1619492623604465
+            ],
+            "falseAlarmRate": [
+              -0.03060284891319885,
+              -0.019699761757466468
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 49,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.023784727520574544,
+              0.05959872668525981
+            ],
+            "recall": [
+              -0.08333333333333334,
+              -0.007159895775991839
+            ],
+            "f1": [
+              -0.04747763083886386,
+              0.02357373932077429
+            ],
+            "falseAlarmRate": [
+              -0.010961618745392383,
+              -0.004409259206400343
+            ]
+          }
+        },
+        "release": {
+          "groups": 49,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-end",
+      "mode": "full",
+      "clips": 159,
+      "groups": 141,
+      "input": "e3b94e85158d61d38afb9b99685292538b1ea682836f70378153826cb404e0f3",
+      "annotations": "78dee4d9e3468b9542f7f5e04d47ee3e1ffd60ce9b395812743296caad097fb8",
+      "intervals": {
+        "phase4": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.1460123141821015,
+              0.3468465367268598
+            ],
+            "recall": [
+              0.1092872621066516,
+              0.22424860853432277
+            ],
+            "f1": [
+              0.141929142084842,
+              0.2742131579712199
+            ],
+            "falseAlarmRate": [
+              -0.011092811793205587,
+              -0.000589836660617141
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.21996438305962115,
+              0.4484714269221888
+            ],
+            "recall": [
+              0.10321365444100752,
+              0.2275705731394353
+            ],
+            "f1": [
+              0.15034376337088157,
+              0.29316617585346616
+            ],
+            "falseAlarmRate": [
+              -0.016393711544253686,
+              -0.005066177726693171
+            ]
+          }
+        },
+        "release": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.18953496087395763,
+              0.40384615384615385
+            ],
+            "recall": [
+              0.11643437400446004,
+              0.23899371069182393
+            ],
+            "f1": [
+              0.15818068104401434,
+              0.29641865795053146
+            ],
+            "falseAlarmRate": [
+              -0.013734124637436286,
+              -0.0026676975503457934
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.01265129596142261,
+              0.15886520556294018
+            ],
+            "recall": [
+              -0.04487903225806452,
+              0.04243070953436803
+            ],
+            "f1": [
+              -0.036159129495292465,
+              0.06182183113112896
+            ],
+            "falseAlarmRate": [
+              -0.009550514079022335,
+              -0.001215029963783932
+            ]
+          }
+        },
+        "release": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.09452956350851802,
+              0.012923620332040205
+            ],
+            "recall": [
+              0.0,
+              0.03185223746529475
+            ],
+            "f1": [
+              -0.012890462042604654,
+              0.02846893999722157
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.005795421851510958
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-end",
+      "mode": "fast",
+      "clips": 159,
+      "groups": 141,
+      "input": "e3b94e85158d61d38afb9b99685292538b1ea682836f70378153826cb404e0f3",
+      "annotations": "78dee4d9e3468b9542f7f5e04d47ee3e1ffd60ce9b395812743296caad097fb8",
+      "intervals": {
+        "phase4": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.2869589854478588,
+              0.5174623195750512
+            ],
+            "recall": [
+              0.14187220195655778,
+              0.2727424242424242
+            ],
+            "f1": [
+              0.20238235472574717,
+              0.35289470404984424
+            ],
+            "falseAlarmRate": [
+              -0.013750512295081965,
+              -0.00260556745543881
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.2954340010272214,
+              0.5691750818251828
+            ],
+            "recall": [
+              0.07558139534883722,
+              0.2040900890743037
+            ],
+            "f1": [
+              0.12565076935539732,
+              0.2952295819505944
+            ],
+            "falseAlarmRate": [
+              -0.018227112418101387,
+              -0.005761567663313604
+            ]
+          }
+        },
+        "release": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.31000629518420975,
+              0.5722323176024251
+            ],
+            "recall": [
+              0.09201051174622177,
+              0.21623039123039112
+            ],
+            "f1": [
+              0.1481530089544288,
+              0.30624146344963576
+            ],
+            "falseAlarmRate": [
+              -0.018319903557786205,
+              -0.005892950955667221
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.044377022100706334,
+              0.10279860020931435
+            ],
+            "recall": [
+              -0.11250206953642386,
+              -0.024996118012422377
+            ],
+            "f1": [
+              -0.12064846373529471,
+              -0.018143936218373298
+            ],
+            "falseAlarmRate": [
+              -0.007330706763883361,
+              -0.0006245998716470113
+            ]
+          }
+        },
+        "release": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.033550959909655564,
+              0.056609867875773934
+            ],
+            "recall": [
+              0.0,
+              0.031451516598996886
+            ],
+            "f1": [
+              -0.0017934077252196672,
+              0.04096136991510026
+            ],
+            "falseAlarmRate": [
+              -0.0018382634706243007,
+              0.0018869114183064073
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-end",
+      "mode": "reliable-only",
+      "clips": 159,
+      "groups": 141,
+      "input": "e3b94e85158d61d38afb9b99685292538b1ea682836f70378153826cb404e0f3",
+      "annotations": "78dee4d9e3468b9542f7f5e04d47ee3e1ffd60ce9b395812743296caad097fb8",
+      "intervals": {
+        "phase4": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.2216915057407057,
+              0.4600162037037036
+            ],
+            "recall": [
+              0.09411277218069548,
+              0.2117686014803272
+            ],
+            "f1": [
+              0.13995233820921985,
+              0.28221250148278576
+            ],
+            "falseAlarmRate": [
+              -0.015092856402818069,
+              -0.004233085331883453
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.2737087135134712,
+              0.5394347319347317
+            ],
+            "recall": [
+              0.10982658959537572,
+              0.24516129032258063
+            ],
+            "f1": [
+              0.16566544947268608,
+              0.326098811026993
+            ],
+            "falseAlarmRate": [
+              -0.018227112418101387,
+              -0.005761567663313604
+            ]
+          }
+        },
+        "release": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.2812619047619047,
+              0.5507335150946121
+            ],
+            "recall": [
+              0.10057692307692308,
+              0.23180418829425442
+            ],
+            "f1": [
+              0.15404122950944374,
+              0.314665483937052
+            ],
+            "falseAlarmRate": [
+              -0.019016871931430476,
+              -0.006505443448478131
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0032770836726676578,
+              0.1312571955011513
+            ],
+            "recall": [
+              -0.01948370257193787,
+              0.06748673520145912
+            ],
+            "f1": [
+              -0.015378030826058504,
+              0.08404217894012676
+            ],
+            "falseAlarmRate": [
+              -0.00552511671525555,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.015385109114248985,
+              0.041165148657019056
+            ],
+            "recall": [
+              -0.033333333333333326,
+              0.0
+            ],
+            "f1": [
+              -0.035830856313343436,
+              0.003916055326998451
+            ],
+            "falseAlarmRate": [
+              -0.0019243413333157671,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-insert",
+      "mode": "full",
+      "clips": 161,
+      "groups": 117,
+      "input": "17ddcead6625d688a55ff98e5bf7d26f92ab9f2982aa2f43698e24c903382cf8",
+      "annotations": "9835cbe46367018323590fd7dc82274b7cfabf4417d1d1c21e3a9e82082f7f8b",
+      "intervals": {
+        "phase4": {
+          "groups": 117,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.20853542491049556,
+              0.06350127859561816
+            ],
+            "recall": [
+              0.1411764705882353,
+              0.30208938953488373
+            ],
+            "f1": [
+              0.10313215294406093,
+              0.2821045330657849
+            ],
+            "falseAlarmRate": [
+              0.005257347708216789,
+              0.021298201444288192
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 117,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.21626269510185908,
+              0.05520045342905711
+            ],
+            "recall": [
+              0.1411764705882353,
+              0.30208938953488373
+            ],
+            "f1": [
+              0.09954789500069688,
+              0.2779670636601596
+            ],
+            "falseAlarmRate": [
+              0.005999999999999999,
+              0.02218324854657664
+            ]
+          }
+        },
+        "release": {
+          "groups": 117,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.21626269510185908,
+              0.05520045342905711
+            ],
+            "recall": [
+              0.1411764705882353,
+              0.30208938953488373
+            ],
+            "f1": [
+              0.09954789500069688,
+              0.2779670636601596
+            ],
+            "falseAlarmRate": [
+              0.005999999999999999,
+              0.02218324854657664
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 117,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.03474944398488778,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              -0.011043392030400268,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.003131605814098074
+            ]
+          }
+        },
+        "release": {
+          "groups": 117,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-insert",
+      "mode": "fast",
+      "clips": 161,
+      "groups": 117,
+      "input": "17ddcead6625d688a55ff98e5bf7d26f92ab9f2982aa2f43698e24c903382cf8",
+      "annotations": "9835cbe46367018323590fd7dc82274b7cfabf4417d1d1c21e3a9e82082f7f8b",
+      "intervals": {
+        "phase4": {
+          "groups": 117,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.32884216831386637,
+              0.022234848484848448
+            ],
+            "recall": [
+              0.1440375302663438,
+              0.3030388151174668
+            ],
+            "f1": [
+              0.14862830002480282,
+              0.33765208475734787
+            ],
+            "falseAlarmRate": [
+              0.006616231036487892,
+              0.021944172482656815
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 117,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.32884216831386637,
+              0.022234848484848448
+            ],
+            "recall": [
+              0.1440375302663438,
+              0.3030388151174668
+            ],
+            "f1": [
+              0.14862830002480282,
+              0.33765208475734787
+            ],
+            "falseAlarmRate": [
+              0.006616231036487892,
+              0.021944172482656815
+            ]
+          }
+        },
+        "release": {
+          "groups": 117,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.32884216831386637,
+              0.022234848484848448
+            ],
+            "recall": [
+              0.1440375302663438,
+              0.3030388151174668
+            ],
+            "f1": [
+              0.14862830002480282,
+              0.33765208475734787
+            ],
+            "falseAlarmRate": [
+              0.006616231036487892,
+              0.021944172482656815
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 117,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 117,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-insert",
+      "mode": "reliable-only",
+      "clips": 161,
+      "groups": 117,
+      "input": "17ddcead6625d688a55ff98e5bf7d26f92ab9f2982aa2f43698e24c903382cf8",
+      "annotations": "9835cbe46367018323590fd7dc82274b7cfabf4417d1d1c21e3a9e82082f7f8b",
+      "intervals": {
+        "phase4": {
+          "groups": 117,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.2407679738562091,
+              0.03249719030969021
+            ],
+            "recall": [
+              0.16128105302187618,
+              0.32608695652173914
+            ],
+            "f1": [
+              0.12003701600257327,
+              0.30150143678160907
+            ],
+            "falseAlarmRate": [
+              0.007736464080150303,
+              0.022923995774998637
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 117,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.25090320482915585,
+              0.023971638207465246
+            ],
+            "recall": [
+              0.16128105302187618,
+              0.32608695652173914
+            ],
+            "f1": [
+              0.11686281741893527,
+              0.29869787429045114
+            ],
+            "falseAlarmRate": [
+              0.008286508846050778,
+              0.023964055299539166
+            ]
+          }
+        },
+        "release": {
+          "groups": 117,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.25090320482915585,
+              0.023971638207465246
+            ],
+            "recall": [
+              0.16128105302187618,
+              0.32608695652173914
+            ],
+            "f1": [
+              0.11686281741893527,
+              0.29869787429045114
+            ],
+            "falseAlarmRate": [
+              0.008286508846050778,
+              0.023964055299539166
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 117,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.03474944398488778,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              -0.011043392030400268,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.003131605814098074
+            ]
+          }
+        },
+        "release": {
+          "groups": 117,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-phrase",
+      "mode": "full",
+      "clips": 192,
+      "groups": 47,
+      "input": "432bf22f95cc4fe9f4c0c4fdc98f8864081f54dff001c16a50e06cd84c711de8",
+      "annotations": "84283f132c721dc4e6f6c55c987730fe709132a4f7de19a534ce5f5e4fc48f66",
+      "intervals": {
+        "phase4": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.0023774168725355592,
+              0.17408555038192455
+            ],
+            "recall": [
+              -0.09143043884220353,
+              -0.006655279503105586
+            ],
+            "f1": [
+              -0.02906349557350192,
+              0.07935512718692679
+            ],
+            "falseAlarmRate": [
+              -0.015518529392303105,
+              -0.0009727626459143969
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.012365881359314308,
+              0.1597832370126562
+            ],
+            "recall": [
+              -0.11927841564577274,
+              0.027027027027026976
+            ],
+            "f1": [
+              -0.042170792039956495,
+              0.09018634243714622
+            ],
+            "falseAlarmRate": [
+              -0.014474515509523294,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.020359298595964116,
+              0.1451663499831278
+            ],
+            "recall": [
+              -0.11927841564577274,
+              0.027027027027026976
+            ],
+            "f1": [
+              -0.0463859031690254,
+              0.08181696609672663
+            ],
+            "falseAlarmRate": [
+              -0.013182499132237119,
+              0.0006143997193720941
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.060135767002572275,
+              0.03522486814135205
+            ],
+            "recall": [
+              -0.07000675675675681,
+              0.06701102920002301
+            ],
+            "f1": [
+              -0.06303661964376246,
+              0.046336936033405156
+            ],
+            "falseAlarmRate": [
+              -0.0016824207293526785,
+              0.003302466813618167
+            ]
+          }
+        },
+        "release": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.030560723676420005,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              -0.015164112760895174,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.002275709433042409
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-phrase",
+      "mode": "fast",
+      "clips": 192,
+      "groups": 47,
+      "input": "432bf22f95cc4fe9f4c0c4fdc98f8864081f54dff001c16a50e06cd84c711de8",
+      "annotations": "84283f132c721dc4e6f6c55c987730fe709132a4f7de19a534ce5f5e4fc48f66",
+      "intervals": {
+        "phase4": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.012712522552933191,
+              0.16874737348421553
+            ],
+            "recall": [
+              -0.09143043884220353,
+              -0.006655279503105692
+            ],
+            "f1": [
+              -0.03466138348896238,
+              0.07605772166311109
+            ],
+            "falseAlarmRate": [
+              -0.014127405842022121,
+              -0.000254585009902367
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.03391823417855865,
+              0.14479687074914896
+            ],
+            "recall": [
+              -0.1288701363485202,
+              0.0332024658023784
+            ],
+            "f1": [
+              -0.05724283612057642,
+              0.08103888780041836
+            ],
+            "falseAlarmRate": [
+              -0.01240714988965274,
+              0.0017484629413005001
+            ]
+          }
+        },
+        "release": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.04141787332718352,
+              0.12681703632844948
+            ],
+            "recall": [
+              -0.1288701363485202,
+              0.0332024658023784
+            ],
+            "f1": [
+              -0.061477299386802145,
+              0.07328213946792797
+            ],
+            "falseAlarmRate": [
+              -0.01107136203291745,
+              0.0023989485981308276
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.08203956083299999,
+              0.028084764697667925
+            ],
+            "recall": [
+              -0.08110083767978511,
+              0.0742455843055464
+            ],
+            "f1": [
+              -0.07726091990240835,
+              0.047257656874060236
+            ],
+            "falseAlarmRate": [
+              -0.001073437366355822,
+              0.0048204496819394295
+            ]
+          }
+        },
+        "release": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.03132291335962671,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              -0.015324051784228795,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.002275709433042409
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-phrase",
+      "mode": "reliable-only",
+      "clips": 192,
+      "groups": 47,
+      "input": "432bf22f95cc4fe9f4c0c4fdc98f8864081f54dff001c16a50e06cd84c711de8",
+      "annotations": "84283f132c721dc4e6f6c55c987730fe709132a4f7de19a534ce5f5e4fc48f66",
+      "intervals": {
+        "phase4": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.002778246708955723,
+              0.17443965506384113
+            ],
+            "recall": [
+              -0.09143043884220353,
+              -0.006655279503105583
+            ],
+            "f1": [
+              -0.02952629294239376,
+              0.07935512718692679
+            ],
+            "falseAlarmRate": [
+              -0.015518529392303105,
+              -0.0009727626459143969
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.012890091218732884,
+              0.1602076614565589
+            ],
+            "recall": [
+              -0.11927841564577274,
+              0.027027027027026973
+            ],
+            "f1": [
+              -0.043133058249505696,
+              0.09018204891227867
+            ],
+            "falseAlarmRate": [
+              -0.014474515509523294,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.020567651976311243,
+              0.14530049665680844
+            ],
+            "recall": [
+              -0.11927841564577274,
+              0.027027027027026973
+            ],
+            "f1": [
+              -0.04657397696591485,
+              0.08193156363197558
+            ],
+            "falseAlarmRate": [
+              -0.013182499132237119,
+              0.0006143997193720941
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.06076555874230716,
+              0.03545340499122279
+            ],
+            "recall": [
+              -0.07000675675675672,
+              0.06701102920002301
+            ],
+            "f1": [
+              -0.06329148253896219,
+              0.046967543373517745
+            ],
+            "falseAlarmRate": [
+              -0.0016824207293526785,
+              0.003302466813618167
+            ]
+          }
+        },
+        "release": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.030657417865432073,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              -0.01511226006318508,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.002275709433042409
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-loop",
+      "mode": "full",
+      "clips": 192,
+      "groups": 47,
+      "input": "bfc030d8b0d0e9d74e29d5a83d7c0eb9e7947f126df01f387fe4eb7189d40a9e",
+      "annotations": "31b6c26d6bcc4de61d9d8dea85106e5f485ca8824dbd14be33bc22982a08b12c",
+      "intervals": {
+        "phase4": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0472294983767565,
+              0.15549362380205764
+            ],
+            "recall": [
+              -0.017452242524916974,
+              0.1777777777777778
+            ],
+            "f1": [
+              0.0328428778428779,
+              0.16137251181138798
+            ],
+            "falseAlarmRate": [
+              -0.017730771074375217,
+              -0.005614849208065235
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.1541208437761069,
+              0.28404006532139875
+            ],
+            "recall": [
+              0.011234385788713747,
+              0.20110093487207006
+            ],
+            "f1": [
+              0.11498784078567224,
+              0.2375269677885195
+            ],
+            "falseAlarmRate": [
+              -0.03298845000919335,
+              -0.014794056962273273
+            ]
+          }
+        },
+        "release": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.1541208437761069,
+              0.28404006532139875
+            ],
+            "recall": [
+              0.011234385788713747,
+              0.20110093487207006
+            ],
+            "f1": [
+              0.11498784078567224,
+              0.2375269677885195
+            ],
+            "falseAlarmRate": [
+              -0.03298845000919335,
+              -0.014794056962273273
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.05934553651601318,
+              0.1769744892727126
+            ],
+            "recall": [
+              0.0,
+              0.04762474367737528
+            ],
+            "f1": [
+              0.04245780802528028,
+              0.12056197222562283
+            ],
+            "falseAlarmRate": [
+              -0.01942858479846498,
+              -0.0056677977473039995
+            ]
+          }
+        },
+        "release": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-loop",
+      "mode": "fast",
+      "clips": 192,
+      "groups": 47,
+      "input": "bfc030d8b0d0e9d74e29d5a83d7c0eb9e7947f126df01f387fe4eb7189d40a9e",
+      "annotations": "31b6c26d6bcc4de61d9d8dea85106e5f485ca8824dbd14be33bc22982a08b12c",
+      "intervals": {
+        "phase4": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.036721936787831526,
+              0.13622762910493727
+            ],
+            "recall": [
+              -0.022919960251140556,
+              0.16039231477220425
+            ],
+            "f1": [
+              0.018533314684996475,
+              0.14456322757228246
+            ],
+            "falseAlarmRate": [
+              -0.01301943673625529,
+              -0.0036524201088891893
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.15613915543554252,
+              0.28359606454452907
+            ],
+            "recall": [
+              0.013419106729227387,
+              0.19216063348416285
+            ],
+            "f1": [
+              0.10750374618246925,
+              0.22588556198623574
+            ],
+            "falseAlarmRate": [
+              -0.028682659197524704,
+              -0.011960029615930318
+            ]
+          }
+        },
+        "release": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.15613915543554252,
+              0.28359606454452907
+            ],
+            "recall": [
+              0.013419106729227387,
+              0.19216063348416285
+            ],
+            "f1": [
+              0.10750374618246925,
+              0.22588556198623574
+            ],
+            "falseAlarmRate": [
+              -0.028682659197524704,
+              -0.011960029615930318
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.07347935159277906,
+              0.19713791157357652
+            ],
+            "recall": [
+              0.0,
+              0.06472222222222213
+            ],
+            "f1": [
+              0.048027686436981784,
+              0.13000998808419056
+            ],
+            "falseAlarmRate": [
+              -0.018863140570987865,
+              -0.005903083252497644
+            ]
+          }
+        },
+        "release": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-loop",
+      "mode": "reliable-only",
+      "clips": 192,
+      "groups": 47,
+      "input": "bfc030d8b0d0e9d74e29d5a83d7c0eb9e7947f126df01f387fe4eb7189d40a9e",
+      "annotations": "31b6c26d6bcc4de61d9d8dea85106e5f485ca8824dbd14be33bc22982a08b12c",
+      "intervals": {
+        "phase4": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0471288326642049,
+              0.16003194928591333
+            ],
+            "recall": [
+              -0.017452242524916974,
+              0.1777777777777778
+            ],
+            "f1": [
+              0.030294537835135034,
+              0.16423145668764225
+            ],
+            "falseAlarmRate": [
+              -0.017730771074375217,
+              -0.005614849208065235
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.15525598576459415,
+              0.28900917847214636
+            ],
+            "recall": [
+              0.011234385788713854,
+              0.20110093487207006
+            ],
+            "f1": [
+              0.10860436976671037,
+              0.23744194760810822
+            ],
+            "falseAlarmRate": [
+              -0.03298845000919335,
+              -0.014794056962273273
+            ]
+          }
+        },
+        "release": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.15525598576459415,
+              0.28900917847214636
+            ],
+            "recall": [
+              0.011234385788713854,
+              0.20110093487207006
+            ],
+            "f1": [
+              0.10860436976671037,
+              0.23744194760810822
+            ],
+            "falseAlarmRate": [
+              -0.03298845000919335,
+              -0.014794056962273273
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.06051626367707655,
+              0.1798474132912338
+            ],
+            "recall": [
+              0.0,
+              0.04762474367737528
+            ],
+            "f1": [
+              0.04145314375323804,
+              0.1183623379100218
+            ],
+            "falseAlarmRate": [
+              -0.01942858479846498,
+              -0.0056677977473039995
+            ]
+          }
+        },
+        "release": {
+          "groups": 47,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-repeat",
+      "mode": "full",
+      "clips": 159,
+      "groups": 141,
+      "input": "d7befbfa9a041f6075f3563a085f7c5d7e34c1559f2794af1c80fa4f658fb361",
+      "annotations": "f015a3959919faddd57052bd614eb9fb845b3706807bcc04485c153c54b31ee3",
+      "intervals": {
+        "phase4": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.0585926812585499,
+              0.03333806198166736
+            ],
+            "recall": [
+              0.18364138108073416,
+              0.3149209112237947
+            ],
+            "f1": [
+              0.15129057360396797,
+              0.27737818371141726
+            ],
+            "falseAlarmRate": [
+              0.0006042204854269744,
+              0.0051579626047711154
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.054278552330022836,
+              0.04171786889097733
+            ],
+            "recall": [
+              0.21787709497206703,
+              0.36363636363636365
+            ],
+            "f1": [
+              0.1792873186965801,
+              0.31637047434953364
+            ],
+            "falseAlarmRate": [
+              0.0006042204854269744,
+              0.0051579626047711154
+            ]
+          }
+        },
+        "release": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.054278552330022836,
+              0.04171786889097733
+            ],
+            "recall": [
+              0.21787709497206703,
+              0.36363636363636365
+            ],
+            "f1": [
+              0.1792873186965801,
+              0.31637047434953364
+            ],
+            "falseAlarmRate": [
+              0.0006042204854269744,
+              0.0051579626047711154
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0005488170110811597,
+              0.013403300035812037
+            ],
+            "recall": [
+              0.011049723756906157,
+              0.08374605468865225
+            ],
+            "f1": [
+              0.008443140258955609,
+              0.06257626490016768
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-repeat",
+      "mode": "fast",
+      "clips": 159,
+      "groups": 141,
+      "input": "d7befbfa9a041f6075f3563a085f7c5d7e34c1559f2794af1c80fa4f658fb361",
+      "annotations": "f015a3959919faddd57052bd614eb9fb845b3706807bcc04485c153c54b31ee3",
+      "intervals": {
+        "phase4": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.06250134814495255,
+              0.029568266966893384
+            ],
+            "recall": [
+              0.1901258860351652,
+              0.3231707317073171
+            ],
+            "f1": [
+              0.1693956195520247,
+              0.29957052930160893
+            ],
+            "falseAlarmRate": [
+              0.0006042204854269744,
+              0.0051579626047711154
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.06344334060528158,
+              0.02259450830140486
+            ],
+            "recall": [
+              0.22291224345364474,
+              0.36197661042944773
+            ],
+            "f1": [
+              0.19417589603162635,
+              0.3264526628075132
+            ],
+            "falseAlarmRate": [
+              0.0006397850386086171,
+              0.006043214354585436
+            ]
+          }
+        },
+        "release": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.06344334060528158,
+              0.02259450830140486
+            ],
+            "recall": [
+              0.22291224345364474,
+              0.36197661042944773
+            ],
+            "f1": [
+              0.19417589603162635,
+              0.3264526628075132
+            ],
+            "falseAlarmRate": [
+              0.0006397850386086171,
+              0.006043214354585436
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.019691330445221526,
+              0.005892411049615547
+            ],
+            "recall": [
+              0.007245073506412294,
+              0.07027821939586636
+            ],
+            "f1": [
+              0.005822292811933921,
+              0.0496253915193044
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0019367333763718525
+            ]
+          }
+        },
+        "release": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "test-repeat",
+      "mode": "reliable-only",
+      "clips": 159,
+      "groups": 141,
+      "input": "d7befbfa9a041f6075f3563a085f7c5d7e34c1559f2794af1c80fa4f658fb361",
+      "annotations": "f015a3959919faddd57052bd614eb9fb845b3706807bcc04485c153c54b31ee3",
+      "intervals": {
+        "phase4": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.055820215410107725,
+              0.07255759343967474
+            ],
+            "recall": [
+              0.1794871794871795,
+              0.30771604938271596
+            ],
+            "f1": [
+              0.18269640492108685,
+              0.3196169996463932
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.004347961280553752
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.054359214251674955,
+              0.08287066171655616
+            ],
+            "recall": [
+              0.25882147264500205,
+              0.395388780401207
+            ],
+            "f1": [
+              0.2563269035288643,
+              0.385828356974602
+            ],
+            "falseAlarmRate": [
+              0.0006042204854269744,
+              0.0051579626047711154
+            ]
+          }
+        },
+        "release": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.04482840856077188,
+              0.0873917162166716
+            ],
+            "recall": [
+              0.24712474645030427,
+              0.3851027100176966
+            ],
+            "f1": [
+              0.25044946011967995,
+              0.37797343147414636
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.004347961280553752
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.0228897484831757,
+              0.02225920747735826
+            ],
+            "recall": [
+              0.046666666666666745,
+              0.12838120942171222
+            ],
+            "f1": [
+              0.03629989572712553,
+              0.10558820365527792
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.00198807157057654
+            ]
+          }
+        },
+        "release": {
+          "groups": 141,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.0032532532532532077,
+              0.02958130219313722
+            ],
+            "recall": [
+              -0.031092130829015543,
+              0.0
+            ],
+            "f1": [
+              -0.022866520585313445,
+              0.005223002229887518
+            ],
+            "falseAlarmRate": [
+              -0.00198807157057654,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "songs",
+      "mode": "full",
+      "clips": 20,
+      "groups": 20,
+      "input": "3baa84b992812438839e1d2dd1fb90c2094ee3ebee24b9dadd333fe9eef611bc",
+      "annotations": "3563cd32fd33b89fe43a04298d1d471647e10b23d39b247ddfb38f299b835416",
+      "intervals": {
+        "phase4": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "songs",
+      "mode": "fast",
+      "clips": 20,
+      "groups": 20,
+      "input": "3baa84b992812438839e1d2dd1fb90c2094ee3ebee24b9dadd333fe9eef611bc",
+      "annotations": "3563cd32fd33b89fe43a04298d1d471647e10b23d39b247ddfb38f299b835416",
+      "intervals": {
+        "phase4": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "songs",
+      "mode": "reliable-only",
+      "clips": 20,
+      "groups": 20,
+      "input": "3baa84b992812438839e1d2dd1fb90c2094ee3ebee24b9dadd333fe9eef611bc",
+      "annotations": "3563cd32fd33b89fe43a04298d1d471647e10b23d39b247ddfb38f299b835416",
+      "intervals": {
+        "phase4": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "songs-minus",
+      "mode": "full",
+      "clips": 40,
+      "groups": 20,
+      "input": "0eb1b5fda92bf61830b372d5cfc9d1d6bc4b39cbb636f012a6381d0e492d6081",
+      "annotations": "347dc656d8224c73db7a7a1dcfbb212d2af8be3f0170f941524e6a5999e517d5",
+      "intervals": {
+        "phase4": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "songs-minus",
+      "mode": "fast",
+      "clips": 40,
+      "groups": 20,
+      "input": "0eb1b5fda92bf61830b372d5cfc9d1d6bc4b39cbb636f012a6381d0e492d6081",
+      "annotations": "347dc656d8224c73db7a7a1dcfbb212d2af8be3f0170f941524e6a5999e517d5",
+      "intervals": {
+        "phase4": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "songs-minus",
+      "mode": "reliable-only",
+      "clips": 40,
+      "groups": 20,
+      "input": "0eb1b5fda92bf61830b372d5cfc9d1d6bc4b39cbb636f012a6381d0e492d6081",
+      "annotations": "347dc656d8224c73db7a7a1dcfbb212d2af8be3f0170f941524e6a5999e517d5",
+      "intervals": {
+        "phase4": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "songs-stems",
+      "mode": "full",
+      "clips": 20,
+      "groups": 20,
+      "input": "f41c5112b470917a44c2961ef924a14866a4132745a38ef3c3fe4ae71bf2124b",
+      "annotations": "06b929534df3827ea27e0bb3328e3f467c0210dfbfa0211cc10ae61269e579f3",
+      "intervals": {
+        "phase4": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "falseAlarmRate": [
+              0.0,
+              0.01875
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "falseAlarmRate": [
+              0.0,
+              0.01875
+            ]
+          }
+        },
+        "release": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "falseAlarmRate": [
+              0.0,
+              0.01875
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "songs-stems",
+      "mode": "fast",
+      "clips": 20,
+      "groups": 20,
+      "input": "f41c5112b470917a44c2961ef924a14866a4132745a38ef3c3fe4ae71bf2124b",
+      "annotations": "06b929534df3827ea27e0bb3328e3f467c0210dfbfa0211cc10ae61269e579f3",
+      "intervals": {
+        "phase4": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "falseAlarmRate": [
+              0.0,
+              0.01875
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "falseAlarmRate": [
+              0.0,
+              0.01875
+            ]
+          }
+        },
+        "release": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "falseAlarmRate": [
+              0.0,
+              0.01875
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "songs-stems",
+      "mode": "reliable-only",
+      "clips": 20,
+      "groups": 20,
+      "input": "f41c5112b470917a44c2961ef924a14866a4132745a38ef3c3fe4ae71bf2124b",
+      "annotations": "06b929534df3827ea27e0bb3328e3f467c0210dfbfa0211cc10ae61269e579f3",
+      "intervals": {
+        "phase4": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "falseAlarmRate": [
+              0.0,
+              0.01875
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "falseAlarmRate": [
+              0.0,
+              0.01875
+            ]
+          }
+        },
+        "release": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "falseAlarmRate": [
+              0.0,
+              0.01875
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "release": {
+          "groups": 20,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "music-clips",
+      "mode": "full",
+      "clips": 90,
+      "groups": 27,
+      "input": "ae8c31df11281d8b30b4d451280e4dc9265ee9d06af31c85572fa72858ed994a",
+      "annotations": "b976b888361dfc3bd55178b935cc2733847c6066ad25a1a9e16fded8a72ffcee",
+      "intervals": {
+        "phase4": {
+          "groups": 27,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.03191489361702127
+            ],
+            "f1": [
+              0.0,
+              0.036915639871887444
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 27,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.05769230769230771,
+              0.0
+            ],
+            "recall": [
+              0.19090909090909092,
+              0.3804347826086956
+            ],
+            "f1": [
+              0.19018168993983922,
+              0.3781000701020791
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.04838709677419355
+            ]
+          }
+        },
+        "release": {
+          "groups": 27,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.05769230769230771,
+              0.0
+            ],
+            "recall": [
+              0.19090909090909092,
+              0.3804347826086956
+            ],
+            "f1": [
+              0.19018168993983922,
+              0.3781000701020791
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.04838709677419355
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 27,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.05769230769230771,
+              0.0
+            ],
+            "recall": [
+              0.18085106382978722,
+              0.37261029411764673
+            ],
+            "f1": [
+              0.1788809787478597,
+              0.36767251927207156
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.04838709677419355
+            ]
+          }
+        },
+        "release": {
+          "groups": 27,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "music-clips",
+      "mode": "fast",
+      "clips": 90,
+      "groups": 27,
+      "input": "ae8c31df11281d8b30b4d451280e4dc9265ee9d06af31c85572fa72858ed994a",
+      "annotations": "b976b888361dfc3bd55178b935cc2733847c6066ad25a1a9e16fded8a72ffcee",
+      "intervals": {
+        "phase4": {
+          "groups": 27,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.03191489361702127
+            ],
+            "f1": [
+              0.0,
+              0.036915639871887444
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 27,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.0615625,
+              0.0
+            ],
+            "recall": [
+              0.13827179808093448,
+              0.35002659574468076
+            ],
+            "f1": [
+              0.14532088387875255,
+              0.3491263266979503
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.04838709677419355
+            ]
+          }
+        },
+        "release": {
+          "groups": 27,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.06252480158730159,
+              0.0
+            ],
+            "recall": [
+              0.12727272727272732,
+              0.346960958296362
+            ],
+            "f1": [
+              0.1317419186652763,
+              0.3458251804084137
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.04838709677419355
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 27,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.0615625,
+              0.0
+            ],
+            "recall": [
+              0.12765435961618693,
+              0.3404376208897485
+            ],
+            "f1": [
+              0.13124841607036372,
+              0.34156085508812617
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.04838709677419355
+            ]
+          }
+        },
+        "release": {
+          "groups": 27,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.001612903225806539,
+              0.0
+            ],
+            "recall": [
+              -0.02941176470588236,
+              0.0
+            ],
+            "f1": [
+              -0.025138311216742613,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "dataset": "music-clips",
+      "mode": "reliable-only",
+      "clips": 90,
+      "groups": 27,
+      "input": "ae8c31df11281d8b30b4d451280e4dc9265ee9d06af31c85572fa72858ed994a",
+      "annotations": "b976b888361dfc3bd55178b935cc2733847c6066ad25a1a9e16fded8a72ffcee",
+      "intervals": {
+        "phase4": {
+          "groups": 27,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.03191489361702127
+            ],
+            "f1": [
+              0.0,
+              0.036915639871887444
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "phase5": {
+          "groups": 27,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.05769230769230771,
+              0.0
+            ],
+            "recall": [
+              0.19090909090909092,
+              0.3804347826086956
+            ],
+            "f1": [
+              0.19018168993983922,
+              0.3781000701020791
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.04838709677419355
+            ]
+          }
+        },
+        "release": {
+          "groups": 27,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.05769230769230771,
+              0.0
+            ],
+            "recall": [
+              0.19090909090909092,
+              0.3804347826086956
+            ],
+            "f1": [
+              0.19018168993983922,
+              0.3781000701020791
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.04838709677419355
+            ]
+          }
+        }
+      },
+      "versusPrevious": {
+        "phase5": {
+          "groups": 27,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.05769230769230771,
+              0.0
+            ],
+            "recall": [
+              0.18085106382978722,
+              0.37261029411764673
+            ],
+            "f1": [
+              0.1788809787478597,
+              0.36767251927207156
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.04838709677419355
+            ]
+          }
+        },
+        "release": {
+          "groups": 27,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              0.0,
+              0.0
+            ],
+            "recall": [
+              0.0,
+              0.0
+            ],
+            "f1": [
+              0.0,
+              0.0
+            ],
+            "falseAlarmRate": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

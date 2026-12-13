@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="485" viewBox="0 0 950 485" role="img" aria-labelledby="t d">
+<title id="t">Change in micro F1 versus the revised local model</title>
+<desc id="d">Points to the right of zero favor using Astra. Horizontal lines show 95% paired bootstrap intervals.</desc>
+<rect width="950" height="485" rx="14" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="25" y="36" text-anchor="start" font-size="24" font-weight="bold" fill="#233548">Change in micro F1 versus the local release</text>
+<text x="25" y="65" text-anchor="start" font-size="16" font-weight="normal" fill="#4D6072">Percentage points. A positive value favors using Astra. Lines show paired 95% intervals.</text>
+<text x="736" y="100" text-anchor="end" font-size="15" font-weight="bold" fill="#233548">Change</text>
+<text x="843" y="100" text-anchor="middle" font-size="15" font-weight="bold" fill="#233548">95% interval</text>
+<path d="M300.0 110V447" stroke="#dae1ea" stroke-width="1"/>
+<text x="300.0" y="100" text-anchor="middle" font-size="14" font-weight="normal" fill="#233548">−6</text>
+<path d="M359.33 110V447" stroke="#dae1ea" stroke-width="1"/>
+<text x="359.33" y="100" text-anchor="middle" font-size="14" font-weight="normal" fill="#233548">−3</text>
+<path d="M418.67 110V447" stroke="#425367" stroke-width="1.6"/>
+<text x="418.67" y="100" text-anchor="middle" font-size="14" font-weight="bold" fill="#233548">0</text>
+<path d="M478.0 110V447" stroke="#dae1ea" stroke-width="1"/>
+<text x="478.0" y="100" text-anchor="middle" font-size="14" font-weight="normal" fill="#233548">3</text>
+<path d="M537.33 110V447" stroke="#dae1ea" stroke-width="1"/>
+<text x="537.33" y="100" text-anchor="middle" font-size="14" font-weight="normal" fill="#233548">6</text>
+<path d="M596.67 110V447" stroke="#dae1ea" stroke-width="1"/>
+<text x="596.67" y="100" text-anchor="middle" font-size="14" font-weight="normal" fill="#233548">9</text>
+<path d="M656.0 110V447" stroke="#dae1ea" stroke-width="1"/>
+<text x="656.0" y="100" text-anchor="middle" font-size="14" font-weight="normal" fill="#233548">12</text>
+<text x="25" y="135" text-anchor="start" font-size="17" font-weight="bold" fill="#2857a4">Primary, 1,402 clips</text>
+<text x="25" y="171" text-anchor="start" font-size="16" font-weight="normal" fill="#233548">Astra on all 44 labels</text>
+<path d="M342.41 166H456.11M342.41 161v10M456.11 161v10" fill="none" stroke="#2857a4" stroke-width="2.6"/>
+<circle cx="402.09" cy="166" r="6.5" fill="#2857a4" stroke="white" stroke-width="1.5"/>
+<text x="736" y="171" text-anchor="end" font-size="17" font-weight="bold" fill="#2857a4">−0.84</text>
+<text x="843" y="171" text-anchor="middle" font-size="16" font-weight="normal" fill="#233548">−3.86 to +1.89</text>
+<text x="25" y="210" text-anchor="start" font-size="16" font-weight="normal" fill="#233548">Astra for drums and siren</text>
+<path d="M428.24 205H449.69M428.24 200v10M449.69 200v10" fill="none" stroke="#2857a4" stroke-width="2.6"/>
+<circle cx="438.48" cy="205" r="6.5" fill="#2857a4" stroke="white" stroke-width="1.5"/>
+<text x="736" y="210" text-anchor="end" font-size="17" font-weight="bold" fill="#2857a4">+1.00</text>
+<text x="843" y="210" text-anchor="middle" font-size="16" font-weight="normal" fill="#233548">+0.48 to +1.57</text>
+<text x="25" y="249" text-anchor="start" font-size="16" font-weight="normal" fill="#233548">Astra on clips of 10–30 s</text>
+<path d="M407.37 244H485.78M407.37 239v10M485.78 239v10" fill="none" stroke="#2857a4" stroke-width="2.6"/>
+<circle cx="447.43" cy="244" r="6.5" fill="#2857a4" stroke="white" stroke-width="1.5"/>
+<text x="736" y="249" text-anchor="end" font-size="17" font-weight="bold" fill="#2857a4">+1.45</text>
+<text x="843" y="249" text-anchor="middle" font-size="16" font-weight="normal" fill="#233548">−0.57 to +3.39</text>
+<text x="25" y="309" text-anchor="start" font-size="17" font-weight="bold" fill="#02715d">Other uploaders, 1,193 clips</text>
+<text x="25" y="345" text-anchor="start" font-size="16" font-weight="normal" fill="#233548">Astra on all 44 labels</text>
+<path d="M505.52 340H627.44M505.52 335v10M627.44 335v10" fill="none" stroke="#02715d" stroke-width="2.6"/>
+<circle cx="567.21" cy="340" r="6.5" fill="#02715d" stroke="white" stroke-width="1.5"/>
+<text x="736" y="345" text-anchor="end" font-size="17" font-weight="bold" fill="#02715d">+7.51</text>
+<text x="843" y="345" text-anchor="middle" font-size="16" font-weight="normal" fill="#233548">+4.39 to +10.56</text>
+<text x="25" y="384" text-anchor="start" font-size="16" font-weight="normal" fill="#233548">Astra for drums and siren</text>
+<path d="M415.8 379H424.71M415.8 374v10M424.71 374v10" fill="none" stroke="#02715d" stroke-width="2.6"/>
+<circle cx="420.0" cy="379" r="6.5" fill="#02715d" stroke="white" stroke-width="1.5"/>
+<text x="736" y="384" text-anchor="end" font-size="17" font-weight="bold" fill="#02715d">+0.07</text>
+<text x="843" y="384" text-anchor="middle" font-size="16" font-weight="normal" fill="#233548">−0.14 to +0.31</text>
+<text x="25" y="423" text-anchor="start" font-size="16" font-weight="normal" fill="#233548">Astra on clips of 10–30 s</text>
+<path d="M469.15 418H570.99M469.15 413v10M570.99 413v10" fill="none" stroke="#02715d" stroke-width="2.6"/>
+<circle cx="519.35" cy="418" r="6.5" fill="#02715d" stroke="white" stroke-width="1.5"/>
+<text x="736" y="423" text-anchor="end" font-size="17" font-weight="bold" fill="#02715d">+5.09</text>
+<text x="843" y="423" text-anchor="middle" font-size="16" font-weight="normal" fill="#233548">+2.55 to +7.70</text>
+<path d="M25 271H926" stroke="#d1dae3"/>
+<text x="25" y="469" text-anchor="start" font-size="14" font-weight="normal" fill="#4D6072">Paired by uploader within each group, 2,000 resamples. Both combinations were explored after the first comparison.</text>
+</g>
+</svg>

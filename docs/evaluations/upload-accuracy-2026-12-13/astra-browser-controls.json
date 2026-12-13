@@ -1,0 +1,92 @@
+{
+  "model": "gpt-6.3-astra",
+  "source": "agents",
+  "manifest": "9824ff339699403f4e3aa9ac191c12e80d08e13694e04a99d14bb8ab22ccfb96",
+  "clips": 54,
+  "reusedOneShots": 36,
+  "promptSha256": "e4189094c921896fed31e2bfd44f4ebf3b818cc816b587e99111823a3cf75a35",
+  "recordingsSha256": "e21900c939286dd39653ac176f5386add85543ec9a74cdf4b31d933746d3ef2a",
+  "hitAnswersSha256": "6d5684ee65bc15ca8baafc97fff2e8eee867b9f13c3ff156bcdfbebfb6548ae9",
+  "supplementalAnswersSha256": "c77b069787fb1bc86d73f05468a4775371f953cd1476f008097cc1b663cbe6a0",
+  "predictionsSha256": "86120100b598ee193ffe6891b1736cf3b45fe94abf2ea2935343d1a399d748b3",
+  "parts": {
+    "all": {
+      "tp": 36,
+      "fp": 38,
+      "fn": 35,
+      "positives": 71,
+      "negatives": 630,
+      "precision": 0.4864864864864865,
+      "recall": 0.5070422535211268,
+      "falseAlarmRate": 0.06031746031746032,
+      "f1": 0.496551724137931,
+      "macroF1": 0.5189208227669766,
+      "measured": 26
+    },
+    "oneShots": {
+      "tp": 19,
+      "fp": 19,
+      "fn": 23,
+      "positives": 42,
+      "negatives": 412,
+      "precision": 0.5,
+      "recall": 0.4523809523809524,
+      "falseAlarmRate": 0.04611650485436893,
+      "f1": 0.475,
+      "macroF1": 0.39081632653061227,
+      "measured": 14
+    },
+    "shortSamples": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "positives": 0,
+      "negatives": 0,
+      "precision": null,
+      "recall": null,
+      "falseAlarmRate": null,
+      "f1": null,
+      "macroF1": null,
+      "measured": 0
+    },
+    "medium": {
+      "tp": 4,
+      "fp": 9,
+      "fn": 7,
+      "positives": 11,
+      "negatives": 108,
+      "precision": 0.3076923076923077,
+      "recall": 0.36363636363636365,
+      "falseAlarmRate": 0.08333333333333333,
+      "f1": 0.3333333333333333,
+      "macroF1": 0.36363636363636365,
+      "measured": 11
+    },
+    "longSamples": {
+      "tp": 11,
+      "fp": 10,
+      "fn": 5,
+      "positives": 16,
+      "negatives": 108,
+      "precision": 0.5238095238095238,
+      "recall": 0.6875,
+      "falseAlarmRate": 0.09259259259259259,
+      "f1": 0.5945945945945946,
+      "macroF1": 0.5692307692307692,
+      "measured": 13
+    },
+    "songs": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "positives": 2,
+      "negatives": 2,
+      "precision": 1.0,
+      "recall": 1.0,
+      "falseAlarmRate": 0.0,
+      "f1": 1.0,
+      "macroF1": 1.0,
+      "measured": 2
+    }
+  }
+}

@@ -1,11 +1,13 @@
 """The application decision must follow the order in release.md, including ties."""
+import json
 import unittest
 from pathlib import Path
 
 from astra_selection import load_selection
-from verify_routing import decide
+from verify_routing import decide, verify
 
-REPORTS = Path(__file__).resolve().parents[2] / 'docs/evaluations/upload-accuracy-2026-12-13'
+ROOT = Path(__file__).resolve().parents[2]
+REPORTS = ROOT / 'docs/evaluations/upload-accuracy-2026-12-13'
 
 
 def cohort(by_sound_tp=11, by_sound_fp=3, duration_tp=12):
@@ -32,6 +34,14 @@ class TestRouting(unittest.TestCase):
 
     def test_development_evidence(self):
         self.assertEqual(load_selection(REPORTS / 'selection.json'), ['drums', 'siren'])
+
+    def test_default_matches_both_published_comparisons(self):
+        # Reconstruct the decision from counts. The release command also
+        # checks the hashes of the active classifiers with --checkout.
+        rebuilt = verify(REPORTS)
+        self.assertEqual(rebuilt, json.loads((REPORTS / 'routing.json').read_text()))
+        actual = json.loads((ROOT / 'src/audio/astraPolicy.json').read_text())
+        self.assertEqual(actual, rebuilt['afterConsent'])
 
 
 if __name__ == '__main__':

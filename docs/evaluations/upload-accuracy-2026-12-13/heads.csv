@@ -1,0 +1,91 @@
+dataset,kind,label,tag,run,part,clips,tier,threshold,minWindows,minScheduled,maxScheduled,oneShotRoute,oneShotTier,oneShotThreshold,tp,fp,fn,positives,negatives,precision,recall,f1,falseAlarmRate,modelSha256
+eval,learned,voice,source:voice,before,all,1402,normal,0.5,2,1,5,off,off,,102,145,90,192,1210,0.4129555,0.53125,0.4646925,0.1198347,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,voice,source:voice,before,oneShots,72,off,,,1,1,off,off,,0,0,1,1,71,,0.0,0.0,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,voice,source:voice,before,longer,1330,normal,0.5,2,1,5,off,off,,102,145,89,191,1139,0.4129555,0.5340314,0.4657534,0.1273047,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,drums,source:drums,before,all,1402,normal,0.506,1,1,5,off,off,,52,66,48,100,1302,0.440678,0.52,0.4770642,0.0506912,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,drums,source:drums,before,oneShots,72,off,,,1,1,off,off,,0,0,14,14,58,,0.0,0.0,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,drums,source:drums,before,longer,1330,normal,0.506,1,1,5,off,off,,52,66,34,86,1244,0.440678,0.6046512,0.5098039,0.0530547,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,guitar,source:guitar,before,all,1402,off,,,1,5,off,off,,0,0,130,130,1272,,0.0,0.0,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,guitar,source:guitar,before,oneShots,72,off,,,1,1,off,off,,0,0,5,5,67,,0.0,0.0,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,guitar,source:guitar,before,longer,1330,off,,,1,5,off,off,,0,0,125,125,1205,,0.0,0.0,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,animal sound,source:animal sound,before,all,1402,off,,,1,5,off,off,,0,0,60,60,1342,,0.0,0.0,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,animal sound,source:animal sound,before,oneShots,72,off,,,1,1,off,off,,0,0,1,1,71,,0.0,0.0,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,animal sound,source:animal sound,before,longer,1330,off,,,1,5,off,off,,0,0,59,59,1271,,0.0,0.0,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,bell,source:bell,before,all,1402,normal,0.962,1,1,5,off,off,,22,17,23,45,1357,0.5641026,0.4888889,0.5238095,0.0125276,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,bell,source:bell,before,oneShots,72,off,,,1,1,off,off,,0,0,0,0,72,,,,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,bell,source:bell,before,longer,1330,normal,0.962,1,1,5,off,off,,22,17,23,45,1285,0.5641026,0.4888889,0.5238095,0.0132296,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,crowd ambience,effect:crowd ambience,before,all,1402,normal,0.985,1,1,5,direct,normal,0.985,32,4,13,45,1357,0.8888889,0.7111111,0.7901235,0.0029477,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,crowd ambience,effect:crowd ambience,before,oneShots,72,normal,0.985,1,1,1,direct,normal,0.985,0,0,0,0,72,,,,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,crowd ambience,effect:crowd ambience,before,longer,1330,normal,0.985,1,1,5,direct,normal,0.985,32,4,13,45,1285,0.8888889,0.7111111,0.7901235,0.0031128,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,wind ambience,effect:wind ambience,before,all,1402,off,,,1,5,off,off,,0,0,45,45,1357,,0.0,0.0,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,wind ambience,effect:wind ambience,before,oneShots,72,off,,,1,1,off,off,,0,0,3,3,69,,0.0,0.0,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,wind ambience,effect:wind ambience,before,longer,1330,off,,,1,5,off,off,,0,0,42,42,1288,,0.0,0.0,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,vocal shout,effect:vocal shout,before,all,1402,normal,0.986,1,1,5,off,off,,24,2,48,72,1330,0.9230769,0.3333333,0.4897959,0.0015038,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,vocal shout,effect:vocal shout,before,oneShots,72,off,,,1,1,off,off,,0,0,0,0,72,,,,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,vocal shout,effect:vocal shout,before,longer,1330,normal,0.986,1,1,5,off,off,,24,2,48,72,1258,0.9230769,0.3333333,0.4897959,0.0015898,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,vocal scream,effect:vocal scream,before,all,1402,off,,,1,5,off,off,,0,0,43,43,1359,,0.0,0.0,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,vocal scream,effect:vocal scream,before,oneShots,72,off,,,1,1,off,off,,0,0,0,0,72,,,,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,vocal scream,effect:vocal scream,before,longer,1330,off,,,1,5,off,off,,0,0,43,43,1287,,0.0,0.0,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,whisper,effect:whisper,before,all,1402,normal,0.824,1,1,5,off,off,,37,38,6,43,1359,0.4933333,0.8604651,0.6271186,0.0279617,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,whisper,effect:whisper,before,oneShots,72,off,,,1,1,off,off,,0,0,1,1,71,,0.0,0.0,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,whisper,effect:whisper,before,longer,1330,normal,0.824,1,1,5,off,off,,37,38,5,42,1288,0.4933333,0.8809524,0.6324786,0.0295031,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,vocal laugh,effect:vocal laugh,before,all,1402,normal,0.965,1,1,5,direct,normal,0.965,36,13,9,45,1357,0.7346939,0.8,0.7659574,0.00958,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,vocal laugh,effect:vocal laugh,before,oneShots,72,normal,0.965,1,1,1,direct,normal,0.965,0,0,0,0,72,,,,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,vocal laugh,effect:vocal laugh,before,longer,1330,normal,0.965,1,1,5,direct,normal,0.965,36,13,9,45,1285,0.7346939,0.8,0.7659574,0.0101167,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,water ambience,effect:water ambience,before,all,1402,maybe,0.935,2,1,5,off,off,,34,56,11,45,1357,0.3777778,0.7555556,0.5037037,0.0412675,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,water ambience,effect:water ambience,before,oneShots,72,off,,,1,1,off,off,,0,0,0,0,72,,,,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,water ambience,effect:water ambience,before,longer,1330,maybe,0.935,2,1,5,off,off,,34,56,11,45,1285,0.3777778,0.7555556,0.5037037,0.0435798,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,rain ambience,effect:rain ambience,before,all,1402,normal,0.926,2,1,5,off,off,,32,11,13,45,1357,0.744186,0.7111111,0.7272727,0.0081061,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,rain ambience,effect:rain ambience,before,oneShots,72,off,,,1,1,off,off,,0,0,3,3,69,,0.0,0.0,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,rain ambience,effect:rain ambience,before,longer,1330,normal,0.926,2,1,5,off,off,,32,11,10,42,1288,0.744186,0.7619048,0.7529412,0.0085404,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,vocal breath,source:breath,before,all,1402,maybe,0.992,1,1,5,off,off,,22,31,23,45,1357,0.4150943,0.4888889,0.4489796,0.0228445,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,vocal breath,source:breath,before,oneShots,72,off,,,1,1,off,off,,0,0,1,1,71,,0.0,0.0,0.0,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,vocal breath,source:breath,before,longer,1330,maybe,0.992,1,1,5,off,off,,22,31,22,44,1286,0.4150943,0.5,0.4536082,0.0241058,d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11
+eval,learned,voice,source:voice,candidate,all,1402,maybe,0.74,2,1,5,direct,maybe,0.74,86,18,106,192,1210,0.8269231,0.4479167,0.5810811,0.014876,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,voice,source:voice,candidate,oneShots,72,maybe,0.74,2,1,1,direct,maybe,0.74,1,2,0,1,71,0.3333333,1.0,0.5,0.028169,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,voice,source:voice,candidate,longer,1330,maybe,0.74,2,1,5,direct,maybe,0.74,85,16,106,191,1139,0.8415842,0.4450262,0.5821918,0.0140474,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,drums,source:drums,candidate,all,1402,normal,0.74,1,1,5,direct,normal,0.74,63,6,37,100,1302,0.9130435,0.63,0.7455621,0.0046083,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,drums,source:drums,candidate,oneShots,72,normal,0.74,1,1,1,direct,normal,0.74,13,0,1,14,58,1.0,0.9285714,0.962963,0.0,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,drums,source:drums,candidate,longer,1330,normal,0.74,1,1,5,direct,normal,0.74,50,6,36,86,1244,0.8928571,0.5813953,0.7042254,0.0048232,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,guitar,source:guitar,candidate,all,1402,normal,0.74,1,1,5,direct,normal,0.74,104,4,26,130,1272,0.962963,0.8,0.8739496,0.0031447,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,guitar,source:guitar,candidate,oneShots,72,normal,0.74,1,1,1,direct,normal,0.74,5,0,0,5,67,1.0,1.0,1.0,0.0,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,guitar,source:guitar,candidate,longer,1330,normal,0.74,1,1,5,direct,normal,0.74,99,4,26,125,1205,0.961165,0.792,0.8684211,0.0033195,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,animal sound,source:animal sound,candidate,all,1402,maybe,0.98,1,1,5,direct,maybe,0.98,25,2,35,60,1342,0.9259259,0.4166667,0.5747126,0.0014903,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,animal sound,source:animal sound,candidate,oneShots,72,maybe,0.98,1,1,1,direct,maybe,0.98,0,0,1,1,71,,0.0,0.0,0.0,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,animal sound,source:animal sound,candidate,longer,1330,maybe,0.98,1,1,5,direct,maybe,0.98,25,2,34,59,1271,0.9259259,0.4237288,0.5813953,0.0015736,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,bell,source:bell,candidate,all,1402,maybe,0.83,1,1,5,direct,maybe,0.83,20,3,25,45,1357,0.8695652,0.4444444,0.5882353,0.0022108,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,bell,source:bell,candidate,oneShots,72,maybe,0.83,1,1,1,direct,maybe,0.83,0,1,0,0,72,0.0,,0.0,0.0138889,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,bell,source:bell,candidate,longer,1330,maybe,0.83,1,1,5,direct,maybe,0.83,20,2,25,45,1285,0.9090909,0.4444444,0.5970149,0.0015564,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,crowd ambience,effect:crowd ambience,candidate,all,1402,normal,0.78,1,1,5,prior,normal,0.985,43,14,2,45,1357,0.754386,0.9555556,0.8431373,0.0103169,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,crowd ambience,effect:crowd ambience,candidate,oneShots,72,normal,0.985,1,1,1,prior,normal,0.985,0,0,0,0,72,,,,0.0,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,crowd ambience,effect:crowd ambience,candidate,longer,1330,normal,0.78,1,1,5,prior,normal,0.985,43,14,2,45,1285,0.754386,0.9555556,0.8431373,0.0108949,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,wind ambience,effect:wind ambience,candidate,all,1402,maybe,0.93,1,1,5,off,off,,10,8,35,45,1357,0.5555556,0.2222222,0.3174603,0.0058954,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,wind ambience,effect:wind ambience,candidate,oneShots,72,off,,,1,1,off,off,,0,0,3,3,69,,0.0,0.0,0.0,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,wind ambience,effect:wind ambience,candidate,longer,1330,maybe,0.93,1,1,5,off,off,,10,8,32,42,1288,0.5555556,0.2380952,0.3333333,0.0062112,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,vocal shout,effect:vocal shout,candidate,all,1402,normal,0.83,1,1,5,direct,normal,0.83,58,4,14,72,1330,0.9354839,0.8055556,0.8656716,0.0030075,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,vocal shout,effect:vocal shout,candidate,oneShots,72,normal,0.83,1,1,1,direct,normal,0.83,0,0,0,0,72,,,,0.0,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,vocal shout,effect:vocal shout,candidate,longer,1330,normal,0.83,1,1,5,direct,normal,0.83,58,4,14,72,1258,0.9354839,0.8055556,0.8656716,0.0031797,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,vocal scream,effect:vocal scream,candidate,all,1402,normal,0.64,1,1,5,direct,normal,0.64,28,1,15,43,1359,0.9655172,0.6511628,0.7777778,0.0007358,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,vocal scream,effect:vocal scream,candidate,oneShots,72,normal,0.64,1,1,1,direct,normal,0.64,0,0,0,0,72,,,,0.0,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,vocal scream,effect:vocal scream,candidate,longer,1330,normal,0.64,1,1,5,direct,normal,0.64,28,1,15,43,1287,0.9655172,0.6511628,0.7777778,0.000777,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,whisper,effect:whisper,candidate,all,1402,normal,0.58,1,1,5,direct,normal,0.58,28,1,15,43,1359,0.9655172,0.6511628,0.7777778,0.0007358,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,whisper,effect:whisper,candidate,oneShots,72,normal,0.58,1,1,1,direct,normal,0.58,1,1,0,1,71,0.5,1.0,0.6666667,0.0140845,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,whisper,effect:whisper,candidate,longer,1330,normal,0.58,1,1,5,direct,normal,0.58,27,0,15,42,1288,1.0,0.6428571,0.7826087,0.0,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,vocal laugh,effect:vocal laugh,candidate,all,1402,normal,0.9,1,1,5,direct,normal,0.9,23,3,22,45,1357,0.8846154,0.5111111,0.6478873,0.0022108,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,vocal laugh,effect:vocal laugh,candidate,oneShots,72,normal,0.9,1,1,1,direct,normal,0.9,0,0,0,0,72,,,,0.0,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,vocal laugh,effect:vocal laugh,candidate,longer,1330,normal,0.9,1,1,5,direct,normal,0.9,23,3,22,45,1285,0.8846154,0.5111111,0.6478873,0.0023346,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,water ambience,effect:water ambience,candidate,all,1402,maybe,0.8,2,1,5,off,off,,23,15,22,45,1357,0.6052632,0.5111111,0.5542169,0.0110538,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,water ambience,effect:water ambience,candidate,oneShots,72,off,,,1,1,off,off,,0,0,0,0,72,,,,0.0,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,water ambience,effect:water ambience,candidate,longer,1330,maybe,0.8,2,1,5,off,off,,23,15,22,45,1285,0.6052632,0.5111111,0.5542169,0.0116732,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,rain ambience,effect:rain ambience,candidate,all,1402,normal,0.95,2,1,5,off,off,,30,2,15,45,1357,0.9375,0.6666667,0.7792208,0.0014738,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,rain ambience,effect:rain ambience,candidate,oneShots,72,off,,,1,1,off,off,,0,0,3,3,69,,0.0,0.0,0.0,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,rain ambience,effect:rain ambience,candidate,longer,1330,normal,0.95,2,1,5,off,off,,30,2,12,42,1288,0.9375,0.7142857,0.8108108,0.0015528,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,vocal breath,source:breath,candidate,all,1402,maybe,0.88,1,1,5,direct,maybe,0.88,15,8,30,45,1357,0.6521739,0.3333333,0.4411765,0.0058954,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,vocal breath,source:breath,candidate,oneShots,72,maybe,0.88,1,1,1,direct,maybe,0.88,1,0,0,1,71,1.0,1.0,1.0,0.0,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+eval,learned,vocal breath,source:breath,candidate,longer,1330,maybe,0.88,1,1,5,direct,maybe,0.88,14,8,30,44,1286,0.6363636,0.3181818,0.4242424,0.0062208,18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed
+test-hit,short,flute,source:flute,before,all,502,off,,,1,1,off,off,,0,0,64,64,438,,0.0,0.0,0.0,403ecf67e2daedbc461c05ffc9e41c5e343b931c1db3f4fbac0f9415ec5aa351
+test-hit,short,strings,source:strings,before,all,502,off,,,1,1,off,off,,0,0,32,32,470,,0.0,0.0,0.0,403ecf67e2daedbc461c05ffc9e41c5e343b931c1db3f4fbac0f9415ec5aa351
+test-hit,short,organ,source:organ,before,all,502,off,,,1,1,off,off,,0,0,32,32,470,,0.0,0.0,0.0,403ecf67e2daedbc461c05ffc9e41c5e343b931c1db3f4fbac0f9415ec5aa351
+test-hit,short,flute,source:flute,candidate,all,502,normal,0.84,1,1,1,direct,normal,0.84,43,8,21,64,438,0.8431373,0.671875,0.7478261,0.0182648,a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9
+test-hit,short,strings,source:strings,candidate,all,502,normal,0.89,1,1,1,direct,normal,0.89,27,4,5,32,470,0.8709677,0.84375,0.8571429,0.0085106,a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9
+test-hit,short,organ,source:organ,candidate,all,502,normal,0.63,1,1,1,direct,normal,0.63,24,22,8,32,470,0.5217391,0.75,0.6153846,0.0468085,a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9

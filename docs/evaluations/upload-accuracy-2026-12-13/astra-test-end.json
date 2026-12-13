@@ -1,0 +1,421 @@
+{
+  "model": "gpt-6.3-astra",
+  "source": "agents",
+  "dataset": "test-end",
+  "promptSha256": "df6956cdd8a34a2cdbfdd5da7e202905165bf54f7c84d9ffd3d476f9a77076d4",
+  "lockSha256": "3bb98e72091abb66cc6a7a9010ed4ff7527e8bc5d0fa5a3a64c255f54bbb3c61",
+  "clips": 159,
+  "sessionClips": 320,
+  "paddedForDelivery": 0,
+  "sessions": 13,
+  "batchSize": 5,
+  "sessionAnswersSha256": "17cd5d7adbdee9608ebad82a15ea7f45ddc09e70826a4f228ffbd86ddba7f468",
+  "answersSha256": "e75d49117d5b479826565a669ce59351fcca878163fb8d9f98e39dec0fe51946",
+  "comparisons": {
+    "before": {
+      "localModels": {
+        "clap": "021dd4fb962b4ed20cc3a6730b09e0ccf9f9c49931047032118a3b64828513a6",
+        "tagger": "fc39eb42266c520514acbe4745e6aebe1d2b0dac1ab56f007e0d6e5b1411028a"
+      },
+      "localPolicy": {
+        "learned": "d5ced61748e4571be9b10a12ce747e03aa2c5d146567b096c3128a9ccee70b11",
+        "shortClip": "403ecf67e2daedbc461c05ffc9e41c5e343b931c1db3f4fbac0f9415ec5aa351",
+        "policy": "a9283b2a58cee3e539a67ba1f8b3fc738eeb94930efbba8bdb8ff72a21ec2ad1"
+      },
+      "localScope": "CLAP + tagger replay. Excludes AST, Jamendo, fusion, full-mix heads, event windows and fast drop selection.",
+      "input": "e3b94e85158d61d38afb9b99685292538b1ea682836f70378153826cb404e0f3",
+      "annotations": "78dee4d9e3468b9542f7f5e04d47ee3e1ffd60ce9b395812743296caad097fb8",
+      "parts": {
+        "all": {
+          "before": {
+            "tp": 27,
+            "fp": 31,
+            "fn": 136,
+            "positives": 163,
+            "negatives": 1586,
+            "precision": 0.46551724137931033,
+            "recall": 0.1656441717791411,
+            "falseAlarmRate": 0.019546027742749054,
+            "f1": 0.24434389140271492,
+            "macroF1": 0.20462432304537567,
+            "measured": 11
+          },
+          "after": {
+            "tp": 120,
+            "fp": 102,
+            "fn": 43,
+            "positives": 163,
+            "negatives": 1586,
+            "precision": 0.5405405405405406,
+            "recall": 0.7361963190184049,
+            "falseAlarmRate": 0.06431273644388398,
+            "f1": 0.6233766233766234,
+            "macroF1": 0.6199153807249843,
+            "measured": 11
+          }
+        },
+        "medium": {
+          "before": {
+            "tp": 27,
+            "fp": 31,
+            "fn": 136,
+            "positives": 163,
+            "negatives": 1586,
+            "precision": 0.46551724137931033,
+            "recall": 0.1656441717791411,
+            "falseAlarmRate": 0.019546027742749054,
+            "f1": 0.24434389140271492,
+            "macroF1": 0.20462432304537567,
+            "measured": 11
+          },
+          "after": {
+            "tp": 120,
+            "fp": 102,
+            "fn": 43,
+            "positives": 163,
+            "negatives": 1586,
+            "precision": 0.5405405405405406,
+            "recall": 0.7361963190184049,
+            "falseAlarmRate": 0.06431273644388398,
+            "f1": 0.6233766233766234,
+            "macroF1": 0.6199153807249843,
+            "measured": 11
+          }
+        }
+      },
+      "pairedBootstrap": {
+        "groups": 141,
+        "draws": 2000,
+        "seed": 1729,
+        "difference95": {
+          "precision": [
+            -0.04676647521455981,
+            0.195240361209732
+          ],
+          "recall": [
+            0.4879324992276799,
+            0.655503721424774
+          ],
+          "f1": [
+            0.2924124527679853,
+            0.4657224403618887
+          ],
+          "falseAlarmRate": [
+            0.03278612535208414,
+            0.057512595232243766
+          ]
+        }
+      },
+      "verdict": {
+        "higherMicroF1": true,
+        "microF1Change": 0.3790327319739084,
+        "macroF1Change": 0.4152910576796086,
+        "lower95AboveZero": true
+      }
+    },
+    "phase4": {
+      "localModels": {
+        "clap": "021dd4fb962b4ed20cc3a6730b09e0ccf9f9c49931047032118a3b64828513a6",
+        "tagger": "fc39eb42266c520514acbe4745e6aebe1d2b0dac1ab56f007e0d6e5b1411028a"
+      },
+      "localPolicy": {
+        "learned": "81cdc973aa524d37d5de873d90e23c2e6c1b18126ff9cec2402f151acf8f234f",
+        "shortClip": "403ecf67e2daedbc461c05ffc9e41c5e343b931c1db3f4fbac0f9415ec5aa351",
+        "policy": "dd2eec78e6a7827fbb82bb83db580385f55bf645154c3aa543a7522e2f9a1029"
+      },
+      "localScope": "CLAP + tagger replay. Excludes AST, Jamendo, fusion, full-mix heads, event windows and fast drop selection.",
+      "input": "e3b94e85158d61d38afb9b99685292538b1ea682836f70378153826cb404e0f3",
+      "annotations": "78dee4d9e3468b9542f7f5e04d47ee3e1ffd60ce9b395812743296caad097fb8",
+      "parts": {
+        "all": {
+          "before": {
+            "tp": 54,
+            "fp": 22,
+            "fn": 109,
+            "positives": 163,
+            "negatives": 1586,
+            "precision": 0.7105263157894737,
+            "recall": 0.3312883435582822,
+            "falseAlarmRate": 0.013871374527112233,
+            "f1": 0.45188284518828453,
+            "macroF1": 0.38053709693114113,
+            "measured": 11
+          },
+          "after": {
+            "tp": 120,
+            "fp": 102,
+            "fn": 43,
+            "positives": 163,
+            "negatives": 1586,
+            "precision": 0.5405405405405406,
+            "recall": 0.7361963190184049,
+            "falseAlarmRate": 0.06431273644388398,
+            "f1": 0.6233766233766234,
+            "macroF1": 0.6199153807249843,
+            "measured": 11
+          }
+        },
+        "medium": {
+          "before": {
+            "tp": 54,
+            "fp": 22,
+            "fn": 109,
+            "positives": 163,
+            "negatives": 1586,
+            "precision": 0.7105263157894737,
+            "recall": 0.3312883435582822,
+            "falseAlarmRate": 0.013871374527112233,
+            "f1": 0.45188284518828453,
+            "macroF1": 0.38053709693114113,
+            "measured": 11
+          },
+          "after": {
+            "tp": 120,
+            "fp": 102,
+            "fn": 43,
+            "positives": 163,
+            "negatives": 1586,
+            "precision": 0.5405405405405406,
+            "recall": 0.7361963190184049,
+            "falseAlarmRate": 0.06431273644388398,
+            "f1": 0.6233766233766234,
+            "macroF1": 0.6199153807249843,
+            "measured": 11
+          }
+        }
+      },
+      "pairedBootstrap": {
+        "groups": 141,
+        "draws": 2000,
+        "seed": 1729,
+        "difference95": {
+          "precision": [
+            -0.2635750010105439,
+            -0.0729462788259958
+          ],
+          "recall": [
+            0.3233532934131737,
+            0.49351060332072993
+          ],
+          "f1": [
+            0.0918323728222119,
+            0.25766239915809463
+          ],
+          "falseAlarmRate": [
+            0.03875968992248062,
+            0.06298225816245978
+          ]
+        }
+      },
+      "verdict": {
+        "higherMicroF1": true,
+        "microF1Change": 0.17149377818833883,
+        "macroF1Change": 0.23937828379384318,
+        "lower95AboveZero": true
+      }
+    },
+    "phase5": {
+      "localModels": {
+        "clap": "021dd4fb962b4ed20cc3a6730b09e0ccf9f9c49931047032118a3b64828513a6",
+        "tagger": "fc39eb42266c520514acbe4745e6aebe1d2b0dac1ab56f007e0d6e5b1411028a"
+      },
+      "localPolicy": {
+        "learned": "17e21eeb2fa94300dc858028ca88ff74427b5cd875eaf4460abe7b36fb2cf7d8",
+        "shortClip": "a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9",
+        "policy": "2f7f7c6237c497f86f407bd9e4c5eb09a4cc751daaf756a1d07a3cfaa78400e6"
+      },
+      "localScope": "CLAP + tagger replay. Excludes AST, Jamendo, fusion, full-mix heads, event windows and fast drop selection.",
+      "input": "e3b94e85158d61d38afb9b99685292538b1ea682836f70378153826cb404e0f3",
+      "annotations": "78dee4d9e3468b9542f7f5e04d47ee3e1ffd60ce9b395812743296caad097fb8",
+      "parts": {
+        "all": {
+          "before": {
+            "tp": 54,
+            "fp": 14,
+            "fn": 109,
+            "positives": 163,
+            "negatives": 1586,
+            "precision": 0.7941176470588235,
+            "recall": 0.3312883435582822,
+            "falseAlarmRate": 0.008827238335435058,
+            "f1": 0.4675324675324675,
+            "macroF1": 0.3635745640159092,
+            "measured": 11
+          },
+          "after": {
+            "tp": 120,
+            "fp": 102,
+            "fn": 43,
+            "positives": 163,
+            "negatives": 1586,
+            "precision": 0.5405405405405406,
+            "recall": 0.7361963190184049,
+            "falseAlarmRate": 0.06431273644388398,
+            "f1": 0.6233766233766234,
+            "macroF1": 0.6199153807249843,
+            "measured": 11
+          }
+        },
+        "medium": {
+          "before": {
+            "tp": 54,
+            "fp": 14,
+            "fn": 109,
+            "positives": 163,
+            "negatives": 1586,
+            "precision": 0.7941176470588235,
+            "recall": 0.3312883435582822,
+            "falseAlarmRate": 0.008827238335435058,
+            "f1": 0.4675324675324675,
+            "macroF1": 0.3635745640159092,
+            "measured": 11
+          },
+          "after": {
+            "tp": 120,
+            "fp": 102,
+            "fn": 43,
+            "positives": 163,
+            "negatives": 1586,
+            "precision": 0.5405405405405406,
+            "recall": 0.7361963190184049,
+            "falseAlarmRate": 0.06431273644388398,
+            "f1": 0.6233766233766234,
+            "macroF1": 0.6199153807249843,
+            "measured": 11
+          }
+        }
+      },
+      "pairedBootstrap": {
+        "groups": 141,
+        "draws": 2000,
+        "seed": 1729,
+        "difference95": {
+          "precision": [
+            -0.3481062915742794,
+            -0.1494615544349373
+          ],
+          "recall": [
+            0.3176102941176471,
+            0.4966887417218543
+          ],
+          "f1": [
+            0.0716959859362742,
+            0.24744172929837008
+          ],
+          "falseAlarmRate": [
+            0.044359949302915085,
+            0.06762424271721328
+          ]
+        }
+      },
+      "verdict": {
+        "higherMicroF1": true,
+        "microF1Change": 0.15584415584415584,
+        "macroF1Change": 0.2563408167090751,
+        "lower95AboveZero": true
+      }
+    },
+    "release": {
+      "localModels": {
+        "clap": "021dd4fb962b4ed20cc3a6730b09e0ccf9f9c49931047032118a3b64828513a6",
+        "tagger": "fc39eb42266c520514acbe4745e6aebe1d2b0dac1ab56f007e0d6e5b1411028a"
+      },
+      "localPolicy": {
+        "learned": "18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed",
+        "shortClip": "a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9",
+        "policy": "b8ab05a24968180d53370763d86ca8728736e144edd47ce679f43f46a862719d"
+      },
+      "localScope": "CLAP + tagger replay. Excludes AST, Jamendo, fusion, full-mix heads, event windows and fast drop selection.",
+      "input": "e3b94e85158d61d38afb9b99685292538b1ea682836f70378153826cb404e0f3",
+      "annotations": "78dee4d9e3468b9542f7f5e04d47ee3e1ffd60ce9b395812743296caad097fb8",
+      "parts": {
+        "all": {
+          "before": {
+            "tp": 56,
+            "fp": 18,
+            "fn": 107,
+            "positives": 163,
+            "negatives": 1586,
+            "precision": 0.7567567567567568,
+            "recall": 0.34355828220858897,
+            "falseAlarmRate": 0.011349306431273645,
+            "f1": 0.47257383966244726,
+            "macroF1": 0.37380474304404226,
+            "measured": 11
+          },
+          "after": {
+            "tp": 120,
+            "fp": 102,
+            "fn": 43,
+            "positives": 163,
+            "negatives": 1586,
+            "precision": 0.5405405405405406,
+            "recall": 0.7361963190184049,
+            "falseAlarmRate": 0.06431273644388398,
+            "f1": 0.6233766233766234,
+            "macroF1": 0.6199153807249843,
+            "measured": 11
+          }
+        },
+        "medium": {
+          "before": {
+            "tp": 56,
+            "fp": 18,
+            "fn": 107,
+            "positives": 163,
+            "negatives": 1586,
+            "precision": 0.7567567567567568,
+            "recall": 0.34355828220858897,
+            "falseAlarmRate": 0.011349306431273645,
+            "f1": 0.47257383966244726,
+            "macroF1": 0.37380474304404226,
+            "measured": 11
+          },
+          "after": {
+            "tp": 120,
+            "fp": 102,
+            "fn": 43,
+            "positives": 163,
+            "negatives": 1586,
+            "precision": 0.5405405405405406,
+            "recall": 0.7361963190184049,
+            "falseAlarmRate": 0.06431273644388398,
+            "f1": 0.6233766233766234,
+            "macroF1": 0.6199153807249843,
+            "measured": 11
+          }
+        }
+      },
+      "pairedBootstrap": {
+        "groups": 141,
+        "draws": 2000,
+        "seed": 1729,
+        "difference95": {
+          "precision": [
+            -0.3074776465868057,
+            -0.12435660179479181
+          ],
+          "recall": [
+            0.30862941429801893,
+            0.4832270323125472
+          ],
+          "f1": [
+            0.06991491359360823,
+            0.23931927321403856
+          ],
+          "falseAlarmRate": [
+            0.0417953005548605,
+            0.06495274435623302
+          ]
+        }
+      },
+      "verdict": {
+        "higherMicroF1": true,
+        "microF1Change": 0.1508027837141761,
+        "macroF1Change": 0.24611063768094205,
+        "lower95AboveZero": true
+      }
+    }
+  },
+  "higherMicroF1ThanEveryLocalRun": true
+}

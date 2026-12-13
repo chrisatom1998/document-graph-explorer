@@ -1,0 +1,747 @@
+{
+  "note": "Exploratory only. Each check varies one assumption. All predictions of bass guitar also imply guitar in withGuitarParent. References stay fixed. The historical checks exclude only the listed experiments. Neither check changes the model selection.",
+  "priorManifests": [
+    "tag-baseline-2026-10-31",
+    "tag-fix-2026-10-31/dev-set",
+    "tag-step3-2026-10-31/judge-set-drums-any"
+  ],
+  "priorSha256": "76e3be85d003f003fc08e89f8a8ecc8182471b031781d2eaa355d666a1397a5d",
+  "cohorts": {
+    "eval": {
+      "annotations": "c87f41c8a58c434ab01fae531481d0ecee3af7e9b8f047e007ae8730c6b3e26d",
+      "answersSha256": "2aec83b9c946f3534fee99094e8ff5b542ca085f6e6f9aa73b072cf84bed94d5",
+      "original": {
+        "clips": 1402,
+        "uploaders": 744,
+        "scores": {
+          "before": {
+            "tp": 1267,
+            "fp": 509,
+            "fn": 933,
+            "positives": 2200,
+            "negatives": 59488,
+            "precision": 0.7134009009009009,
+            "recall": 0.5759090909090909,
+            "falseAlarmRate": 0.00855634749865519,
+            "f1": 0.6373239436619719,
+            "macroF1": 0.653742276669067,
+            "measured": 44
+          },
+          "phase4": {
+            "tp": 1249,
+            "fp": 342,
+            "fn": 951,
+            "positives": 2200,
+            "negatives": 59488,
+            "precision": 0.7850408548082967,
+            "recall": 0.5677272727272727,
+            "falseAlarmRate": 0.005749058633674018,
+            "f1": 0.6589290424690055,
+            "macroF1": 0.6529345950755719,
+            "measured": 44
+          },
+          "phase5": {
+            "tp": 1268,
+            "fp": 259,
+            "fn": 932,
+            "positives": 2200,
+            "negatives": 59488,
+            "precision": 0.8303863785199738,
+            "recall": 0.5763636363636364,
+            "falseAlarmRate": 0.004353819257665412,
+            "f1": 0.6804400321974778,
+            "macroF1": 0.6622315659596805,
+            "measured": 44
+          },
+          "release": {
+            "tp": 1312,
+            "fp": 286,
+            "fn": 888,
+            "positives": 2200,
+            "negatives": 59488,
+            "precision": 0.8210262828535669,
+            "recall": 0.5963636363636363,
+            "falseAlarmRate": 0.004807692307692308,
+            "f1": 0.6908899420747762,
+            "macroF1": 0.6832054957908644,
+            "measured": 44
+          },
+          "gpt-6.3-astra": {
+            "tp": 1709,
+            "fp": 1099,
+            "fn": 491,
+            "positives": 2200,
+            "negatives": 59488,
+            "precision": 0.6086182336182336,
+            "recall": 0.7768181818181819,
+            "falseAlarmRate": 0.01847431414739107,
+            "f1": 0.6825079872204473,
+            "macroF1": 0.6872070924439689,
+            "measured": 44
+          },
+          "bySound": {
+            "tp": 1351,
+            "fp": 304,
+            "fn": 849,
+            "positives": 2200,
+            "negatives": 59488,
+            "precision": 0.8163141993957704,
+            "recall": 0.6140909090909091,
+            "falseAlarmRate": 0.005110274341043572,
+            "f1": 0.7009079118028534,
+            "macroF1": 0.6864465252040618,
+            "measured": 44
+          },
+          "keepUnder10Local": {
+            "tp": 1577,
+            "fp": 694,
+            "fn": 623,
+            "positives": 2200,
+            "negatives": 59488,
+            "precision": 0.6944077498899164,
+            "recall": 0.7168181818181818,
+            "falseAlarmRate": 0.011666218396987628,
+            "f1": 0.7054350257213151,
+            "macroF1": 0.702475992559875,
+            "measured": 44
+          }
+        },
+        "astraVsRelease": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.24471888869149647,
+              -0.1823546220919788
+            ],
+            "recall": [
+              0.14908370849047745,
+              0.2104777114274852
+            ],
+            "f1": [
+              -0.03855738310600985,
+              0.01892953575117303
+            ],
+            "falseAlarmRate": [
+              0.012201364391914648,
+              0.015220274096505776
+            ]
+          }
+        }
+      },
+      "bassGuitarReferences": 42,
+      "alsoGuitar": 42,
+      "withGuitarParent": {
+        "clips": 1402,
+        "uploaders": 744,
+        "scores": {
+          "before": {
+            "tp": 1270,
+            "fp": 510,
+            "fn": 930,
+            "positives": 2200,
+            "negatives": 59488,
+            "precision": 0.7134831460674157,
+            "recall": 0.5772727272727273,
+            "falseAlarmRate": 0.00857315761161915,
+            "f1": 0.6381909547738693,
+            "macroF1": 0.6539835982241692,
+            "measured": 44
+          },
+          "phase4": {
+            "tp": 1252,
+            "fp": 346,
+            "fn": 948,
+            "positives": 2200,
+            "negatives": 59488,
+            "precision": 0.7834793491864831,
+            "recall": 0.5690909090909091,
+            "falseAlarmRate": 0.0058162990855298545,
+            "f1": 0.6592943654555029,
+            "macroF1": 0.6529720019775324,
+            "measured": 44
+          },
+          "phase5": {
+            "tp": 1274,
+            "fp": 265,
+            "fn": 926,
+            "positives": 2200,
+            "negatives": 59488,
+            "precision": 0.8278102664067576,
+            "recall": 0.5790909090909091,
+            "falseAlarmRate": 0.0044546799354491665,
+            "f1": 0.6814656325220647,
+            "macroF1": 0.662386618074419,
+            "measured": 44
+          },
+          "release": {
+            "tp": 1318,
+            "fp": 292,
+            "fn": 882,
+            "positives": 2200,
+            "negatives": 59488,
+            "precision": 0.8186335403726708,
+            "recall": 0.5990909090909091,
+            "falseAlarmRate": 0.004908552985476063,
+            "f1": 0.6918635170603674,
+            "macroF1": 0.683360547905603,
+            "measured": 44
+          },
+          "gpt-6.3-astra": {
+            "tp": 1748,
+            "fp": 1103,
+            "fn": 452,
+            "positives": 2200,
+            "negatives": 59488,
+            "precision": 0.6131182041388986,
+            "recall": 0.7945454545454546,
+            "falseAlarmRate": 0.018541554599246907,
+            "f1": 0.6921401702633142,
+            "macroF1": 0.6913884185171014,
+            "measured": 44
+          },
+          "bySound": {
+            "tp": 1357,
+            "fp": 310,
+            "fn": 843,
+            "positives": 2200,
+            "negatives": 59488,
+            "precision": 0.8140371925614877,
+            "recall": 0.6168181818181818,
+            "falseAlarmRate": 0.005211135018827326,
+            "f1": 0.7018360486164986,
+            "macroF1": 0.6866015773188004,
+            "measured": 44
+          },
+          "keepUnder10Local": {
+            "tp": 1580,
+            "fp": 696,
+            "fn": 620,
+            "positives": 2200,
+            "negatives": 59488,
+            "precision": 0.6942003514938488,
+            "recall": 0.7181818181818181,
+            "falseAlarmRate": 0.011699838622915546,
+            "f1": 0.7059874888293118,
+            "macroF1": 0.7026223184230468,
+            "measured": 44
+          }
+        },
+        "astraVsRelease": {
+          "groups": 744,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.2382259774818656,
+              -0.17471663411477226
+            ],
+            "recall": [
+              0.1661069646937217,
+              0.22436968016920913
+            ],
+            "f1": [
+              -0.029448858269512337,
+              0.027250078449046866
+            ],
+            "falseAlarmRate": [
+              0.012185583476785035,
+              0.015159299219936936
+            ]
+          }
+        }
+      },
+      "priorClips": 674,
+      "clipsFromPriorUploaders": 993,
+      "withoutPriorClips": {
+        "clips": 728,
+        "uploaders": 492,
+        "scores": {
+          "before": {
+            "tp": 558,
+            "fp": 263,
+            "fn": 442,
+            "positives": 1000,
+            "negatives": 31032,
+            "precision": 0.679658952496955,
+            "recall": 0.558,
+            "falseAlarmRate": 0.008475122454240784,
+            "f1": 0.6128500823723229,
+            "macroF1": 0.6103326198811144,
+            "measured": 39
+          },
+          "phase4": {
+            "tp": 556,
+            "fp": 165,
+            "fn": 444,
+            "positives": 1000,
+            "negatives": 31032,
+            "precision": 0.7711511789181692,
+            "recall": 0.556,
+            "falseAlarmRate": 0.005317092034029389,
+            "f1": 0.6461359674607786,
+            "macroF1": 0.6128310871480723,
+            "measured": 39
+          },
+          "phase5": {
+            "tp": 573,
+            "fp": 113,
+            "fn": 427,
+            "positives": 1000,
+            "negatives": 31032,
+            "precision": 0.8352769679300291,
+            "recall": 0.573,
+            "falseAlarmRate": 0.0036414024233049755,
+            "f1": 0.6797153024911032,
+            "macroF1": 0.6288415131511648,
+            "measured": 39
+          },
+          "release": {
+            "tp": 590,
+            "fp": 128,
+            "fn": 410,
+            "positives": 1000,
+            "negatives": 31032,
+            "precision": 0.8217270194986073,
+            "recall": 0.59,
+            "falseAlarmRate": 0.0041247744263985565,
+            "f1": 0.6868451688009313,
+            "macroF1": 0.6457172986044434,
+            "measured": 39
+          },
+          "gpt-6.3-astra": {
+            "tp": 804,
+            "fp": 609,
+            "fn": 196,
+            "positives": 1000,
+            "negatives": 31032,
+            "precision": 0.5690021231422505,
+            "recall": 0.804,
+            "falseAlarmRate": 0.01962490332559938,
+            "f1": 0.6663903854123497,
+            "macroF1": 0.6694894688746741,
+            "measured": 39
+          },
+          "bySound": {
+            "tp": 600,
+            "fp": 140,
+            "fn": 400,
+            "positives": 1000,
+            "negatives": 31032,
+            "precision": 0.8108108108108109,
+            "recall": 0.6,
+            "falseAlarmRate": 0.004511472028873421,
+            "f1": 0.6896551724137931,
+            "macroF1": 0.6479172405634215,
+            "measured": 39
+          },
+          "keepUnder10Local": {
+            "tp": 734,
+            "fp": 369,
+            "fn": 266,
+            "positives": 1000,
+            "negatives": 31032,
+            "precision": 0.6654578422484134,
+            "recall": 0.734,
+            "falseAlarmRate": 0.011890951276102088,
+            "f1": 0.6980504041844984,
+            "macroF1": 0.6753671256280549,
+            "measured": 39
+          }
+        },
+        "astraVsRelease": {
+          "groups": 492,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.2903752480300973,
+              -0.2170226898433298
+            ],
+            "recall": [
+              0.17433870013146388,
+              0.2505726271673261
+            ],
+            "f1": [
+              -0.05679054321785028,
+              0.013747697640545144
+            ],
+            "falseAlarmRate": [
+              0.013754505850945837,
+              0.01730325893876148
+            ]
+          }
+        }
+      },
+      "withoutPriorUploaders": {
+        "clips": 409,
+        "uploaders": 315,
+        "scores": {
+          "before": {
+            "tp": 293,
+            "fp": 152,
+            "fn": 223,
+            "positives": 516,
+            "negatives": 17480,
+            "precision": 0.6584269662921348,
+            "recall": 0.5678294573643411,
+            "falseAlarmRate": 0.008695652173913044,
+            "f1": 0.6097814776274714,
+            "macroF1": 0.6111757785717699,
+            "measured": 37
+          },
+          "phase4": {
+            "tp": 285,
+            "fp": 103,
+            "fn": 231,
+            "positives": 516,
+            "negatives": 17480,
+            "precision": 0.7345360824742269,
+            "recall": 0.5523255813953488,
+            "falseAlarmRate": 0.005892448512585812,
+            "f1": 0.6305309734513275,
+            "macroF1": 0.5956754254647927,
+            "measured": 37
+          },
+          "phase5": {
+            "tp": 294,
+            "fp": 72,
+            "fn": 222,
+            "positives": 516,
+            "negatives": 17480,
+            "precision": 0.8032786885245902,
+            "recall": 0.5697674418604651,
+            "falseAlarmRate": 0.004118993135011442,
+            "f1": 0.6666666666666666,
+            "macroF1": 0.6086301279900491,
+            "measured": 37
+          },
+          "release": {
+            "tp": 304,
+            "fp": 80,
+            "fn": 212,
+            "positives": 516,
+            "negatives": 17480,
+            "precision": 0.7916666666666666,
+            "recall": 0.5891472868217055,
+            "falseAlarmRate": 0.004576659038901602,
+            "f1": 0.6755555555555556,
+            "macroF1": 0.6376181913925324,
+            "measured": 37
+          },
+          "gpt-6.3-astra": {
+            "tp": 407,
+            "fp": 338,
+            "fn": 109,
+            "positives": 516,
+            "negatives": 17480,
+            "precision": 0.5463087248322148,
+            "recall": 0.7887596899224806,
+            "falseAlarmRate": 0.01933638443935927,
+            "f1": 0.6455194290245837,
+            "macroF1": 0.6550413793662035,
+            "measured": 37
+          },
+          "bySound": {
+            "tp": 307,
+            "fp": 83,
+            "fn": 209,
+            "positives": 516,
+            "negatives": 17480,
+            "precision": 0.7871794871794872,
+            "recall": 0.5949612403100775,
+            "falseAlarmRate": 0.004748283752860412,
+            "f1": 0.6777041942604857,
+            "macroF1": 0.6407713445456855,
+            "measured": 37
+          },
+          "keepUnder10Local": {
+            "tp": 373,
+            "fp": 196,
+            "fn": 143,
+            "positives": 516,
+            "negatives": 17480,
+            "precision": 0.655536028119508,
+            "recall": 0.7228682170542635,
+            "falseAlarmRate": 0.011212814645308924,
+            "f1": 0.687557603686636,
+            "macroF1": 0.6558580666274739,
+            "measured": 37
+          }
+        },
+        "astraVsRelease": {
+          "groups": 315,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.29153453390533407,
+              -0.20111981309505902
+            ],
+            "recall": [
+              0.14779270633397312,
+              0.24680567009824367
+            ],
+            "f1": [
+              -0.07259072738203888,
+              0.01143296208311636
+            ],
+            "falseAlarmRate": [
+              0.01245655456697606,
+              0.017010274294360674
+            ]
+          }
+        }
+      }
+    },
+    "transfer": {
+      "annotations": "4bfc5314a9b8c86ece71afe927a933c01a0d08d5db2777abe8ba54454712ee5e",
+      "answersSha256": "c7d95e3a664a39b24461bfc603f03ecc33cf65df52c72f5f217be38ea5577794",
+      "original": {
+        "clips": 1193,
+        "uploaders": 660,
+        "scores": {
+          "before": {
+            "tp": 798,
+            "fp": 336,
+            "fn": 589,
+            "positives": 1387,
+            "negatives": 51105,
+            "precision": 0.7037037037037037,
+            "recall": 0.5753424657534246,
+            "falseAlarmRate": 0.006574699148811271,
+            "f1": 0.6330821102737009,
+            "macroF1": 0.5646645113472674,
+            "measured": 22
+          },
+          "phase4": {
+            "tp": 747,
+            "fp": 210,
+            "fn": 640,
+            "positives": 1387,
+            "negatives": 51105,
+            "precision": 0.780564263322884,
+            "recall": 0.5385724585436193,
+            "falseAlarmRate": 0.004109186968007044,
+            "f1": 0.6373720136518771,
+            "macroF1": 0.605905138474096,
+            "measured": 22
+          },
+          "phase5": {
+            "tp": 734,
+            "fp": 159,
+            "fn": 653,
+            "positives": 1387,
+            "negatives": 51105,
+            "precision": 0.8219484882418813,
+            "recall": 0.5291997116077866,
+            "falseAlarmRate": 0.003111241561491048,
+            "f1": 0.643859649122807,
+            "macroF1": 0.6376622856726006,
+            "measured": 22
+          },
+          "release": {
+            "tp": 729,
+            "fp": 179,
+            "fn": 658,
+            "positives": 1387,
+            "negatives": 51105,
+            "precision": 0.802863436123348,
+            "recall": 0.5255948089401586,
+            "falseAlarmRate": 0.0035025927013012425,
+            "f1": 0.6352941176470588,
+            "macroF1": 0.627182927936483,
+            "measured": 22
+          },
+          "gpt-6.3-astra": {
+            "tp": 1202,
+            "fp": 795,
+            "fn": 185,
+            "positives": 1387,
+            "negatives": 51105,
+            "precision": 0.6019028542814221,
+            "recall": 0.8666186012977649,
+            "falseAlarmRate": 0.015556207807455239,
+            "f1": 0.710401891252955,
+            "macroF1": 0.6761895942540707,
+            "measured": 22
+          },
+          "bySound": {
+            "tp": 732,
+            "fp": 183,
+            "fn": 655,
+            "positives": 1387,
+            "negatives": 51105,
+            "precision": 0.8,
+            "recall": 0.5277577505407354,
+            "falseAlarmRate": 0.0035808629292632815,
+            "f1": 0.635968722849696,
+            "macroF1": 0.6387531758703674,
+            "measured": 22
+          },
+          "keepUnder10Local": {
+            "tp": 1007,
+            "fp": 541,
+            "fn": 380,
+            "positives": 1387,
+            "negatives": 51105,
+            "precision": 0.650516795865633,
+            "recall": 0.726027397260274,
+            "falseAlarmRate": 0.010586048331865766,
+            "f1": 0.6862010221465077,
+            "macroF1": 0.6800857003828416,
+            "measured": 22
+          }
+        },
+        "astraVsRelease": {
+          "groups": 660,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.22879729695886497,
+              -0.17378634483413108
+            ],
+            "recall": [
+              0.30475171336546153,
+              0.3770976285255193
+            ],
+            "f1": [
+              0.043913411867606424,
+              0.10556058295673595
+            ],
+            "falseAlarmRate": [
+              0.010844075288560384,
+              0.013365946967855584
+            ]
+          }
+        }
+      },
+      "bassGuitarReferences": 0,
+      "alsoGuitar": 0,
+      "withGuitarParent": {
+        "clips": 1193,
+        "uploaders": 660,
+        "scores": {
+          "before": {
+            "tp": 798,
+            "fp": 336,
+            "fn": 589,
+            "positives": 1387,
+            "negatives": 51105,
+            "precision": 0.7037037037037037,
+            "recall": 0.5753424657534246,
+            "falseAlarmRate": 0.006574699148811271,
+            "f1": 0.6330821102737009,
+            "macroF1": 0.5646645113472674,
+            "measured": 22
+          },
+          "phase4": {
+            "tp": 747,
+            "fp": 210,
+            "fn": 640,
+            "positives": 1387,
+            "negatives": 51105,
+            "precision": 0.780564263322884,
+            "recall": 0.5385724585436193,
+            "falseAlarmRate": 0.004109186968007044,
+            "f1": 0.6373720136518771,
+            "macroF1": 0.605905138474096,
+            "measured": 22
+          },
+          "phase5": {
+            "tp": 734,
+            "fp": 159,
+            "fn": 653,
+            "positives": 1387,
+            "negatives": 51105,
+            "precision": 0.8219484882418813,
+            "recall": 0.5291997116077866,
+            "falseAlarmRate": 0.003111241561491048,
+            "f1": 0.643859649122807,
+            "macroF1": 0.6376622856726006,
+            "measured": 22
+          },
+          "release": {
+            "tp": 729,
+            "fp": 179,
+            "fn": 658,
+            "positives": 1387,
+            "negatives": 51105,
+            "precision": 0.802863436123348,
+            "recall": 0.5255948089401586,
+            "falseAlarmRate": 0.0035025927013012425,
+            "f1": 0.6352941176470588,
+            "macroF1": 0.627182927936483,
+            "measured": 22
+          },
+          "gpt-6.3-astra": {
+            "tp": 1203,
+            "fp": 795,
+            "fn": 184,
+            "positives": 1387,
+            "negatives": 51105,
+            "precision": 0.6021021021021021,
+            "recall": 0.8673395818312906,
+            "falseAlarmRate": 0.015556207807455239,
+            "f1": 0.7107828655834564,
+            "macroF1": 0.6777174781348957,
+            "measured": 22
+          },
+          "bySound": {
+            "tp": 732,
+            "fp": 183,
+            "fn": 655,
+            "positives": 1387,
+            "negatives": 51105,
+            "precision": 0.8,
+            "recall": 0.5277577505407354,
+            "falseAlarmRate": 0.0035808629292632815,
+            "f1": 0.635968722849696,
+            "macroF1": 0.6387531758703674,
+            "measured": 22
+          },
+          "keepUnder10Local": {
+            "tp": 1007,
+            "fp": 541,
+            "fn": 380,
+            "positives": 1387,
+            "negatives": 51105,
+            "precision": 0.650516795865633,
+            "recall": 0.726027397260274,
+            "falseAlarmRate": 0.010586048331865766,
+            "f1": 0.6862010221465077,
+            "macroF1": 0.6800857003828416,
+            "measured": 22
+          }
+        },
+        "astraVsRelease": {
+          "groups": 660,
+          "draws": 2000,
+          "seed": 1729,
+          "difference95": {
+            "precision": [
+              -0.2285405595722555,
+              -0.17364083406743885
+            ],
+            "recall": [
+              0.3051522169501738,
+              0.3778616827093538
+            ],
+            "f1": [
+              0.04429156385095703,
+              0.10593815190446489
+            ],
+            "falseAlarmRate": [
+              0.010844075288560384,
+              0.013365946967855584
+            ]
+          }
+        }
+      },
+      "priorClips": 0,
+      "clipsFromPriorUploaders": 0
+    }
+  }
+}
