@@ -48,3 +48,7 @@ Apply this list unchanged to both cohorts. Report it alongside the local, Astra 
 ## Additional check of events near the end
 
 Both approaches could affect a short sound at the end of a longer sample. Keep this diagnostic separate from model selection. Present all 320 recordings from the existing field controls in a single shuffled test using the unchanged 44-label prompt, without disclosing the task or starting times. Compare `test-end` and `test-insert` separately. Count only the annotated decisions in each set. Both sets reuse public evaluation material. They provide stress tests of the duration rules and cannot establish independent generalization.
+
+## One recording per listener
+
+The large blind comparison used batches of up to five clips. The app sends one clip per request. To check how much the result varies, repeat the 36 mixed browser clips with a fresh Astra listener per recording, the same prompt and the app's single code `A0001`. Use all answers, including empty arrays. The ordered inputs have SHA-256 `f7719414c68894c6d25c3f4053fcc3e3754380a65b339c42c3c59684c5fdf217`. Report agreement and F1 beside the first judgments. This is a sensitivity check on the same recordings and does not change the model choice. It cannot test provider latency or billing.
