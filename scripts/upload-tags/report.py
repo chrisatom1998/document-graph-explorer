@@ -12,7 +12,7 @@ from pathlib import Path
 from compare import COUNTS, PARTS, bootstrap, compare, metrics
 
 PRIMARY = ['eval', 'tune']
-CONTROLS = ['test-hit', 'test-solo', 'drum-hit', 'bass-hit', 'test-note', 'test-tail', 'test-end',
+CONTROLS = ['test-hit', 'test-solo', 'drum-hit', 'bass-hit', 'test-note', 'test-tail', 'test-end', 'test-insert',
             'test-loop', 'test-repeat', 'songs', 'songs-minus', 'songs-stems']
 MODES = {
     'full': ('full', False, False), 'fast': ('fast', False, False),

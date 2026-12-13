@@ -65,6 +65,7 @@ for split in valid test; do
   python scripts/upload-tags/notes.py "$W" "$split"
 done
 python scripts/upload-tags/field.py "$W"
+python scripts/upload-tags/field.py "$W" --instruments
 python scripts/upload-tags/instruments.py "$W"
 python scripts/upload-tags/drum_validation.py "$W"
 mkdir -p "$W/drumdata"
@@ -79,7 +80,7 @@ python scripts/upload-tags/songs.py "$W"
 Run the same `replay.sh` command for each generated set, replacing `eval` with its set name. Keep each set separate from the original recordings.
 
 - NSynth [valid and test](https://magenta.tensorflow.org/datasets/nsynth) use different instruments. The `-hit` probes crop notes to 0.75, 1.5 or 2.25 seconds. The `-note` controls keep four seconds. The `-tail` clips place the target note at the end of a 15 or 25 second recording and omit the backing instrument from scoring. The `-loop` probes repeat a five-second phrase for 35 seconds.
-- `valid-end` and `test-end` place real FSD50K samples after 10 or 20 seconds of background. `valid-repeat` and `test-repeat` repeat those samples for 35, 45 or 60 seconds.
+- `valid-end` and `test-end` place real FSD50K samples after 10 or 20 seconds of background. `valid-repeat` and `test-repeat` repeat those samples for 35, 45 or 60 seconds. The separate `valid-insert` and `test-insert` checks use 0.6–10 s events from the same splits for seven source tags including strings and bass guitar. Each follows 10 or 20 seconds of a different recording without the monitored labels.
 - `valid-solo` uses TinySOL fold 2. `test-solo` uses separately recorded URMP parts with published note timings. The latter has no accordion positives.
 - `valid-drums` contains 90 complete CC0 WAVs from five banks, including two near-duplicate kick pairs. Use it for development only. `drum-hit` evaluates 250 samples from the separate yojul dataset with single-class annotations. That source lacks artist groups. Both omit ambiguous clap/snare negatives.
 - `bass-hit` uses 262 unmodified [IDMT-SMT-Bass 1.1](https://doi.org/10.5281/zenodo.7188892) notes by Jakob Abeßer, Fraunhofer IDMT, CC BY-NC-ND 4.0. The four bass instruments occur in earlier repository checks. This control measures bass guitar recall and false positives for similar instruments.
@@ -170,3 +171,13 @@ node_modules/.bin/vite-node scripts/upload-tags/browser-controls.mjs "$W" "$W/br
 ```
 
 Use this manifest with the same import, scoring and pairing commands as the main browser sample, in separate output directories. The 54 uploads cover short instruments, isolated drum hits, endings, loops and two mixes with one stem removed. Only explicitly annotated labels count. The drum hits come from one sample pack, and the mixes may contain bleed.
+
+To pair Astra with this additional browser check, use the same fixed 47-label prompt as the drum and note test. The 36 one-shots use their existing blind answers. Present only the 18 remaining clips in the three new folders, one per batch, using the same procedure. The two stereo mixes are averaged to mono. All other samples stay unchanged and all rates and durations are preserved.
+
+```sh
+python scripts/upload-tags/astra_browser.py "$W" prepare
+# After the three listeners finish
+python scripts/upload-tags/astra_browser.py "$W" score
+```
+
+The scorer requires the frozen 54-file manifest, the original one-shot judgments, and the complete set of new answers. Compare `astra-browser-controls.json` with the identically hashed browser run. Missing annotations are ignored.

@@ -15,6 +15,7 @@ import numpy as np
 RATE = 44100
 TAGS = ['wind ambience', 'rain ambience', 'machine ambience', 'foley', 'environmental sound',
         'bird ambience', 'vocal scream', 'gong', 'tambourine', 'vocal shout', 'crowd ambience']
+INSTRUMENTS = ['bass guitar', 'strings', 'voice', 'piano', 'organ', 'mallet instrument', 'harp']
 
 
 def rank(item):
@@ -30,7 +31,7 @@ def samples(work, item):
         return np.frombuffer(wav.readframes(wav.getnframes()), dtype='<i2')
 
 
-def select(work, split):
+def select(work, split, tags, minimum=2.25):
     data = json.loads((work / split / (split + '.json')).read_text())
     backgrounds, events = [], []
     for item in sorted(data['items'], key=rank):
@@ -38,14 +39,14 @@ def select(work, split):
             if wav.getparams()[:3] != (1, 2, RATE):
                 raise ValueError('Expected the original FSD50K 44.1 kHz mono WAV files')
             length = wav.getnframes() / RATE
-        item['labels'] = {'cat:' + tag: item['labels']['cat:' + tag] for tag in TAGS}
-        if 2.25 < length < 10:
+        item['labels'] = {'cat:' + tag: item['labels']['cat:' + tag] for tag in tags}
+        if minimum < length < 10:
             events.append(item)
         if length >= 20 and 'present' not in item['labels'].values():
             backgrounds.append(item)
     # Include all the listed target families, plus unrelated short samples.
     selected = {}
-    for tag in TAGS:
+    for tag in tags:
         options = [i for i in events if i['labels']['cat:' + tag] == 'present']
         selected.update({i['id']: i for i in options[:16]})
     others = [i for i in events if 'present' not in i['labels'].values()]
@@ -63,19 +64,20 @@ def faded(x):
     return signal.astype('<i2')
 
 
-def build(work, split):
-    items, backgrounds = select(work, split)
-    probes = {'end': [], 'repeat': []}
+def build(work, split, instruments=False):
+    tags = INSTRUMENTS if instruments else TAGS
+    items, backgrounds = select(work, split, tags, .6 if instruments else 2.25)
+    probes = {'insert': []} if instruments else {'end': [], 'repeat': []}
     for i, item in enumerate(items):
         event = faded(samples(work, item))
         length = RATE * (20 if i % 2 else 10)
         background = backgrounds[i % len(backgrounds)]
         lead = faded(samples(work, background)[:length])
-        for kind, pcm in [('end', np.concatenate([lead, event])),
-                          ('repeat', np.resize(event, [35, 45, 60][i % 3] * RATE))]:
+        for kind in probes:
+            pcm = np.resize(event, [35, 45, 60][i % 3] * RATE) if kind == 'repeat' else np.concatenate([lead, event])
             uid = 'field-' + kind + '-' + item['id'].split(':')[-1]
             row = dict(item, id='control:' + uid)
-            if kind == 'end':
+            if kind != 'repeat':
                 row['background'] = background['id']
             probes[kind].append(row)
             with wave.open(str(path(work, row)), 'wb') as out:
@@ -85,13 +87,15 @@ def build(work, split):
         name = ('valid' if split == 'tune' else 'test') + '-' + kind
         target = work / name
         target.mkdir(exist_ok=True)
-        (target / (name + '.json')).write_text(json.dumps({'tags': TAGS, 'items': rows}))
+        (target / (name + '.json')).write_text(json.dumps({'tags': tags, 'items': rows}))
         print(name, len(rows), 'probes,', len(backgrounds), 'eligible backgrounds', flush=True)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('work', type=Path)
+    parser.add_argument('--instruments', action='store_true',
+                        help='build separate musical endings from original 0.6–10 second recordings')
     args = parser.parse_args()
     for split in ['tune', 'eval']:
-        build(args.work, split)
+        build(args.work, split, args.instruments)
