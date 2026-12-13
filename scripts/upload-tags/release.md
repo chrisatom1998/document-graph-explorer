@@ -183,3 +183,19 @@ Require all of the following before changing the opt-in recommendation.
 - Require a separate gain in F1 on the 78 short validation recordings under the broader positive references, and at least 60% precision and 30% recall across those recordings and the 170 short primary and transfer clips combined. These older sets are corroboration. We already inspected the original primary and transfer answers.
 - On the 250 earlier isolated instrument and drum controls allow no more than 1% false water tags. This is a specificity check using the slightly longer instrument vocabulary.
 - Retain the 25% reduction in extra tags on the primary local comparison and tolerate no more than a 0.5 percentage point F1 decline for either original 61-label cohort in the opt-in comparison. Preserve listener decisions, the reliable-only rule, offline behavior and the existing audio-sharing settings. Do not fall back to another threshold or prompt if this fails.
+
+### Replaying the checks
+
+Keep the release output from the earlier comparisons. In the cymbal directory use the same exact set and audio names as the [manifest tool](cymbal_panel.py). Replay the hi-hat output with one complete cached window per file on all three partitions. The reports use the stems `fit-release`, `valid-release`, `test-release` and `test-before`. The selected rule is applied only after validation. Output the app decisions again under `test-veto` and, on the earlier 528 recordings, `veto`. The verifier requires that the app change precisely the allowed hi-hat decisions with every other tag intact.
+
+The [water scorer](water_trial.py) uses the original release artifacts plus the single-rule trial. Match the same cohorts, reference files and modes with the `splash` prefix. For the fresh controls put reports in `$W/water-comparisons` under `before`, `release`, and `trial`. Each full replay includes the corresponding `-labels.json` decisions. Preserve the original full-catalog questions and answers. The extra direct sessions reuse the recordings after an independent listener has already scored the full catalog. These are separate prompt checks on the same recordings.
+
+```bash
+python scripts/upload-tags/cymbal_trial.py "$W" --runtime
+python scripts/upload-tags/water_direct.py "$W" --prepare
+# Supply separate blind listening answers in each new directory, one batch-N.json per batch.
+python scripts/upload-tags/water_direct.py "$W"
+python scripts/upload-tags/water_trial.py "$W"
+```
+
+The aggregate [short-clip report](../../docs/evaluations/upload-accuracy-2026-12-13/short-clips/) documents the decisions. Neither score file contains waveforms or individual predictions.

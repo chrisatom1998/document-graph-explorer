@@ -1,0 +1,335 @@
+{
+  "manifests": {
+    "fit": "d716af11535c20f860d03ca9f907203caf0f470ad34767e70f30f1a04daa7e5a",
+    "valid": "03bc618f71b0efa1efc2a257527a6dffdd3c2c90c34a72fb453fb4a57f73b670",
+    "test": "fc5164fddf380bb3e60c0bc9eab8c0d5a5c75618aa0cc993f11715806d52cfdd"
+  },
+  "task": "962090201197794c8f54153ce1e28ab2cbbbead63ef57dc496bb1b3aa4892416",
+  "answers": "58424779be922847bf33078b04cf17d4ea92e69b79f523b2e9c3f9e150342843",
+  "fit": {
+    "weights": [
+      0.51090816,
+      -1.38231719,
+      0.8339845
+    ],
+    "bias": -5.01977758
+  },
+  "validation": [
+    {
+      "rule": "simple",
+      "lost": 0,
+      "otherLost": 0,
+      "extrasRemoved": 14,
+      "groups": 3,
+      "acoustic": true,
+      "eligible": true
+    },
+    {
+      "rule": 0.05,
+      "lost": 0,
+      "otherLost": 1,
+      "extrasRemoved": 11,
+      "groups": 3,
+      "acoustic": true,
+      "eligible": false
+    },
+    {
+      "rule": 0.1,
+      "lost": 0,
+      "otherLost": 1,
+      "extrasRemoved": 13,
+      "groups": 3,
+      "acoustic": true,
+      "eligible": false
+    },
+    {
+      "rule": 0.15,
+      "lost": 0,
+      "otherLost": 1,
+      "extrasRemoved": 17,
+      "groups": 3,
+      "acoustic": true,
+      "eligible": false
+    },
+    {
+      "rule": 0.2,
+      "lost": 0,
+      "otherLost": 1,
+      "extrasRemoved": 17,
+      "groups": 3,
+      "acoustic": true,
+      "eligible": false
+    },
+    {
+      "rule": 0.25,
+      "lost": 0,
+      "otherLost": 1,
+      "extrasRemoved": 19,
+      "groups": 3,
+      "acoustic": true,
+      "eligible": false
+    },
+    {
+      "rule": 0.3,
+      "lost": 0,
+      "otherLost": 1,
+      "extrasRemoved": 19,
+      "groups": 3,
+      "acoustic": true,
+      "eligible": false
+    },
+    {
+      "rule": 0.35,
+      "lost": 0,
+      "otherLost": 1,
+      "extrasRemoved": 20,
+      "groups": 3,
+      "acoustic": true,
+      "eligible": false
+    },
+    {
+      "rule": 0.4,
+      "lost": 0,
+      "otherLost": 1,
+      "extrasRemoved": 22,
+      "groups": 3,
+      "acoustic": true,
+      "eligible": false
+    },
+    {
+      "rule": 0.45,
+      "lost": 0,
+      "otherLost": 1,
+      "extrasRemoved": 22,
+      "groups": 3,
+      "acoustic": true,
+      "eligible": false
+    },
+    {
+      "rule": 0.5,
+      "lost": 1,
+      "otherLost": 1,
+      "extrasRemoved": 22,
+      "groups": 3,
+      "acoustic": true,
+      "eligible": false
+    }
+  ],
+  "selected": "simple",
+  "validationRelease": {
+    "tp": 43,
+    "fp": 28,
+    "fn": 5,
+    "tn": 33,
+    "precision": 0.6056338028169014,
+    "recall": 0.8958333333333334,
+    "f1": 0.7226890756302521
+  },
+  "test": {
+    "before": {
+      "tp": 69,
+      "fp": 66,
+      "fn": 9,
+      "tn": 12,
+      "precision": 0.5111111111111111,
+      "recall": 0.8846153846153846,
+      "f1": 0.647887323943662
+    },
+    "release": {
+      "tp": 78,
+      "fp": 71,
+      "fn": 0,
+      "tn": 7,
+      "precision": 0.5234899328859061,
+      "recall": 1.0,
+      "f1": 0.6872246696035242
+    },
+    "astra": {
+      "tp": 44,
+      "fp": 0,
+      "fn": 34,
+      "tn": 78,
+      "precision": 1.0,
+      "recall": 0.5641025641025641,
+      "f1": 0.7213114754098361
+    },
+    "trial": {
+      "tp": 75,
+      "fp": 25,
+      "fn": 3,
+      "tn": 53,
+      "precision": 0.75,
+      "recall": 0.9615384615384616,
+      "f1": 0.8426966292134831
+    }
+  },
+  "kits": {
+    "Alexander Holm": {
+      "before": {
+        "tp": 51,
+        "fp": 53,
+        "fn": 9,
+        "tn": 7,
+        "precision": 0.49038461538461536,
+        "recall": 0.85,
+        "f1": 0.6219512195121951
+      },
+      "release": {
+        "tp": 60,
+        "fp": 58,
+        "fn": 0,
+        "tn": 2,
+        "precision": 0.5084745762711864,
+        "recall": 1.0,
+        "f1": 0.6741573033707865
+      },
+      "astra": {
+        "tp": 32,
+        "fp": 0,
+        "fn": 28,
+        "tn": 60,
+        "precision": 1.0,
+        "recall": 0.5333333333333333,
+        "f1": 0.6956521739130435
+      },
+      "trial": {
+        "tp": 59,
+        "fp": 17,
+        "fn": 1,
+        "tn": 43,
+        "precision": 0.7763157894736842,
+        "recall": 0.9833333333333333,
+        "f1": 0.8676470588235294
+      }
+    },
+    "Sam Greene": {
+      "before": {
+        "tp": 18,
+        "fp": 13,
+        "fn": 0,
+        "tn": 5,
+        "precision": 0.5806451612903226,
+        "recall": 1.0,
+        "f1": 0.7346938775510204
+      },
+      "release": {
+        "tp": 18,
+        "fp": 13,
+        "fn": 0,
+        "tn": 5,
+        "precision": 0.5806451612903226,
+        "recall": 1.0,
+        "f1": 0.7346938775510204
+      },
+      "astra": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 6,
+        "tn": 18,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+      },
+      "trial": {
+        "tp": 16,
+        "fp": 8,
+        "fn": 2,
+        "tn": 10,
+        "precision": 0.6666666666666666,
+        "recall": 0.8888888888888888,
+        "f1": 0.7619047619047619
+      }
+    }
+  },
+  "previous": {
+    "acoustic": {
+      "before": {
+        "tp": 138,
+        "fp": 74,
+        "fn": 6,
+        "tn": 214,
+        "precision": 0.6509433962264151,
+        "recall": 0.9583333333333334,
+        "f1": 0.7752808988764045
+      },
+      "release": {
+        "tp": 144,
+        "fp": 111,
+        "fn": 0,
+        "tn": 177,
+        "precision": 0.5647058823529412,
+        "recall": 1.0,
+        "f1": 0.7218045112781954
+      },
+      "trial": {
+        "tp": 132,
+        "fp": 39,
+        "fn": 12,
+        "tn": 249,
+        "precision": 0.7719298245614035,
+        "recall": 0.9166666666666666,
+        "f1": 0.8380952380952381
+      }
+    },
+    "electronic": {
+      "before": {
+        "tp": 19,
+        "fp": 18,
+        "fn": 6,
+        "tn": 53,
+        "precision": 0.5135135135135135,
+        "recall": 0.76,
+        "f1": 0.6129032258064516
+      },
+      "release": {
+        "tp": 23,
+        "fp": 18,
+        "fn": 2,
+        "tn": 53,
+        "precision": 0.5609756097560976,
+        "recall": 0.92,
+        "f1": 0.696969696969697
+      },
+      "trial": {
+        "tp": 23,
+        "fp": 18,
+        "fn": 2,
+        "tn": 53,
+        "precision": 0.5609756097560976,
+        "recall": 0.92,
+        "f1": 0.696969696969697
+      }
+    }
+  },
+  "lost": {
+    "eval": 0,
+    "transfer": 0,
+    "drum-hit": 0
+  },
+  "checks": {
+    "fewerExtras": true,
+    "recall": true,
+    "higherF1": true,
+    "kits": true,
+    "previousAcoustic": true,
+    "previousElectronic": true,
+    "noOtherLoss": true
+  },
+  "runtime": {
+    "policy": {
+      "learned": "18e73441f69b20d2b1bc8fae80c42e6adb6ca7fd1a2ce8e4f9ccfe950f8b30ed",
+      "shortClip": "a0c7246688cbe8e128472a819b3ab6df6e63aa1c3ddf28a6ca2cc5e5b05ebba9",
+      "policy": "651c63c408f218078a6a0df8d34bfc8219090a359a72c02252bd4d2485cb99fa"
+    },
+    "test": {
+      "clips": 156,
+      "removed": 49,
+      "decisions": "20b93794d05b84b27ff333ba3a1397e8b4315552f7c1c15de01cb0d9133b952d"
+    },
+    "prior": {
+      "clips": 528,
+      "removed": 84,
+      "decisions": "0d54354034a6e6e0b6d6448da20aa399a788fe16e7a23da917c18fa15fc08124"
+    }
+  }
+}

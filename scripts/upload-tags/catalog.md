@@ -35,7 +35,7 @@ Recompute the 72 primary and 98 additional one-shots as nested `oneShots` sectio
 
 Short sounds behaved differently on the two FSD50K evaluation cohorts. After choosing the release, use all remaining eligible short FSD50K development validation clips under the exclusions in [short_check.py](short_check.py). This depleted pool has few musical examples. It excludes all known matching clips, creators and titles from these comparisons. Also report the subgroup whose uploaders are absent from the entire FSD50K training and evaluation metadata. The subgroup belongs to the same test.
 
-Use the fixed 172-label prompt and report scores on known decisions for the expanded 61 labels and on the original 44. The latter is a subset of the same responses. Include all local decisions and empty answers. No new fitting, threshold or deployment decisions use these results. Earlier classifiers have seen this split in validation.
+Use the fixed 172-label prompt and report scores on known decisions for the expanded 61 labels and on the original 44. The latter is a subset of the same responses. Include all local decisions and empty answers. No new fitting, threshold or deployment decisions use these results. Earlier classifiers have seen this split in validation. A [separate, later direct-prompt check](release.md#conditional-astra-substitution-for-short-water-sounds) uses new 44-choice sessions on these same clips for corroboration. The 172-choice answers are not used to select a water rule.
 
 ## Full browser comparison
 
@@ -206,6 +206,8 @@ python scripts/upload-tags/catalog_upload_report.py "$W/reports" --verify
 ```
 
 Sum the elapsed import times for the 27 panels on each build, then divide the updated total by the original total and subtract one. Retain the separate panel times and counts of analyzed windows. Each pair must include the same model coverage, including any windows where fusion explicitly abstained.
+
+After seeing the first four pairs, we scheduled a reverse-order repeat of panel 04 only. It took 512.19 seconds on the updated build and 344.23 seconds on the original despite equal call counts. Keep both initial measurements in the 27-panel total regardless of the repeat. Report the second pair separately as a timing diagnostic. The repeat cannot change the accuracy result or the definition of the primary speed comparison.
 
 Keep the input manifests, individual decisions, clips, graph exports, run logs and per-panel files private. Only the plan, per-label counts, label index and aggregate results are suitable for publishing. The verifier also checks each panel for a measured timbre summary, fusion evidence on eligible clips (at least 2.048 seconds) and full-mix evidence on eligible clips (at least 9.999 seconds). It checks the builds against the mixed browser run. The browser evidence includes the main automatic estimates and the separate measured timbre line. It excludes untested suggestions and technical details. Duplicate labels count once.
 
