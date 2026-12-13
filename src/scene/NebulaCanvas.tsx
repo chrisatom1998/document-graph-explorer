@@ -17,11 +17,13 @@
  * materials stay unlit (basic/additive) and ignore these lights entirely.
  */
 
-import { Fragment, useContext, useEffect, useRef, useState } from "react";
+import { Fragment, useContext, useEffect, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { useUiStore } from '../store/uiStore';
+import { useGraphStore } from '../store/graphStore';
+import { DENSE_GRAPH_NODES } from './renderQuality';
 import { dismissGraphFocus } from './cameraFocusPolicy';
 import { registerSceneCapture } from './sceneCapture';
 import { NIGHT_SCENE, ObservatoryContext } from '../design/designMode';
@@ -42,7 +44,7 @@ import EdgePulses from './EdgePulses';
 import Labels from './Labels';
 import Effects from './Effects';
 import AutoQuality from './AutoQuality';
-import { OffscreenPacer, useSceneOnScreen } from './offscreenPacing';
+import { DenseGraphPacer, OffscreenPacer, useSceneOnScreen } from './offscreenPacing';
 import ClusterCollapse from './ClusterCollapse';
 import SelectionHalo from './SelectionHalo';
 import PeerPresence from './PeerPresence';
@@ -140,6 +142,7 @@ function NebulaCanvasView({ onReloadCanvas }: { onReloadCanvas: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const contextCleanupRef = useRef<(() => void) | null>(null);
   const onScreen = useSceneOnScreen(canvasRef);
+  const dense = useGraphStore(s => s.nodes.length > DENSE_GRAPH_NODES);
   // 2D constellation mode: flat ink background, no starfield/clouds/core —
   // the graph reads as a star chart, not a nebula (see palette FLAT_* tokens).
   const flat = useUiStore((s) => s.dims === 2);
@@ -160,7 +163,7 @@ function NebulaCanvasView({ onReloadCanvas }: { onReloadCanvas: () => void }) {
     <>
       <Canvas
         ref={canvasRef}
-        frameloop={contextLost ? 'demand' : onScreen ? 'always' : 'demand'}
+        frameloop={contextLost || !onScreen || dense ? 'demand' : 'always'}
         className="nebula-canvas"
         role="application"
         tabIndex={-1}
@@ -267,6 +270,7 @@ function NebulaCanvasView({ onReloadCanvas }: { onReloadCanvas: () => void }) {
           <Effects />
           <AutoQuality onPixelRatioChange={setRenderDpr} />
           <OffscreenPacer active={!onScreen && !contextLost} />
+          {dense && onScreen && !contextLost && <DenseGraphPacer />}
         </Fragment>
       </Canvas>
       {contextLost ? <WebGLContextLostFallback onReload={onReloadCanvas} /> : null}

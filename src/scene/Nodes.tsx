@@ -32,6 +32,7 @@ import { computeEmphasis } from './emphasis';
 import { createSearchResultSetCache } from './searchResultSet';
 import { cameraPose } from './cameraPose';
 import { viewDistanceFade } from './viewDistance';
+import { DENSE_GRAPH_NODES } from './renderQuality';
 import {
   idOfSlot,
   positionBuffer,
@@ -131,10 +132,6 @@ const haloMaterial = new THREE.ShaderMaterial({
 });
 const GHOST_COLOR_FACTOR = 0.35;
 const GHOST_SCALE_FACTOR = 0.8;
-// Above this many live nodes, spheres mount with coarser segment counts —
-// vertex shading (frustumCulled=false, so every instance shades every frame)
-// is the large-corpus cliff, not instance-attribute memory.
-const COARSE_GEOMETRY_NODES = 5000;
 const PIN_THROTTLE_MS = 33;
 const SHOW_ME_PULSE_PERIOD_MS = 1050;
 
@@ -242,7 +239,9 @@ export default function Nodes() {
   // Slot capacity grows on demand (layoutAddNodes); InstancedMesh capacity is
   // fixed at construction, so a growth step remounts the meshes via key/args.
   const capacity = useSyncExternalStore(subscribeSlotCapacity, slotCapacity);
-  const coarseGeometry = useGraphStore((s) => s.nodes.length > COARSE_GEOMETRY_NODES);
+  // At 4,097 nodes, simpler lighting and smaller meshes cut ~18M triangles
+  // to ~820k while retaining the same halo and analytic picking radius.
+  const coarseGeometry = useGraphStore((s) => s.nodes.length > DENSE_GRAPH_NODES);
   const rootGet = useThree((s) => s.get);
 
   const coreRef = useRef<THREE.InstancedMesh>(null);
@@ -785,7 +784,7 @@ export default function Nodes() {
         onClick={handleClick}
         onDoubleClick={handleDoubleClick}
       >
-        {flat ? <circleGeometry args={[1, 64]} /> : <sphereGeometry args={coarseGeometry ? [1, 16, 12] : [1, 48, 32]} />}
+        {flat ? <circleGeometry args={[1, 64]} /> : <sphereGeometry args={coarseGeometry ? [1, 10, 8] : [1, 48, 32]} />}
         {/* 3D: glassy marble — per-instance cluster hue as diffuse under a
             clearcoat, reflecting the procedural Lightformer environment
             (NebulaCanvas) so cores read as polished glass orbs rather than
@@ -794,6 +793,8 @@ export default function Nodes() {
             2D: outer map disc — the inner highlight is the halo mesh below. */}
         {flat ? (
           <meshBasicMaterial toneMapped={false} depthWrite={false} />
+        ) : coarseGeometry ? (
+          <meshPhongMaterial shininess={36} specular="#9892bf" />
         ) : (
           <meshPhysicalMaterial
             roughness={0.4}
@@ -815,7 +816,7 @@ export default function Nodes() {
         raycast={NO_RAYCAST}
         renderOrder={flat ? 1 : 0}
       >
-        {flat ? <circleGeometry args={[0.58, 48]} /> : <sphereGeometry args={coarseGeometry ? [1, 16, 12] : [1, 32, 24]} />}
+        {flat ? <circleGeometry args={[0.58, 48]} /> : <sphereGeometry args={coarseGeometry ? [1, 8, 6] : [1, 32, 24]} />}
         {flat ? (
           <meshBasicMaterial toneMapped={false} depthTest={false} depthWrite={false} />
         ) : (
