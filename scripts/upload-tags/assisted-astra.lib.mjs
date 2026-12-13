@@ -30,15 +30,16 @@ const asked = tags => new Set(tags.map(soundLabelText)).size;
 export const instructions = Object.freeze({ model: ASTRA_MODEL, threshold: ASTRA_YES, sampleRate: ASTRA_SAMPLE_RATE,
   seconds: ASTRA_SECONDS, candidatesSha256: sha(ASTRA_CANDIDATES) });
 
-// Use the same FFmpeg channel mix and resampling as decodeMusic.ts. Decode
-// one extra second to flush the filter and crop before encoding. Only very
-// short clips need extra silence for delivery through the listening interface.
+// Use the same FFmpeg channel mix and resampling as decodeMusic.ts. Consume
+// the complete WAV before cropping to avoid a broken pipe on long controls.
+// The longest file in the frozen cohorts is 75 seconds. Only very short
+// clips need extra silence for delivery through the listening interface.
 export function playback(wav, seconds) {
   assert.equal(ASTRA_SAMPLE_RATE, 16000);
   assert.equal(ASTRA_SECONDS, 30);
   const pcm = execFileSync('ffmpeg', ['-nostdin', '-v', 'error', '-f', 'wav', '-i', 'pipe:0',
-    '-t', String(ASTRA_SECONDS + 1), '-map', '0:a:0', '-vn', '-ac', '1', '-ar', String(ASTRA_SAMPLE_RATE), '-f', 'f32le', 'pipe:1'],
-  { input: wav, timeout: 30000, maxBuffer: 4 << 20 });
+    '-map', '0:a:0', '-vn', '-ac', '1', '-ar', String(ASTRA_SAMPLE_RATE), '-f', 'f32le', 'pipe:1'],
+  { input: wav, timeout: 30000, maxBuffer: 8 << 20 });
   const frames = Math.min(pcm.length / 4, ASTRA_SECONDS * ASTRA_SAMPLE_RATE);
   assert.ok(frames > 0 && Number.isInteger(frames) && Math.abs(Math.min(seconds, ASTRA_SECONDS) * ASTRA_SAMPLE_RATE - frames) < 2,
     'Incomplete or incorrect recording');

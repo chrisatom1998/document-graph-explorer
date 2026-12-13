@@ -67,10 +67,10 @@ assert.equal(padded.audio.length, 44 + 4000 * 2);
 assert.ok(padded.audio.subarray(44, short.length).equals(short.subarray(44)));
 assert.ok(padded.audio.subarray(short.length).every(v => v === 0));
 assert.equal(playback(Buffer.from(copilotWave(new Float32Array(1600))), .1).paddingFrames, 0);
-const longer = Buffer.concat([Buffer.from(copilotWave(new Float32Array(30 * 16000))), Buffer.alloc(32000, 7)]);
+const longer = Buffer.concat([Buffer.from(copilotWave(new Float32Array(30 * 16000))), Buffer.alloc(45 * 32000, 7)]);
 longer.writeUInt32LE(longer.length - 8, 4);
 longer.writeUInt32LE(longer.length - 44, 40);
-const excerpt = playback(longer, 31);
+const excerpt = playback(longer, 75);
 assert.ok(excerpt.truncated && excerpt.frames === 30 * 16000 && excerpt.audio.subarray(44).every(v => v === 0));
 
 const root = mkdtempSync(join(tmpdir(), 'assisted-toy-'));
