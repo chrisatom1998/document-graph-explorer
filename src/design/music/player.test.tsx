@@ -1,18 +1,19 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DocNode } from '../../model/types';
 import { useGraphStore } from '../../store/graphStore';
 import { useUiStore } from '../../store/uiStore';
-import { getOriginal } from '../../persistence/originals';
+import { getOriginal, holdOriginalForPlayback } from '../../persistence/originals';
 
-vi.mock('../../persistence/originals', () => ({
+vi.mock('../../persistence/originals', async importOriginal => ({
+  ...await importOriginal<typeof import('../../persistence/originals')>(),
   getOriginal: vi.fn(async (id: string) => ({ name: `${id}.wav`, blob: new Blob(['x']) })),
 }));
 
 import NowPlayingAudio, { CLIP_GONE_GRACE_MS } from './NowPlayingAudio';
 import { playClip, resetPlayer, seekTo, skip, togglePlayback, usePlayerStore } from './player';
-import { Scrubber } from './parts';
+import { Scrubber, useClipPeaks } from './parts';
 
 const node = (id: string, fileType: DocNode['fileType']): DocNode => ({
   id, kind: 'document', title: id, fileType, topics: [], entities: [], keywords: [],
@@ -60,6 +61,33 @@ describe('shared player', () => {
     view.rerender(<Scrubber node={node('snare', 'audio')} color="#fff" />);
     await waitFor(() => expect(getOriginal).toHaveBeenCalledTimes(2));
     expect(getOriginal).toHaveBeenLastCalledWith('snare');
+  });
+
+  it('recovers a missing waveform when the original is re-added to the same mounted row', async () => {
+    vi.mocked(getOriginal).mockResolvedValueOnce(undefined);
+    const decode = vi.fn(async () => ({ getChannelData: () => new Float32Array(100).fill(0.5) }));
+    vi.stubGlobal('AudioContext', class {
+      decodeAudioData = decode;
+      async close() {}
+    });
+    const clip = node('kick', 'audio');
+    function supplyOriginal(id: string) {
+      const release = holdOriginalForPlayback(id, { name: `${id}.wav`, blob: new Blob(['audio']) });
+      release();
+    }
+    try {
+      const { result, rerender } = renderHook((row: DocNode) => useClipPeaks(row), { initialProps: clip });
+      await waitFor(() => expect(getOriginal).toHaveBeenCalledWith('kick'));
+      expect(result.current.real).toBe(false);
+      await act(async () => supplyOriginal('snare'));
+      expect(result.current.real).toBe(false);
+      await act(async () => supplyOriginal('kick'));
+      await waitFor(() => expect(result.current.real).toBe(true));
+      rerender({ ...clip, cluster: 2 });
+      await act(async () => supplyOriginal('kick'));
+      expect(getOriginal).toHaveBeenCalledOnce();
+      expect(decode).toHaveBeenCalledOnce();
+    } finally { vi.unstubAllGlobals(); }
   });
 
   it('starts a new waveform at the clicked position and seeks a paused one without restarting it', async () => {

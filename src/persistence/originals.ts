@@ -18,6 +18,27 @@ export const MAX_ORIGINAL_BYTES = 64 * 1024 * 1024;
 // clip never has to race an IndexedDB lookup. Release it as soon as the write settles.
 const writing = new Map<string, OriginalFileRecord>();
 
+type OriginalListener = (blob: Blob) => void;
+const listeners = new Map<string, Set<OriginalListener>>();
+
+/** A restored graph may have rows before the user supplies their original files. */
+export function onOriginalAdded(hash: string, listener: OriginalListener) {
+  const group = listeners.get(hash) ?? new Set<OriginalListener>();
+  listeners.set(hash, group);
+  group.add(listener);
+  return () => {
+    if (group.delete(listener) && !group.size) listeners.delete(hash);
+  };
+}
+
+function notifyOriginalAdded(hash: string, blob: Blob) {
+  listeners.get(hash)?.forEach(listener => {
+    // A preview failure must not interrupt saving the original or other listeners.
+    try { listener(blob); }
+    catch (error) { console.warn('Original file preview failed', error); }
+  });
+}
+
 // Borrow the importer's Blob, even if the IndexedDB write fails. Quick tagging
 // can outlive the import. Neither owner copies the audio or pins it afterwards.
 const playing = new Map<string, { record: OriginalFileRecord; users: number }>();
@@ -26,6 +47,7 @@ export function holdOriginalForPlayback(hash: string, original: Omit<OriginalFil
   const entry = playing.get(hash) ?? { record: { hash, ...original }, users: 0 };
   playing.set(hash, entry);
   entry.users++;
+  if (entry.users === 1) notifyOriginalAdded(hash, entry.record.blob);
   return () => {
     if (--entry.users === 0 && playing.get(hash) === entry) playing.delete(hash);
   };
@@ -43,6 +65,7 @@ export async function putOriginalIfMissing(
   if (blob.size === 0 || blob.size > MAX_ORIGINAL_BYTES) return;
   const rec: OriginalFileRecord = { hash, name, blob };
   writing.set(hash, rec);
+  notifyOriginalAdded(hash, blob);
   try {
     const db = await getDb();
     const existing = await db.getKey('originals', hash);

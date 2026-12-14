@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState, type CSSProperties, type MouseEvent } from 'react';
 import type { DocNode } from '../../model/types';
-import { getOriginal } from '../../persistence/originals';
+import { getOriginal, onOriginalAdded } from '../../persistence/originals';
 import { useWaveform } from '../../ui/AudioControls';
 import { placeholderPeaks } from '../../ui/resonance/ClipWave';
 import { clipColor, clipFacts, clipTags, clock, type TagGroup } from './library';
@@ -12,11 +12,20 @@ export function useClipPeaks(node: DocNode | undefined, buckets = 64): { peaks: 
   // The content id stays stable when analysis or clustering patches the node.
   const audioId = node?.fileType === 'audio' ? node.id : undefined;
   useEffect(() => {
-    let cancelled = false;
     setBlob(null);
     if (!audioId) return;
-    void getOriginal(audioId).then(record => { if (!cancelled && record) setBlob(record.blob); }).catch(() => {});
-    return () => { cancelled = true; };
+    // Listen before reading so a re-drop during the IndexedDB lookup also wins.
+    // The first successful source is enough for this content id.
+    let waiting = true;
+    const unsubscribe = onOriginalAdded(audioId, accept);
+    function accept(original: Blob) {
+      if (!waiting) return;
+      waiting = false;
+      unsubscribe();
+      setBlob(original);
+    }
+    void getOriginal(audioId).then(record => { if (record) accept(record.blob); }).catch(() => {});
+    return () => { waiting = false; unsubscribe(); };
   }, [audioId]);
   const decoded = useWaveform(blob);
   return useMemo(() => {

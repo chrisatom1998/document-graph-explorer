@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { deleteOriginals, getOriginal, holdOriginalForPlayback, putOriginalIfMissing } from './originals';
+import { deleteOriginals, getOriginal, holdOriginalForPlayback, onOriginalAdded, putOriginalIfMissing } from './originals';
 
 const db = vi.hoisted(() => ({
   getKey: vi.fn(), get: vi.fn(), put: vi.fn(),
@@ -7,6 +7,23 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock('./db', () => ({ getDb: async () => db }));
 beforeEach(() => vi.clearAllMocks());
+
+it('notifies only mounted listeners for the re-added content before storage finishes', async () => {
+  const mounted = vi.fn(), removed = vi.fn();
+  const stop = onOriginalAdded('hit', mounted);
+  const unmount = onOriginalAdded('hit', removed);
+  unmount();
+  const blob = new Blob(['audio']);
+  await putOriginalIfMissing('other', 'other.wav', blob);
+  expect(mounted).not.toHaveBeenCalled();
+  const saving = putOriginalIfMissing('hit', 'hit.wav', blob);
+  expect(mounted).toHaveBeenCalledWith(blob);
+  expect(removed).not.toHaveBeenCalled();
+  stop();
+  await saving;
+  await putOriginalIfMissing('hit', 'hit.wav', blob);
+  expect(mounted).toHaveBeenCalledOnce();
+});
 
 it('plays a new clip immediately while its original is still being saved', async () => {
   let complete!: () => void;
