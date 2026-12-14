@@ -52,9 +52,9 @@ describe('music design library helpers', () => {
       edge(bass.id, pad.id, 'tempo', 1),
     ];
     const near = neighborsOf(bass.id, docs, index, edges, { edgeKinds: ['key'], minEdgeWeight: .6 });
-    expect(near).toEqual([{ node: pad, strength: .7, reasons: ['Compatible key'] }]);
+    expect(near).toEqual([{ node: pad, strength: .7, reasons: ['Compatible key'], edges: [edges[3]] }]);
     expect(neighborsOf(bass.id, docs, index, edges, { edgeKinds: null, minEdgeWeight: .95 }))
-      .toEqual([{ node: pad, strength: 1, reasons: ['Similar tempo'] }]);
+      .toEqual([{ node: pad, strength: 1, reasons: ['Similar tempo'], edges: [edges[4]] }]);
   });
   it('builds shelves around the focus clip', () => {
     const near = neighborsOf(bass.id, docs, index, [edge(bass.id, shaker.id, 'tempo', 0.6)]);

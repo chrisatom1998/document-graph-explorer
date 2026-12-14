@@ -56,28 +56,33 @@ path.
 
 ### Astra tagging server (optional)
 
-`api/astra.ts` is a Vercel Function. It is the only place an OpenAI key is used
-for Astra sound tags: the browser signs in with an access code, sends the first
-30 seconds of a clip, and gets back tag probabilities. The key never reaches the
-browser. Until both variables below are set, the route answers "not available"
-and the app tags sounds on the device only.
+`api/astra.ts` is a Vercel Function. Each person signs in with **their own
+OpenAI API key**: the route checks the key with OpenAI and hands it back sealed
+(AES-256-GCM) in an HttpOnly cookie, so page scripts never see it and the
+server stores nothing. To tag a clip the browser sends the first 30 seconds of
+audio; the route opens the sealed key for that one request, asks OpenAI, and
+returns tag probabilities. Usage is billed to the person's own OpenAI account.
 
-Set these in Vercel under **Settings > Environment Variables** (Production),
-then redeploy:
+Set this in Vercel under **Settings > Environment Variables** (Production),
+then redeploy. Until a sealing secret exists, the route answers "not
+available" and the app tags sounds on the device only.
 
 | Variable | Required | Meaning |
 |---|---|---|
-| `ASTRA_OPENAI_API_KEY` | yes | An OpenAI API key. Use a key from its own OpenAI project and set a **monthly budget** on that project: that budget is the hard spend cap. |
-| `ASTRA_ACCESS_CODES` | yes | One or more access codes, separated by commas or new lines, each at least 16 characters (a long passphrase works). Give one to each person who may use Astra. Removing a code signs its users out. |
-| `ASTRA_DAILY_LIMIT` | no | Files one signed-in browser may tag per UTC day. Default 200 (about $2 to $4 a day at 1 to 2 cents a file). |
-| `ASTRA_SESSION_SECRET` | no | Secret used to sign session cookies. Defaults to a hash of the access-code list, so changing any code signs everyone out. |
+| `ASTRA_SESSION_SECRET` | yes | The sealing secret: any random text of 16 or more characters (32+ recommended). Changing it signs everyone out. |
+| `ASTRA_DAILY_LIMIT` | no | Files one signed-in browser may tag per UTC day. Default 200 (about $2 to $4 a day of that person's own money at 1 to 2 cents a file). |
 
-Never put these in a `VITE_` variable, in the repository, or in client code.
-The daily limit is carried in the signed session cookie: it stops a runaway
-library run, but a person who deliberately clears cookies and signs in again
-starts a new count, so keep the OpenAI project budget in place. Other hosts
-(Docker, Nginx, the desktop app, `dist-airgap/`) have no `/api/astra` route;
-there the Astra controls do not appear.
+Upgrading from the access-code version: `ASTRA_OPENAI_API_KEY` is still read,
+but only as the sealing secret when `ASTRA_SESSION_SECRET` is not set. It is no
+longer used to call OpenAI, and `ASTRA_ACCESS_CODES` is ignored. To tidy up,
+add `ASTRA_SESSION_SECRET`, then delete both old variables.
+
+Never put the sealing secret in a `VITE_` variable, in the repository, or in
+client code. The daily limit is carried in the sealed cookie: it stops a
+runaway library run, but a person who deliberately clears cookies and signs in
+again starts a new count, so people should also set a budget on their own
+OpenAI project. Other hosts (Docker, Nginx, the desktop app, `dist-airgap/`)
+have no `/api/astra` route; there the Astra controls do not appear.
 
 ## Nginx Example
 

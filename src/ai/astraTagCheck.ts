@@ -1,7 +1,8 @@
 /**
  * Optional sound tags from OpenAI gpt-6.3-astra (audio in), asked through this site's own server route
- * (/api/astra). The browser never holds an API key: the server keeps it, and only a browser that signed in
- * with an access code may ask. Without a server, or signed out, tags come from the models on this device.
+ * (/api/astra) with the person's own OpenAI key. The key is typed once and sent to that route, which seals it
+ * in an encrypted HttpOnly cookie: page scripts cannot read it and it is never put in this browser's storage.
+ * Without a server, or signed out, tags come from the models on this device.
  * Only the first 30 seconds (16 kHz mono WAV) and the tag names leave the device, never a file name.
  *
  * Measured basis (Dec 13 2026, 50 held-out Listen Check clips, the same yes/no-per-shown-tag question asked
@@ -64,10 +65,11 @@ async function post(body: unknown, signal?: AbortSignal): Promise<Response> {
   return fetch(ASTRA_API, { method: 'POST', credentials: 'same-origin', cache: 'no-store', signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 }
 
-/** Sign in with an access code. The code goes to the server once and is not kept anywhere in the browser. */
-export async function astraSignIn(code: string): Promise<AstraSession> {
+/** Sign in with the person's own OpenAI key. It goes to the server once and is not kept anywhere scripts can read. */
+export async function astraSignIn(apiKey: string): Promise<AstraSession> {
   let res: Response;
-  try { res = await post({ action: 'signin', code: code.trim() }); } catch { throw Error('Network error: could not reach the Astra server.'); }
+  // Queued behind any tag request in flight: its answer re-seals the old key and would undo this sign-in.
+  try { res = await oneAtATime(() => post({ action: 'signin', key: apiKey.trim() })); } catch { throw Error('Network error: could not reach the Astra server.'); }
   const body = await jsonBody(res);
   if (!res.ok) throw Error(errorText(body) || `Sign-in failed (HTTP ${res.status}).`);
   const session = readSession(body);
@@ -77,12 +79,13 @@ export async function astraSignIn(code: string): Promise<AstraSession> {
 
 /** Sign out. False when the server could not be reached or refused, so the session cookie may still be valid. */
 export async function astraSignOut(): Promise<boolean> {
-  try { return (await post({ action: 'signout' })).ok; } catch { return false; }
+  try { return (await oneAtATime(() => post({ action: 'signout' }))).ok; } catch { return false; }
 }
 
 /**
- * One tag request at a time, across this tab and every other tab of the site. The server counts the day's
- * files in the session cookie, so two overlapping requests would both read the same count and lose one.
+ * One session-changing request at a time, across this tab and every other tab of the site. The server keeps the
+ * key and the day's count in the session cookie, so overlapping requests would lose a count, or a late tag
+ * answer would put back the key that a sign-in or sign-out just replaced.
  */
 let queue: Promise<unknown> = Promise.resolve();
 function oneAtATime<T>(task: () => Promise<T>, signal?: AbortSignal): Promise<T> {
@@ -92,6 +95,15 @@ function oneAtATime<T>(task: () => Promise<T>, signal?: AbortSignal): Promise<T>
   queue = run.catch(() => undefined);
   return run;
 }
+
+/** Most files sent to Astra at the same time. The server refuses more. */
+export const ASTRA_TOGETHER = 6;
+
+/**
+ * Hold the session lock while a small group of files is tagged at the same time. Each `checkTagsWithAstra` call
+ * inside must pass the same `group`, so the server counts the group once however its requests are timed.
+ */
+export function astraTogether<T>(task: () => Promise<T>, signal?: AbortSignal): Promise<T> { return oneAtATime(task, signal); }
 
 /** Map the server's answer (shown names -> probability) back to stored ids: only asked tags, only catalog extras. */
 export function readAstraVerdict(body: unknown, tags: readonly string[], candidates: readonly string[]): AstraVerdict {
@@ -134,6 +146,8 @@ export class AstraSignedOutError extends Error {}
 
 export async function checkTagsWithAstra(opts: {
   wavBase64: string; tags: readonly string[]; candidates: readonly string[]; signal?: AbortSignal;
+  /** Set by `astraTogether` callers, who already hold the lock: how many files go out at once, and one id they all share. */
+  group?: { size: number; id: string };
 }): Promise<AstraAnswer> {
   const timeout = AbortSignal.timeout(TIMEOUT_MS);
   const signal = opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout;
@@ -143,7 +157,8 @@ export async function checkTagsWithAstra(opts: {
   let body: unknown;
   try {
     // Read the whole answer before the next request starts: the answer carries the updated count cookie.
-    [res, body] = await oneAtATime(async () => { const r = await post({ action: 'tag', audio: opts.wavBase64, tags, candidates }, signal); return [r, await jsonBody(r)] as const; }, signal);
+    const send = async () => { const r = await post({ action: 'tag', audio: opts.wavBase64, tags, candidates, ...(opts.group ? { together: opts.group.size, group: opts.group.id } : {}) }, signal); return [r, await jsonBody(r)] as const; };
+    [res, body] = await (opts.group ? send() : oneAtATime(send, signal));
   } catch {
     if (opts.signal?.aborted) throw Error('Cancelled');
     if (timeout.aborted) throw Error('Astra took too long to answer. Try again.');
