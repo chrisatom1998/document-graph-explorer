@@ -1,8 +1,9 @@
 import {beforeEach,afterEach,it,expect,vi} from 'vitest';
-import {MUSIC_CACHE_LIMIT,musicCacheKey,musicCacheFingerprint,readMusicCache,writeMusicCache} from './musicAnalysisCache';
+import {MUSIC_CACHE_LIMIT,musicCacheKey,musicCacheFingerprint,musicWorkerFingerprint,readMusicCache,writeMusicCache} from './musicAnalysisCache';
 import { createRecognition, finishJob, type Recognition } from './recognition';
 import { fusionPresentation } from './fusionPresentation';
-import { sanitizeMusicAnalysis } from './musicTypes';
+import { INSTRUMENT_ANALYSIS_REVISION, KEY_ANALYSIS_REVISION, TEMPO_ANALYSIS_REVISION, sanitizeMusicAnalysis } from './musicTypes';
+import type { DocNode } from '../model/types';
 import { FUSION_LABELS, unavailableFusionDecisions, type FusionAnalysis } from './fusion';
 import type { FusionReleaseIdentity } from './fusionRelease';
 import type {MusicAnalysis} from './musicTypes';
@@ -44,6 +45,30 @@ it('separates the threaded tagger cache even with identical AST and CLAP setting
   expect(shared).toBeDefined();
   expect(dedicated).toBeDefined();
   expect(dedicated).not.toBe(shared);
+  expect(musicCacheFingerprint(dedicated!)).not.toBe(musicCacheFingerprint(shared!));
+  expect(musicWorkerFingerprint(dedicated!)).toBe(musicWorkerFingerprint(shared!));
+});
+it('marks restored audio outdated when only the tagger thread count changes', async () => {
+  const { audioOutdated } = await import('../pipeline/audioPipeline');
+  vi.stubGlobal('crossOriginIsolated', true);
+  vi.stubGlobal('SharedArrayBuffer', class {});
+  const shared = { deviceMemory: 8, hardwareConcurrency: 8 };
+  vi.stubGlobal('navigator', shared);
+  const saved = {
+    ...audio, recognition: completedRecognition(),
+    tempoRevision: TEMPO_ANALYSIS_REVISION, keyRevision: KEY_ANALYSIS_REVISION,
+    instrumentScan: { ...audio.instrumentScan, mode: 'full', revision: INSTRUMENT_ANALYSIS_REVISION },
+  };
+  expect(saved.recognition.configurationHash).not.toContain('tagger');
+  vi.stubGlobal('navigator', { ...shared, hardwareConcurrency: 12 });
+  const node: DocNode = {
+    id: 'clip', kind: 'document', title: 'clip.wav', fileType: 'audio', status: 'ok',
+    topics: [], entities: [], keywords: [], wordCount: 0, cluster: -1, degree: 0,
+    audio: sanitizeMusicAnalysis(saved, { trustedCache: true }),
+  };
+  expect(audioOutdated(node, 'full')).toBe(true);
+  vi.stubGlobal('navigator', shared);
+  expect(audioOutdated(node, 'full')).toBe(false);
 });
 it('caches only finished automatic results and does not copy user corrections',async()=>{
  await writeMusicCache('music-analysis:v2:test',audio);const found=await readMusicCache('music-analysis:v2:test');

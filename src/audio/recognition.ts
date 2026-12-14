@@ -81,7 +81,11 @@ export const recognitionConfiguration = (mode: 'fast' | 'full', durationSeconds?
   // second window from adding a rounded 16 kHz seek to an unrounded offset.
   const fractionalTail = durationSeconds !== undefined && durationSeconds > INSTRUMENT_WINDOW_SECONDS
     && durationSeconds < INSTRUMENT_WINDOW_SECONDS + 1 / 16000;
-  return `timeline-v1:${mode}:decoder-mono-v3-short-pcm:${musicRuntimeIdentity()}:labels-v2:voice-evidence-v1:dj-catalog-v2:effect-routing-v1:short-unsupported-completion-v1:audio-mime-v1:pinned-models-required-v1${oneShot}${fractionalTail ? ':sample-end-v1' : ''}:uncalibrated`;
+  // Saved graphs and cached results share this stamp. Preserve the original
+  // one-thread tagger's stamp when the other models still use four threads.
+  const taggerRuntime = musicRuntimeIdentity('tagger');
+  const tagger = taggerRuntime === 'wasm-threads-1-v1' ? '' : `:tagger-${taggerRuntime}`;
+  return `timeline-v1:${mode}:decoder-mono-v3-short-pcm:${musicRuntimeIdentity()}${tagger}:labels-v2:voice-evidence-v1:dj-catalog-v2:effect-routing-v1:short-unsupported-completion-v1:audio-mime-v1:pinned-models-required-v1${oneShot}${fractionalTail ? ':sample-end-v1' : ''}:uncalibrated`;
 };
 export function createRecognition(duration: number, mode: 'fast' | 'full', audioFingerprint?: string): Recognition {
   // Checksum prefixes keep the growing Jamendo asset list inside the 512-character ledger bound.
