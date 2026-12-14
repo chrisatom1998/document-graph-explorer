@@ -271,9 +271,9 @@ export async function analyzeDecodedMusic(decoder: MusicDecoder, send: MusicRequ
     let output = cache.get<Raw>(key);
     const cacheHit = output !== undefined;
     if (cacheHit && id !== 'jamendo') producedBy.add(startRuntime);
-    if (id === 'jamendo' && options.initialPreview && interval.start === job(id).planned[0].start) {
+    if (!cacheHit && id === 'jamendo' && options.initialPreview && interval.start === job(id).planned[0].start) {
       const preview = typeof options.initialPreview === 'function' ? await options.initialPreview() : options.initialPreview;
-      if (!output && preview?.start === interval.start && Math.abs(preview.end - interval.end) < 1 / 16000) output = preview.scores;
+      if (preview?.start === interval.start && Math.abs(preview.end - interval.end) < 1 / 16000) output = preview.scores;
     }
     if (!output) {
       const rate = id === 'clap' ? 48000 : 16000;

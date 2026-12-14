@@ -283,6 +283,22 @@ it('accepts a slightly short EOF decode instead of failing the scan or tempo/key
 });
 
 describe('independent recognition jobs', () => {
+  it('skips the lazy Jamendo preview when the same window is already cached', async () => {
+    const options = { cache: new ResultCache(), audioFingerprint: 'short-clip', concurrentModels: true };
+    const initialPreview = vi.fn(async () => undefined);
+    const first = fixture(6, { ...options, initialPreview });
+    const result = await first.run();
+    expect(initialPreview).toHaveBeenCalledTimes(1);
+    expect(first.calls).toContain('jamendo');
+
+    initialPreview.mockClear();
+    const repeat = fixture(6, { ...options, initialPreview });
+    const cached = await repeat.run();
+    expect(initialPreview).not.toHaveBeenCalled();
+    expect(repeat.calls).not.toContain('jamendo');
+    expect(cached.soundProfile).toEqual(result.soundProfile);
+  });
+
   it('includes sub-50ms tails and reuses only matching audio cache entries', async () => {
     const cache = new ResultCache();
     const first = fixture(10.02, { cache, audioFingerprint: 'same' });
