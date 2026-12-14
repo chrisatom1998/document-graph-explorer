@@ -1,5 +1,5 @@
 import { loadPinnedSoundAsset } from './pinnedSoundAsset';
-import { musicInferenceThreads, musicRuntimeDiagnostics, musicRuntimeIdentity, THREADED_RUNTIME_STALLED, switchToSingleThreadRuntime } from './musicRuntime';
+import { musicInferenceThreads, musicRuntimeDiagnostics, musicRuntimeIdentity, taggerRuntimeDiagnostics, THREADED_RUNTIME_STALLED, switchToSingleThreadRuntime } from './musicRuntime';
 import soundManifest from '../../public/sound-model/manifest.json';
 import { learnedDjScores, oneShotClipScores, sanitizeLearnedDjModel, type LearnedDjModel } from './learnedDjModel';
 import { sanitizeShortClipModel, shortClipScores, type ShortClipModel } from './shortClipModel';
@@ -16,9 +16,9 @@ import { isTaggerScores } from './tagger';
 import { GENRE_ENERGY_VERSION } from './genreEnergy';
 import { detectRepeatedPitch } from './detectedPitch';
 import { countAttacks, estimateTempo, MIN_ATTACKS } from './tempo';
-import { essentiaKey, excerptChroma, recordingKey } from './key';
-import { keyProbabilities, profileWeight, recordingKeyFromProbabilities } from './keyCnn';
-import { combineLoopTempo, combineTempo, LOOP_CNN_OVERRIDE_CONFIDENCE, predictCnnTempo } from './tempoCnn';
+import { chromaFeatures, essentiaKey, hasTonalContent, recordingKey } from './key';
+import { keyProbabilities, loadKeyCnn, profileWeight, recordingKeyFromProbabilities } from './keyCnn';
+import { combineLoopTempo, combineTempo, LOOP_CNN_OVERRIDE_CONFIDENCE, predictCnnTempo, preloadTempoCnn } from './tempoCnn';
 import { isSeamlessLoop } from './loopWrap';
 import { soundSuggestions } from './soundSuggestions';
 import { descriptionScores, type DescriptionPrompt } from './profileDescriptions';
@@ -163,32 +163,42 @@ async function shortClipProfile(model: ShortClipModel, samples48: Float32Array, 
   return shortClipScores(model, inputs).scores;
 }
 /** Load one family's weights ahead of its first clip. Scores are unaffected: the same memoized sessions serve later requests. */
-async function warmFamily(family: string): Promise<void> {
+async function warmFamily(family: string, dedicatedTaggerThreads?: 1 | 4): Promise<void> {
   // AST runs on the GPU model where WebGPU works, so warming it keeps its ~6 s load off the first file. The q8 WASM
   // model then loads only if the GPU fails (or for short-clip heads), instead of holding both in memory.
   if (family === 'instruments') { if (gpuUnavailable || !await getGpuClassifier().then(() => true, () => false)) { gpuUnavailable = true; await getClassifier(); } }
   else if (family === 'profile' || family === 'sound') await Promise.all([getSoundDescriptions(), getSoundClassifier()]);
-  else if (family === 'jamendo') await Promise.all([ready, preloadJamendo(), preloadTagger()]);
+  else if (family === 'jamendo') await Promise.all([ready, preloadJamendo(), dedicatedTaggerThreads ? undefined : preloadTagger()]);
+  else if (family === 'tagger') await preloadTagger(dedicatedTaggerThreads);
+  else if (family === 'essentia') await Promise.all([ready, preloadTempoCnn('songs'), preloadTempoCnn('loops')]);
   else await ready;
 }
-self.onmessage = async ({ data }: MessageEvent<{ id: number; kind: 'warm'; family: string } | { id: number; kind: 'rhythm' | 'tonal'; excerpts: MusicExcerpts } | { id: number; kind: 'instruments'; samples: Float32Array } | { id: number; kind: 'sound'; samples: Float32Array } | { id: number; kind: 'jamendo'; samples: Float32Array } | { id: number; kind: 'tagger'; samples: Float32Array } | { id: number; kind: 'profile'; samples: Float32Array; samples16?: Float32Array }>) => {
+self.onmessage = async ({ data }: MessageEvent<{ id: number; kind: 'warm'; family: string; warmKey?: boolean } | { id: number; kind: 'rhythm' | 'tonal'; excerpts: MusicExcerpts } | { id: number; kind: 'instruments'; samples: Float32Array } | { id: number; kind: 'sound'; samples: Float32Array } | { id: number; kind: 'jamendo'; samples: Float32Array } | { id: number; kind: 'tagger'; samples: Float32Array } | { id: number; kind: 'profile'; samples: Float32Array; samples16?: Float32Array }>) => {
   const { id } = data;
+  const { dedicatedTaggerThreads } = data as { dedicatedTaggerThreads?: 1 | 4 };
+  const taggerThreads = dedicatedTaggerThreads ?? 1;
   // The main thread decided this browser needs the single-thread runtime (see THREADED_RUNTIME_STALLED).
   if ((data as { singleThread?: boolean }).singleThread) switchToSingleThreadRuntime(false);
   // iPads send a Mac user agent; only the main thread can tell them apart (gpuModelPolicy.ts).
   if ((data as { touchTablet?: boolean }).touchTablet) touchTablet = true;
   if (data.kind === 'warm') {
-    try { await warmFamily(data.family); self.postMessage({ id, warmed: true }); }
+    try {
+      await Promise.all([
+        warmFamily(data.family, dedicatedTaggerThreads),
+        data.warmKey ? loadKeyCnn() : undefined,
+      ]);
+      self.postMessage({ id, warmed: true });
+    }
     catch (error) { self.postMessage({ id, error: error instanceof Error ? error.message : String(error) }); }
     return;
   }
   const runtime = data.kind === 'rhythm' || data.kind === 'tonal'
     ? { backend: 'essentia-wasm', configuredInferenceThreads: 1, identity: 'essentia-wasm-v1' }
-    : musicRuntimeDiagnostics(data.kind === 'tagger' ? 'jamendo' : data.kind);
+    : data.kind === 'tagger' ? taggerRuntimeDiagnostics(taggerThreads) : musicRuntimeDiagnostics(data.kind);
   let inferenceExecuted = false;
   const postResult = async (result: unknown) => {
     const effectiveInferenceThreads = inferenceExecuted
-      ? data.kind === 'jamendo' || data.kind === 'tagger' ? 1 : (await import('@huggingface/transformers')).env.backends.onnx.wasm?.numThreads
+      ? data.kind === 'jamendo' ? 1 : data.kind === 'tagger' ? taggerThreads : (await import('@huggingface/transformers')).env.backends.onnx.wasm?.numThreads
       : undefined;
     self.postMessage({ id, runtime: { ...runtime, inferenceExecuted, ...(effectiveInferenceThreads ? { effectiveInferenceThreads } : {}) }, result });
   };
@@ -203,9 +213,8 @@ self.onmessage = async ({ data }: MessageEvent<{ id: number; kind: 'warm'; famil
       return;
     }
     if (data.kind === 'tagger') {
-      // Runs in the Jamendo family's worker (analyzeMusic familyOf), on its single-thread runtime.
-      const result = await cachedAudioInference('tagger-model', `tagger-32khz:validated-v2:${musicRuntimeIdentity('jamendo')}`, data.samples, isTaggerScores, async () => {
-        const scores = await classifyTagger(data.samples); inferenceExecuted = true; return scores;
+      const result = await cachedAudioInference('tagger-model', `tagger-32khz:validated-v2:${runtime.identity}`, data.samples, isTaggerScores, async () => {
+        const scores = await classifyTagger(data.samples, taggerThreads); inferenceExecuted = true; return scores;
       });
       await postResult(result);
       return;
@@ -271,13 +280,14 @@ self.onmessage = async ({ data }: MessageEvent<{ id: number; kind: 'warm'; famil
     engine = new Essentia(EssentiaWASM);
     const result: MusicAnalysis = { version: 2, keyRevision: KEY_ANALYSIS_REVISION, tempoRevision: TEMPO_ANALYSIS_REVISION, analyzedSeconds: excerpts.samples.reduce((s,v)=>s+v.length/44100,0), durationSeconds: excerpts.durationSeconds, instruments: [], notes: [] };
     const tempos: NonNullable<MusicAnalysis['tempo']>[] = [];
-    const chromas: number[][] = [];
     const tonal: Float32Array[] = [];
     const pitches: NonNullable<MusicAnalysis['detectedPitch']>[] = [];
     const audible = excerpts.samples.filter(s => s.reduce((sum,v)=>sum+v*v,0) / s.length > 1e-8);
+    let loopAttacks: number | undefined;
+    const rememberAttacks = (count: number) => { loopAttacks = count; };
     self.postMessage({ id, progress: 'Estimating tempo and key' });
     for (const samples of audible) {
-      const tempo = data.kind === 'rhythm' ? estimateTempo(engine, samples) : undefined;
+      const tempo = data.kind === 'rhythm' ? estimateTempo(engine, samples, rememberAttacks) : undefined;
       if (tempo) tempos.push(tempo);
       if (data.kind === 'rhythm') continue;
       let repeatedPitch: MusicAnalysis['detectedPitch'];
@@ -286,8 +296,7 @@ self.onmessage = async ({ data }: MessageEvent<{ id: number; kind: 'warm'; famil
         catch { /* A missing pitch hint must not prevent full-key estimation. */ }
         if (repeatedPitch) pitches.push(repeatedPitch);
       }
-      const chroma = excerptChroma(engine, samples, repeatedPitch);
-      if (chroma) { chromas.push(chroma); tonal.push(samples); }
+      if (hasTonalContent(engine, samples, repeatedPitch)) tonal.push(samples);
     }
     if (tempos.length) {
       tempos.sort((a,b)=>a.bpm-b.bpm);const median = tempos[Math.floor(tempos.length/2)];
@@ -302,7 +311,10 @@ self.onmessage = async ({ data }: MessageEvent<{ id: number; kind: 'warm'; famil
     const short = data.kind === 'rhythm' && audible.length === 1 && excerpts.durationSeconds < 30;
     if (result.tempo || short) {
       try {
-        if (short && isSeamlessLoop(audible[0]) && seamlessAttacks(audible[0]) >= MIN_ATTACKS) {
+        // Only a lone excerpt uses the loop network. Reuse the short tempo
+        // pass's count, skipping the wrap FFT altogether for too few attacks.
+        const enough = loopAttacks === undefined ? undefined : loopAttacks >= MIN_ATTACKS;
+        if (short && enough !== false && isSeamlessLoop(audible[0]) && (enough ?? seamlessAttacks(audible[0]) >= MIN_ATTACKS)) {
           const cnn = await predictCnnTempo(audible, 'loops');
           if (cnn) result.tempo = combineLoopTempo(result.tempo, cnn, LOOP_CNN_OVERRIDE_CONFIDENCE);
         } else {
@@ -324,6 +336,8 @@ self.onmessage = async ({ data }: MessageEvent<{ id: number; kind: 'warm'; famil
         }
         key = recordingKeyFromProbabilities(probabilities, excerpts.samples.length, profileKeys, weight);
       } catch {
+        // Only a failed network needs the complete 36-bin chroma profiles.
+        const chromas = tonal.map(samples => chromaFeatures(engine!, samples)?.full).filter(c => c !== undefined);
         key = recordingKey(chromas, excerpts.samples.length);
         // Marked one revision behind so the coordinator and the analysis cache retry with the network later.
         result.keyRevision = KEY_ANALYSIS_REVISION - 1;

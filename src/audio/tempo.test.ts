@@ -26,7 +26,9 @@ describe('short-clip tempo', () => {
   it('rejects too few attacks even if a beat tracker would report a strong tempo', () => {
     for (const count of [0, 1, 2]) {
       const { engine, audio, attacks } = setup(count);
-      expect(estimateTempo(engine, sound())).toBeUndefined();
+      const onAttacks = vi.fn();
+      expect(estimateTempo(engine, sound(), onAttacks)).toBeUndefined();
+      expect(onAttacks).toHaveBeenCalledWith(count);
       expect(engine.LoopBpmEstimator).not.toHaveBeenCalled();
       expect(audio.delete).toHaveBeenCalledOnce(); expect(attacks.delete).toHaveBeenCalledOnce();
     }

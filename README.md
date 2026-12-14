@@ -117,7 +117,7 @@ npm run dev      # start the Vite dev server at http://localhost:5173
 Node 24 is the supported runtime (`.nvmrc`); Node 22.13 or newer also works, except Node 23, which
 the locked dependencies do not support. Clean local development and builds use the checked-in
 core pack (including BGE embeddings, readers and graph assets) and do not download the roughly
-632 MB audio pack. Run `npm run models:audio` to download and checksum-verify that optional pack,
+1.32 GB audio pack. Run `npm run models:audio` to download and checksum-verify that optional pack,
 or set `DGE_MODELS=full` for a normal dev/build command. `npm run build:airgap` always prepares and
 verifies every model so the sealed artifact remains complete. `npm run setup:music` is retained as
 an alias for `models:audio`.
@@ -135,13 +135,15 @@ distribution must enforce zero external destinations.
 
 ## Working with sounds
 
-**Add and play.** Add audio with **Add files**, **Import a folder** or drag and drop. Select a clip to
-play it in the inspector; **Prepare playback** converts formats your browser cannot play, using the
-bundled FFmpeg decoder on your device.
+**Add and play.** Choose **Add your sounds**, import a folder, or drag and drop files. As soon as a
+clip appears in the library, you can play it, favorite it, or add it to your crate while it says
+**Tagging…**. Use **Prepare playback** for formats that need conversion on your device.
 
 **Analysis.** New audio is analyzed during import, with a background status card you can minimize or
 stop. **Settings → Music analysis mode** chooses between **Full — whole track** and
 **Quick → Full in background**, which shows early estimates and then verifies the whole track.
+Both modes give clips up to 10 seconds a single full scan. On supported devices, opening the
+sound library or the sound picker starts loading the models in advance.
 Reanalyze a single track from **Full details → Track actions**, or a whole library from
 **Settings → Data** (**Update older tracks**, **Re-analyze all tracks**).
 

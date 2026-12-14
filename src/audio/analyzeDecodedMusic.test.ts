@@ -247,6 +247,19 @@ it('falls back to full discovery if the container has no duration', async () => 
   const f=fixture(12,{mode:'fast'});f.decoder.durationSeconds=0;
   expect((await f.run()).instrumentScan).toMatchObject({mode:'full',complete:true,analyzedSeconds:12});
 });
+it('uses exactly one window for a padded 10 s MP3 reopened after its preview buffer was evicted', async () => {
+  const clip = fixture(10, { mode: 'full' });
+  const read = clip.decoder.read;
+  clip.decoder.durationSeconds = 10.031020;
+  clip.decoder.read = async (...args) => {
+    clip.decoder.durationSeconds = 10;
+    return read(...args);
+  };
+  const result = await clip.run();
+  expect(result.durationSeconds).toBe(10);
+  expect(result.instrumentScan).toMatchObject({ complete: true, windows: 1 });
+  expect(clip.calls.filter(kind => kind === 'profile')).toHaveLength(1);
+});
 it('accepts a slightly short EOF decode instead of failing the scan or tempo/key jobs', async () => {
   const duration = 75;
   const actual = 74.5;
@@ -460,8 +473,8 @@ it('suggests an instrument that plays in only part of a long song', async () => 
 
 describe('one-shot windows inside long recordings', { timeout: 60_000 }, () => {
   // A 32 s recording with a loud burst every 6 s; the one-shot heads call every event window a vinyl scratch.
-  async function run(mode?: 'fast' | 'full', heads: DescriptionScore[] = [{ group: 'dj-learned', label: 'vinyl scratch', score: .9, learnedGroup: 'production', decision: 'include', basis: 'head' }]) {
-    const duration = 32, windows: Record<string, unknown>[] = [];
+  async function run(mode?: 'fast' | 'full', heads: DescriptionScore[] = [{ group: 'dj-learned', label: 'vinyl scratch', score: .9, learnedGroup: 'production', decision: 'include', basis: 'head' }], duration = 32) {
+    const windows: Record<string, unknown>[] = [];
     const decoder: MusicDecoder = { durationSeconds: duration, close() {}, read: async (start, seconds, rate) => {
       const x = new Float32Array(Math.round(Math.max(0, Math.min(seconds, duration - start)) * rate));
       for (let i = 0; i < x.length; i++) { const t = start + i / rate; x[i] = (t % 6) > 3 && (t % 6) < 3.2 ? .5 * Math.sin(i * .3) : .002 * Math.sin(i * 12.9898); }
@@ -475,6 +488,20 @@ describe('one-shot windows inside long recordings', { timeout: 60_000 }, () => {
     };
     return { result: await analyzeDecodedMusic(decoder, request, mode ? { mode } : {}), windows };
   }
+  it.each([6, 10])('skips the event classifier when a %s-second sample cannot supply two hits', async duration => {
+    const { result, windows } = await run('full', undefined, duration);
+    expect(windows).toEqual([]);
+    expect(result.recognition?.status).toBe('complete');
+    expect(result.recognition?.jobs.find(j => j.modelId === 'clap')?.successful.length).toBeGreaterThan(0);
+  });
+  it('keeps whole one-shot recognition and individual observations on longer tracks', async () => {
+    expect((await run('full', undefined, 2)).windows).toHaveLength(1);
+    const longer = await run('full', undefined, 10.02);
+    expect(longer.windows).toHaveLength(1);
+    expect(longer.result.recognition?.observations.some(o => o.labelId === 'vinyl scratch')).toBe(true);
+    expect(longer.result.soundProfile?.djTags?.some(t => t.label === 'vinyl scratch')).toBeFalsy();
+    expect((await run('full', undefined, 15.1)).windows).toHaveLength(2);
+  });
   it('scores 2.05 s windows at sound starts and shows an agreed measured label as a maybe tag', async () => {
     const { result, windows } = await run();
     expect(windows.length).toBe(3);

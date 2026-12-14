@@ -9,13 +9,15 @@ import { playClip, seekTo, usePlayerStore } from './player';
 /** Decoded peaks for a stored clip; stable placeholder bars until (or unless) it decodes. */
 export function useClipPeaks(node: DocNode | undefined, buckets = 64): { peaks: number[]; real: boolean } {
   const [blob, setBlob] = useState<Blob | null>(null);
+  // The content id stays stable when analysis or clustering patches the node.
+  const audioId = node?.fileType === 'audio' ? node.id : undefined;
   useEffect(() => {
     let cancelled = false;
     setBlob(null);
-    if (!node || node.fileType !== 'audio') return;
-    void getOriginal(node.id).then(record => { if (!cancelled && record) setBlob(record.blob); }).catch(() => {});
+    if (!audioId) return;
+    void getOriginal(audioId).then(record => { if (!cancelled && record) setBlob(record.blob); }).catch(() => {});
     return () => { cancelled = true; };
-  }, [node]);
+  }, [audioId]);
   const decoded = useWaveform(blob);
   return useMemo(() => {
     if (!decoded.length) return { peaks: placeholderPeaks(node?.id ?? 'none', buckets), real: false };

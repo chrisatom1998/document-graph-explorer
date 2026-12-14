@@ -79,7 +79,10 @@ export async function cachedAudioInference<T>(
     if (model) {
       const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array(samples.buffer, samples.byteOffset, samples.byteLength).slice()));
       key = `${PREFIX}${kind}:${model}:${Array.from(hash, b => b.toString(16).padStart(2, '0')).join('')}`;
-      const cached = await (await getDb()).get('settings', key) as { value?: unknown } | undefined;
+      // Finish the read before entering synchronous WASM. An outstanding read
+      // transaction can otherwise block every other worker's cache writes.
+      const tx = (await getDb()).transaction('settings', 'readonly');
+      const [cached] = await Promise.all([tx.store.get(key) as Promise<{ value?: unknown } | undefined>, tx.done]);
       const saved = cached?.value;
       if (valid(saved)) { onHit?.(); return saved; }
     }

@@ -1,13 +1,81 @@
-import { describe, expect, it, vi } from 'vitest';
-import { prepareIngestFiles } from './localFiles';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MAX_INGEST_FILE_BYTES } from '../config';
+import { ingestNamedFiles, prepareIngestFiles } from './localFiles';
 import { libraryKey } from '../persistence/library';
 
 const library = vi.hoisted(() => ({ lookupLibraryFiles: vi.fn() }));
+const selection = vi.hoisted(() => ({
+  preloadSoundWorkspace: vi.fn(),
+  authorizeAudioModelPack: vi.fn(),
+  ingestFiles: vi.fn(),
+}));
+vi.mock('../audio/soundWorkspacePreload', () => ({ preloadSoundWorkspace: selection.preloadSoundWorkspace }));
+vi.mock('../audio/modelPack', () => ({ authorizeAudioModelPack: selection.authorizeAudioModelPack }));
+vi.mock('../pipeline/coordinatorLazy', () => ({ ingestFiles: selection.ingestFiles }));
 vi.mock('../persistence/library', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../persistence/library')>()),
   lookupLibraryFiles: library.lookupLibraryFiles,
 }));
 import { useUiStore } from '../store/uiStore';
+
+describe('early audio loading for selected files', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    library.lookupLibraryFiles.mockResolvedValue(new Map());
+    selection.authorizeAudioModelPack.mockResolvedValue('ready');
+  });
+
+  it.each([['tone.WAV', ''], ['tone.bin', 'audio/wav']])('warms once on %s while the remaining files are still being read', async (name, type) => {
+    const next = new File(['second'], 'next.wav');
+    let finish!: (bytes: ArrayBuffer) => void;
+    const held = new Promise<ArrayBuffer>(resolve => { finish = resolve; });
+    const read = vi.spyOn(next, 'arrayBuffer').mockReturnValue(held);
+    const pending = ingestNamedFiles([
+      { file: new File(['text'], 'readme.txt') },
+      { file: new File(['first'], name, { type }), path: 'Crate/' + name },
+      { file: next },
+    ]);
+    try {
+      await vi.waitFor(() => expect(selection.preloadSoundWorkspace).toHaveBeenCalledOnce());
+      expect(read).toHaveBeenCalledOnce();
+      expect(selection.authorizeAudioModelPack).not.toHaveBeenCalled();
+      expect(selection.ingestFiles).not.toHaveBeenCalled();
+    } finally {
+      finish(new ArrayBuffer(6));
+      await pending;
+    }
+    expect(selection.preloadSoundWorkspace).toHaveBeenCalledOnce();
+    expect(selection.authorizeAudioModelPack).toHaveBeenCalledOnce();
+    expect(selection.ingestFiles.mock.calls[0][0]).toHaveLength(3);
+  });
+
+  it('skips background watcher scans and document-only selections', async () => {
+    await prepareIngestFiles([{ file: new File(['data'], 'watched.wav') }], { deferredWillRetry: true });
+    await ingestNamedFiles([{ file: new File(['text'], 'note.txt') }]);
+    await vi.dynamicImportSettled();
+    expect(selection.preloadSoundWorkspace).not.toHaveBeenCalled();
+    expect(selection.authorizeAudioModelPack).not.toHaveBeenCalled();
+    expect(selection.ingestFiles).toHaveBeenCalledWith([expect.objectContaining({ fileType: 'txt' })]);
+  });
+
+  it('does not warm for unchanged, oversized, unreadable or empty audio', async () => {
+    const kept = new File(['kept'], 'kept.wav', { lastModified: 123 });
+    library.lookupLibraryFiles.mockResolvedValue(new Map([
+      [libraryKey({ path: kept.name, size: kept.size, lastModified: kept.lastModified }), { docId: 'kept', fileType: 'audio' }],
+    ]));
+    const large = new File(['large'], 'large.wav');
+    vi.spyOn(large, 'size', 'get').mockReturnValue(MAX_INGEST_FILE_BYTES + 1);
+    const failed = new File(['unavailable'], 'failed.wav');
+    vi.spyOn(failed, 'arrayBuffer').mockRejectedValue(new Error('Unreadable'));
+    const empty = new File([], 'empty.wav');
+    await ingestNamedFiles([kept, large, failed, empty].map(file => ({ file })));
+    await vi.dynamicImportSettled();
+    expect(selection.preloadSoundWorkspace).not.toHaveBeenCalled();
+    expect(selection.ingestFiles).toHaveBeenCalledWith([
+      expect.objectContaining({ knownId: 'kept' }), expect.objectContaining({ name: 'empty.wav' }),
+    ]);
+  });
+});
 
 describe('prepareIngestFiles', () => {
   it('keeps readable files and reports failed byte reads for retry', async () => {

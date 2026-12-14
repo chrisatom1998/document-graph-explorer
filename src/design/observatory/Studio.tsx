@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { IconArrowRight, IconClock, IconCopy, IconDots, IconFolder, IconHeart, IconHeartFilled, IconLayersIntersect, IconSearch, IconX } from '@tabler/icons-react';
 import type { DocNode } from '../../model/types';
 import { useCorpusStore } from '../../store/corpusStore';
+import { usePendingAudioTags } from '../../store/musicJobs';
 import { useCrate } from '../../store/useCrate';
 import { useUiStore } from '../../store/uiStore';
 import { openCompare, startCompare } from '../../ui/openCompare';
@@ -25,6 +26,11 @@ type Props = {
   docs: DocNode[]; focus: DocNode; related: DocNode[];
   openDetails: (node: DocNode) => void;
 };
+
+function Tagging({ node, inline = false }: { node: DocNode; inline?: boolean }) {
+  const pending = usePendingAudioTags(node);
+  return pending ? <span className="st-tagging">Tagging…{inline && ' · '}</span> : null;
+}
 
 function Favorite({ node, favorites, onToggle }: { node: DocNode; favorites: string[]; onToggle: (id: string) => void }) {
   const active = favorites.includes(node.id);
@@ -120,7 +126,7 @@ export function Library({ docs, focus, related, openDetails }: Props) {
             <PlayButton node={node} onPlay={() => choose(node)} />
             <button role="option" aria-selected={focus.id === node.id} tabIndex={i === tabStop ? 0 : -1}
               onKeyDown={e => navigate(e, i)} className="st-name" onClick={() => select(node)} onDoubleClick={() => openDetails(node)}>
-              <strong title={node.title}>{node.title}</strong><small>{detail}</small>
+              <strong title={node.title}>{node.title}</strong><small><Tagging node={node} inline />{detail}</small>
             </button>
             {node.fileType === 'audio' ? <Scrubber node={node} color={current === node.id ? '#54edc7' : '#b8bac9'} /> : <span />}
             <span>{bpm ?? '—'}</span><span>{key ?? '—'}</span><Favorite node={node} {...favorite} />
@@ -136,7 +142,7 @@ export function Library({ docs, focus, related, openDetails }: Props) {
         <button className="st-dismiss" aria-label="Hide selected sound" onClick={() => setShowInfo(false)}><IconX /></button>
       </div>
       <Art node={focus} />
-      <div className="st-tags">{info.shape && <span>{info.shape}</span>}{info.tags.slice(0, 3).map(t => <span title={t.fromName ? 'From file or folder name' : t.group} key={t.group + t.label}>{t.label}</span>)}</div>
+      <div className="st-tags"><Tagging node={focus} />{info.shape && <span>{info.shape}</span>}{info.tags.slice(0, 3).map(t => <span title={t.fromName ? 'From file or folder name' : t.group} key={t.group + t.label}>{t.label}</span>)}</div>
       <Scrubber node={focus} color="#ab82ff" />
       <dl>{[['Pack', activeName], ['Type', info.shape ?? info.instrument], ['BPM', info.bpm], ['Key', info.key],
         ['Length', duration && clockTime(duration)], ['Format', focus.path?.split('.').pop()?.toUpperCase()]]

@@ -99,7 +99,7 @@ function audioFixture(duration = 10, actualDuration = duration) {
  });
 }
 
-it('decodes a short clip once for three rates with independent transferable slices', async () => {
+it('decodes a single-window clip once for all four rates with independent transferable slices', async () => {
  audioFixture();
  const decoder = await openMusicDecoder(new Blob(['audio']), 'clip.wav');
  try {
@@ -112,11 +112,48 @@ it('decodes a short clip once for three rates with independent transferable slic
   expect(await decoder.read(0, 60, 44100)).toHaveLength(441000);
   expect(await decoder.read(8, 10, 48000)).toHaveLength(96000);
   expect(await decoder.read(10, 10, 48000)).toHaveLength(0);
+  expect(await decoder.read(0, 10, 32000)).toHaveLength(320000);
+  expect(mock.exec.mock.calls[0][0]).toContain('[0:a:0]asplit=4[rate16000][rate44100][rate48000][rate32000]');
   expect(mock.exec).toHaveBeenCalledTimes(1);
  } finally { decoder.close(); }
  decoder.close();
  expect(mock.terminate).toHaveBeenCalledTimes(1);
  await expect(decoder.read(0, 10, 16000)).rejects.toThrow('closed');
+});
+
+it('prepares a one-shot without a preview read and releases the decoder before the models need it', async () => {
+  audioFixture(.45);
+  const decoder = await openMusicDecoder(new Blob(['audio']), 'hit.wav');
+  const snapshot = await decoder.snapshot?.();
+  decoder.close();
+  expect(snapshot?.rates.get(32000)).toHaveLength(14400);
+  expect(snapshot?.rates.get(48000)).toHaveLength(21600);
+  expect(mock.exec).toHaveBeenCalledTimes(1);
+});
+
+it('uses the real audio length when MP3 padding crosses the one-window boundary', async () => {
+  audioFixture(10.032, 10);
+  const decoder = await openMusicDecoder(new Blob(['audio']), 'clip.mp3');
+  try {
+    expect(decoder.durationSeconds).toBe(10.032);
+    const snapshot = await decoder.snapshot?.();
+    expect(decoder.durationSeconds).toBe(10);
+    expect(snapshot?.durationSeconds).toBe(10);
+    expect(snapshot?.rates.get(32000)).toHaveLength(320000);
+    expect(await decoder.read(0, 10, 32000)).toHaveLength(320000);
+    expect(mock.exec).toHaveBeenCalledTimes(1);
+  } finally { decoder.close(); }
+});
+
+it('keeps the original 32 kHz seek for recordings longer than a single tagger window', async () => {
+  audioFixture(10.01);
+  const decoder = await openMusicDecoder(new Blob(['audio']), 'loop.wav');
+  try {
+    await decoder.read(0, 10, 16000);
+    expect((await decoder.snapshot?.())?.rates.has(32000)).toBe(false);
+    await decoder.read(.01, 10, 32000);
+    expect(mock.exec.mock.calls[1][0]).toEqual(expect.arrayContaining(['-ss', '0.01', '-ar', '32000']));
+  } finally { decoder.close(); }
 });
 
 it('shares an in-flight short decode between concurrent reads', async () => {

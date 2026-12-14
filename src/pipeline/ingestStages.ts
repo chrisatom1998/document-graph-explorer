@@ -258,6 +258,9 @@ export async function hydrateCachedFiles(
       });
       continue;
     }
+    if (!p.file.reconstructable && !p.file.knownId) {
+      void putOriginalIfMissing(p.id, p.file.name, p.original);
+    }
     store().addNodes([cached.node]);
     textStore.set(p.id, cached.text);
     markDocsPersisted([p.id]); // this record was just read FROM the DB
@@ -269,9 +272,6 @@ export async function hydrateCachedFiles(
     if (cached.docVector) docVectorStore.set(p.id, cached.docVector);
     mdLinkTargetsStore.set(p.id, cached.mdLinkTargets);
     docLinksStore.set(p.id, cached.docLinks);
-    if (!p.file.reconstructable && !p.file.knownId) {
-      void putOriginalIfMissing(p.id, p.file.name, p.original);
-    }
     store().setFileStatus({
       fileId: p.file.fileId,
       name: p.file.name,

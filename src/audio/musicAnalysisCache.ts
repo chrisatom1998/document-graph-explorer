@@ -1,6 +1,7 @@
 import { fusionConfiguration, installedFusionIdentity, supportsFusionInput, fusionRuntimeSupported } from './fusionRelease';
 import { fusionPresentation } from './fusionPresentation';
 import {getDb} from '../persistence/db';
+import { taggerInferenceThreads } from './musicRuntime';
 import {sanitizeMusicAnalysis,INSTRUMENT_ANALYSIS_REVISION,TEMPO_ANALYSIS_REVISION,KEY_ANALYSIS_REVISION,type MusicAnalysis,type MusicAnalysisMode} from './musicTypes';
 import { MODEL_IDS,recognitionConfiguration,type ModelJob } from './recognition';
 const PREFIX='music-analysis:v2:';
@@ -45,7 +46,8 @@ export type MusicCacheContext = ReturnType<typeof createMusicCacheContext>;
 export async function musicCacheKey(blob:Blob, mode:MusicAnalysisMode, context = createMusicCacheContext()):Promise<string|undefined>{
  try {
   const [hash, manifests] = await Promise.all([context.fingerprint(blob), context.manifests()]);
-  return PREFIX+JSON.stringify([hash,mode,INSTRUMENT_ANALYSIS_REVISION,TEMPO_ANALYSIS_REVISION,KEY_ANALYSIS_REVISION,recognitionConfiguration(mode),manifests,fusionConfiguration(),blob.type]);
+  const tagger = taggerInferenceThreads() === 4 ? ['tagger-threads-4'] : [];
+  return PREFIX+JSON.stringify([hash,mode,INSTRUMENT_ANALYSIS_REVISION,TEMPO_ANALYSIS_REVISION,KEY_ANALYSIS_REVISION,recognitionConfiguration(mode),manifests,fusionConfiguration(),blob.type,...tagger]);
  }catch{return undefined;}
 }
 const intervalKey=({start,end}:{start:number;end:number})=>`${start}:${end}`;

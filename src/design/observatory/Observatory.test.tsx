@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import type { DocNode } from '../../model/types';
 import { useGraphStore } from '../../store/graphStore';
+import { beginMusicJob, cancelAllMusicJobs, setPendingAudioTags } from '../../store/musicJobs';
+import { clearRuntimeStores } from '../../store/runtimeStores';
 import { DEFAULT_FILTER, useUiStore } from '../../store/uiStore';
+import { resetPlayer, usePlayerStore } from '../music/player';
 import Observatory from './Observatory';
 
 const readme: DocNode = {
@@ -18,7 +21,45 @@ beforeEach(() => {
   useGraphStore.getState().reset();
   useGraphStore.getState().addNodes([readme]);
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  setPendingAudioTags(null);
+  cancelAllMusicJobs();
+  resetPlayer();
+  clearRuntimeStores();
+});
+
+it('lets a pending sample play and stay organized when its tags arrive', () => {
+  const saved = { ...audio, id: 'saved', title: 'Saved pad' };
+  useGraphStore.getState().addNodes([audio, saved]);
+  useGraphStore.getState().setPhase('parsing');
+  setPendingAudioTags(new Set([audio.id]));
+  render(<Observatory graph={null} onSwitch={() => {}} />);
+  const row = screen.getByRole('option', { name: /Warm pad/ });
+  const list = within(screen.getByRole('listbox', { name: 'Graph nodes' }));
+  expect(row).toHaveTextContent('Tagging…');
+  expect(list.getByRole('option', { name: /Saved pad/ })).not.toHaveTextContent('Tagging…');
+  expect(list.getByRole('option', { name: /Readme/ })).not.toHaveTextContent('Tagging…');
+  fireEvent.click(list.getByRole('button', { name: 'Play Warm pad' }));
+  expect(usePlayerStore.getState()).toMatchObject({ currentId: audio.id, command: { kind: 'play' } });
+  const favorite = list.getByRole('button', { name: 'Favorite Warm pad' });
+  fireEvent.click(favorite);
+  fireEvent.click(screen.getByRole('button', { name: 'Add to crate' }));
+  act(() => {
+    beginMusicJob(audio.id);
+    setPendingAudioTags(null);
+    useGraphStore.getState().setPhase('ready');
+  });
+  expect(row).toHaveTextContent('Tagging…');
+  act(() => useGraphStore.getState().patchNodes(new Map([[audio.id, {
+    audio: { version: 2, durationSeconds: 6, analyzedSeconds: 6, notes: [], instruments: [], confirmedInstruments: ['flute'] },
+  }]])));
+  expect(row).not.toHaveTextContent('Tagging…');
+  expect(row).toHaveTextContent('flute');
+  expect(favorite).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'Remove from crate' })).toHaveAttribute('aria-pressed', 'true');
+  expect(usePlayerStore.getState().currentId).toBe(audio.id);
+});
 
 it('collapses the 3D legend without losing its filter and can center the active file', () => {
   useUiStore.setState({ selectedId: readme.id });

@@ -1,6 +1,6 @@
 import { confidentSoundSummary } from '../audio/confidentSoundSummary';
 import { handleMusic } from '../workers/aggregatorHandlers';
-import { cancelMusicJob, cancelAllMusicJobs, useMusicJobs } from '../store/musicJobs';
+import { beginMusicJob, cancelMusicJob, cancelAllMusicJobs, useMusicJobs } from '../store/musicJobs';
 import { INSTRUMENT_ANALYSIS_REVISION, KEY_ANALYSIS_REVISION, TEMPO_ANALYSIS_REVISION, sanitizeMusicAnalysis } from '../audio/musicTypes';
 /**
  * Coordinator ingest/remove integration — mocked workers, layout, and
@@ -65,6 +65,7 @@ const persistence = vi.hoisted(() => ({
   saveActiveCorpusPositions: vi.fn().mockResolvedValue(undefined),
   deleteOriginals: vi.fn().mockResolvedValue(undefined),
   getOriginal: vi.fn().mockResolvedValue(undefined),
+  holdOriginalForPlayback: vi.fn(() => vi.fn()),
   putOriginalIfMissing: vi.fn().mockResolvedValue(undefined),
   markActiveCorpusEmpty: vi.fn().mockResolvedValue(undefined),
   unreferencedDocumentIds: vi.fn(async (ids: string[]) => ids),
@@ -101,6 +102,7 @@ vi.mock('../persistence/sessionSave', () => ({ saveSession: persistence.saveSess
 vi.mock('../persistence/originals', () => ({
   deleteOriginals: persistence.deleteOriginals,
   getOriginal: persistence.getOriginal,
+  holdOriginalForPlayback: persistence.holdOriginalForPlayback,
   putOriginalIfMissing: persistence.putOriginalIfMissing,
 }));
 vi.mock('../persistence/corpusRepository', () => ({
@@ -931,6 +933,56 @@ describe('WAV music ingestion', () => {
     expect(saved.type).toBe('application/octet-stream');
   });
   const wav = (name: string) => ({ ...textFile(name, 'RIFF test audio bytes'), fileType: 'audio' as const });
+  it('publishes every playable file while the first model result is still pending', async () => {
+    const analyze = music.analyzeMusic.getMockImplementation()!;
+    let release!: () => void;
+    const waiting = new Promise<void>(resolve => { release = resolve; });
+    music.analyzeMusic.mockImplementation(async (...args) => {
+      await waiting;
+      return analyze(...args);
+    });
+    const ingest = ingestFiles([wav('first.wav'), wav('second.wav')]);
+    try {
+      await vi.waitFor(() => expect(music.analyzeMusic).toHaveBeenCalledTimes(2));
+      const rows = useGraphStore.getState().nodes.filter(n => n.fileType === 'audio');
+      expect(rows).toHaveLength(2);
+      expect(useMusicJobs.getState().pendingAudioTags).toEqual(new Set(rows.map(n => n.id)));
+      const priorJob = beginMusicJob('earlier-quick-import');
+      cancelAllMusicJobs();
+      expect(priorJob.signal.aborted).toBe(true);
+      expect(useMusicJobs.getState().pendingAudioTags).toEqual(new Set(rows.map(n => n.id)));
+      for (const row of rows) {
+        expect(row.audio).toBeUndefined();
+        expect(persistence.putOriginalIfMissing).toHaveBeenCalledWith(row.id, expect.any(String), expect.any(Blob));
+      }
+    } finally {
+      release();
+      await ingest;
+    }
+    expect(useMusicJobs.getState().pendingAudioTags).toBeNull();
+    expect(persistence.holdOriginalForPlayback).toHaveBeenCalledTimes(2);
+    for (const hold of persistence.holdOriginalForPlayback.mock.results) expect(hold.value).toHaveBeenCalledOnce();
+    expect(useGraphStore.getState().nodes.filter(n => n.audio)).toHaveLength(2);
+  });
+  it('keeps edits made between the preview and the final result without changing the reusable result', async () => {
+    const result = await music.analyzeMusic.getMockImplementation()!();
+    const confirmedDjTags = { source: ['synthesizer'], production: [], character: [] };
+    music.analyzeMusic.mockImplementationOnce(async (_blob, _name, options) => {
+      options.onPreview({ ...result, stage: 'preview' });
+      const current = useGraphStore.getState().nodes.find(n => n.fileType === 'audio')!;
+      expect(current.audio?.stage).toBe('preview');
+      useGraphStore.getState().patchNodes(new Map([[current.id, {
+        audio: { ...current.audio!, confirmedInstruments: ['piano'], confirmedDjTags },
+      }]]));
+      return result;
+    });
+    await ingestFiles([wav('editable.wav')]);
+    expect(useGraphStore.getState().nodes.find(n => n.fileType === 'audio')?.audio).toMatchObject({
+      confirmedInstruments: ['piano'], confirmedDjTags, instrumentScan: { complete: true },
+    });
+    expect(result.confirmedInstruments).toBeUndefined();
+    expect(result.confirmedDjTags).toBeUndefined();
+  });
   it('preserves cancelled partial evidence and confirmations when a later run restarts', async () => {
     await ingestFiles([wav('selected.wav')]);
     const selected=useGraphStore.getState().nodes.find(n=>n.fileType==='audio')!;
@@ -947,6 +999,26 @@ describe('WAV music ingestion', () => {
     expect(useGraphStore.getState().nodes.find(n=>n.id===selected.id)?.audio).toMatchObject({confirmedInstruments:['piano'],recognition:{status:'cancelled'}});
     await analyzeAudioCorpus([selected.id]);
     expect(useGraphStore.getState().nodes.find(n=>n.id===selected.id)?.audio?.confirmedInstruments).toEqual(['piano']);
+  });
+  it('keeps imported files without warning spam when Stop analysis interrupts Quick before any estimate', async () => {
+    useSettingsStore.getState().setMusicAnalysisMode('fast');
+    music.analyzeMusic.mockImplementation((_blob, _name, { signal }) =>
+      new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true })),
+    );
+    const files = [wav('stop-first.wav'), wav('stop-second.wav')];
+    const run = ingestFiles(files);
+    await vi.waitFor(() => expect(music.analyzeMusic).toHaveBeenCalledTimes(2));
+    cancelAllMusicJobs();
+    await run;
+    expect(useMusicJobs.getState()).toMatchObject({ jobs: {}, pendingAudioTags: null });
+    expect(persistence.holdOriginalForPlayback).toHaveBeenCalledTimes(4);
+    for (const hold of persistence.holdOriginalForPlayback.mock.results) expect(hold.value).toHaveBeenCalledOnce();
+    const { nodes, ingestReport } = useGraphStore.getState();
+    expect(nodes.filter(n => n.fileType === 'audio')).toHaveLength(2);
+    expect(nodes.some(n => n.warning)).toBe(false);
+    expect(ingestReport).toBeNull();
+    expect(useUiStore.getState().toasts.some(t => /abort|stop-first|stop-second/i.test(t.message))).toBe(false);
+    for (const file of files) expect(fileStatus(file.fileId)?.stage).toBe('placed');
   });
   it('retains late cancellation evidence after Quick initial aborts before its deadline', async () => {
     await ingestFiles([wav('early-quick-cancel.wav')]);
@@ -1409,6 +1481,7 @@ describe('WAV music ingestion', () => {
     useSettingsStore.getState().setMusicAnalysisMode('fast');
     await ingestFiles([wav('modes.wav')]);
     await vi.waitFor(()=>expect(useGraphStore.getState().nodes.find(n=>n.fileType==='audio')?.audio?.instrumentScan?.mode).toBe('full'));
+    expect(music.analyzeMusic.mock.calls[0][2]).toMatchObject({ mode: 'fast', fullAfterQuick: true });
     expect(music.analyzeMusic.mock.calls.map(call=>call[2].mode)).toEqual(['fast','full']);
     music.analyzeMusic.mockClear();
     await ingestFiles([wav('modes.wav')]);

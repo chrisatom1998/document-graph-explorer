@@ -110,6 +110,10 @@ describe('one-shot configuration scope', () => {
     expect(recognitionConfiguration('full', 30)).toBe(recognitionConfiguration('full', 180));
     expect(recognitionConfiguration('fast', 30)).toBe(recognitionConfiguration('fast'));
     expect(recognitionConfiguration('full', 2.25)).toBe(recognitionConfiguration('full', 1));
+    expect(recognitionConfiguration('full', 10)).toBe(recognitionConfiguration('full'));
+    expect(recognitionConfiguration('full', 10.02)).toBe(recognitionConfiguration('full', 30));
+    expect(recognitionConfiguration('fast', 10.000020)).not.toBe(recognitionConfiguration('fast'));
+    expect(recognitionConfiguration('fast', 10.02)).toBe(recognitionConfiguration('fast'));
     expect(createRecognition(1.5, 'full').configurationHash).toBe(recognitionConfiguration('full', 1.5));
     expect(createRecognition(180, 'full').configurationHash).toBe(recognitionConfiguration('full', 180));
   });

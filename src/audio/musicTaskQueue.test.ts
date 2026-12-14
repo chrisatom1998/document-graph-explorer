@@ -119,3 +119,49 @@ it('keeps a single-slot queue serialized even when pipelining is requested', asy
   await Promise.all([a, b, c]);
   expect(started).toEqual(['preview A', 'preview B', 'deep A']);
 });
+
+it('overlaps only one prepared clip with the two decoder slots and releases it on failure', async () => {
+  const queue = new MusicTaskQueue(2, () => true);
+  const busy = deferred(), prepared = deferred(), next = deferred();
+  const preview = queue.schedule('preview', () => busy.promise);
+  const analyzing = queue.schedule('analysis', () => busy.promise);
+  const needsDecoder = vi.fn(async () => 'uncached');
+  const waiting = queue.schedule('analysis', needsDecoder, undefined, () => false);
+  const fromMemory = vi.fn(async () => { await prepared.promise; throw Error('bad clip'); });
+  const failed = expect(queue.schedule('analysis', fromMemory, undefined, () => true)).rejects.toThrow('bad clip');
+  const reserve = vi.fn(() => true);
+  const later = queue.schedule('analysis', () => next.promise, undefined, reserve);
+  await Promise.resolve();
+  expect(fromMemory).toHaveBeenCalledOnce();
+  expect(reserve).not.toHaveBeenCalled();
+  expect(needsDecoder).not.toHaveBeenCalled();
+  prepared.resolve();
+  await failed;
+  await vi.waitFor(() => expect(reserve).toHaveBeenCalledOnce());
+  expect(needsDecoder).not.toHaveBeenCalled();
+  next.resolve();
+  busy.resolve();
+  await Promise.all([preview, analyzing, later]);
+  expect(await waiting).toBe('uncached');
+});
+
+it('uses a prepared clip in the regular analysis slot before more previews can evict it', async () => {
+  const queue = new MusicTaskQueue(2, () => true);
+  const a = deferred(), b = deferred(), cached = deferred();
+  const first = queue.schedule('preview', () => a.promise);
+  const second = queue.schedule('preview', () => b.promise);
+  const reopen = vi.fn(async () => 'reopened');
+  const miss = queue.schedule('analysis', reopen, undefined, () => false);
+  const reserve = vi.fn(() => true);
+  const hit = queue.schedule('analysis', () => cached.promise, undefined, reserve);
+  expect(reserve).not.toHaveBeenCalled();
+  a.resolve();
+  await first;
+  await vi.waitFor(() => expect(reserve).toHaveBeenCalledOnce());
+  expect(reopen).not.toHaveBeenCalled();
+  b.resolve();
+  await second;
+  expect(await miss).toBe('reopened');
+  cached.resolve();
+  await hit;
+});

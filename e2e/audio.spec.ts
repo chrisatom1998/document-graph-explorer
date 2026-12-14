@@ -1,16 +1,84 @@
 import { test, expect } from '@playwright/test';
 import { details, waitForGraphReady } from './resonance';
 import { correctDjTags } from './sampleAssistant';
+import { importSyntheticTone } from './syntheticTone';
+
+const workerScript = /\/assets\/musicAnalysis\.worker-[^/]+\.js$/;
+
+test('a phone-sized library can play an unsaved sound and stop tagging before the first estimate', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    localStorage.setItem('knowledge-nebula-settings', JSON.stringify({ musicAnalysisMode: 'fast' }));
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      if (this.name === 'originals') {
+        window.sessionStorage.setItem('out-of-space', '1');
+        throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      }
+      return put.apply(this, args);
+    };
+  });
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route(workerScript, async route => { await held; await route.abort(); });
+  try {
+    await page.goto('/');
+    await page.getByRole('button', { name: /^Add your sounds\b/ }).click();
+    await importSyntheticTone(page);
+    const row = page.locator('.st-row').first();
+    await expect(row.getByText('Tagging…')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => sessionStorage.getItem('out-of-space'))).toBe('1');
+    await row.getByRole('button', { name: /Play Synthetic tone/i }).click();
+    await expect.poll(() => page.evaluate(() => Array.from(document.querySelectorAll('audio')).some(a => a.currentTime > 0))).toBe(true);
+    await page.getByRole('button', { name: 'Stop analysis', exact: true }).click();
+    await waitForGraphReady(page);
+    await expect(row).toContainText(/Synthetic tone/i);
+    await expect(row.getByText('Tagging…')).toHaveCount(0);
+    await expect(page.getByText(/Synthetic tone\.wav: .*abort/i)).toHaveCount(0);
+  } finally {
+    release();
+  }
+});
+
+test('a build without the audio model pack can play the demo without trying to fetch weights', async ({ page }) => {
+  const weights: string[] = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname.endsWith('.onnx')) weights.push(request.url());
+  });
+  await page.route('**/audio-model-pack.json', route => route.fulfill({ status: 404, body: '' }));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Play the sample pack/ }).click();
+  await waitForGraphReady(page, 30_000);
+  await expect(page.locator('.st-row')).toHaveCount(8);
+  await expect(page.locator('.st-tagging')).toHaveCount(0);
+  await page.locator('.st-row').first().getByRole('button', { name: /^Play / }).click();
+  await expect.poll(() => page.evaluate(() => Array.from(document.querySelectorAll('audio')).some(a => a.currentTime > 0))).toBe(true);
+  expect(weights).toEqual([]);
+});
 
 test('local synthetic audio is analyzed, playable, and corrections survive reload', async ({ page }) => {
   const errors: string[] = [];
   const remote: string[] = [];
+  const taggerResponses: Record<string, string>[] = [];
+  page.on('response', response => {
+    if (new URL(response.url()).pathname.endsWith('/tagger-model/model.onnx')) taggerResponses.push(response.headers());
+  });
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => {
     const url = new URL(request.url());
     if (url.protocol.startsWith('http') && !['127.0.0.1', 'localhost'].includes(url.hostname)) remote.push(request.url());
   });
-  const workerResponse = page.waitForResponse(response => /\/assets\/musicAnalysis\.worker-[^/]+\.js$/.test(response.url()));
+  // Hold the real model workers at the network boundary. The library must be
+  // usable before a model can reply, even on a machine with warm caches.
+  let releaseWorkers!: () => void;
+  const held = new Promise<void>(resolve => { releaseWorkers = resolve; });
+  let requestedWorker = false;
+  await page.route(workerScript, async route => {
+    requestedWorker = true;
+    await held;
+    await route.continue();
+  });
+  const workerResponse = page.waitForResponse(workerScript, { timeout: 120_000 });
   await page.addInitScript(() => {
     localStorage.setItem('knowledge-nebula-settings', JSON.stringify({ musicAnalysisMode: 'full' }));
     // Observe real worker progress without substituting analysis or model data.
@@ -28,25 +96,34 @@ test('local synthetic audio is analyzed, playable, and corrections survive reloa
     };
   });
   await page.goto('/');
-  const firstStarted = Date.now();
-  await page.getByRole('button', { name: /^Add your sounds\b/ }).click();
-  // Generate our own 3-second 440 Hz PCM WAV: no private or licensed samples.
-  await page.locator('input[type="file"]').first().evaluate(element => {
-    const count = 16000 * 3;
-    const buffer = new ArrayBuffer(44 + count * 2);
-    const view = new DataView(buffer);
-    const text = (offset: number, value: string) => [...value].forEach((c, i) => view.setUint8(offset + i, c.charCodeAt(0)));
-    text(0, 'RIFF'); view.setUint32(4, buffer.byteLength - 8, true); text(8, 'WAVE'); text(12, 'fmt ');
-    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
-    view.setUint32(24, 16000, true); view.setUint32(28, 32000, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
-    text(36, 'data'); view.setUint32(40, count * 2, true);
-    for (let i = 0; i < count; i++) view.setInt16(44 + i * 2, Math.round(Math.sin(i * 2 * Math.PI * 440 / 16000) * 8000), true);
-    const transfer = new DataTransfer();
-    transfer.items.add(new File([buffer], 'Synthetic tone.wav', { type: 'audio/wav' }));
-    Object.defineProperty(element, 'files', { configurable: true, value: transfer.files });
-    element.dispatchEvent(new Event('change', { bubbles: true }));
+  const addSounds = page.getByRole('button', { name: /^Add your sounds\b/ });
+  await addSounds.focus();
+  const retainsWorkers = await page.evaluate(() => {
+    const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+    return navigator.hardwareConcurrency > 2 && (memory !== undefined ? memory >= 8 : navigator.hardwareConcurrency >= 8);
   });
+  if (retainsWorkers) await expect.poll(() => requestedWorker, { timeout: 15_000 }).toBe(true);
+  const firstStarted = Date.now();
+  await addSounds.click();
+  await importSyntheticTone(page);
+  const library = page.getByRole('listbox', { name: 'Graph nodes' });
+  const favorite = library.getByRole('button', { name: /Favorite Synthetic tone/i });
+  try {
+    await expect(library.getByText(/Tagging…/)).toBeVisible({ timeout: 15_000 });
+    console.log(JSON.stringify({ playableLibraryMs: Date.now() - firstStarted }));
+    await library.getByRole('button', { name: /Play Synthetic tone/i }).click();
+    await expect.poll(() => page.evaluate(() => Array.from(document.querySelectorAll('audio')).some(a => !a.paused && a.currentTime > 0))).toBe(true);
+    await library.getByRole('button', { name: /Pause Synthetic tone/i }).click();
+    await favorite.click();
+    await expect(favorite).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Add to crate', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Remove from crate', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(library.getByText(/Tagging…/)).toBeVisible();
+  } finally { releaseWorkers(); }
   await waitForGraphReady(page, 240_000);
+  await expect(library.getByText(/Tagging…/)).toHaveCount(0);
+  await expect(favorite).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Remove from crate', exact: true })).toHaveAttribute('aria-pressed', 'true');
   const firstAnalysisMs = Date.now() - firstStarted;
   const openTrack = async () => {
     await page.getByRole('button', { name: 'Search documents' }).click();
@@ -54,6 +131,12 @@ test('local synthetic audio is analyzed, playable, and corrections survive reloa
     await expect(page.locator('.audio-preview')).toBeVisible();
   };
   await openTrack();
+  // Preview must stream these weights directly. Per-request gzip can add
+  // tens of seconds to the first clip even on localhost.
+  expect(taggerResponses).toHaveLength(1);
+  expect(taggerResponses[0]['content-type']).toBe('application/octet-stream');
+  expect(taggerResponses[0]['content-encoding']).toBeUndefined();
+  expect(Number(taggerResponses[0]['content-length'])).toBeGreaterThan(0);
   // A meta CSP does not cover the worker. Require the production header so
   // runtime code generation in audio dependencies cannot pass locally.
   const workerCsp = (await workerResponse).headers()['content-security-policy'];

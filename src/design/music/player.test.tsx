@@ -48,6 +48,20 @@ describe('shared player', () => {
     expect(usePlayerStore.getState().currentId).toBe('snare');
   });
 
+  it('keeps the waveform source through tag and cluster updates but reloads for another clip', async () => {
+    const clip = node('kick', 'audio');
+    const view = render(<Scrubber node={clip} color="#fff" />);
+    await waitFor(() => expect(getOriginal).toHaveBeenCalledWith('kick'));
+    view.rerender(<Scrubber node={{ ...clip, cluster: 4 }} color="#fff" />);
+    view.rerender(<Scrubber node={{ ...clip, audio: {
+      version: 2, durationSeconds: 1, analyzedSeconds: 1, instruments: [], notes: [],
+    } }} color="#fff" />);
+    expect(getOriginal).toHaveBeenCalledOnce();
+    view.rerender(<Scrubber node={node('snare', 'audio')} color="#fff" />);
+    await waitFor(() => expect(getOriginal).toHaveBeenCalledTimes(2));
+    expect(getOriginal).toHaveBeenLastCalledWith('snare');
+  });
+
   it('starts a new waveform at the clicked position and seeks a paused one without restarting it', async () => {
     const { container, getByRole } = render(<><NowPlayingAudio /><Scrubber node={node('kick', 'audio')} color="#fff" /></>);
     const scrub = getByRole('button', { name: 'Seek in kick' });

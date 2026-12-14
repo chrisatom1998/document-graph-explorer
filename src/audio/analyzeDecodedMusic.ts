@@ -13,7 +13,7 @@ import { combineSoundModels } from './ensemble';
 import { descriptionStarts, fastInstrumentStarts } from './analysisPlan';
 import { representativeStart, STRUCTURE_MAX_SECONDS, STRUCTURE_MIN_SECONDS, STRUCTURE_RATE } from './structure';
 import { SHORT_CLIP_MAX_SECONDS } from './shortClipModel';
-import { EVENT_WINDOW_AFTER, EVENT_WINDOW_BEFORE, EVENT_WINDOW_LABELS, EventWindowEvidence, pickEventStarts, type OnsetCandidate } from './eventWindows';
+import { shouldScanEventWindows, EVENT_WINDOW_AFTER, EVENT_WINDOW_BEFORE, EVENT_WINDOW_LABELS, EventWindowEvidence, pickEventStarts, type OnsetCandidate } from './eventWindows';
 import { musicRuntimeIdentity } from './musicRuntime';
 import { FullMixEvidence, type FullMixModel } from './fullMixHeads';
 import { computeVersionPrint, VERSION_PRINT_SAMPLE_RATE } from './versionPrint';
@@ -35,7 +35,7 @@ export interface AnalysisOptions {
   signal?: AbortSignal;
   cacheKey?: string;
   force?: boolean;
-  initialPreview?: MusicPreview;
+  initialPreview?: MusicPreview | (() => Promise<MusicPreview | undefined>);
   mode?: MusicAnalysisMode;
   audioFingerprint?: string;
   cache?: ResultCache;
@@ -122,6 +122,7 @@ export const fusionClapDescriptions = (scores: DescriptionScore[]) => scores.fil
 export async function analyzeDecodedMusic(decoder: MusicDecoder, send: MusicRequest, options: AnalysisOptions): Promise<MusicAnalysis> {
   // The runtime each AST/CLAP output came from: a threaded stall can switch this browser to one thread mid-run.
   const startRuntime = musicRuntimeIdentity(), producedBy = new Set<string>();
+  let firstTaggerRuntime: string | undefined;
   const request: MusicRequest = <T>(message: Record<string, unknown>, transfer: Transferable[]) => send<T>(message, transfer).then(result => {
     if (message.kind === 'instruments' || message.kind === 'profile') producedBy.add(musicRuntimeIdentity());
     return result;
@@ -148,7 +149,10 @@ export async function analyzeDecodedMusic(decoder: MusicDecoder, send: MusicRequ
   const tailStart = Math.max(0, duration - 10);
   const tail = await decoder.read(tailStart, duration - tailStart, 16000);
   check();
-  const decodedEnd = tailStart + tail.length / 16000;
+  // A reopened short decoder can remove encoder padding on its first read.
+  // Its exact sample count takes precedence over a fractional seek offset.
+  const decodedEnd = decoder.durationSeconds > 0 && decoder.durationSeconds < duration
+    ? decoder.durationSeconds : tailStart + tail.length / 16000;
   if (tail.length && decodedEnd < duration && duration - decodedEnd <= 1) duration = decodedEnd;
   const recognition = createRecognition(duration, mode, options.audioFingerprint);
   const result: MusicAnalysis = { version: 2, durationSeconds: duration, analyzedSeconds: 0, instruments: [], notes: [], recognition,
@@ -234,8 +238,10 @@ export async function analyzeDecodedMusic(decoder: MusicDecoder, send: MusicRequ
       analyzedSeconds: job('ast').analyzedSeconds, windows: job('ast').successful.length };
     recognition.status = cancelled ? 'cancelled' : ended ? recognition.jobs.every(j => ['complete','unsupported'].includes(j.status)) ? 'complete'
       : recognition.jobs.some(j => j.successful.length) ? 'partial' : 'failed' : 'running';
-    // Relabel only when every AST/CLAP output came from the final runtime; a mixed run stays stale and is redone.
-    if (ended && [...producedBy].every(runtime => runtime === musicRuntimeIdentity())) refreshRuntimeIdentity(recognition, duration);
+    // A fallback is one-way. A tagger that finished before its siblings
+    // switched threads makes this a mixed run, even when AST and CLAP retried.
+    if (ended && (!firstTaggerRuntime || firstTaggerRuntime === musicRuntimeIdentity('tagger'))
+      && [...producedBy].every(runtime => runtime === musicRuntimeIdentity())) refreshRuntimeIdentity(recognition, duration);
     if (ended || cancelled) recognition.endedAt = new Date().toISOString();
     if (cancelled) recognition.cancellationReason = 'Cancelled by user';
   };
@@ -265,8 +271,10 @@ export async function analyzeDecodedMusic(decoder: MusicDecoder, send: MusicRequ
     let output = cache.get<Raw>(key);
     const cacheHit = output !== undefined;
     if (cacheHit && id !== 'jamendo') producedBy.add(startRuntime);
-    const preview = options.initialPreview;
-    if (!output && id === 'jamendo' && preview?.start === interval.start && Math.abs(preview.end - interval.end) < 1 / 16000) output = preview.scores;
+    if (id === 'jamendo' && options.initialPreview && interval.start === job(id).planned[0].start) {
+      const preview = typeof options.initialPreview === 'function' ? await options.initialPreview() : options.initialPreview;
+      if (!output && preview?.start === interval.start && Math.abs(preview.end - interval.end) < 1 / 16000) output = preview.scores;
+    }
     if (!output) {
       const rate = id === 'clap' ? 48000 : 16000;
       const samples = await read(interval.start, interval.end - interval.start, rate);
@@ -369,16 +377,17 @@ export async function analyzeDecodedMusic(decoder: MusicDecoder, send: MusicRequ
         check();
         const seconds = Math.min(TAGGER_WINDOW_SECONDS, duration - start);
         options.onProgress?.(`trained tagger: ${Math.floor(start)}–${Math.ceil(start + seconds)}s of ${Math.ceil(duration)}s`);
-        const key = JSON.stringify([fingerprint, 'tagger', TAGGER_REVISION, start, seconds]);
-        let scores = cache.get<Record<string, number>>(key);
+        const key = () => JSON.stringify([fingerprint, 'tagger', TAGGER_REVISION, musicRuntimeIdentity('tagger'), start, seconds]);
+        let scores = cache.get<Record<string, number>>(key());
         if (!scores) {
           const samples = await read(start, seconds, TAGGER_SAMPLE_RATE);
           check();
           if (!samples.length || samples.length < Math.round(seconds * TAGGER_SAMPLE_RATE) - 1) throw new Error('Audio window could not be fully decoded');
           const input = taggerWindow(samples);
           scores = await request<Record<string, number>>({ kind: 'tagger', samples: input }, [input.buffer]);
-          check(); cache.set(key, scores);
+          check(); cache.set(key(), scores);
         }
+        firstTaggerRuntime ??= musicRuntimeIdentity('tagger');
         // The tail window comes last and only feeds the outputs marked `tail` (src/audio/tagger.ts).
         if (start === tailStart) evidence.addTail(scores, { start, end: start + seconds }); else evidence.add(scores, { start, end: start + seconds });
       }
@@ -429,8 +438,7 @@ export async function analyzeDecodedMusic(decoder: MusicDecoder, send: MusicRequ
     }
   }
   const leads = concurrent ? (['ast','jamendo','clap'] as const).map(id => scoreAhead(id).catch(() => {})) : [];
-  // The tagger shares the serialized Jamendo worker, not AST/CLAP. Its bounded
-  // windows can run while the heavier families work. Apply its output below in
+  // The tagger's bounded windows can run alongside AST/CLAP. Apply its output below in
   // the original order so previews, failure notes and final decisions stay stable.
   const taggerLead = concurrent && options.tagger
     ? taggerPass().then(value => ({ value }), (error: unknown) => ({ error })) : undefined;
@@ -443,20 +451,37 @@ export async function analyzeDecodedMusic(decoder: MusicDecoder, send: MusicRequ
     // mono PCM (~10.6 MB), avoiding a second decode/seek/resample for key analysis.
     // Rhythm receives copies because its worker transfers ownership of them.
     let tonalSamples: Float32Array[] | undefined;
+    let keyLead: Promise<MusicAnalysis> | undefined;
+    const scoreExcerpts = (kind: 'rhythm' | 'tonal', samples: Float32Array[]) =>
+      request<MusicAnalysis>({ kind, excerpts: { durationSeconds: duration, samples } }, samples.map(s => s.buffer));
+    async function analyzeExcerpts(id: 'rhythm' | 'tonal') {
+      const j = job(id);
+      if (id === 'tonal' && keyLead) {
+        j.attempted.push(...j.planned);
+        return keyLead;
+      }
+      const samples: Float32Array[] = [];
+      for (const [index, interval] of j.planned.entries()) {
+        check(); j.attempted.push(interval);
+        const sample = tonalSamples?.[index] ?? await read(interval.start, interval.end - interval.start, 44100);
+        if (!sample.length || sample.length < Math.round((interval.end - interval.start) * 44100) - 1) throw new Error('Audio excerpt could not be fully decoded');
+        samples.push(sample);
+      }
+      if (!samples.length) throw new Error('Audio excerpt could not be fully decoded');
+      if (id === 'tonal') return scoreExcerpts(id, samples);
+      const rhythm = scoreExcerpts(id, samples.map(sample => sample.slice()));
+      if (concurrent) {
+        // The queue serializes hosts sharing one worker. Apply both outputs in
+        // the original order, even if an early key request fails or is cancelled.
+        keyLead = scoreExcerpts('tonal', samples);
+        void keyLead.catch(() => {});
+      } else tonalSamples = samples;
+      return rhythm;
+    }
     for (const id of ['rhythm','tonal'] as const) {
       const j = job(id); j.status = 'running';
       try {
-        const samples: Float32Array[] = [];
-        for (const [index, interval] of j.planned.entries()) {
-          check(); j.attempted.push(interval);
-          const sample = tonalSamples?.[index] ?? await read(interval.start, interval.end - interval.start, 44100);
-          if (!sample.length || sample.length < Math.round((interval.end - interval.start) * 44100) - 1) throw new Error('Audio excerpt could not be fully decoded');
-          samples.push(sample);
-        }
-        if (!samples.length) throw new Error('Audio excerpt could not be fully decoded');
-        if (id === 'rhythm') tonalSamples = samples;
-        const input = id === 'rhythm' ? samples.map(sample => sample.slice()) : samples;
-        const partial = await request<MusicAnalysis>({ kind: id, excerpts: { durationSeconds: duration, samples: input } }, input.map(s => s.buffer));
+        const partial = await analyzeExcerpts(id);
         check();
         if (id === 'rhythm') result.tempo = partial.tempo;
         else {
@@ -524,7 +549,7 @@ export async function analyzeDecodedMusic(decoder: MusicDecoder, send: MusicRequ
     }
     // A stopped family may still hold one window in flight; let it settle before the decoder closes.
     stopAhead(); await Promise.all(leads);
-    if (mode === 'full' && duration > SHORT_CLIP_MAX_SECONDS && !stopped.has('clap') && !job('clap').unsupportedReason) await eventPass();
+    if (mode === 'full' && duration > SHORT_CLIP_MAX_SECONDS && shouldScanEventWindows(duration) && !stopped.has('clap') && !job('clap').unsupportedReason) await eventPass();
     if (options.tagger) {
       const outcome = taggerLead ? await taggerLead : { value: await taggerPass() };
       if ('error' in outcome) throw outcome.error;

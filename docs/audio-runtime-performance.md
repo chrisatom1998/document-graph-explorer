@@ -1,5 +1,107 @@
 # Browser audio runtime validation
 
+## Short sound imports on December 13, 2026
+
+On devices that can keep the model workers in memory, opening a local sound
+library or using a sound import control starts loading the models. New folder
+imports can start that work after reading the first sound. The library shows
+the original files as soon as their rows are available. Playback, favorites
+and crates work during tagging.
+
+The browser can decode a clip of up to 10 seconds once for the 16, 32, 44.1 and
+48 kHz inputs. It checks the decoded length at the boundary so a small amount
+of MP3 padding does not turn a 10-second clip into two windows. The pending
+audio buffer stays bounded at 27 MB and 32 clips. If a clip leaves that buffer
+before its scan, the app can open it again. Each import can keep two clean
+FFmpeg workers idle for up to 15 seconds. Each worker retires after 50
+decodes. Failed cleanup, cancellation and oversized inputs prevent reuse.
+
+When Quick mode will continue to Full, one window gets a single complete
+scan. Standalone Quick requests and longer tracks keep their existing plans.
+The separate event check needs two matches to add a track tag. A sample
+up to 10 seconds gets at most one window, so the app skips that extra check.
+For samples over 2.25 seconds and up to 10 seconds, this also drops a
+possible isolated vinyl-scratch observation from the evidence panel.
+The dedicated whole-clip detector still runs on samples up to 2.25 seconds.
+Longer recordings over 10 seconds retain individual event observations.
+
+With shared memory, at least 12 logical processors and at least 8 GB of
+reported memory, the tagger gets a dedicated four-thread worker. Jamendo
+keeps its single-thread settings. The key and tempo checks can then run in
+parallel. On hosts with at least 16 logical processors and 16 GB of reported
+memory, pitch and key run separately from the next clip's preview. Other
+devices retain the shared tagger or low-memory path.
+
+When deciding whether there is enough pitch information for the key
+network, the app stops scanning as soon as it finds a nonempty chroma
+frame after the existing pitch checks. The full profile remains available
+if the network fails. Running just this check twice on each of the 100
+generated clips, alternating order, took 0.45 seconds versus 4.60 seconds.
+The 200 eligibility decisions and all 74 eligible fallback profiles matched.
+Blocking the key model in Chrome also produced the same fallback key and
+confidence as the original build on four generated clips.
+
+### Local measurements
+
+Compared `00c9cd00` and the final production build on the same Apple M5
+Max with 36 GB of memory, 18 logical processors and Chrome 158. Each build
+ran twice in fresh browser sessions using its local static server.
+The complete model pack was already on disk. Timings run
+from file selection to a saved graph with completed Full analyses. They
+include decoding, inference and saving. Model downloads over the internet
+and optional cloud features are outside this measurement.
+
+| Import | Original | Optimized |
+| --- | ---: | ---: |
+| First 10-second WAV, two runs | 7.78–9.73 s | 5.67–6.84 s |
+| New clips after loading, median of 18 | 2.88 s | 1.40 s |
+| Ten files together after loading, median of two folders | 24.51 s | 11.46 s |
+| Repeated import from the saved library, median of two | 0.37 s | 0.17 s |
+
+Each run used the same 20 distinct generated sounds, from 0.48 to 10 seconds,
+across WAV, MP3, FLAC and Ogg. All saved musical results matched across
+builds after excluding run identifiers, timestamps and the configuration
+marker for the omitted event pass. This comparison checks consistency on
+these inputs. It does not measure recognition accuracy against human labels.
+
+To verify the model inputs directly, a separate browser test compared the
+first 10 seconds or the entire clip if shorter at 16, 32, 44.1 and 48 kHz.
+All 136 decoded buffers matched in length and SHA-256 checksum across
+10 WAV, 8 FLAC, 8 MP3 and 8 Ogg files.
+
+In a separate folder test, the final production build imported **100
+distinct WAV files in 108.71 seconds**. The same folder took **222.43
+seconds** at `00c9cd00`. That is 51% less elapsed time, averaging 1.09
+seconds per file with startup and saving included. The first library row
+appeared after 0.45 seconds and the first completed result was saved at
+6.42 seconds. The files varied in tempo, pitch and length (0.42–10 seconds).
+All 100 completed with matching musical results. Decoder starts fell from
+200 to 4. The bounded buffer still required some files to be decoded again,
+with 164 decoder calls in total, down from 358.
+
+In a separate run, focusing **Add your sounds** gave the models 5.06 seconds
+to load before file selection. The first 10-second WAV appeared in the
+library 0.23 seconds after selection and finished Full analysis in 3.48
+seconds. The Chrome playback test also held back the analysis workers until
+the player, favorite and crate controls had all worked.
+
+Vite preview previously compressed the ONNX files on every request. Serving
+the weights as binary files and using the new analysis path reduced a fresh
+Quick-to-Full import of a 10-second WAV from 35.83 to 7.09 seconds in one
+pair of local preview runs. This extra speedup applies specifically to Vite
+preview. Hardware, browser load, network speed and recording length affect
+the timings.
+
+Compatibility checks also completed with shared memory disabled and with
+Chrome reporting 8 GB or 4 GB to the scheduler. These runs exercised the
+fallback paths on the same Mac. A device reporting 4 GB uses one model
+worker at a time and can take over 10 seconds even on a short sample.
+
+For repeatable measurements with a labeled development set, follow the
+[folder import benchmark](benchmarks/dj-and-import.md#3-run-folder-sized-imports).
+
+## Earlier validation
+
 The decoder and worker-lifetime changes are implemented in commit `b61acdacb26e70ceee0c27d30fcb73c90176834b` on draft PR86. They preserve the existing detection policy; no learned accuracy head is enabled by this change.
 
 ## Behavior

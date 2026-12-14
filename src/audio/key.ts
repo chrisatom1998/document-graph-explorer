@@ -39,6 +39,12 @@ export function essentiaKey(engine: KeyEngine, samples: Float32Array, profile?: 
  * 25-3500 Hz and, when asked for (tuning only), 12 bass bins over 30-250 Hz from longer frames and the 36-bin mean
  * of each whole second; full and bass are scaled to a maximum of 1. */
 export function chromaFeatures(engine: KeyEngine, samples: Float32Array, withBass = false, withSeconds = false): { full: number[]; bass: number[]; seconds?: number[][] } | undefined {
+  return scanChroma(engine, samples, { withBass, withSeconds });
+}
+
+function scanChroma(engine: KeyEngine, samples: Float32Array, {
+  withBass, withSeconds, presenceOnly,
+}: { withBass?: boolean; withSeconds?: boolean; presenceOnly?: boolean }) {
   const seconds: { sum: Float64Array; frames: number }[] = [];
   const band = (frameSize: number, hop: number, size: number, minFrequency: number, maxFrequency: number, perSecond = false) => {
     const sum = new Float64Array(size);
@@ -61,6 +67,9 @@ export function chromaFeatures(engine: KeyEngine, samples: Float32Array, withBas
         }
       }
       for (const vector of [frame, windowed, spectrum, peaks.frequencies, peaks.magnitudes, white, hpcp]) vector.delete();
+      // These bins are nonnegative. One nonempty frame proves the full
+      // profile would exist. The learned network reads the original audio.
+      if (presenceOnly && frames) break;
     }
     const max = Math.max(...sum);
     return frames && max > 0 ? Array.from(sum, v => v / max) : undefined;
@@ -72,13 +81,21 @@ export function chromaFeatures(engine: KeyEngine, samples: Float32Array, withBas
     ...(withSeconds ? { seconds: Array.from(seconds, s => s ? Array.from(s.sum, v => v / s.frames) : new Array<number>(36).fill(0)) } : {}) };
 }
 
-/** One excerpt's 36-bin chroma, or nothing when the excerpt is too short, holds one repeated pitch, or has too few
- * pitch classes to carry a key. */
-export function excerptChroma(engine: KeyEngine, samples: Float32Array, repeatedPitch?: MusicAnalysis['detectedPitch']): number[] | undefined {
+function canCarryKey(engine: KeyEngine, samples: Float32Array, repeatedPitch?: MusicAnalysis['detectedPitch']) {
   // Harmonics of a single short note can resemble a major/minor profile.
   // Strong fundamental agreement is evidence for a pitch, not a mode.
-  if (repeatedPitch && repeatedPitch.confidence >= 0.9) return;
-  if (samples.length < 3 * RATE || !hasPitchDiversity(engine, samples)) return;
+  if (repeatedPitch && repeatedPitch.confidence >= 0.9) return false;
+  return samples.length >= 3 * RATE && hasPitchDiversity(engine, samples);
+}
+
+/** Check the same eligibility as excerptChroma without computing a fallback profile. */
+export function hasTonalContent(engine: KeyEngine, samples: Float32Array, repeatedPitch?: MusicAnalysis['detectedPitch']): boolean {
+  return canCarryKey(engine, samples, repeatedPitch) && !!scanChroma(engine, samples, { presenceOnly: true });
+}
+
+/** One excerpt's 36-bin chroma, or nothing when the excerpt cannot carry a key. */
+export function excerptChroma(engine: KeyEngine, samples: Float32Array, repeatedPitch?: MusicAnalysis['detectedPitch']): number[] | undefined {
+  if (!canCarryKey(engine, samples, repeatedPitch)) return;
   return chromaFeatures(engine, samples)?.full;
 }
 

@@ -31,8 +31,10 @@ import { createGeneratedDemoDocuments } from '../demo/generatedDocuments';
 import { fetchDemoManifest } from '../demo/manifest';
 import { routeFile } from '../ingest/fileRouter';
 import type { IngestFile, PoolResponse } from '../model/types';
+import { holdOriginalForPlayback } from '../persistence/originals';
 import { estimateStorage, formatStorageSummary, storagePressure } from '../persistence/quota';
 import { saveSession } from '../persistence/sessionSave';
+import { setPendingAudioTags } from '../store/musicJobs';
 import {
   beginIngestBirth,
   endIngestBirth,
@@ -91,6 +93,7 @@ import {
   dedupeAndHashFiles,
   hydrateCachedFiles,
   parseAndCommitMisses,
+  type PendingFile,
   routeIngestFiles,
 } from './ingestStages';
 import { enqueueRun } from './runQueue';
@@ -172,6 +175,7 @@ async function runIngestBody(
     }
     throw error;
   } finally {
+    setPendingAudioTags(null);
     // Ensure any in-flight step (f2) eager flush is aborted and settled before
     // exiting (e.g. on cancel/error during semantic pass), then release the
     // corpus-wide passes' transient full-text working set on EVERY exit.
@@ -200,20 +204,31 @@ async function runIngestBodyInner(
   }
   setDerivedPassesIncomplete(true);
 
-  // (c) IndexedDB cache lookup (persistence subsystem)
-  const misses = await hydrateCachedFiles(pending, spawnOrigin, signal);
+  // As soon as the real content IDs are known, rows can be played, favorited
+  // and added to a crate while the slower model requests run.
+  if (audioScope.size) setPendingAudioTags(audioScope);
 
-  // (d) parse misses — pdf via parsePdf (dedicated worker or its main-thread
-  // fallback), everything else in the pool
-  const pool = getPool();
-  await parseAndCommitMisses(misses, pool, spawnOrigin, signal);
+  const releaseAudio = Array.from(audioOriginals, ([id, original]) => holdOriginalForPlayback(id, original));
+  let misses: PendingFile[];
+  let pool: ReturnType<typeof getPool>;
+  try {
+    // (c) IndexedDB cache lookup (persistence subsystem)
+    misses = await hydrateCachedFiles(pending, spawnOrigin, signal);
 
-  if (documentNodes().length === 0) {
-    store().setPhase('idle');
-    return false;
+    // (d) parse misses — pdf via parsePdf (dedicated worker or its main-thread
+    // fallback), everything else in the pool
+    pool = getPool();
+    await parseAndCommitMisses(misses, pool, spawnOrigin, signal);
+
+    if (documentNodes().length === 0) {
+      store().setPhase('idle');
+      return false;
+    }
+
+    await analyzeAudioNodes(signal, [], audioOriginals, audioScope);
+  } finally {
+    for (const release of releaseAudio) release();
   }
-
-  await analyzeAudioNodes(signal, [], audioOriginals, audioScope);
 
   // (e) lexical aggregation over the WHOLE corpus (idf + title mentions
   // are corpus-wide, so every drop rebuilds them)

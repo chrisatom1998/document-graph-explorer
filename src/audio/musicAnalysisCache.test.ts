@@ -32,6 +32,19 @@ it('reuses identical bytes but invalidates results after model updates or a mode
  const other=await musicCacheKey(new Blob(['other audio']),'fast');expect(musicCacheFingerprint(first!)).toBe(musicCacheFingerprint(other!));
  learned='c'.repeat(64);const changed=await musicCacheKey(blob,'fast');expect(changed).not.toBe(first);expect(musicCacheFingerprint(changed!)).not.toBe(musicCacheFingerprint(first!));
 });
+it('separates the threaded tagger cache even with identical AST and CLAP settings', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ sha256: { 'model.onnx': 'f'.repeat(64) } })));
+  vi.stubGlobal('crossOriginIsolated', true);
+  vi.stubGlobal('SharedArrayBuffer', class {});
+  vi.stubGlobal('navigator', { deviceMemory: 8, hardwareConcurrency: 8 });
+  const blob = new Blob(['same clip']);
+  const shared = await musicCacheKey(blob, 'full');
+  vi.stubGlobal('navigator', { deviceMemory: 8, hardwareConcurrency: 12 });
+  const dedicated = await musicCacheKey(blob, 'full');
+  expect(shared).toBeDefined();
+  expect(dedicated).toBeDefined();
+  expect(dedicated).not.toBe(shared);
+});
 it('caches only finished automatic results and does not copy user corrections',async()=>{
  await writeMusicCache('music-analysis:v2:test',audio);const found=await readMusicCache('music-analysis:v2:test');
  expect(found?.instrumentScan?.complete).toBe(true);expect(found?.confirmedInstruments).toBeUndefined();expect(found?.confirmedDjTags).toBeUndefined();expect(found?.soundReviews).toBeUndefined();

@@ -42,6 +42,17 @@ it('binds Jamendo to its frozen single-thread runtime independently of AST/CLAP'
   expect(musicRuntimeIdentity('clap')).toBe('wasm-threads-4-v1');
 });
 
+it('uses four threads for a dedicated tagger without changing Jamendo or fusion', () => {
+  vi.stubGlobal('crossOriginIsolated', true);
+  vi.stubGlobal('SharedArrayBuffer', class {});
+  vi.stubGlobal('navigator', { hardwareConcurrency: 18, deviceMemory: 16 });
+  expect(musicRuntimeDiagnostics('tagger')).toEqual({ backend: 'wasm', configuredInferenceThreads: 4, identity: 'wasm-threads-4-v1' });
+  expect(musicRuntimeIdentity('jamendo')).toBe('wasm-threads-1-v1');
+  expect(musicRuntimeIdentity()).toBe('wasm-threads-4-jamendo-1-v2');
+  vi.stubGlobal('navigator', { hardwareConcurrency: 8, deviceMemory: 16 });
+  expect(musicRuntimeIdentity('tagger')).toBe('wasm-threads-1-v1');
+});
+
 it('switches to one thread for good once threads are found not to start', async () => {
   vi.stubGlobal('crossOriginIsolated', true);
   vi.stubGlobal('SharedArrayBuffer', class {});

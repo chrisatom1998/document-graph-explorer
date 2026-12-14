@@ -1,5 +1,6 @@
 import { lazy, memo, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { DocNode } from '../../model/types';
+import { soundImportEvents, useSoundWorkspacePreload } from '../../audio/soundWorkspacePreload';
 import { useGraphStore } from '../../store/graphStore';
 import { useUiStore } from '../../store/uiStore';
 import { useChatStore } from '../../store/chatStore';
@@ -78,6 +79,7 @@ export default function NightShell({ graph, onSwitch }: { graph: ReactNode; onSw
   const { docs, audio, selected, focus, neighbors, empty } = useLibrary();
   const demo = useDemoLoader();
   const [view, setView] = useState<View>('graph');
+  useSoundWorkspacePreload(hasAudio && view !== 'export' ? view : null);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [shelf, setShelf] = useState('all');
   const playingId = usePlayerStore(s => s.currentId);
@@ -124,7 +126,7 @@ export default function NightShell({ graph, onSwitch }: { graph: ReactNode; onSw
       <aside className="ns-library" aria-label="Your library">
         <header className="ns-library__head">
           <h2>Your Library</h2>
-          <button type="button" className="ns-round" aria-label="Add sounds" title="Add sounds" onClick={addFiles}>+</button>
+          <button type="button" className="ns-round" aria-label="Add sounds" title="Add sounds" {...soundImportEvents} onClick={addFiles}>+</button>
         </header>
         <div className="ns-pills" role="group" aria-label="Show">
           <button type="button" aria-pressed={!active} onClick={() => setShelf('all')}>All</button>
@@ -186,11 +188,11 @@ export default function NightShell({ graph, onSwitch }: { graph: ReactNode; onSw
               <h1>Your sounds, mapped by how they sound.</h1>
               <p className="ns-lede">Tempo, key and character are found on this device. Nothing is uploaded.</p>
               <div className="ns-starts">
-                <button type="button" className="ns-start ns-start--primary" disabled={demo.busy !== null} onClick={() => demo.start('audio')}>
+                <button type="button" className="ns-start ns-start--primary" disabled={demo.busy !== null} {...soundImportEvents} onClick={() => demo.start('audio')}>
                   <span className="ns-start__art ns-start__art--a" aria-hidden="true" />
                   <strong>{demo.busy === 'audio' ? 'Loading sample pack…' : 'Play the sample pack'}</strong><small>8 generated loops and one-shots</small>
                 </button>
-                <button type="button" className="ns-start" onClick={addFiles}>
+                <button type="button" className="ns-start" {...soundImportEvents} onClick={addFiles}>
                   <span className="ns-start__art ns-start__art--b" aria-hidden="true" />
                   <strong>Add your sounds</strong><small>WAV, MP3, FLAC, AIFF and more</small>
                 </button>
@@ -302,7 +304,7 @@ export default function NightShell({ graph, onSwitch }: { graph: ReactNode; onSw
       <nav className="ns-tabbar" aria-label="Sections">
         <button type="button" aria-current="page" onClick={() => setView('graph')}>{HOME_ICON}Home</button>
         <button type="button" onClick={openSearch} disabled={!usable}><IconSearch />Search</button>
-        <button type="button" onClick={addFiles}><svg className="mx-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3v16H5zM10 4h3v16h-3zM15.5 4.5l3-.8 3.9 15.3-3 .8z" /></svg>Add</button>
+        <button type="button" {...(hasAudio && soundImportEvents)} onClick={addFiles}><svg className="mx-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3v16H5zM10 4h3v16h-3zM15.5 4.5l3-.8 3.9 15.3-3 .8z" /></svg>Add</button>
         <button type="button" onClick={openSettings}><IconGear />Settings</button>
       </nav>
     </div>

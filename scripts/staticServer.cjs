@@ -170,16 +170,20 @@ function createRequestHandler(root, options = {}) {
       return;
     }
 
-    const extraHeaders = getResponseHeaders ? getResponseHeaders(target, path.extname(target).toLowerCase()) : {};
+    const ext = path.extname(target).toLowerCase();
+    const extraHeaders = getResponseHeaders ? getResponseHeaders(target, ext) : {};
+    // Large, local ONNX weights otherwise take thousands of 64 KiB reads and
+    // chunked writes. Let the browser size its buffer before the transfer.
+    const model = ext === '.onnx' && stats.isFile();
 
     // The 'error' handler is load-bearing: an unhandled 'error' event on the
     // read stream (file deleted between statSync and here, transient I/O
     // fault) is an uncaught exception that would kill the whole server.
     // writeHead is deferred to 'open' so an open-time failure can still
     // answer 500.
-    const stream = createReadStream(target);
+    const stream = createReadStream(target, model ? { highWaterMark: 1024 * 1024 } : undefined);
     stream.once('open', () => {
-      res.writeHead(200, { 'Content-Type': contentTypeFor(target), ...extraHeaders });
+      res.writeHead(200, { 'Content-Type': contentTypeFor(target), ...(model ? { 'Content-Length': stats.size } : {}), ...extraHeaders });
       log(req, 200);
     });
     stream.on('error', (err) => {

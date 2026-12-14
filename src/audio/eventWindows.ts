@@ -1,6 +1,7 @@
 import type { DescriptionScore } from './profileDescriptions';
 import type { DjTag } from './djTags';
 import { appendNativeWindow } from './nativeWindowEvidence';
+import { INSTRUMENT_WINDOW_SECONDS } from './instrumentEvidence';
 
 /** Short windows at the moments a new sound starts in a long recording, scored by the one-shot heads.
  * In a 10 s window a short sound sits under the beat; cut at its start it fills most of the window.
@@ -18,6 +19,11 @@ const RATE = 16000, HOP = 160, FRAME = 320, MIN_GAP = 1.0;
 
 /** At most one window per 15 s of audio, and never more than 24. */
 export const eventWindowBudget = (duration: number) => Number.isFinite(duration) && duration > 0 ? Math.min(24, Math.max(1, Math.ceil(duration / 15))) : 0;
+
+/** Skip this pass for single-window samples when even a perfect match cannot
+ * qualify. Longer recordings also use the individual hits in the evidence view. */
+export const shouldScanEventWindows = (duration: number) =>
+  duration > INSTRUMENT_WINDOW_SECONDS || eventWindowBudget(duration) >= EVENT_WINDOW_MIN_HITS;
 
 export type OnsetCandidate = { time: number; strength: number };
 

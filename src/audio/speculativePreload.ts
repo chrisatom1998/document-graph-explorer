@@ -1,9 +1,26 @@
 /**
- * Stop hook for the app-open audio warmup (App.tsx). Kept dependency-free so the
- * coordinator can call it on every ingest without loading the analyzeMusic chunk:
- * the hook is only set while analyzeMusic is running a warmup nobody asked for.
+ * The coordinator can cancel a sound workspace warmup without importing the
+ * analysis chunk. A token reserves the slot while the pack and chunk load.
+ * The worker pool then takes over with its stop callback, or a real audio
+ * import clears the slot and claims the workers.
  */
-let stop: (() => void) | null = null;
+let stop: (() => void) | symbol | null = null;
+
+export async function prepareSpeculativeAudioPreload(
+  prepare: (current: () => boolean) => Promise<void>,
+): Promise<void> {
+  if (stop) return;
+  const token = Symbol();
+  stop = token;
+  const current = () => stop === token;
+  try {
+    await prepare(current);
+  } catch {
+    // The normal import path can retry without interrupting the picker.
+  } finally {
+    if (current()) stop = null;
+  }
+}
 
 export function setSpeculativePreloadStop(next: (() => void) | null): void {
   stop = next;
@@ -13,7 +30,7 @@ export function setSpeculativePreloadStop(next: (() => void) | null): void {
 export function stopSpeculativeAudioPreload(): void {
   const current = stop;
   stop = null;
-  current?.();
+  if (typeof current === 'function') current();
 }
 
 const AUDIO_USED_KEY = 'dge-audio-analysis-used';

@@ -33,6 +33,17 @@ describe('audio-only pitch fallback', () => {
     expect(pitchClassAt(440)).toBe(9);
     expect(pitchClassAt(261.6256)).toBe(0);
   });
+  it('stops impossible pitch votes early but accepts agreement on the last frame', () => {
+    // 30 candidate frames. Eleven voiced frames meet the 35% minimum.
+    let i = 0;
+    const variable = setup(() => ({ pitch: ++i % 2 ? 440 : 261.6256, pitchConfidence: .95 }));
+    expect(detectRepeatedPitch(variable.engine, signal)).toBeUndefined();
+    expect(variable.engine.PitchYin).toHaveBeenCalledTimes(14);
+    i = 0;
+    const sparse = setup(() => ({ pitch: 440, pitchConfidence: ++i > 19 ? .95 : 0 }));
+    expect(detectRepeatedPitch(sparse.engine, signal)).toMatchObject({ pitchClass: 9, confidence: expect.closeTo(.95) });
+    expect(sparse.engine.PitchYin).toHaveBeenCalledTimes(30);
+  });
   it('preserves pitch evidence and discards legacy filename keys on reload', () => {
     const restored = sanitizeMusicAnalysis({ version: 2, keyRevision: 2, analyzedSeconds: 3, durationSeconds: 3, instruments: [], notes: [], detectedPitch: { pitchClass: 2, confidence: 0.9 }, key: { tonic: 2, mode: 'minor', strength: 0, source: 'filename' } });
     expect(restored?.detectedPitch).toEqual({ pitchClass: 2, confidence: 0.9 });

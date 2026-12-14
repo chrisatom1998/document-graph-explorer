@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { IconWaveSine, IconTopologyStar, IconChartDots3, IconChevronDown, IconCircleFilled, IconFocus2, IconFolder, IconLayoutGrid, IconMinus, IconPlus, IconShare, IconSparkles } from '@tabler/icons-react';
 import { useGraphStore } from '../../store/graphStore';
+import { soundImportEvents, useSoundWorkspacePreload } from '../../audio/soundWorkspacePreload';
 import { useUiStore } from '../../store/uiStore';
 import { useChatStore } from '../../store/chatStore';
 import { openSampleAssistant } from '../../store/sampleAssistantStore';
@@ -68,6 +69,7 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
   // the available files until the user chooses a view, and only show Discover with audio.
   const [choice, setView] = useState<'Graph' | 'Library' | 'Export' | 'Discover' | null>(null);
   const view = !hasAudio && choice === 'Discover' ? 'Graph' : choice ?? (hasAudio ? 'Library' : 'Graph');
+  useSoundWorkspacePreload(hasAudio && view !== 'Export' ? view : null);
   const dims = useUiStore(s => s.dims);
   const corpus = useCorpusStore(s => s.activeCorpusId ?? s.activeName);
   const local = useSettingsStore(s => s.offlineMode || (s.chatProvider === 'local' && !s.enrichEnabled));
@@ -139,7 +141,7 @@ export default function Observatory({ graph, onSwitch }: { graph: ReactNode; onS
             <button className="rs-icon" title="Export" aria-label="Export" onClick={() => setView('Export')}><IconShare /></button>
           </>}
           <MusicAnalysisStatusButton className="rs-icon" />
-          <button className="ob-primary ob-add" onClick={addFiles} aria-label={hasAudio ? 'Import files' : 'Add files'}><IconPlus /><span>{hasAudio ? 'Import' : 'Add files'}</span></button>
+          <button className="ob-primary ob-add" {...(hasAudio && soundImportEvents)} onClick={addFiles} aria-label={hasAudio ? 'Import files' : 'Add files'}><IconPlus /><span>{hasAudio ? 'Import' : 'Add files'}</span></button>
           <WorkspaceTools onSwitch={onSwitch} switchLabel="Use classic layout" />
         </div>
       </header>

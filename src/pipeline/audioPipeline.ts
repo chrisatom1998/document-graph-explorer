@@ -18,7 +18,7 @@ import { recognitionConfiguration } from '../audio/recognition';
 import { computeLocalClusterNames } from '../graph/clusterNaming';
 import { layoutReheat, layoutSetClusters, layoutSetLinks } from '../layout/layoutBridge';
 import type { AggResponse, DocNode, Edge } from '../model/types';
-import { getOriginal } from '../persistence/originals';
+import { getOriginal, holdOriginalForPlayback } from '../persistence/originals';
 import { saveSession } from '../persistence/sessionSave';
 import { useGraphStore } from '../store/graphStore';
 import {
@@ -26,6 +26,7 @@ import {
   cancelMusicJob,
   finishMusicJob,
   isCurrentMusicJob,
+  setPendingAudioTags,
   updateMusicJob,
   useMusicJobs,
 } from '../store/musicJobs';
@@ -57,13 +58,35 @@ export function previewMayReplace(audio: DocNode['audio']): boolean {
   return !audio || audio.stage === 'preview' || audio.recognition?.status === 'cancelled';
 }
 
+/** Every preview, completion, or cancelled pass keeps the edits made while
+ * the models were running. Keep user choices out of reusable model results. */
+function applyAudioResult(current: DocNode, result: MusicAnalysis, patch: Partial<DocNode> = { warning: undefined }) {
+  const audio: MusicAnalysis = {
+    ...result,
+    confirmedInstruments: current.audio?.confirmedInstruments,
+    soundReviews: current.audio?.soundReviews,
+    confirmedDjTags: current.audio?.confirmedDjTags,
+    copilotProperties: current.audio?.copilotProperties,
+    soundTagFixes: current.audio?.soundTagFixes,
+  };
+  useGraphStore.getState().patchNodes(new Map([[current.id, { ...patch, audio }]]));
+  markDocsDirty([current.id]);
+}
+
 export function preloadAudioModels(): void {
   const mode = useSettingsStore.getState().musicAnalysisMode;
-  void import('../audio/analyzeMusic')
-    .then((m) => m.preloadMusicModels(mode))
-    .catch(() => {
-      /* Analysis loads the models itself if preloading fails. */
-    });
+  // Generated sample packs can be played even in a build without the models.
+  // Avoid starting workers and requesting missing weights in those builds.
+  void (async () => {
+    if (typeof document !== 'undefined') {
+      const { audioModelPackInstalled } = await import('../audio/modelPack');
+      if (!await audioModelPackInstalled()) return;
+    }
+    const { preloadMusicModels } = await import('../audio/analyzeMusic');
+    await preloadMusicModels(mode);
+  })().catch(() => {
+    /* Analysis loads the models itself if preloading fails. */
+  });
 }
 
 /** No finished whole-track analysis yet: never analyzed, still a preview, or a scan that stopped early. */
@@ -201,11 +224,12 @@ export async function analyzeAudioNodes(
       (!useMusicJobs.getState().jobs[n.id] || mode === 'full' || forceIds.includes(n.id)) &&
       (forceIds.includes(n.id) || audioUnfinished(n) || (!scope && audioOutdated(n, mode))),
   );
-  if (!nodes.length) return;
+  if (!nodes.length) { setPendingAudioTags(null); return; }
   if (typeof document !== 'undefined') {
     const { audioModelPackInstalled, authorizeAudioModelPack } = await import('../audio/modelPack');
     if (!(await audioModelPackInstalled())) {
       if (forceIds.length > 0) await authorizeAudioModelPack();
+      setPendingAudioTags(null);
       return;
     }
   }
@@ -218,9 +242,15 @@ export async function analyzeAudioNodes(
   const store = useGraphStore.getState;
   let finished = 0;
   let queuedScopeActive = true;
+  const pending = new Set(nodes.map(node => node.id));
+  setPendingAudioTags(new Set(pending));
   store().setPhase('parsing');
   try {
     const analyzeNode = async (node: (typeof nodes)[number], i: number) => {
+      const currentNode = () => {
+        const { nodes, nodeIndex } = store();
+        return nodes[nodeIndex[node.id]];
+      };
       const analysisEpoch = getCorpusEpoch();
       const analysisOwner = Symbol(node.id);
       audioAnalysisOwners.set(node.id, analysisOwner);
@@ -264,6 +294,7 @@ export async function analyzeAudioNodes(
             cacheContext,
             signal: jobSignal,
             mode: analysisMode,
+            fullAfterQuick: analysisMode === 'fast',
             onProgress,
             onPreview,
             cacheKey: node.id,
@@ -273,26 +304,9 @@ export async function analyzeAudioNodes(
               if (partial.recognition?.status !== 'cancelled') return;
               const publishCancelledPartial = () => {
                 if (!ownsAudioAnalysis(node.id, analysisOwner, analysisEpoch)) return false;
-                const current = store().nodes.find((n) => n.id === node.id);
+                const current = currentNode();
                 if (!current) return false;
-                store().patchNodes(
-                  new Map([
-                    [
-                      node.id,
-                      {
-                        audio: {
-                          ...partial,
-                          confirmedInstruments: current.audio?.confirmedInstruments,
-                          soundReviews: current.audio?.soundReviews,
-                          confirmedDjTags: current.audio?.confirmedDjTags,
-                          copilotProperties: current.audio?.copilotProperties,
-                          soundTagFixes: current.audio?.soundTagFixes,
-                        },
-                      },
-                    ],
-                  ]),
-                );
-                markDocsDirty([node.id]);
+                applyAudioResult(current, partial, {});
                 scheduleVersionCatchUp();
                 return true;
               };
@@ -312,12 +326,16 @@ export async function analyzeAudioNodes(
         let audio: MusicAnalysis;
         if (mode === 'fast') {
           const controller = beginMusicJob(node.id);
+          const original = originals?.get(node.id);
+          const releasePlayback = original && holdOriginalForPlayback(node.id, original);
           const abort = () => controller.abort();
           signal?.addEventListener('abort', abort, { once: true });
           if (signal?.aborted) controller.abort();
           // Removal or corpus reset invalidates a pending result before it can be published.
-          const unsubscribe = useGraphStore.subscribe((state) => {
-            if (!state.nodes.some((n) => n.id === node.id)) controller.abort();
+          const unsubscribe = useGraphStore.subscribe((state, previous) => {
+            // Progress changes many times per file. Only a membership change
+            // can remove this clip, and the content index already tracks it.
+            if (state.nodeIndex !== previous.nodeIndex && state.nodeIndex[node.id] === undefined) controller.abort();
           });
           const quick = quickMusic(
             (preview) =>
@@ -325,7 +343,7 @@ export async function analyzeAudioNodes(
                 (result) => {
                   preview(result);
                   const applyPreview = () => {
-                    const current = store().nodes.find((n) => n.id === node.id);
+                    const current = currentNode();
                     if (
                       !ownsAudioAnalysis(node.id, analysisOwner, analysisEpoch) ||
                       !current ||
@@ -334,25 +352,7 @@ export async function analyzeAudioNodes(
                     ) {
                       return;
                     }
-                    store().patchNodes(
-                      new Map([
-                        [
-                          node.id,
-                          {
-                            audio: {
-                              ...result,
-                              confirmedInstruments: current.audio?.confirmedInstruments,
-                              soundReviews: current.audio?.soundReviews,
-                              confirmedDjTags: current.audio?.confirmedDjTags,
-                              copilotProperties: current.audio?.copilotProperties,
-                              soundTagFixes: current.audio?.soundTagFixes,
-                            },
-                            warning: undefined,
-                          },
-                        ],
-                      ]),
-                    );
-                    markDocsDirty([node.id]);
+                    applyAudioResult(current, result);
                   };
                   // Show real estimates immediately, including previews that arrive after Quick ingest returns.
                   if (queuedScopeActive) applyPreview();
@@ -377,6 +377,7 @@ export async function analyzeAudioNodes(
             }
             unsubscribe();
             signal?.removeEventListener('abort', abort);
+            releasePlayback?.();
             finishMusicJob(node.id, controller);
           };
           try {
@@ -389,12 +390,20 @@ export async function analyzeAudioNodes(
           } catch (error) {
             backgroundOwnsOwner = true;
             void quick.complete.then(finishBackground, finishBackground);
+            // Stop analysis cancels tagging, but the file is already imported.
+            // Parent cancellation still goes through the ingest cancellation path.
+            if (controller.signal.aborted && !signal?.aborted) {
+              if (ownsAudioAnalysis(node.id, analysisOwner, analysisEpoch) && currentNode()) {
+                store().setFileStatus({ fileId, name, stage: 'placed' });
+              }
+              return;
+            }
             throw error;
           }
           backgroundOwnsOwner = true;
           const publish = (result: MusicAnalysis) =>
             enqueueRun(async () => {
-              const current = store().nodes.find((n) => n.id === node.id);
+              const current = currentNode();
               if (
                 !ownsAudioAnalysis(node.id, analysisOwner, analysisEpoch) ||
                 !current ||
@@ -402,25 +411,7 @@ export async function analyzeAudioNodes(
               ) {
                 return;
               }
-              store().patchNodes(
-                new Map([
-                  [
-                    node.id,
-                    {
-                      audio: {
-                        ...result,
-                        confirmedInstruments: current.audio?.confirmedInstruments,
-                        soundReviews: current.audio?.soundReviews,
-                        confirmedDjTags: current.audio?.confirmedDjTags,
-                        copilotProperties: current.audio?.copilotProperties,
-                        soundTagFixes: current.audio?.soundTagFixes,
-                      },
-                      warning: undefined,
-                    },
-                  ],
-                ]),
-              );
-              markDocsDirty([node.id]);
+              applyAudioResult(current, result);
               scheduleVersionCatchUp();
             });
           // Even an immediate cached Quick result must hand off to a whole-track scan.
@@ -446,7 +437,7 @@ export async function analyzeAudioNodes(
               enqueueRun(async () => {
                 if (
                   !isCurrentMusicJob(node.id, controller) ||
-                  !store().nodes.some((n) => n.id === node.id)
+                  !currentNode()
                 ) {
                   return;
                 }
@@ -472,49 +463,25 @@ export async function analyzeAudioNodes(
         } else {
           cancelMusicJob(node.id);
           audio = await load((preview) => {
+            const current = currentNode();
             if (
               !queuedScopeActive ||
               signal?.aborted ||
               !ownsAudioAnalysis(node.id, analysisOwner, analysisEpoch) ||
-              !previewMayReplace(node.audio)
+              !current || !previewMayReplace(current.audio)
             ) {
               return;
             }
-            store().patchNodes(
-              new Map([
-                [
-                  node.id,
-                  {
-                    audio: {
-                      ...preview,
-                      confirmedInstruments: node.audio?.confirmedInstruments,
-                      soundReviews: node.audio?.soundReviews,
-                      confirmedDjTags: node.audio?.confirmedDjTags,
-                      copilotProperties: node.audio?.copilotProperties,
-                      soundTagFixes: node.audio?.soundTagFixes,
-                    },
-                    warning: undefined,
-                  },
-                ],
-              ]),
-            );
-            markDocsDirty([node.id]);
+            applyAudioResult(current, preview);
           });
         }
         throwIfAborted(signal);
         if (!ownsAudioAnalysis(node.id, analysisOwner, analysisEpoch)) return;
-        if (audio.stage === 'preview' && !previewMayReplace(node.audio)) audio = { ...node.audio! };
-        audio.confirmedInstruments = node.audio?.confirmedInstruments;
-        audio.soundReviews = store().nodes.find((n) => n.id === node.id)?.audio?.soundReviews;
-        audio.confirmedDjTags = node.audio?.confirmedDjTags;
-        audio.copilotProperties = node.audio?.copilotProperties;
-        audio.soundTagFixes = node.audio?.soundTagFixes;
-        store().patchNodes(
-          new Map([
-            [node.id, { audio, warning: undefined, topics: [], keywords: [], entities: [], wordCount: 0 }],
-          ]),
-        );
-        markDocsDirty([node.id]);
+        // Read the latest edits, including any made while the detectors ran.
+        const current = currentNode();
+        if (!current) return;
+        if (audio.stage === 'preview' && !previewMayReplace(current.audio)) audio = current.audio!;
+        applyAudioResult(current, audio, { warning: undefined, topics: [], keywords: [], entities: [], wordCount: 0 });
         const incomplete = audio.stage !== 'preview' && audio.instrumentScan?.complete !== true;
         store().setFileStatus({
           fileId,
@@ -538,6 +505,8 @@ export async function analyzeAudioNodes(
         if (!backgroundOwnsOwner && ownsAudioAnalysis(node.id, analysisOwner, analysisEpoch)) {
           audioAnalysisOwners.delete(node.id);
         }
+        pending.delete(node.id);
+        setPendingAudioTags(pending.size ? new Set(pending) : null);
         finished++;
       }
     };
@@ -549,6 +518,7 @@ export async function analyzeAudioNodes(
     if (failed) throw failed.reason;
   } finally {
     queuedScopeActive = false;
+    setPendingAudioTags(null);
     store().setModelProgress(null);
   }
 }

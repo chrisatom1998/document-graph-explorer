@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
-const state = vi.hoisted(() => ({ values: new Map<string, unknown>(), unavailable: false }));
+const state = vi.hoisted(() => ({ values: new Map<string, unknown>(), unavailable: false, readDone: Promise.resolve() }));
 vi.mock('../persistence/db', () => ({ getDb: async () => {
   if (state.unavailable) throw new Error('Storage unavailable');
   const store = {
@@ -8,16 +8,31 @@ vi.mock('../persistence/db', () => ({ getDb: async () => {
     delete: async (key: string) => { state.values.delete(key); },
     getAllKeys: async () => [...state.values.keys()],
   };
-  return { get: async (_store: string, key: string) => store.get(key), transaction: () => ({ store, done: Promise.resolve() }) };
+  return { get: async (_store: string, key: string) => store.get(key), transaction: (_name: string, mode: string) =>
+    ({ store, done: mode === 'readonly' ? state.readDone : Promise.resolve() }) };
 } }));
 let encoder: string; let review: string;
 beforeEach(() => {
-  vi.resetModules(); state.values.clear(); state.unavailable = false;
+  vi.resetModules(); state.values.clear(); state.unavailable = false; state.readDone = Promise.resolve();
   encoder = 'a'.repeat(64); review = 'b'.repeat(64);
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ sha256: { 'model.onnx': encoder, 'config.json': 'c'.repeat(64), 'learned.json': review, 'prompts.json': review } })));
 });
 afterEach(() => vi.unstubAllGlobals());
 const samples = () => new Float32Array([.1, .2, .3]);
+
+it('finishes the read transaction before synchronous inference can hold up other workers', async () => {
+  const { cachedAudioInference, isScoreMap } = await import('./audioInferenceCache');
+  let release!: () => void;
+  state.readDone = new Promise<void>(resolve => { release = resolve; });
+  const lookup = vi.spyOn(state.values, 'get');
+  const compute = vi.fn(async () => ({ piano: .7 }));
+  const pending = cachedAudioInference('music-model', 'ast', samples(), isScoreMap, compute);
+  try {
+    await vi.waitFor(() => expect(lookup).toHaveBeenCalled());
+    expect(compute).not.toHaveBeenCalled();
+  } finally { lookup.mockRestore(); release(); }
+  await expect(pending).resolves.toEqual({ piano: .7 });
+});
 
 it('persists raw features across workers and applies new reviews without recomputing the encoder', async () => {
   const compute = vi.fn(async () => Array.from({ length: 512 }, (_, i) => i === 0 ? 1 : 0));

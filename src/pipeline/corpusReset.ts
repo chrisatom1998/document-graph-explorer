@@ -7,7 +7,7 @@ import { cancelChat } from '../chat/chatCancellation';
 import { layoutReset } from '../layout/layoutBridge';
 import { useChatStore } from '../store/chatStore';
 import { useGraphStore } from '../store/graphStore';
-import { cancelAllMusicJobs } from '../store/musicJobs';
+import { cancelAllMusicJobs, setPendingAudioTags } from '../store/musicJobs';
 import { clearRuntimeStores } from '../store/runtimeStores';
 import { useUiStore } from '../store/uiStore';
 import { clearVersionCatchUp } from './audioPipeline';
@@ -30,6 +30,7 @@ export function resetCorpus(): void {
   abortEagerFlush();
   clearVersionCatchUp();
   audioAnalysisOwners.clear();
+  setPendingAudioTags(null);
   cancelAllMusicJobs();
   layoutReset();
   useGraphStore.getState().reset();
