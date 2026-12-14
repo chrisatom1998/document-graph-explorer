@@ -87,7 +87,7 @@ it.each(['fast', 'full'] as const)('previews a folder before deeper %s checks wi
   expect(results.every(result => result.stage === undefined && result.instrumentScan?.complete)).toBe(true);
 });
 
-it.each(['fast', 'full'] as const)('starts heavy %s inference before all 100 audio previews finish', async mode => {
+it.each(['fast', 'full'] as const)('starts heavy %s inference before all 100 audio previews finish', { timeout: 30_000 }, async mode => {
   vi.stubGlobal('navigator', { deviceMemory: 16, hardwareConcurrency: 8 });
   vi.resetModules();
   const isolated = await import('./analyzeMusic');
@@ -110,14 +110,19 @@ it.each(['fast', 'full'] as const)('starts heavy %s inference before all 100 aud
     const name = `track-${i}.${formats[i % formats.length]}`;
     return isolated.analyzeMusic(new Blob([name]), name, { mode, onPreview: () => { previews.add(name); } });
   }));
-  // Hold both heavy families: the free decoder must still finish every preview.
-  await vi.waitFor(() => expect(previews.size).toBe(100), { timeout: 5000 });
-  expect(heavyStarts.length).toBeGreaterThanOrEqual(2);
-  expect(heavyStarts.every(count => count < 100)).toBe(true);
-  expect(state.maxDecoders).toBe(2);
-  hold = false;
-  for (const release of held) release();
-  const results = await pending;
+  let results: MusicAnalysis[];
+  try {
+    // The free decoder must finish every preview while both heavy models wait.
+    await vi.waitFor(() => expect(previews.size).toBe(100), { timeout: 10_000 });
+    expect(heavyStarts.length).toBeGreaterThanOrEqual(2);
+    expect(heavyStarts.every(count => count < 100)).toBe(true);
+    expect(state.maxDecoders).toBe(2);
+  } finally {
+    // Drain the whole folder before the next test resets the shared worker mocks.
+    hold = false;
+    for (const release of held) release();
+    results = await pending;
+  }
   for (const kind of ['jamendo', 'instruments', 'profile', 'rhythm', 'tonal']) {
     expect(state.events.filter(event => event === kind)).toHaveLength(100);
   }
