@@ -272,7 +272,9 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('#graph-filter-status')).toHaveText('0 documents match');
     await expect(page.locator('.filter-bar__empty')).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath('filters.png') });
+    // A picture for the report only. Under SwiftShader a frame can take longer than the default 30 s on a busy
+    // runner, so give it the same patience as the frame-dependent expects instead of failing the test on it.
+    await page.screenshot({ path: testInfo.outputPath('filters.png'), timeout: 120_000 });
     await page.getByRole('button', { name: 'Clear filters', exact: true }).click();
     await expect(page.locator('#graph-filter-status')).toHaveText('3 documents match');
     // Clear filters also closes the advanced controls; the sidebar disclosure
