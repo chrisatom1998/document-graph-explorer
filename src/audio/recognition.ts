@@ -5,6 +5,8 @@ import { musicRuntimeIdentity } from './musicRuntime';
 import ast from '../../public/music-model/manifest.json';
 import clap from '../../public/sound-model/manifest.json';
 import { SHORT_CLIP_MAX_SECONDS } from './shortClipModel';
+import { shouldScanEventWindows } from './eventWindows';
+import { INSTRUMENT_WINDOW_SECONDS } from './instrumentEvidence';
 import jamendo from '../../public/jamendo-model/manifest.json';
 import { EFFECT_EVENT_LABELS } from './soundReviewPolicy';
 import { DJ_LABELS } from './djTags';
@@ -70,7 +72,21 @@ export function familyOf(label: string): string {
 /** One-shot heads change what short clips display, and full analyses of long recordings use them on event windows
  * (analyzeDecodedMusic eventPass): a new file re-runs both. Fast long analyses never use them and stay current. */
 const oneShotIdentity = `one-shot-${((clap.sha256 as Record<string, string>)['short-clip.json'] ?? 'none').slice(0, 12)}-prompts-${clap.sha256['prompts.json'].slice(0, 12)}`;
-export const recognitionConfiguration = (mode: 'fast' | 'full', durationSeconds?: number) => `timeline-v1:${mode}:decoder-mono-v3-short-pcm:${musicRuntimeIdentity()}:labels-v2:voice-evidence-v1:dj-catalog-v2:effect-routing-v1:short-unsupported-completion-v1:audio-mime-v1:pinned-models-required-v1${durationSeconds !== undefined && durationSeconds <= SHORT_CLIP_MAX_SECONDS ? `:${oneShotIdentity}` : mode === 'full' && durationSeconds !== undefined ? `:event-windows-v1:${oneShotIdentity}` : ''}:uncalibrated`;
+export const recognitionConfiguration = (mode: 'fast' | 'full', durationSeconds?: number) => {
+  const oneShot = durationSeconds !== undefined && durationSeconds <= SHORT_CLIP_MAX_SECONDS
+    ? `:${oneShotIdentity}`
+    : mode === 'full' && durationSeconds !== undefined && shouldScanEventWindows(durationSeconds)
+      ? `:event-windows-v1:${oneShotIdentity}` : '';
+  // Only an old result with a fractional-sample tail can contain a spurious
+  // second window from adding a rounded 16 kHz seek to an unrounded offset.
+  const fractionalTail = durationSeconds !== undefined && durationSeconds > INSTRUMENT_WINDOW_SECONDS
+    && durationSeconds < INSTRUMENT_WINDOW_SECONDS + 1 / 16000;
+  // Saved graphs and cached results share this stamp. Preserve the original
+  // one-thread tagger's stamp when the other models still use four threads.
+  const taggerRuntime = musicRuntimeIdentity('tagger');
+  const tagger = taggerRuntime === 'wasm-threads-1-v1' ? '' : `:tagger-${taggerRuntime}`;
+  return `timeline-v1:${mode}:decoder-mono-v3-short-pcm:${musicRuntimeIdentity()}${tagger}:labels-v2:voice-evidence-v1:dj-catalog-v2:effect-routing-v1:short-unsupported-completion-v1:audio-mime-v1:pinned-models-required-v1${oneShot}${fractionalTail ? ':sample-end-v1' : ''}:uncalibrated`;
+};
 export function createRecognition(duration: number, mode: 'fast' | 'full', audioFingerprint?: string): Recognition {
   // Checksum prefixes keep the growing Jamendo asset list inside the 512-character ledger bound.
   const versions = [ast.revision, Object.values(jamendo.sha256).map(hash => hash.slice(0, 16)).join(':'), clap.revision, `${TEMPO_CNN_WEIGHTS}:essentia-0.1.3-tempo-1`, `${KEY_CNN_WEIGHTS}:essentia-0.1.3-key-4`];

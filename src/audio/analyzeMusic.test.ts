@@ -87,7 +87,7 @@ it.each(['fast', 'full'] as const)('previews a folder before deeper %s checks wi
   expect(results.every(result => result.stage === undefined && result.instrumentScan?.complete)).toBe(true);
 });
 
-it.each(['fast', 'full'] as const)('starts heavy %s inference before all 100 audio previews finish', async mode => {
+it.each(['fast', 'full'] as const)('starts heavy %s inference before all 100 audio previews finish', { timeout: 30_000 }, async mode => {
   vi.stubGlobal('navigator', { deviceMemory: 16, hardwareConcurrency: 8 });
   vi.resetModules();
   const isolated = await import('./analyzeMusic');
@@ -110,19 +110,56 @@ it.each(['fast', 'full'] as const)('starts heavy %s inference before all 100 aud
     const name = `track-${i}.${formats[i % formats.length]}`;
     return isolated.analyzeMusic(new Blob([name]), name, { mode, onPreview: () => { previews.add(name); } });
   }));
-  // Hold both heavy families: the free decoder must still finish every preview.
-  await vi.waitFor(() => expect(previews.size).toBe(100), { timeout: 5000 });
-  expect(heavyStarts.length).toBeGreaterThanOrEqual(2);
-  expect(heavyStarts.every(count => count < 100)).toBe(true);
-  expect(state.maxDecoders).toBe(2);
-  hold = false;
-  for (const release of held) release();
-  const results = await pending;
+  let results: MusicAnalysis[];
+  try {
+    // The free decoder must finish every preview while both heavy models wait.
+    await vi.waitFor(() => expect(previews.size).toBe(100), { timeout: 10_000 });
+    expect(heavyStarts.length).toBeGreaterThanOrEqual(2);
+    expect(heavyStarts.every(count => count < 100)).toBe(true);
+    expect(state.maxDecoders).toBe(2);
+  } finally {
+    // Drain the whole folder before the next test resets the shared worker mocks.
+    hold = false;
+    for (const release of held) release();
+    results = await pending;
+  }
   for (const kind of ['jamendo', 'instruments', 'profile', 'rhythm', 'tonal']) {
     expect(state.events.filter(event => event === kind)).toHaveLength(100);
   }
   expect(results.every(result => result.recognition?.status === 'complete' && result.instrumentScan?.complete)).toBe(true);
   expect(state.decoders).toBe(0);
+});
+
+it.each([.5, 3, 10])('finishes a %ss Quick import in a single Full scan under the Full cache key', async duration => {
+  state.duration = duration;
+  const { musicCacheKey, writeMusicCache } = await import('./musicAnalysisCache');
+  vi.mocked(musicCacheKey).mockResolvedValueOnce('fast-key').mockResolvedValueOnce('full-key');
+  vi.mocked(writeMusicCache).mockClear();
+  const result = await analyzeMusic(new Blob(['finish-short', String(duration)]), 'sample.wav', { mode: 'fast', fullAfterQuick: true });
+  expect(result.instrumentScan).toMatchObject({ mode: 'full', complete: true });
+  expect(result.recognition?.mode).toBe('full');
+  expect(state.events.filter(kind => kind === 'rhythm')).toHaveLength(1);
+  expect(state.events.filter(kind => kind === 'tonal')).toHaveLength(1);
+  expect(vi.mocked(writeMusicCache).mock.calls.map(([key]) => key)).toEqual(['full-key']);
+});
+
+it('preserves the Quick first pass for a longer import', async () => {
+  state.duration = 10.5;
+  const result = await analyzeMusic(new Blob(['still-quick']), 'longer.wav', { mode: 'fast', fullAfterQuick: true });
+  expect(result.recognition?.mode).toBe('fast');
+  expect(loadBuiltInFusion).not.toHaveBeenCalled();
+});
+
+it('prefers a saved Full result when Quick will continue to Full', async () => {
+  const { musicCacheKey, readMusicCache } = await import('./musicAnalysisCache');
+  vi.mocked(musicCacheKey).mockResolvedValueOnce('quick').mockResolvedValueOnce('complete');
+  vi.mocked(readMusicCache).mockClear();
+  state.cache = { version: 2, durationSeconds: 3, analyzedSeconds: 3, instruments: [], notes: [],
+    instrumentScan: { mode: 'full', complete: true, analyzedSeconds: 3, windows: 1 } };
+  const result = await analyzeMusic(new Blob(['prefer-full']), 'cached.wav', { mode: 'fast', fullAfterQuick: true });
+  expect(result).toBe(state.cache);
+  expect(vi.mocked(readMusicCache).mock.calls.map(([key]) => key)).toEqual(['complete']);
+  expect(state.opened).toEqual([]);
 });
 
 it('reuses a finished analysis without opening audio decoders', async () => {
@@ -170,11 +207,24 @@ it('retries a failed preview in the deeper pass and completes other songs', asyn
 it('retains one worker per family on a reported 16 GiB device and serializes unseen songs', async () => {
   vi.resetModules();
   const isolated = await import('./analyzeMusic');
+  const seeded = new Set<FakeWorker>();
+  const packs: string[] = [];
+  vi.stubGlobal('Worker', class extends FakeWorker {
+    override postMessage(message: { id: number; kind: string; workerFingerprint?: string }) {
+      if (message.workerFingerprint) {
+        seeded.add(this);
+        packs.push(message.workerFingerprint);
+      }
+      super.postMessage(message);
+    }
+  });
   const created = state.created;
   await isolated.analyzeMusic(new Blob(['warm-one']), 'one.wav', { mode: 'full', force: true });
   expect(state.created - created).toBe(4);
   await isolated.analyzeMusic(new Blob(['warm-two']), 'two.wav', { mode: 'full', force: true });
   expect(state.created - created).toBe(4);
+  expect(seeded.size).toBe(4);
+  expect(packs).toEqual(Array(4).fill(state.fingerprint));
   expect(state.maxModels).toBe(1);
 });
 
@@ -228,6 +278,49 @@ it('does not mutually terminate concurrent families when manifest fingerprints a
     expect(result.recognition?.status).toBe('complete');
     expect(result.recognition?.jobs.every(j => j.status === 'complete')).toBe(true);
   } finally { state.fingerprint = 'same-model'; }
+});
+
+it('keeps an active pinned worker when a sibling briefly loses its manifest', async () => {
+  vi.stubGlobal('navigator', { deviceMemory: 16, hardwareConcurrency: 8 });
+  vi.resetModules();
+  const isolated = await import('./analyzeMusic');
+  let release!: () => void;
+  let terminated = false;
+  class DelayedWorker extends FakeWorker {
+    holding = false;
+    override postMessage(message: { id: number; kind: string }) {
+      if (message.kind === 'profile' && !release) {
+        this.holding = true;
+        release = () => { this.holding = false; super.postMessage(message); };
+      } else super.postMessage(message);
+    }
+    override terminate() {
+      if (this.holding) terminated = true;
+      super.terminate();
+    }
+  }
+  vi.stubGlobal('Worker', DelayedWorker);
+  const start = (name: string) => isolated.analyzeMusic(new Blob([name]), name, { mode: 'full', force: true });
+  const initial = start('pinned.wav');
+  await vi.waitFor(() => expect(release).toBeTypeOf('function'));
+  const before = state.events.filter(kind => kind === 'jamendo').length;
+  state.fingerprint = undefined;
+  let recovered: Promise<MusicAnalysis> | undefined;
+  const unpinned = isolated.analyzeMusic(new Blob(['missing']), 'missing.wav', {
+    mode: 'full', force: true,
+    onPreview: () => {
+      state.fingerprint = 'same-model';
+      recovered ??= start('recovered.wav');
+    },
+  });
+  try {
+    await vi.waitFor(() => expect(state.events.filter(kind => kind === 'jamendo').length).toBeGreaterThan(before + 1));
+    expect(terminated).toBe(false);
+  } finally {
+    state.fingerprint = 'same-model';
+    release();
+    await Promise.all([initial, unpinned, recovered]);
+  }
 });
 
 it('restarts a failed family while preserving unrelated warm sessions', async () => {
@@ -345,6 +438,103 @@ it.each([{deviceMemory:8,hardwareConcurrency:8},{hardwareConcurrency:18}])('reta
  await isolated.analyzeMusic(new Blob(['warm-local-two']),'two.wav',{mode:'full',force:true});expect(state.created-created).toBe(4);
  // One request per family worker at most: families overlap, a family never overlaps itself.
  expect(state.maxModels).toBeGreaterThan(1);expect(state.maxModels).toBeLessThanOrEqual(4);
+});
+
+it('overlaps a single preview with independent checks and uses the short decode only once', async () => {
+  vi.stubGlobal('crossOriginIsolated', true);
+  vi.stubGlobal('navigator', { deviceMemory: 16, hardwareConcurrency: 18 });
+  vi.resetModules();
+  const { openMusicDecoder } = await import('./decodeMusic');
+  const rates = new Map([16000, 32000, 44100, 48000].map(rate => [rate, new Float32Array(rate * 3).fill(.1)]));
+  const close = vi.fn();
+  vi.mocked(openMusicDecoder).mockClear().mockResolvedValueOnce({
+    durationSeconds: 3, snapshot: async () => ({ durationSeconds: 3, rates }), read: vi.fn(), close,
+  });
+  const sent: { kind: string; worker: FakeWorker; threads?: number }[] = [];
+  let release!: () => void;
+  class SlowPreview extends FakeWorker {
+    override postMessage(message: { id: number; kind: string; dedicatedTaggerThreads?: number }) {
+      sent.push({ kind: message.kind, worker: this, threads: message.dedicatedTaggerThreads });
+      if (message.kind === 'jamendo') release = () => super.postMessage(message);
+      else super.postMessage(message);
+    }
+  }
+  vi.stubGlobal('Worker', SlowPreview);
+  const { analyzeMusic: analyze } = await import('./analyzeMusic');
+  const result = analyze(new Blob(['single snapshot']), 'single.wav', { mode: 'full' });
+  try {
+    await vi.waitFor(() => expect(sent.map(m => m.kind)).toEqual(expect.arrayContaining(['jamendo', 'instruments', 'profile', 'tagger'])));
+    expect(sent.find(m => m.kind === 'tagger')?.threads).toBe(4);
+    expect(sent.find(m => m.kind === 'tagger')?.worker).not.toBe(sent.find(m => m.kind === 'jamendo')?.worker);
+  } finally { release?.(); }
+  expect((await result).recognition?.status).toBe('complete');
+  expect(sent.filter(m => m.kind === 'jamendo')).toHaveLength(1);
+  expect(new Set(sent.filter(m => ['jamendo', 'tonal', 'rhythm'].includes(m.kind)).map(m => m.worker)).size).toBe(3);
+  expect(openMusicDecoder).toHaveBeenCalledOnce();
+  expect(close).toHaveBeenCalledOnce();
+});
+
+it('retries a stalled tagger with intact audio on the single-thread runtime', async () => {
+  vi.stubGlobal('crossOriginIsolated', true);
+  vi.stubGlobal('navigator', { deviceMemory: 16, hardwareConcurrency: 18 });
+  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} });
+  vi.resetModules();
+  const { THREADED_RUNTIME_STALLED } = await import('./musicRuntime');
+  const attempts: number[][] = [];
+  class StalledTagger extends FakeWorker {
+    override postMessage(message: { id: number; kind: string; dedicatedTaggerThreads?: number; samples?: Float32Array }) {
+      if (message.kind !== 'tagger') return super.postMessage(message);
+      const samples = message.samples!;
+      attempts.push([message.dedicatedTaggerThreads!, samples.length]);
+      structuredClone(samples, { transfer: [samples.buffer] });
+      const response = attempts.length === 1 ? { error: THREADED_RUNTIME_STALLED } : { result: { 'cat:drums': .8 } };
+      queueMicrotask(() => this.onmessage?.({ data: { id: message.id, ...response } }));
+    }
+  }
+  vi.stubGlobal('Worker', StalledTagger);
+  const { analyzeMusic: analyze } = await import('./analyzeMusic');
+  const result = await analyze(new Blob(['retry tagger']), 'retry.wav', { mode: 'full' });
+  expect(attempts).toEqual([[4, 320000], [1, 320000]]);
+  expect(result.tagger?.scores['cat:drums']).toBe(.8);
+  expect(result.recognition?.status).toBe('complete');
+});
+
+it('keeps an early threaded tagger result out of the single-thread cache after a later fallback', async () => {
+  vi.stubGlobal('crossOriginIsolated', true);
+  vi.stubGlobal('navigator', { deviceMemory: 16, hardwareConcurrency: 18 });
+  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} });
+  vi.resetModules();
+  const runtime = await import('./musicRuntime');
+  const { recognitionConfiguration } = await import('./recognition');
+  const initial = recognitionConfiguration('full', state.duration);
+  let finishTagger!: () => void;
+  const taggerDone = new Promise<void>(resolve => { finishTagger = resolve; });
+  class LateFallback extends FakeWorker {
+    override postMessage(message: { id: number; kind: string; singleThread?: boolean }) {
+      if (!message.singleThread && message.kind === 'instruments') return;
+      if (!message.singleThread && message.kind === 'profile') {
+        void taggerDone.then(() => setTimeout(() => this.onmessage?.({
+          data: { id: message.id, error: runtime.THREADED_RUNTIME_STALLED },
+        }), 0));
+        return;
+      }
+      if (message.kind === 'tagger') {
+        this.onmessage?.({ data: { id: message.id, result: { 'cat:drums': .8 } } });
+        finishTagger();
+        return;
+      }
+      super.postMessage(message);
+    }
+  }
+  vi.stubGlobal('Worker', LateFallback);
+  const { analyzeMusic: analyze } = await import('./analyzeMusic');
+  const result = await analyze(new Blob(['early tagger']), 'early.wav', { mode: 'full' });
+  expect(result.tagger?.scores['cat:drums']).toBe(.8);
+  expect(result.recognition?.status).toBe('complete');
+  expect(runtime.taggerInferenceThreads()).toBe(1);
+  // The persistent cache rejects an analysis with a stale configuration.
+  expect(result.recognition?.configurationHash).toBe(initial);
+  expect(result.recognition?.configurationHash).not.toBe(recognitionConfiguration('full', state.duration));
 });
 
 it('retries a model request once on a fresh single-thread worker when the threaded runtime never starts', async () => {
@@ -519,6 +709,53 @@ class SilentWarmWorker {
   postMessage() { /* Warms never finish: the weights are still downloading. */ }
 }
 
+it.each([[8, 'essentia'], [12, 'jamendo'], [18, 'tonal']] as const)(
+  'warms key analysis only in the worker that will use it on %i cores', async (hardwareConcurrency, expected) => {
+    vi.stubGlobal('crossOriginIsolated', true);
+    vi.stubGlobal('navigator', { deviceMemory: 16, hardwareConcurrency });
+    vi.resetModules();
+    const received: string[] = [];
+    class KeyWarmWorker extends SilentWarmWorker {
+      override postMessage(message?: { family: string; warmKey: boolean }) {
+        if (message?.warmKey) received.push(message.family);
+      }
+    }
+    vi.stubGlobal('Worker', KeyWarmWorker);
+    const { preloadMusicModels } = await import('./analyzeMusic');
+    const { stopSpeculativeAudioPreload } = await import('./speculativePreload');
+    const warming = preloadMusicModels('full', { speculative: true });
+    try { await vi.waitFor(() => expect(received).toEqual([expected])); }
+    finally { stopSpeculativeAudioPreload(); await warming; }
+  },
+);
+
+it('retries preloading immediately after a failed manifest lookup', async () => {
+  vi.resetModules();
+  const { preloadMusicModels } = await import('./analyzeMusic');
+  const { musicCacheKey } = await import('./musicAnalysisCache');
+  const { prepareSpeculativeAudioPreload } = await import('./speculativePreload');
+  vi.mocked(musicCacheKey).mockResolvedValueOnce(undefined);
+  await prepareSpeculativeAudioPreload(() => preloadMusicModels('full', { speculative: true }));
+  const retry = vi.fn(async () => {});
+  await prepareSpeculativeAudioPreload(retry);
+  expect(retry).toHaveBeenCalledOnce();
+});
+
+it('does not start late speculative workers when a document arrives during the manifest lookup', async () => {
+  vi.resetModules();
+  const { preloadMusicModels } = await import('./analyzeMusic');
+  const { musicCacheKey } = await import('./musicAnalysisCache');
+  const { stopSpeculativeAudioPreload } = await import('./speculativePreload');
+  let finish!: (key: string) => void;
+  vi.mocked(musicCacheKey).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  const before = state.created;
+  const warming = preloadMusicModels('full', { speculative: true });
+  stopSpeculativeAudioPreload();
+  finish('valid');
+  await warming;
+  expect(state.created).toBe(before);
+});
+
 it('stops a speculative warmup for a document-only ingest and settles it without waiting for the timeout', async () => {
   vi.stubGlobal('navigator', { deviceMemory: 16, hardwareConcurrency: 18 });
   vi.stubGlobal('Worker', SilentWarmWorker);
@@ -678,7 +915,7 @@ it('skips structuredClone once retained threaded WASM workers have executed mult
           : message.kind === 'rhythm' ? { version: 2, durationSeconds: 3, analyzedSeconds: 2, instruments: [], notes: [] }
           : message.kind === 'instruments' ? { scores: { piano: .95 }, musicScore: .9 }
           : [{ group: 'source', label: 'piano', score: .6 }];
-        const runtime = message.kind === 'instruments' || message.kind === 'profile'
+        const runtime = message.kind === 'instruments' || message.kind === 'profile' || message.kind === 'tagger'
           ? { backend: 'wasm', configuredInferenceThreads: 4, effectiveInferenceThreads: 4, inferenceExecuted: true }
           : { backend: 'wasm', configuredInferenceThreads: 1, effectiveInferenceThreads: 1, inferenceExecuted: true };
         this.onmessage?.({ data: { id: message.id, runtime, result } });

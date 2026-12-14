@@ -28,6 +28,21 @@ function serveRoots(): string[] {
 const PUBLIC_JSON_PREFIX = '\0dge-public-json:';
 const PUBLIC_JSON_SUFFIX = '.mjs';
 
+// Vite preview treats an unknown MIME type as text and gzips it on every request.
+// Compressing the hundreds of MB of ONNX weights takes longer than inference.
+// Match the desktop server and leave Vite in charge of serving files and headers.
+const binaryModels: Plugin = {
+  name: 'document-graph-explorer:binary-models',
+  configurePreviewServer(server) {
+    server.middlewares.use((req, res, next) => {
+      if (req.url?.split('?', 1)[0].endsWith('.onnx')) {
+        res.setHeader('Content-Type', 'application/octet-stream');
+      }
+      next();
+    });
+  },
+};
+
 function resolveSafePublicJson(rawPath: string, publicDir: string): string | null {
   if (!rawPath || !rawPath.endsWith('.json') || rawPath.includes('\0')) return null;
   if (!existsSync(publicDir)) return null;
@@ -135,7 +150,7 @@ const workerAssetFileNames = (info: { names: string[] }): string =>
 // Isolation permits bounded ONNX WASM threading. All model/runtime resources
 // remain same-origin; hosts without isolation retain one-thread inference.
 export default defineConfig(({ mode }) => ({
-  plugins: [inlinePublicJson(), essentiaCsp(), react(), tailwindcss(), injectCsp(mode === 'airgap'), ...(mode === 'airgap' ? [] : [djAssistantPlugin(loadEnv(mode, process.cwd(), '').OPENAI_API_KEY ?? ''), djCopilotPlugin(loadEnv(mode, process.cwd(), '').OPENAI_API_KEY ?? ''), djReviewerPlugin()])],
+  plugins: [binaryModels, inlinePublicJson(), essentiaCsp(), react(), tailwindcss(), injectCsp(mode === 'airgap'), ...(mode === 'airgap' ? [] : [djAssistantPlugin(loadEnv(mode, process.cwd(), '').OPENAI_API_KEY ?? ''), djCopilotPlugin(loadEnv(mode, process.cwd(), '').OPENAI_API_KEY ?? ''), djReviewerPlugin()])],
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   server: { fs: { allow: serveRoots() }, headers: { ...SECURITY_HEADERS, 'Permissions-Policy': mode === 'airgap' ? SECURITY_HEADERS['Permissions-Policy'] : SECURITY_HEADERS['Permissions-Policy'].replace('microphone=()', 'microphone=(self)') } },
   // Workers receive Vercel's CSP as a response header, not the page's meta tag.

@@ -12,8 +12,10 @@ uploaded for analysis.
 
 ## Adding and playing audio
 
-Add audio with **Add files**, **Import a folder**, or drag and drop. Select a
-track to play it; use **Prepare playback** for codecs your browser cannot play
+Add audio with **Add your sounds**, **Import a folder**, or drag and drop. Play
+a sample, favorite it, or add it to your crate as soon as you see it in the
+library. **Tagging…** means the app is still checking the sound. Use
+**Prepare playback** for codecs your browser cannot play
 directly. The bundled FFmpeg decoder runs locally in both web and desktop builds.
 Supported extensions include MP3, WAV, FLAC, AIFF, Ogg, Opus, M4A, AAC, WMA,
 APE, CAF, AMR and other audio containers; browser-reported `audio/*` MIME types
@@ -72,6 +74,21 @@ skips files whose name, size and date have not changed.
   music/description excerpt, so brief appearances can be missed until the full
   pass completes.
 
+For clips up to **10 seconds**, both import modes run one full scan.
+The decoder can prepare the four sample rates in one pass. The separate
+event check needs two matching sections to add a tag, so these clips skip
+it. Very short samples still get their dedicated whole-clip check.
+On capable devices, independent checks run together as the preview appears.
+Opening a local sound library or choosing **Add your sounds** lets supported
+devices start loading models ahead of the first import. For a folder drop,
+loading can begin as soon as the app reads the first new sound. The first
+track may still need to wait for the models. Importing a folder together
+lets the app reuse its decoders and prepare the next sound in parallel.
+
+While tagging, the app can play the selected file even if the browser
+cannot save a copy. In that case, playback after tagging or reloading may
+require adding the original again.
+
 Completed results stay visible during reanalysis. Tempo and key analysis is the
 same in both modes. Files with unknown duration use Full so the end can be
 discovered safely.
@@ -79,10 +96,10 @@ discovered safely.
 ## Model weights
 
 The decoder runtime is staged during dev startup and builds, but the roughly
-632 MB audio-model pack is optional. A clean `npm run dev` or `npm run build`
+1.32 GB audio-model pack is optional. A clean `npm run dev` or `npm run build`
 uses only the checked-in core/document pack. `npm run models:audio` downloads
 and checksum-verifies the audio weights (including the 347 MB full-precision
-AudioSet AST used on the graphics card and the 91.4 MB trained tagger, licensed
+AudioSet AST used on the graphics card and the 781 MB trained tagger, licensed
 CC BY-NC-SA 4.0 for non-commercial use); `DGE_MODELS=full npm run build` and
 `npm run models:full` prepare all capabilities. `npm run build:airgap` always
 does the same before sealing and verifying its artifact. `setup:music` remains
@@ -156,8 +173,8 @@ Sound identification combines several local models:
   articulation, tone, space and role;
 
   In **Full** mode Jamendo and CLAP run over the same overlapping whole-track
-  windows as AST. In **Quick** mode they check one representative 10-second
-  excerpt at the first drop until the background full pass completes;
+  windows as AST. For longer tracks, **Quick** mode checks one representative
+  10-second excerpt at the first drop while the full scan continues.
 - the **trained sound tagger** (`public/tagger-model`) and small learned heads
   on frozen CLAP features (`public/sound-model`), which decide a growing set of
   DJ sound tags; [tag-decision-map.md](tag-decision-map.md) lists which model

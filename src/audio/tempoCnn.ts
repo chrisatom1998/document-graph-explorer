@@ -153,11 +153,15 @@ async function loadModel(file: string) {
   return { ort, model };
 }
 
+export function preloadTempoCnn(which: keyof typeof MODEL_FILES) {
+  return sessions[which] ??= loadModel(MODEL_FILES[which]).catch(error => { sessions[which] = undefined; throw error; });
+}
+
 /** CNN tempo over every 10 s window of the excerpts (44.1 kHz mono), or undefined for silence or a missing model. */
 export async function predictCnnTempo(excerpts: Float32Array[], which: keyof typeof MODEL_FILES = 'songs'): Promise<{ bpm: number; confidence: number } | undefined> {
   const windows = excerpts.flatMap(s => tempoWindows(tempoMel(s)));
   if (!windows.length) return;
-  const { ort, model } = await (sessions[which] ??= loadModel(MODEL_FILES[which]).catch(error => { sessions[which] = undefined; throw error; }));
+  const { ort, model } = await preloadTempoCnn(which);
   const input = new Float32Array(windows.length * FRAMES * BANDS);
   windows.forEach((w, i) => input.set(w, i * FRAMES * BANDS));
   const tensor = new ort.Tensor('float32', input, [windows.length, FRAMES, BANDS]);

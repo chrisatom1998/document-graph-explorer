@@ -25,7 +25,7 @@ export function countAttacks(engine: TempoEngine, vector: ReturnType<TempoEngine
 }
 
 /** Input is real 44.1 kHz audio: never repeat a clip or infer BPM from its name. */
-export function estimateTempo(engine: TempoEngine, samples: Float32Array): Tempo | undefined {
+export function estimateTempo(engine: TempoEngine, samples: Float32Array, onAttacks?: (count: number) => void): Tempo | undefined {
   if (samples.length < 2 * RATE) return;
   const energy = samples.reduce((sum, value) => sum + value * value, 0) / samples.length;
   if (!Number.isFinite(energy) || energy <= 1e-8) return;
@@ -35,7 +35,9 @@ export function estimateTempo(engine: TempoEngine, samples: Float32Array): Tempo
     if (short) {
       // Beat trackers can report a convincing BPM for a steady tone or noise.
       // Require at least three actual attacks before trying the loop estimator.
-      if (countAttacks(engine, vector) < MIN_ATTACKS) return;
+      const attacks = countAttacks(engine, vector);
+      onAttacks?.(attacks);
+      if (attacks < MIN_ATTACKS) return;
       try {
         // Uses Percival's periodicity estimate and requires a 0.95 loop fit.
         const loop = engine.LoopBpmEstimator(vector, 0.95);

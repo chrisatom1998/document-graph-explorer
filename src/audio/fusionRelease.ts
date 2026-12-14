@@ -53,12 +53,16 @@ export async function loadFusionRelease(release: FusionRelease, fetchBytes: (pat
   const identity = sanitizeFusionReleaseIdentity(release.identity);
   check(identity, 'Invalid fixed fusion release');
   const refs = structuredClone(release.artifacts), bytes = {} as Record<keyof FusionRelease['artifacts'], Uint8Array>;
-  for (const name of ['model', 'policy', 'adapterSource', 'baselineRules', 'prompts', 'bridgeSource', 'scorerSource', 'receipt'] as const) {
+  const names = ['model', 'policy', 'adapterSource', 'baselineRules', 'prompts', 'bridgeSource', 'scorerSource', 'receipt'] as const;
+  for (const name of names) {
     const ref = refs[name];
     check(ref && digest(ref.sha256) && /^fusion-model\/[a-zA-Z0-9._/-]+$/.test(ref.path) && !ref.path.split('/').includes('..'), 'Invalid local fusion artifact');
+  }
+  await Promise.all(names.map(async name => {
+    const ref = refs[name];
     const value = new Uint8Array(await fetchBytes(ref.path));
     check(await sha(value) === ref.sha256, 'Fusion artifact bytes changed: ' + name); bytes[name] = value;
-  }
+  }));
   const parse = (name: keyof typeof bytes) => JSON.parse(new TextDecoder().decode(bytes[name]));
   const model = parse('model'), policy = parse('policy'), receipt = parse('receipt');
   check(refs.model.sha256 === identity.modelFileSha256 && refs.policy.sha256 === identity.policySha256 && refs.receipt.sha256 === identity.receiptSha256, 'Release file binding mismatch');

@@ -14,47 +14,8 @@ import { cameraPose } from './scene/cameraPose';
 import { panInput } from './scene/panInput';
 import { initPersistence } from './persistence/session';
 import { initChatHistorySync } from './persistence/chatHistorySync';
-import { useSettingsStore } from './store/settingsStore';
-import { audioAnalysisUsedBefore } from './audio/speculativePreload';
-import { audioModelPackInstalled } from './audio/modelPack';
+import { stopSpeculativeAudioPreload } from './audio/speculativePreload';
 import './styles.css';
-
-/** Fetch and warm the audio models once a restored graph that contains audio has
- * settled, so the next sound dropped skips the model download. Dynamic import keeps analyzeMusic
- * out of the main chunk; preloadMusicModels skips hosts too small to hold them,
- * and the drop-time preload in coordinator.ts stays as the fallback. A run that is
- * already parsing or embedding (demo corpus, an early drop) goes first: the warmup
- * waits for the pipeline to return to idle rather than competing with it, and a
- * document-only ingest that starts later stops it (speculativePreload.ts). */
-function preloadAudioModelsWhenIdle(): void {
-  // A restored workspace settles in 'ready', an empty one in 'idle'.
-  const settled = (phase: string) => phase === 'idle' || phase === 'ready';
-  const start = () => {
-    if (!settled(useGraphStore.getState().phase)) {
-      const unsubscribe = useGraphStore.subscribe(s => {
-        if (!settled(s.phase)) return;
-        unsubscribe();
-        preloadAudioModelsWhenIdle();
-      });
-      return;
-    }
-    // Only someone who works with audio is likely to need the models soon.
-    // Everyone else (first visit, documents only) would pay ~180 MB of
-    // downloads, plus ~350 MB more where WebGPU is available, and four busy
-    // model workers on every launch for nothing; their first audio drop still
-    // preloads while the files are hashed and parsed (coordinator.ts).
-    if (!audioAnalysisUsedBefore() && !useGraphStore.getState().nodes.some(n => n.kind === 'document' && n.fileType === 'audio')) return;
-    // Never let a restored workspace pull optional weights that this build
-    // does not have installed.
-    const mode = useSettingsStore.getState().musicAnalysisMode;
-    void audioModelPackInstalled().then(installed => {
-      if (!installed) return;
-      return import('./audio/analyzeMusic').then(m => m.preloadMusicModels(mode, { speculative: true }));
-    }).catch(() => { /* Analysis loads the models itself if preloading fails. */ });
-  };
-  if (typeof globalThis.requestIdleCallback === 'function') globalThis.requestIdleCallback(start, { timeout: 3000 });
-  else setTimeout(start, 1500);
-}
 
 const TitleRelationships = retryableLazy(() => import('./graph/TitleRelationships'));
 const CollabAppBridge = retryableLazy(() => import('./collab/AppBridge'));
@@ -127,11 +88,19 @@ export default function App() {
     let disposed = false;
     let stopNavigation: (() => void) | undefined;
     void import('./persistence/shareNavigation').then(({ startShareNavigation }) => {
-      if (!disposed) stopNavigation = startShareNavigation(preloadAudioModelsWhenIdle);
+      if (disposed) return;
+      stopNavigation = startShareNavigation(() => {
+        // Keep optional audio code out of the startup bundle for document users.
+        if (useGraphStore.getState().nodes.length) return;
+        void import('./audio/soundWorkspacePreload').then(({ preloadReturningSoundHome }) => {
+          if (!disposed) preloadReturningSoundHome();
+        }).catch(() => { /* Importing a sound can still load the models. */ });
+      });
     }).catch(error => console.warn('session restore failed', error));
     return () => {
       disposed = true;
       stopNavigation?.();
+      stopSpeculativeAudioPreload();
     };
   }, []);
 

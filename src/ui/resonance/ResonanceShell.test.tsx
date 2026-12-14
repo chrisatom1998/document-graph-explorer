@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { StrictMode } from 'react';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,7 +8,16 @@ import { useGraphStore } from '../../store/graphStore';
 import { useUiStore } from '../../store/uiStore';
 import { EDGE_KIND_HEX, EDGE_KIND_LABEL } from '../../scene/palette';
 import { STUDIO_LINK_TINTS } from '../../scene/studioLinks';
+import { useCorpusStore } from '../../store/corpusStore';
+import { useSettingsStore } from '../../store/settingsStore';
+import { clearIngestAbort, registerIngestAbort } from '../../pipeline/ingestCancellation';
+import * as modelPack from '../../audio/modelPack';
+import * as workerRetention from '../../audio/musicWorkerRetention';
+import { preloadMusicModels } from '../../audio/analyzeMusic';
+import { preloadReturningSoundHome, preloadSoundWorkspace } from '../../audio/soundWorkspacePreload';
+import { rememberAudioAnalysisUsed, setSpeculativePreloadStop, stopSpeculativeAudioPreload } from '../../audio/speculativePreload';
 
+vi.mock('../../audio/analyzeMusic', () => ({ preloadMusicModels: vi.fn() }));
 vi.mock('./ResonanceFilters', () => ({ default: () => <aside>Filters</aside> }));
 vi.mock('./ConnectedClips', () => ({ default: () => <aside>Connected documents</aside> }));
 vi.mock('./CollabMenuItems', () => ({ default: () => null }));
@@ -35,6 +45,144 @@ const documentNode: DocNode = {
   degree: 0,
   status: 'ok',
 };
+
+describe('Sound workspace warmup', () => {
+  const stopped = vi.fn();
+  const sound: DocNode = { ...documentNode, fileType: 'audio', title: 'Tone.wav' };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubGlobal('Worker', class {});
+    vi.spyOn(workerRetention, 'workerCapacity').mockReturnValue(4);
+    vi.spyOn(modelPack, 'audioModelPackInstalled').mockResolvedValue(true);
+    vi.mocked(preloadMusicModels).mockImplementation(async () => setSpeculativePreloadStop(stopped));
+    useGraphStore.getState().reset();
+    useCorpusStore.getState().reset();
+    useSettingsStore.getState().setMusicAnalysisMode('full');
+    useMusicJobs.setState({ jobs: {}, pendingAudioTags: null });
+  });
+
+  afterEach(() => {
+    cleanup();
+    stopSpeculativeAudioPreload();
+    localStorage.removeItem('dge-audio-analysis-used');
+    localStorage.removeItem('resonance-layout');
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('warms before a first-time user picks a file, with one preload across focus, press and click', async () => {
+    render(<ResonanceShell><div /></ResonanceShell>);
+    preloadReturningSoundHome();
+    expect(modelPack.audioModelPackInstalled).not.toHaveBeenCalled();
+    const add = screen.getByRole('button', { name: /^Add your sounds/ });
+    fireEvent.focus(add);
+    await vi.waitFor(() => expect(preloadMusicModels).toHaveBeenCalledWith('full', { speculative: true }));
+    fireEvent.pointerDown(add);
+    fireEvent.click(add);
+    expect(modelPack.audioModelPackInstalled).toHaveBeenCalledTimes(1);
+    expect(preloadMusicModels).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['Play the sample pack', 'Add sounds'])('warms on entering %s without waiting for an import', async name => {
+    render(<ResonanceShell><div /></ResonanceShell>);
+    fireEvent.pointerDown(screen.getByRole('button', { name: new RegExp('^' + name) }));
+    await vi.waitFor(() => expect(preloadMusicModels).toHaveBeenCalledOnce());
+  });
+
+  it('keeps document-only views cold even when this browser has analyzed audio', () => {
+    rememberAudioAnalysisUsed();
+    useGraphStore.setState({ nodes: [documentNode], phase: 'ready' });
+    render(<ResonanceShell><div /></ResonanceShell>);
+    preloadReturningSoundHome();
+    fireEvent.focus(screen.getByRole('button', { name: 'Add files' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Library' }));
+    expect(modelPack.audioModelPackInstalled).not.toHaveBeenCalled();
+  });
+
+  it('waits for a mixed library to finish restoring, without restarting after a later document import', async () => {
+    useGraphStore.setState({ nodes: [sound, { ...documentNode, id: 'note' }], phase: 'embedding' });
+    render(<StrictMode><ResonanceShell><div /></ResonanceShell></StrictMode>);
+    expect(modelPack.audioModelPackInstalled).not.toHaveBeenCalled();
+    act(() => useGraphStore.getState().setPhase('ready'));
+    await vi.waitFor(() => expect(preloadMusicModels).toHaveBeenCalledOnce());
+    stopSpeculativeAudioPreload();
+    act(() => useGraphStore.getState().setPhase('parsing'));
+    act(() => useGraphStore.getState().setPhase('ready'));
+    expect(modelPack.audioModelPackInstalled).toHaveBeenCalledTimes(1);
+    fireEvent.focus(screen.getByRole('button', { name: 'Import files' }));
+    await vi.waitFor(() => expect(preloadMusicModels).toHaveBeenCalledTimes(2));
+  });
+
+  it('does not race an early drop queued behind session restore', () => {
+    rememberAudioAnalysisUsed();
+    const controller = new AbortController();
+    registerIngestAbort(controller);
+    try {
+      preloadReturningSoundHome();
+      expect(modelPack.audioModelPackInstalled).not.toHaveBeenCalled();
+    } finally {
+      clearIngestAbort(controller);
+    }
+  });
+
+  it('reuses one warmup across a returning home, restored audio, StrictMode, tabs and layouts', async () => {
+    rememberAudioAnalysisUsed();
+    preloadReturningSoundHome();
+    await vi.waitFor(() => expect(preloadMusicModels).toHaveBeenCalledOnce());
+    useGraphStore.setState({ nodes: [sound], phase: 'ready' });
+    render(<StrictMode><ResonanceShell><div /></ResonanceShell></StrictMode>);
+    fireEvent.click(screen.getByRole('button', { name: 'Discover' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More tools' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Use classic layout' }));
+    expect(modelPack.audioModelPackInstalled).toHaveBeenCalledTimes(1);
+    // When the worker pool expires, a new entry can warm it again.
+    setSpeculativePreloadStop(null);
+    fireEvent.click(screen.getByRole('button', { name: 'Library' }));
+    await vi.waitFor(() => expect(preloadMusicModels).toHaveBeenCalledTimes(2));
+  });
+
+  it('waits for local audio when replacing shared metadata and yields to the next workspace switch', async () => {
+    useCorpusStore.getState().setEphemeral('Shared graph', 'shared');
+    useGraphStore.setState({ nodes: [sound], phase: 'ready' });
+    render(<ResonanceShell><div /></ResonanceShell>);
+    act(() => {
+      useCorpusStore.getState().setSwitching(true);
+      useCorpusStore.getState().setLocalState([], 'local');
+    });
+    expect(modelPack.audioModelPackInstalled).not.toHaveBeenCalled();
+    act(() => useCorpusStore.getState().setSwitching(false));
+    await vi.waitFor(() => expect(preloadMusicModels).toHaveBeenCalledOnce());
+    act(() => useCorpusStore.getState().setSwitching(true));
+    expect(stopped).toHaveBeenCalledOnce();
+  });
+
+  it('skips busy or undersized hosts and silently releases a missing pack for retry', async () => {
+    useGraphStore.setState({ phase: 'parsing' });
+    preloadSoundWorkspace();
+    useGraphStore.setState({ phase: 'idle' });
+    vi.mocked(workerRetention.workerCapacity).mockReturnValueOnce(1);
+    preloadSoundWorkspace();
+    expect(modelPack.audioModelPackInstalled).not.toHaveBeenCalled();
+    vi.mocked(modelPack.audioModelPackInstalled).mockResolvedValueOnce(false);
+    preloadSoundWorkspace();
+    await vi.dynamicImportSettled();
+    expect(preloadMusicModels).not.toHaveBeenCalled();
+    preloadSoundWorkspace();
+    await vi.waitFor(() => expect(preloadMusicModels).toHaveBeenCalledOnce());
+  });
+
+  it.each(['document ingest', 'actual audio import'])('ignores a late pack check after %s', async reason => {
+    let resolve!: (installed: boolean) => void;
+    vi.mocked(modelPack.audioModelPackInstalled).mockReturnValueOnce(new Promise(done => { resolve = done; }));
+    preloadSoundWorkspace();
+    if (reason === 'document ingest') stopSpeculativeAudioPreload();
+    else setSpeculativePreloadStop(null);
+    resolve(true);
+    await vi.dynamicImportSettled();
+    expect(preloadMusicModels).not.toHaveBeenCalled();
+  });
+});
 
 describe('ResonanceShell progressive usability', () => {
   beforeEach(() => {

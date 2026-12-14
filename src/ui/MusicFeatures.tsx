@@ -1,5 +1,6 @@
 import { resolvedNonSourceLabels, reviewedSoundProfile } from '../audio/soundReviewPolicy';
-import { useMusicJobs } from '../store/musicJobs';
+import { PENDING_MUSIC_ANALYSIS_WARNING } from '../audio/parseAudio';
+import { useMusicJobs, usePendingAudioTags } from '../store/musicJobs';
 import CopilotProperties from './CopilotProperties';
 import MainSoundAttributes from './MainSoundAttributes';
 import ConfidentSoundSummary, { SoundDescription } from './ConfidentSoundSummary';
@@ -33,7 +34,7 @@ export default function MusicFeatures({ node, playbackDuration = 0, onSeek, onMe
   node: DocNode; playbackDuration?: number; onSeek?: (seconds: number) => void;
   onMessage?: (text: string) => void; status?: string;
 }) {
-  const job = useMusicJobs(s => s.jobs[node.id]);
+  const pending = usePendingAudioTags(node);
   const phase = useGraphStore(s => s.phase);
   const nodes = useGraphStore(s => s.nodes);
   const nodeIndex = useGraphStore(s => s.nodeIndex);
@@ -44,7 +45,9 @@ export default function MusicFeatures({ node, playbackDuration = 0, onSeek, onMe
   const setMessage = (text: string) => { if (onMessage) onMessage(text); else setOwnMessage(text); };
   // Background analysis records a failure in node.warning without changing the
   // node's status, so the warning is shown here on its own merits.
-  const statusText = [...new Set([feedback, node.warning].filter(Boolean))].join(' ');
+  const awaitingTags = !node.audio && (pending || !!controller);
+  const warning = awaitingTags && node.warning === PENDING_MUSIC_ANALYSIS_WARNING ? undefined : node.warning;
+  const statusText = [...new Set([feedback, warning].filter(Boolean))].join(' ');
   useSettingsStore(s => s.showHiddenSoundTags); // re-render when the hidden-tags switch flips
   const analysis = node.audio;
   const duration = analysis && analysis.durationSeconds > 0 ? analysis.durationSeconds : playbackDuration;
@@ -103,8 +106,10 @@ export default function MusicFeatures({ node, playbackDuration = 0, onSeek, onMe
   // pass is still open. The trained tagger can keep that pass open for half a
   // minute; the status line should not hide the failure behind "still checking".
   const modelFailed = !!analysis?.recognition?.jobs.some(entry => entry.status === 'failed');
-  const analysisState = analysis?.stage === 'preview'
-    ? job || phase === 'parsing'
+  const analysisState = awaitingTags
+    ? 'Adding tags in the background. You can play and organize this sample now.'
+    : analysis?.stage === 'preview'
+    ? pending
       ? modelFailed ? 'Analysis: partial. Quick estimate — still checking in the background.' : 'Quick estimate — still checking in the background.'
       : <>Quick estimate only{analysis.recognition && analysis.recognition.status !== 'complete' ? `; analysis ${analysis.recognition.status}` : ''}. Reanalyze to finish. <button type="button" className="music-status__action" disabled={phase !== 'ready' || !!controller} onClick={() => void run()}>Finish analysis</button></>
     : analysis && (analysis.instrumentScan && !analysis.instrumentScan.complete || analysis.recognition && analysis.recognition.status !== 'complete')
@@ -165,13 +170,13 @@ export default function MusicFeatures({ node, playbackDuration = 0, onSeek, onMe
       {analysis.version === 1 && <p>Earlier instrument estimates used short excerpts. Reanalyze to scan the full track.</p>}
       </details>
     </> : <>
-      <p>Analyze this track to find its tempo, key, and instruments.</p>
+      {!awaitingTags && <p>Analyze this track to find its tempo, key, and instruments.</p>}
       {/* Title and your own links exist before analysis, so the list still shows them. */}
       <MusicNeighbours node={node} nodes={nodes} nodeIndex={nodeIndex} edges={edges} />
     </>}
-    <details className="music-track-actions"><summary>Track actions</summary>
+    {(!awaitingTags || controller) && <details className="music-track-actions"><summary>Track actions</summary>
     <button type="button" aria-label={analysis ? 'Reanalyze musical features' : 'Analyze musical features'} disabled={phase !== 'ready' || !!controller} onClick={() => void run()}>{controller ? 'Analyzing…' : analysis ? 'Reanalyze' : 'Analyze track'}</button>
     {controller && <button type="button" onClick={() => controller.abort()}>Cancel analysis</button>}
-    </details>
+    </details>}
   </section>;
 }

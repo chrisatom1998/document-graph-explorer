@@ -106,6 +106,7 @@
 .st-info > .st-art { width: 100%; aspect-ratio: 3.1; }
 .st-tags { gap: 6px; flex-wrap: wrap; margin: 8px 0; }
 .st-tags span { background: #1e202e; border-radius: 6px; padding: 3px 8px; font-size: 12px; }
+.st-library .st-tagging { color: #cbb1ff; }
 .st-info > .mx-scrub { border: 1px solid #2b2c39; height: 78px; width: 100%; margin: 5px 0; }
 .st-info dl { margin: 8px 0 12px; font-size: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--rs-line); }
 .st-info dt { width: 75px; color: var(--mx-muted); }
@@ -205,8 +206,9 @@
   .st-controls label { flex-basis: 100%; }
   .st-controls select { flex: 1; min-width: 0; max-width: none; }
   .st-controls select:first-of-type { flex: 1.5; }
-  .st-shelves h3, .st-shelves button .icon { display: none; }
+  .st-shelves h3, .st-shelves button svg { display: none; }
   .st-shelves button, .st-shelves .ob-primary { width: auto; flex: none; font-size: 12px; padding: 8px; margin: 0; white-space: nowrap; }
+  .st-shelves .ob-primary { order: -1; }
   .st-row, .st-columns { grid-template-columns: 0 32px 26px minmax(65px, 1fr) minmax(26px, .6fr) 28px 42px 18px; gap: 5px; padding: 6px 0; }
   .st-row .st-art { width: 32px; }
   .st-row > small, .st-columns > span:first-child { visibility: hidden; }

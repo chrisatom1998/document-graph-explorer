@@ -44,6 +44,25 @@ async function pruneInferenceCache(): Promise<void> {
 /** Pin reusable features to the encoder and preprocessing assets, not reviews.
  * Bump the prefix when feature extraction code or its numerical runtime changes.
  */
+function assetFingerprint(entries: [string, string][]): string | undefined {
+  const assets = entries.filter(([name]) => name !== 'learned.json' && name !== 'prompts.json').sort(([a], [b]) => a.localeCompare(b));
+  if (!assets.some(([name]) => name.endsWith('.onnx')) || assets.some(([, hash]) => !/^[a-f0-9]{64}$/.test(hash))) return;
+  return JSON.stringify(assets);
+}
+
+/** Use the same manifests that identified this worker's weights. Fetching them
+ * again while large models load can time out and disable caching for the batch. */
+export function pinInferenceManifests(workerFingerprint: string): void {
+  try {
+    const { manifests } = JSON.parse(workerFingerprint) as { manifests: [string, unknown, [string, string][]][] };
+    for (const [directory, , entries] of manifests) {
+      if (fingerprints.has(directory)) continue;
+      const model = assetFingerprint(entries);
+      if (model) fingerprints.set(directory, Promise.resolve(model));
+    }
+  } catch { /* Unknown pack formats fall back to the normal manifest lookup. */ }
+}
+
 async function fingerprint(directory: string): Promise<string | undefined> {
   let pending = fingerprints.get(directory);
   if (!pending) {
@@ -52,9 +71,7 @@ async function fingerprint(directory: string): Promise<string | undefined> {
         const response = await fetch(`${import.meta.env.BASE_URL}${directory}/manifest.json`, { cache: 'no-cache', signal: AbortSignal.timeout(2000) });
         if (!response.ok) return;
         const manifest = await response.json() as { sha256?: Record<string, string> };
-        const assets = Object.entries(manifest.sha256 ?? {}).filter(([name]) => name !== 'learned.json' && name !== 'prompts.json').sort(([a], [b]) => a.localeCompare(b));
-        if (!assets.length || !assets.some(([name]) => name.endsWith('.onnx')) || assets.some(([, hash]) => !/^[a-f0-9]{64}$/.test(hash))) return;
-        return JSON.stringify(assets);
+        return assetFingerprint(Object.entries(manifest.sha256 ?? {}));
       } catch { return; }
     })();
     fingerprints.set(directory, pending);
@@ -79,7 +96,10 @@ export async function cachedAudioInference<T>(
     if (model) {
       const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array(samples.buffer, samples.byteOffset, samples.byteLength).slice()));
       key = `${PREFIX}${kind}:${model}:${Array.from(hash, b => b.toString(16).padStart(2, '0')).join('')}`;
-      const cached = await (await getDb()).get('settings', key) as { value?: unknown } | undefined;
+      // Finish the read before entering synchronous WASM. An outstanding read
+      // transaction can otherwise block every other worker's cache writes.
+      const tx = (await getDb()).transaction('settings', 'readonly');
+      const [cached] = await Promise.all([tx.store.get(key) as Promise<{ value?: unknown } | undefined>, tx.done]);
       const saved = cached?.value;
       if (valid(saved)) { onHit?.(); return saved; }
     }

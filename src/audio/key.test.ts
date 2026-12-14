@@ -1,5 +1,46 @@
 import { describe, expect, it } from 'vitest';
-import { learnedKey, recordingKey } from './key';
+import { chromaFeatures, excerptChroma, hasTonalContent, learnedKey, recordingKey, type KeyEngine } from './key';
+
+describe('key analysis for short samples', () => {
+  function analyzer(firstActive: number) {
+    let frames = 0;
+    const vector = { delete() {} };
+    const engine = {
+      arrayToVector: () => vector,
+      Windowing: () => ({ frame: vector }),
+      Spectrum: () => ({ spectrum: vector }),
+      SpectralPeaks: () => ({ frequencies: vector, magnitudes: vector }),
+      SpectralWhitening: () => ({ magnitudes: vector }),
+      HPCP: (...args: unknown[]) => ({ hpcp: { ...vector, diversity: args.length === 2 } }),
+      vectorToArray: ({ diversity }: { diversity: boolean }) => {
+        if (diversity) return new Float32Array(12).fill(1);
+        const index = ++frames;
+        const values = new Float32Array(36);
+        if (index >= firstActive) values[index % 36] = 1;
+        return values;
+      },
+    } as unknown as KeyEngine;
+    return { engine, count: () => frames };
+  }
+  const clip = new Float32Array(3 * 44100);
+  it('checks up to the first tonal frame and keeps the same full profile for fallback', () => {
+    const probe = analyzer(3), full = analyzer(3);
+    expect(hasTonalContent(probe.engine, clip)).toBe(true);
+    expect(probe.count()).toBe(3);
+    const profile = excerptChroma(full.engine, clip);
+    expect(full.count()).toBeGreaterThan(3);
+    expect(chromaFeatures(analyzer(3).engine, clip)?.full).toEqual(profile);
+  });
+  it('still rejects an empty profile, a short click and a strong repeated pitch', () => {
+    const empty = analyzer(Infinity);
+    expect(hasTonalContent(empty.engine, clip)).toBe(false);
+    expect(excerptChroma(analyzer(Infinity).engine, clip)).toBeUndefined();
+    const pitched = analyzer(1);
+    expect(hasTonalContent(pitched.engine, clip.subarray(0, 44100))).toBe(false);
+    expect(hasTonalContent(pitched.engine, clip, { pitchClass: 2, confidence: .91 })).toBe(false);
+    expect(pitched.count()).toBe(0);
+  });
+});
 
 /** 36-bin chroma (bin 0 = A, three bins per semitone) with energy on the given C-indexed pitch classes. */
 function chroma(pitchClasses: number[], weights = pitchClasses.map(() => 1)): number[] {

@@ -26,6 +26,20 @@ class ResponseCapture extends Writable {
   }
 }
 
+it('streams the exact byte length for a multi-chunk ONNX model', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'dge-model-')); roots.push(root);
+  const body = 'm'.repeat(1024 * 1024 + 37);
+  writeFileSync(join(root, 'model.onnx'), body);
+  const response = new ResponseCapture();
+  const finished = once(response, 'finish');
+  createRequestHandler(root)({ url: '/model.onnx?v=2' }, response);
+  await finished;
+  expect(response.status).toBe(200);
+  expect(response.body === body).toBe(true);
+  expect(response.headers['content-type']).toBe('application/octet-stream');
+  expect(Number(response.headers['content-length'])).toBe(Buffer.byteLength(body));
+});
+
 it('serves isolation headers on both the page and nested model workers without changing content or MIME', async () => {
   const root = mkdtempSync(join(tmpdir(), 'dge-isolation-')); roots.push(root);
   writeFileSync(join(root, 'index.html'), '<html>app</html>');

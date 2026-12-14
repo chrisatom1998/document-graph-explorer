@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { DocNode } from '../model/types';
 import MusicFeatures from './MusicFeatures';
 import { createRecognition, recordEvidence } from '../audio/recognition';
-import { beginMusicJob, finishMusicJob } from '../store/musicJobs';
+import { beginMusicJob, finishMusicJob, setPendingAudioTags } from '../store/musicJobs';
+import { PENDING_MUSIC_ANALYSIS_WARNING } from '../audio/parseAudio';
 import { useSettingsStore } from '../store/settingsStore';
 import { useGraphStore } from '../store/graphStore';
 function renderExpanded(ui: Parameters<typeof render>[0]) {
@@ -14,7 +15,7 @@ function renderExpanded(ui: Parameters<typeof render>[0]) {
   fireEvent.click(screen.getByText('Track actions'));
   return view;
 }
-afterEach(() => { cleanup(); useSettingsStore.getState().setMusicAnalysisMode('full'); });
+afterEach(() => { cleanup(); setPendingAudioTags(null); useSettingsStore.getState().setMusicAnalysisMode('full'); });
 it.each([
   ['Bleacher_D#m_130.wav', 'D♯ minor', 'E♭ minor'],
   ['Clip_Ebm_130.wav', 'E♭ minor', 'D♯ minor'],
@@ -139,14 +140,32 @@ it('labels sampled coverage truthfully and keeps the analysis mode out of Track 
   expect(screen.getByText('Sampled instrument scan: 0:30 of 3:00.')).toBeVisible();
   expect(screen.queryByText(/Full-track instrument scan/)).toBeNull();
 });
-it('distinguishes active verification from an interrupted saved preview', () => {
+it('keeps the first tag pass visible without asking to start it again', () => {
   useGraphStore.getState().setPhase('parsing');
-  const {rerender}=renderExpanded(<MusicFeatures node={{...node,audio:{...node.audio!,stage:'preview'}}} />);
+  setPendingAudioTags(new Set([node.id]));
+  render(<MusicFeatures node={{ ...node, audio: undefined, warning: PENDING_MUSIC_ANALYSIS_WARNING }} />);
+  expect(screen.getByRole('status')).toHaveTextContent('You can play and organize this sample now.');
+  expect(screen.queryByText(/Music analysis is pending|Analyze this track/)).toBeNull();
+  expect(screen.queryByText('Analyze track')).toBeNull();
+  act(() => {
+    setPendingAudioTags(null);
+    useGraphStore.getState().setPhase('ready');
+  });
+  expect(screen.queryByText(/Adding tags in the background/)).toBeNull();
+  fireEvent.click(screen.getByText('Track actions'));
+  expect(screen.getByRole('button', { name: 'Analyze musical features' })).toBeEnabled();
+});
+it('distinguishes active verification from an interrupted saved preview during another import', () => {
+  useGraphStore.getState().setPhase('parsing');
+  setPendingAudioTags(new Set([node.id]));
+  renderExpanded(<MusicFeatures node={{...node,audio:{...node.audio!,stage:'preview'}}} />);
   expect(screen.getByText(/Quick estimate — still checking/)).toBeVisible();
   expect(screen.queryByText(/Analysis: partial/)).toBeNull();
-  useGraphStore.getState().setPhase('ready');
-  rerender(<MusicFeatures node={{...node,audio:{...node.audio!,stage:'preview'}}} />);
+  act(() => setPendingAudioTags(new Set(['another-track'])));
   expect(screen.getByText(/Quick estimate only\. Reanalyze to finish/)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Finish analysis' })).toBeDisabled();
+  act(() => useGraphStore.getState().setPhase('ready'));
+  expect(screen.getByRole('button', { name: 'Finish analysis' })).toBeEnabled();
 });
 it('names a partial analysis while the quick pass is still open after a model fails', () => {
   useGraphStore.getState().setPhase('ready');

@@ -21,10 +21,17 @@ export function detectRepeatedPitch(engine: PitchEngine, samples: Float32Array):
   const count = Math.min(96, Math.floor((samples.length - FRAME) / hop) + 1);
   const votes = new Array<number>(12).fill(0);
   const confidence = new Array<number>(12).fill(0);
-  let voiced = 0;
+  let voiced = 0, leading = 0;
+  const canAgree = (remaining: number) => {
+    const possible = voiced + remaining;
+    return possible >= 8 && possible / count >= 0.35 && (leading + remaining) / possible >= 0.8;
+  };
   for (let i = 0; i < count; i++) {
+    // Stop only when even unanimous votes for the current leader in every
+    // remaining frame couldn't satisfy the same evidence tests below.
+    if (!canAgree(count - i)) return;
     const start = Math.round((samples.length - FRAME) * i / Math.max(1, count - 1));
-    const frame = samples.slice(start, start + FRAME);
+    const frame = samples.subarray(start, start + FRAME);
     const energy = frame.reduce((sum, value) => sum + value * value, 0) / FRAME;
     if (!Number.isFinite(energy) || energy <= 1e-8) continue;
     const vector = engine.arrayToVector(frame);
@@ -33,10 +40,11 @@ export function detectRepeatedPitch(engine: PitchEngine, samples: Float32Array):
       if (!Number.isFinite(result.pitchConfidence) || result.pitchConfidence < 0.85 || result.pitchConfidence > 1) continue;
       const pitch = pitchClassAt(result.pitch);
       if (pitch === undefined) continue;
-      votes[pitch]++; confidence[pitch] += result.pitchConfidence; voiced++;
+      leading = Math.max(leading, ++votes[pitch]);
+      confidence[pitch] += result.pitchConfidence; voiced++;
     } finally { vector.delete(); }
   }
-  const pitchClass = votes.indexOf(Math.max(...votes));
-  if (voiced < 8 || voiced / count < 0.35 || votes[pitchClass] / voiced < 0.8) return;
+  if (!canAgree(0)) return;
+  const pitchClass = votes.indexOf(leading);
   return { pitchClass, confidence: confidence[pitchClass] / voiced };
 }

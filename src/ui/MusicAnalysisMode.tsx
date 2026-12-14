@@ -12,7 +12,7 @@ export default function MusicAnalysisMode({ compact = false }: { compact?: boole
       </select>
     </label>
     {(!compact || mode === 'fast') && <p>{mode === 'fast'
-      ? 'See quick estimates first while full analysis finishes in the background.'
-      : 'Wait for the whole track to be analyzed before showing results.'}</p>}
+      ? 'Clips up to 10 seconds get one full scan. Longer tracks show an estimate while the full scan runs.'
+      : 'Scan the whole track. You can play and organize sounds while their tags are loading.'}</p>}
   </div>;
 }

@@ -201,7 +201,9 @@ export default function ProgressStrip() {
           <div className="progress-strip__actions">
             <button type="button" className="progress-strip__minimize" aria-label="Minimize processing details"
               aria-expanded={true} title="Minimize — processing continues in the background"
-              onClick={() => setMinimized(true)}>Minimize <span aria-hidden="true">−</span></button>
+              onClick={() => setMinimized(true)}>
+              <span className="progress-strip__minimize-label">Minimize</span><span aria-hidden="true">−</span>
+            </button>
             {active && cancellable && (
               <button
                 type="button"
@@ -241,7 +243,7 @@ export default function ProgressStrip() {
 
         {modelProgress && (
           <div className="model-progress">
-            <span className="model-progress__label">{taskProgressLabel}</span>
+            <span className="model-progress__label" title={taskProgressLabel}>{taskProgressLabel}</span>
             {!music && (
               <ProgressBar
                 className="model-progress__progress"

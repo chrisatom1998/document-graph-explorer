@@ -113,4 +113,8 @@ export async function writeMusicCache(key:string,audio:MusicAnalysis,mime?:strin
 }
 export function musicCacheFingerprint(key:string):string {return JSON.stringify(JSON.parse(key.slice(PREFIX.length)).slice(2,7));}
 /** Loaded weights depend on revisions and manifests, not on Quick/Full: interleaved modes share workers. */
-export function musicWorkerFingerprint(key:string):string {const parts=JSON.parse(key.slice(PREFIX.length));return JSON.stringify([...parts.slice(2,5),parts[6]]);}
+export function musicWorkerFingerprint(key: string): string {
+ const parts = JSON.parse(key.slice(PREFIX.length));
+ // The worker also uses these verified manifest entries to key its feature cache.
+ return JSON.stringify({ revisions: parts.slice(2, 5), manifests: parts[6] });
+}
