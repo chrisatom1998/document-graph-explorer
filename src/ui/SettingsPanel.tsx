@@ -1,3 +1,4 @@
+import AstraTagCheck from './AstraTagCheck';
 import MusicAnalysisMode from './MusicAnalysisMode';
 
 /** On/off switch for tags hidden from the picker (DJ_HIDDEN_LABELS): mostly tags that haven't passed testing. */
@@ -351,7 +352,7 @@ export default function SettingsPanel() {
           </label>
         </section>
 
-        <section className="settings-section"><h3 className="settings-section__heading">Music analysis</h3><MusicAnalysisMode /><HiddenSoundTagsSwitch /></section>
+        <section className="settings-section"><h3 className="settings-section__heading">Music analysis</h3><MusicAnalysisMode /><HiddenSoundTagsSwitch /><AstraTagCheck /></section>
         {AIRGAP && (
           <section className="settings-section">
             <h3 className="settings-section__heading">AI</h3>

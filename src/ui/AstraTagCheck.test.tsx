@@ -62,4 +62,18 @@ describe('AstraTagCheck', () => {
     await screen.findByLabelText('OpenAI API key for Astra');
     expect(useAstraTags.getState().consent).toBe('off');
   });
+
+  it('works in Settings with no sound selected: sign in and turn Astra on, without the per-file button', async () => {
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) => Promise.resolve(init?.method === 'POST'
+      ? json({ available: true, signedIn: true, limit: 200, remaining: 200 })
+      : json({ available: true, signedIn: false })));
+    vi.stubGlobal('fetch', fetchMock);
+    render(<AstraTagCheck />);
+    fireEvent.change(await screen.findByLabelText('OpenAI API key for Astra'), { target: { value: 'sk-proj-abcdefghijklmnopqrstuvwxyz' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Use Astra for tags' }));
+    expect(useAstraTags.getState().consent).toBe('on');
+    expect(screen.queryByRole('button', { name: /Ask Astra/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy();
+  });
 });
