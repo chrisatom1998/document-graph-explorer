@@ -177,6 +177,33 @@ describe('/api/astra', () => {
     expect((await tag(cookie, deps(openai(), DAY + 86_400_000))).status).toBe(200);
   });
 
+  it('counts a group of files once, however its requests are timed, and refuses oversized or unnamed groups', async () => {
+    const env = { ...ENV, ASTRA_DAILY_LIMIT: '12' };
+    const d = deps();
+    const cookie = await signIn(d, env);
+    const one = { together: 6, group: 'group-one-0001' };
+    // Four requests leave with the cookie from before the group; two leave after an answer already updated it.
+    const early = await Promise.all([0, 1, 2, 3].map(() => tag(cookie, d, one, env)));
+    const late = await Promise.all([0, 1].map(() => tag(cookieOf(early[0]), d, one, env)));
+    for (const res of [...early, ...late]) {
+      expect((await res.json() as { remaining: number }).remaining).toBe(6);
+      expect(await (await handleAstra(get(cookieOf(res)), env, d)).json()).toMatchObject({ remaining: 6 });
+    }
+    // The next group fills the day exactly; its late requests are still served, and a third group is refused.
+    const two = { together: 6, group: 'group-two-0002' };
+    const first = await tag(cookieOf(late[0]), d, two, env);
+    expect((await first.json() as { remaining: number }).remaining).toBe(0);
+    expect((await tag(cookieOf(first), d, two, env)).status).toBe(200);
+    const refused = await tag(cookieOf(first), d, { together: 2, group: 'group-three-03' }, env);
+    expect(refused.status).toBe(429);
+    expect((await refused.json() as { error: string }).error).toMatch(/daily limit of 12 files is used up/);
+    const short = await tag(cookieOf(late[0]), d, { together: 6, group: 'group-four-004' }, { ...env, ASTRA_DAILY_LIMIT: '10' });
+    expect((await short.json() as { error: string }).error).toMatch(/daily limit of 10 files leaves only 4/);
+    for (const extra of [{ together: 7, group: 'group-five-005' }, { together: 0 }, { together: 1.5 }, { together: '3' }, { together: null }, { together: 2 }, { together: 2, group: 'x' }, { group: 7 }])
+      expect((await tag(cookieOf(late[0]), d, extra, env)).status).toBe(400);
+    expect(calls(d, '/responses')).toHaveLength(8);
+  });
+
   it('does not count or leak a failed OpenAI call, and signs out a key OpenAI no longer accepts', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const cookie = await signIn();

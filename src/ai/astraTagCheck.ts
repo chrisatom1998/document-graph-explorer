@@ -96,6 +96,15 @@ function oneAtATime<T>(task: () => Promise<T>, signal?: AbortSignal): Promise<T>
   return run;
 }
 
+/** Most files sent to Astra at the same time. The server refuses more. */
+export const ASTRA_TOGETHER = 6;
+
+/**
+ * Hold the session lock while a small group of files is tagged at the same time. Each `checkTagsWithAstra` call
+ * inside must pass the same `group`, so the server counts the group once however its requests are timed.
+ */
+export function astraTogether<T>(task: () => Promise<T>, signal?: AbortSignal): Promise<T> { return oneAtATime(task, signal); }
+
 /** Map the server's answer (shown names -> probability) back to stored ids: only asked tags, only catalog extras. */
 export function readAstraVerdict(body: unknown, tags: readonly string[], candidates: readonly string[]): AstraVerdict {
   const obj = body as { checked?: unknown; extras?: unknown } | null;
@@ -137,6 +146,8 @@ export class AstraSignedOutError extends Error {}
 
 export async function checkTagsWithAstra(opts: {
   wavBase64: string; tags: readonly string[]; candidates: readonly string[]; signal?: AbortSignal;
+  /** Set by `astraTogether` callers, who already hold the lock: how many files go out at once, and one id they all share. */
+  group?: { size: number; id: string };
 }): Promise<AstraAnswer> {
   const timeout = AbortSignal.timeout(TIMEOUT_MS);
   const signal = opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout;
@@ -146,7 +157,8 @@ export async function checkTagsWithAstra(opts: {
   let body: unknown;
   try {
     // Read the whole answer before the next request starts: the answer carries the updated count cookie.
-    [res, body] = await oneAtATime(async () => { const r = await post({ action: 'tag', audio: opts.wavBase64, tags, candidates }, signal); return [r, await jsonBody(r)] as const; }, signal);
+    const send = async () => { const r = await post({ action: 'tag', audio: opts.wavBase64, tags, candidates, ...(opts.group ? { together: opts.group.size, group: opts.group.id } : {}) }, signal); return [r, await jsonBody(r)] as const; };
+    [res, body] = await (opts.group ? send() : oneAtATime(send, signal));
   } catch {
     if (opts.signal?.aborted) throw Error('Cancelled');
     if (timeout.aborted) throw Error('Astra took too long to answer. Try again.');
