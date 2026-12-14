@@ -48,6 +48,36 @@ it('persists raw features across workers and applies new reviews without recompu
   expect(compute).toHaveBeenCalledTimes(2);
 });
 
+it('reads existing features for all four models without refetching the worker’s pinned manifests', async () => {
+  const directories = ['music-model', 'jamendo-model', 'tagger-model', 'sound-model'];
+  const compute = vi.fn(async () => ({ piano: .8 }));
+  const first = await import('./audioInferenceCache');
+  for (const dir of directories) await first.cachedAudioInference(dir, dir, samples(), first.isScoreMap, compute);
+  vi.resetModules();
+  review = 'd'.repeat(64);
+  const { musicCacheKey, musicWorkerFingerprint } = await import('./musicAnalysisCache');
+  const key = await musicCacheKey(new Blob(['sample']), 'full');
+  expect(key).toBeDefined();
+  const worker = await import('./audioInferenceCache');
+  const blockedFetch = vi.fn(async () => { throw new Error('Manifest timed out'); });
+  vi.stubGlobal('fetch', blockedFetch);
+  worker.pinInferenceManifests(musicWorkerFingerprint(key!));
+  const hit = vi.fn();
+  for (const dir of directories) await worker.cachedAudioInference(dir, dir, samples(), worker.isScoreMap, compute, hit);
+  expect(blockedFetch).not.toHaveBeenCalled();
+  expect(hit).toHaveBeenCalledTimes(directories.length);
+  expect(compute).toHaveBeenCalledTimes(directories.length);
+});
+
+it('falls back to a fresh lookup for unrecognized or invalid worker manifests', async () => {
+  const worker = await import('./audioInferenceCache');
+  worker.pinInferenceManifests('unknown');
+  worker.pinInferenceManifests(JSON.stringify({ manifests: [['music-model', 'v1', [['model.onnx', 'invalid']]]] }));
+  await worker.cachedAudioInference('music-model', 'ast', samples(), worker.isScoreMap, async () => ({ piano: .7 }));
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(state.values.size).toBe(1);
+});
+
 it('keys exact PCM slices and keeps different model tasks separate', async () => {
   const { cachedAudioInference, isScoreMap } = await import('./audioInferenceCache');
   const compute = vi.fn(async () => ({ piano: .7 }));

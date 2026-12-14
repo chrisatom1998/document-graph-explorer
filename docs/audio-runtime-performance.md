@@ -32,6 +32,11 @@ parallel. On hosts with at least 16 logical processors and 16 GB of reported
 memory, pitch and key run separately from the next clip's preview. Other
 devices retain the shared tagger or low-memory path.
 
+On its first analysis request, each retained worker receives the model hashes
+the app already checked for that import. This avoids a second manifest request
+that can time out while large models load. A worker without verified hashes
+still checks the manifest itself before it can reuse saved features.
+
 When deciding whether there is enough pitch information for the key
 network, the app stops scanning as soon as it finds a nonempty chroma
 frame after the existing pitch checks. The full profile remains available

@@ -4,7 +4,7 @@ import soundManifest from '../../public/sound-model/manifest.json';
 import { learnedDjScores, oneShotClipScores, sanitizeLearnedDjModel, type LearnedDjModel } from './learnedDjModel';
 import { sanitizeShortClipModel, shortClipScores, type ShortClipModel } from './shortClipModel';
 import { eventFeatures } from './eventFeatures';
-import { cachedAudioInference, isAudioEmbedding, isScoreMap } from './audioInferenceCache';
+import { cachedAudioInference, isAudioEmbedding, isScoreMap, pinInferenceManifests } from './audioInferenceCache';
 import { loadTransformers } from './transformersRuntime';
 import Essentia from 'essentia.js/dist/essentia.js-core.es.js';
 import { EssentiaWASM } from 'essentia.js/dist/essentia-wasm.es.js';
@@ -175,7 +175,8 @@ async function warmFamily(family: string, dedicatedTaggerThreads?: 1 | 4): Promi
 }
 self.onmessage = async ({ data }: MessageEvent<{ id: number; kind: 'warm'; family: string; warmKey?: boolean } | { id: number; kind: 'rhythm' | 'tonal'; excerpts: MusicExcerpts } | { id: number; kind: 'instruments'; samples: Float32Array } | { id: number; kind: 'sound'; samples: Float32Array } | { id: number; kind: 'jamendo'; samples: Float32Array } | { id: number; kind: 'tagger'; samples: Float32Array } | { id: number; kind: 'profile'; samples: Float32Array; samples16?: Float32Array }>) => {
   const { id } = data;
-  const { dedicatedTaggerThreads } = data as { dedicatedTaggerThreads?: 1 | 4 };
+  const { dedicatedTaggerThreads, workerFingerprint } = data as { dedicatedTaggerThreads?: 1 | 4; workerFingerprint?: string };
+  if (workerFingerprint) pinInferenceManifests(workerFingerprint);
   const taggerThreads = dedicatedTaggerThreads ?? 1;
   // The main thread decided this browser needs the single-thread runtime (see THREADED_RUNTIME_STALLED).
   if ((data as { singleThread?: boolean }).singleThread) switchToSingleThreadRuntime(false);

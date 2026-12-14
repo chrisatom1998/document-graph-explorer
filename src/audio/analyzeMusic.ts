@@ -18,6 +18,7 @@ import { musicInferenceThreads, musicRuntimeIdentity, taggerInferenceThreads, TH
 const cache = new ResultCache(128);
 const decodedCache = new DecodedMusicCache<symbol>();
 const workers = new Map<string, Worker>();
+const sentManifests = new WeakSet<Worker>();
 let workerFingerprint: string | undefined;
 // Two decoders can prepare audio. Retained sessions are bounded by workerCapacity.
 const decoderQueue = new MusicTaskQueue(2, () => concurrentModels());
@@ -256,7 +257,13 @@ function runRequest<T>(message: Record<string, unknown>, transfer: Transferable[
       }
       else fail(new Error(data.error || 'Music analysis failed.'));
     };
-    try { current.postMessage({ ...message, id, ...threadHint() }, transfer); }
+    try {
+      // A worker may serve multiple models. Send the verified pack once, including
+      // on replacement workers, without copying manifest data on every window.
+      const pack = fingerprint && !sentManifests.has(current) ? { workerFingerprint: fingerprint } : undefined;
+      current.postMessage({ ...message, id, ...pack, ...threadHint() }, transfer);
+      if (pack) sentManifests.add(current);
+    }
     catch (error) { fail(error instanceof Error ? error : new Error('Music analysis worker failed.')); }
   });
 }

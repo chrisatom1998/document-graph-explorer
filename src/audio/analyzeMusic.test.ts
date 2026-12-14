@@ -207,11 +207,24 @@ it('retries a failed preview in the deeper pass and completes other songs', asyn
 it('retains one worker per family on a reported 16 GiB device and serializes unseen songs', async () => {
   vi.resetModules();
   const isolated = await import('./analyzeMusic');
+  const seeded = new Set<FakeWorker>();
+  const packs: string[] = [];
+  vi.stubGlobal('Worker', class extends FakeWorker {
+    override postMessage(message: { id: number; kind: string; workerFingerprint?: string }) {
+      if (message.workerFingerprint) {
+        seeded.add(this);
+        packs.push(message.workerFingerprint);
+      }
+      super.postMessage(message);
+    }
+  });
   const created = state.created;
   await isolated.analyzeMusic(new Blob(['warm-one']), 'one.wav', { mode: 'full', force: true });
   expect(state.created - created).toBe(4);
   await isolated.analyzeMusic(new Blob(['warm-two']), 'two.wav', { mode: 'full', force: true });
   expect(state.created - created).toBe(4);
+  expect(seeded.size).toBe(4);
+  expect(packs).toEqual(Array(4).fill(state.fingerprint));
   expect(state.maxModels).toBe(1);
 });
 
