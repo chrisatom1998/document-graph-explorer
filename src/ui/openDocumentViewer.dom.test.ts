@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { openDocumentViewer } from './openDocumentViewer';
+import { openDocumentViewer, SUMMARY_ONLY_NOTICE } from './openDocumentViewer';
 import type { DocNode, LinkRef } from '../model/types';
 
 const node: DocNode = {
@@ -56,5 +56,19 @@ describe('openDocumentViewer browser HTML', () => {
     expect(html).not.toContain('href="file:');
     expect(html).toContain('href="https://safe.example/&quot;onmouseover=&quot;x"');
     expect(html).not.toContain('href="https://safe.example/"onmouseover="x"');
+  });
+
+  it('shows a missing-text notice instead of repeating the summary for summary-only graphs', () => {
+    const writes: string[] = [];
+    vi.spyOn(window, 'open').mockReturnValue({
+      document: { write: (html: string) => writes.push(html), close: vi.fn() },
+    } as unknown as Window);
+    const shared: DocNode = { ...node, title: 'Shared doc', summary: 'Only the summary travels.', topics: [] };
+
+    openDocumentViewer(shared, shared.summary!, '', [], { summaryOnly: true });
+
+    const html = writes[0];
+    expect(html.split('Only the summary travels.')).toHaveLength(2); // summary card only, not the body
+    expect(html).toContain(SUMMARY_ONLY_NOTICE);
   });
 });

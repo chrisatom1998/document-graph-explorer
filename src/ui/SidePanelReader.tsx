@@ -244,6 +244,15 @@ export default function SidePanelReader({
           <div className="side-panel__reader is-unavailable">
             Loading text…
           </div>
+        ) : node.summary ? (
+          // Shared and imported graphs carry no document text; the share
+          // payload's summary is the best the reader can show.
+          <div className="side-panel__reader">
+            <p className="side-panel__summary">{node.summary}</p>
+            <p className="side-panel__summary is-fallback">
+              Full document text is not included in shared or imported graphs.
+            </p>
+          </div>
         ) : (
           <div className="side-panel__reader is-unavailable">
             text unavailable

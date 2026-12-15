@@ -71,7 +71,11 @@ export async function openDocument(docId: string): Promise<OpenDocumentResult> {
   } catch {
     text = undefined;
   }
-  if (!node || node.kind !== 'document' || !text) {
+  // Shared and imported graphs carry no document text, only the summary. A
+  // missing body is persisted as '' (sessionSave), so an empty string counts as
+  // missing here too; the viewer then shows the summary card plus a notice.
+  const summaryOnly = !text && !!node?.summary;
+  if (!node || node.kind !== 'document' || (!text && !summaryOnly)) {
     useUiStore
       .getState()
       .pushToast('No stored copy of this document — re-drop the file to restore it.', 'warning');
@@ -81,9 +85,10 @@ export async function openDocument(docId: string): Promise<OpenDocumentResult> {
     g.clusterNames[node.cluster] ?? g.localClusterNames[node.cluster] ?? `Cluster ${node.cluster}`;
   openDocumentViewer(
     node,
-    text,
+    text || node.summary || '',
     clusterName,
     collectViewerLinks(docLinksStore.get(docId) ?? [], mdLinkTargetsStore.get(docId) ?? []),
+    { summaryOnly },
   );
   return 'viewer';
 }

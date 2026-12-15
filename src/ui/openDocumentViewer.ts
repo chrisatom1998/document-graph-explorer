@@ -148,18 +148,29 @@ export function formatContent(text: string, fileType: string, langLabel?: string
   return out.join('\n');
 }
 
+export const SUMMARY_ONLY_NOTICE = 'Full document text is not included in shared or imported graphs.';
+
+export interface OpenDocumentViewerOptions {
+  /** The graph carries only the node's summary (shared/imported): the summary
+   * card above already shows it, so the body is a notice rather than a copy. */
+  summaryOnly?: boolean;
+}
+
 export function openDocumentViewer(
   node: DocNode,
   fullText: string,
   clusterName: string,
   links: LinkRef[] = [],
+  options: OpenDocumentViewerOptions = {},
 ): void {
   const isMono = ['txt', 'json', 'yaml', 'csv', 'other', 'code'].includes(node.fileType);
   const typeLabel = fileTypeLabel(node);
   const clusterColor = hexFor(node.cluster);
   const wordCount = node.wordCount.toLocaleString();
   const readTime = Math.max(1, Math.ceil(node.wordCount / 238));
-  const content = formatContent(fullText, node.fileType, typeLabel);
+  const content = options.summaryOnly
+    ? `<p class="doc-body__notice">${escapeHtml(SUMMARY_ONLY_NOTICE)}</p>`
+    : formatContent(fullText, node.fileType, typeLabel);
   const title = escapeHtml(selectedDocumentTitle(node));
   const topics = node.topics.slice(0, 6);
 
@@ -415,6 +426,15 @@ export function openDocumentViewer(
     margin: 0 auto;
     padding: 40px 48px 120px;
     animation: fadeUp 600ms 200ms ease-out both;
+  }
+
+  .doc-body__notice {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    font-style: italic;
+    text-align: center;
   }
 
   .doc-line {
